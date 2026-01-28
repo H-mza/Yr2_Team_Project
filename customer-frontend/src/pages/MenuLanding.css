@@ -2,7 +2,7 @@
     font-family: 'Bakbak One', sans-serif;
     min-height: 100vh;
     width: 100%;
-    background: linear-gradient(135deg, #4A2F28 0%, #4A2F28 50%, #4A9782 50%, #4A9782 100%);
+    background: linear-gradient(155deg, #4A2F28 0%, #4A2F28 50%, #4A9782 50%, #4A9782 100%);
     display: flex;
     justify-content: center;
     align-items: center;
@@ -14,48 +14,34 @@
 .menu-landing-container .container {
     text-align: center;
     padding: 20px;
-    max-width: 600px;
+    max-width: 900px;
     width: 100%;
 }
 
 .menu-landing-container .header-text {
     font-size: 3rem;
-    margin-bottom: 2rem;
+    margin-bottom: 0;
     letter-spacing: 2px;
 }
 
 .menu-landing-container .logo-container {
-    margin: 2rem 0;
-}
-
-.menu-landing-container .logo-placeholder {
-    width: 200px;
-    height: 200px;
-    background-color: #FFF9E5;
-    border-radius: 50%;
-    margin: 0 auto;
+    margin: 0.1rem 0;
     display: flex;
-    align-items: center;
     justify-content: center;
-    font-size: 0.9rem;
-    color: #4A2F28;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    align-items: center;
 }
 
-.menu-landing-container .yum-text {
-    font-size: 4rem;
-    margin: 2rem 0 0.5rem 0;
-    letter-spacing: 3px;
-}
-
-.menu-landing-container .subtitle {
-    font-size: 1.5rem;
-    margin-bottom: 3rem;
-    letter-spacing: 1px;
+.menu-landing-container .logo-image {
+    max-width: 100%;
+    width: 650px;
+    height: auto;
+    display: block;
+    margin: 0 auto;
 }
 
 .menu-landing-container .welcome-text {
     font-size: 3.5rem;
+    margin-top: 0.1rem;
     margin-bottom: 1rem;
     letter-spacing: 2px;
     text-shadow: 0 4px 8px rgba(0, 0, 0, 0.5);
@@ -93,14 +79,6 @@
         font-size: 2rem;
     }
 
-    .menu-landing-container .yum-text {
-        font-size: 3rem;
-    }
-
-    .menu-landing-container .subtitle {
-        font-size: 1.2rem;
-    }
-
     .menu-landing-container .welcome-text {
         font-size: 2.5rem;
     }
@@ -114,9 +92,8 @@
         padding: 15px 60px;
     }
 
-    .menu-landing-container .logo-placeholder {
-        width: 150px;
-        height: 150px;
+    .menu-landing-container .logo-image {
+        max-width: 450px;
     }
 }
 

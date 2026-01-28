@@ -17,13 +17,8 @@ const MenuLanding = ({ onViewMenu }) => {
                 <h1 className="header-text">HUNGRY AGAIN?</h1>
                 
                 <div className="logo-container">
-                    <div className="logo-placeholder">
-                        <span>LOGO<br />PLACEHOLDER</span>
-                    </div>
+                    <img src="/yumlogo.png" alt="YUM Logo" className="logo-image" />
                 </div>
-                
-                <h2 className="yum-text">YUM!</h2>
-                <p className="subtitle">JUST ONE MORE</p>
                 
                 <h2 className="welcome-text">WELCOME</h2>
                 <p className="ready-text">Ready to eat?</p>
