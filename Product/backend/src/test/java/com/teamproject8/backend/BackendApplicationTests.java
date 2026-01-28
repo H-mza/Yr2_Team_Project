@@ -2,10 +2,10 @@ package com.teamproject8.backend;
 
 import org.junit.jupiter.api.Test;
 
-class BackendApplicationTests {
+public class BackendApplicationTests {
 
   @Test
   void contextLoads() {
   }
- 
+
 }
