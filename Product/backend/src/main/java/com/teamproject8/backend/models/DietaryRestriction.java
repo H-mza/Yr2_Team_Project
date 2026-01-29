@@ -1,12 +1,26 @@
 package com.teamproject8.backend.models;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.Id;
+import jakarta.persistence.ManyToMany;
+import java.util.List;
+
 /**
  * Represents a dietary restriction that can apply to a menu item.
  */
+@Entity
 public class DietaryRestriction {
 
+  @Id
+  @GeneratedValue
   private Long id;
   private String name;
+
+  @JsonIgnore
+  @ManyToMany(mappedBy = "dietaryRestrictions")
+  private List<MenuItem> menuItems;
 
   /**
    * Construct a DietaryRestriction with null attributes.
@@ -40,4 +54,6 @@ public class DietaryRestriction {
   public void setName(String name) {
     this.name = name;
   }
+
+
 }

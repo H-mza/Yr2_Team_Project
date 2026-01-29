@@ -1,13 +1,29 @@
 package com.teamproject8.backend.models;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.Id;
+import jakarta.persistence.OneToMany;
+import java.util.List;
+
 /**
  * Represents a category of menu items.
  */
+@Entity
 public class MenuCategory {
 
+  @Id
+  @GeneratedValue
   private Long id;
   private String name;
   private Long displayOrder;
+
+  @JsonIgnore
+  @OneToMany(mappedBy = "menuCategory", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
+  private List<MenuItem> menuItems;
 
   /**
    * Construct a MenuCategory with null attributes.

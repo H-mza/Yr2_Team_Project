@@ -1,12 +1,26 @@
 package com.teamproject8.backend.models;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.Id;
+import jakarta.persistence.ManyToMany;
+import java.util.List;
+
 /**
  * Represents an allergen that a menu item may have.
  */
+@Entity
 public class Allergen {
 
+  @Id
+  @GeneratedValue
   private long id;
   private String name;
+
+  @JsonIgnore
+  @ManyToMany(mappedBy = "allergens")
+  private List<MenuItem> menuItems;
 
   /**
    * Construct an Allergen with null attributes.
