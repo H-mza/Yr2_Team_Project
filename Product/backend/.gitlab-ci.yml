@@ -1,7 +1,3 @@
-default: 
-  before_script:
-    - cd backend 
-
 stages:
   - build
   - test
