@@ -55,5 +55,11 @@ public class DietaryRestriction {
     this.name = name;
   }
 
+  public List<MenuItem> getMenuItems() {
+    return menuItems;
+  }
 
+  public void setMenuItems(List<MenuItem> menuItems) {
+    this.menuItems = menuItems;
+  }
 }

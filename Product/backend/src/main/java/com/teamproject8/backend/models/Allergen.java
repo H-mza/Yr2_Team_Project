@@ -54,4 +54,12 @@ public class Allergen {
   public void setName(String name) {
     this.name = name;
   }
+
+  public List<MenuItem> getMenuItems() {
+    return menuItems;
+  }
+
+  public void setMenuItems(List<MenuItem> menuItems) {
+    this.menuItems = menuItems;
+  }
 }

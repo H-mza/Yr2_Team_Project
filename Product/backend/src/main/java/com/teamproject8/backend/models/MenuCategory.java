@@ -67,4 +67,12 @@ public class MenuCategory {
   public void setDisplayOrder(Long displayOrder) {
     this.displayOrder = displayOrder;
   }
+
+  public List<MenuItem> getMenuItems() {
+    return menuItems;
+  }
+
+  public void setMenuItems(List<MenuItem> menuItems) {
+    this.menuItems = menuItems;
+  }
 }
