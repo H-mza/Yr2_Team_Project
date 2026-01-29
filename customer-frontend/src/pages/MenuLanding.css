@@ -1,0 +1,109 @@
+/* Full-page landing section with split-color background and centered content */
+.menu-landing-container {
+    font-family: 'Bakbak One', sans-serif;
+    min-height: 100vh;
+    width: 100%;
+    background: linear-gradient(155deg, #4A2F28 0%, #4A2F28 50%, #4A9782 50%, #4A9782 100%);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: #FFF9E5;
+    margin: 0;
+    padding: 0;
+}
+
+/* Centered content wrapper with readable max width */
+.menu-landing-container .container {
+    text-align: center;
+    padding: 20px;
+    max-width: 900px;
+    width: 100%;
+}
+
+/* Top heading */
+.menu-landing-container .header-text {
+    font-size: 3rem;
+    margin-bottom: 0;
+    letter-spacing: 2px;
+}
+
+/* Logo row alignment */
+.menu-landing-container .logo-container {
+    margin: 0.1rem 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* Logo sizing and centering */
+.menu-landing-container .logo-image {
+    max-width: 100%;
+    width: 650px;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+}
+
+/* Main welcome message */
+.menu-landing-container .welcome-text {
+    font-size: 3.5rem;
+    margin-top: 0.1rem;
+    margin-bottom: 1rem;
+    letter-spacing: 2px;
+    text-shadow: 0 4px 8px rgba(0, 0, 0, 0.5);
+}
+
+/* Subheading prompt */
+.menu-landing-container .ready-text {
+    font-size: 2rem;
+    margin-bottom: 2rem;
+}
+
+/* Primary menu button */
+.menu-landing-container .menu-button {
+    background-color: #4A2F28;
+    color: #FFF9E5;
+    font-family: 'Bakbak One', sans-serif;
+    font-size: 2rem;
+    padding: 20px 80px;
+    border: none;
+    border-radius: 50px;
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+    transition: all 0.3s ease;
+}
+
+/* Hover lift effect */
+.menu-landing-container .menu-button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 25px rgba(0, 0, 0, 0.4);
+}
+
+/* Active press effect */
+.menu-landing-container .menu-button:active {
+    transform: translateY(0);
+}
+
+/* Responsive adjustments for tablets and below */
+@media (max-width: 768px) {
+    .menu-landing-container .header-text {
+        font-size: 2rem;
+    }
+
+    .menu-landing-container .welcome-text {
+        font-size: 2.5rem;
+    }
+
+    .menu-landing-container .ready-text {
+        font-size: 1.5rem;
+    }
+
+    .menu-landing-container .menu-button {
+        font-size: 1.5rem;
+        padding: 15px 60px;
+    }
+
+    .menu-landing-container .logo-image {
+        max-width: 450px;
+    }
+}
