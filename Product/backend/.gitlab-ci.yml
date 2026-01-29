@@ -1,13 +1,42 @@
-image: maven:3.9.9-eclipse-temurin-21
-
 stages:
+  - build
   - test
+  - jacoco
+  - checkstyle
+  - spotbugs
 
 cache:
   paths:
     - .m2/repository
 
-test-backend:
+build:
+  stage: build
+  script:
+    - cd ../backend
+    - mvn compile
+
+test:
   stage: test
   script:
-    - mvn clean test
+    - cd ../backend
+    - mvn test
+
+jacoco:
+  stage: jacoco
+  script:
+    - cd ../backend
+    - mvn verify
+
+checkstyle:
+  stage: checkstyle
+  script:
+    - cd ../backend
+    - mvn checkstyle:check
+
+spotbugs:
+  stage: spotbugs
+  script:
+    - cd ../backend
+    - mvn spotbugs:check
+
+
