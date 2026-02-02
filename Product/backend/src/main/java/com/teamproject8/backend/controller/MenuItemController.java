@@ -67,7 +67,7 @@ public class MenuItemController {
   /**
    * API endpoint to update item in menu.
    *
-   * @param params Filter options.
+   * @param params MenuItem fields.
    * @return Response status.
    */
   @PutMapping(value = "/menu/updateMenuItem")
@@ -86,9 +86,24 @@ public class MenuItemController {
     return ResponseEntity.ok(menuItem);
   }
 
+  /**
+   * API endpoint to update item stock.
+   *
+   * @param params MenuItem id and stock.
+   * @return Response status.
+   */
   @PatchMapping(value = "/menu/updateMenuItemStock")
   public ResponseEntity<MenuItem> updateMenuItemStock(@RequestBody Map<String, String> params) {
 
-    return ResponseEntity.ok(null);
+    Long id = Long.valueOf(params.get("id"));
+    Long stock = Long.valueOf(params.get("stock"));
+
+    MenuItem menuItem = menuItemRepository.findById(id).orElseThrow();
+
+    menuItem.setStock(stock);
+
+    menuItem = menuItemRepository.save(menuItem);
+
+    return ResponseEntity.ok(menuItem);
   }
 }
