@@ -31,7 +31,6 @@ public class MenuItemControllerTest {
   @Test
   void addMenuItemTest() throws Exception {
 
-    Long id = 123L;
     String name = "Pizza";
     String description = "It's a pizza.";
     Double price = 10.34;
@@ -39,7 +38,6 @@ public class MenuItemControllerTest {
     Long stock = 10L;
 
     Map<String, String> params = new HashMap<>();
-    params.put("id", id.toString());
     params.put("name", name);
     params.put("description", description);
     params.put("price", price.toString());
@@ -56,7 +54,6 @@ public class MenuItemControllerTest {
     MenuItem menuItem =
         objectMapper.readValue(action.getResponse().getContentAsString(), MenuItem.class);
 
-    assertEquals(id, menuItem.getId());
     assertEquals(name, menuItem.getName());
     assertEquals(description, menuItem.getDescription());
     assertEquals(price, menuItem.getPrice());

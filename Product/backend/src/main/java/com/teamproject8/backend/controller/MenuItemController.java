@@ -2,11 +2,11 @@ package com.teamproject8.backend.controller;
 
 import com.teamproject8.backend.models.MenuItem;
 import com.teamproject8.backend.repository.MenuItemRepository;
+import java.util.Map;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
-import java.util.Map;
 
 /**
  * API endpoint controller for MenuItem.
@@ -25,11 +25,16 @@ public class MenuItemController {
     this.menuItemRepository = menuItemRepository;
   }
 
+  /**
+   * API endpoint to add item to menu.
+   *
+   * @param params MenuItem fields.
+   * @return Response status.
+   */
   @PostMapping(value = "/menu/addMenuItem")
   public ResponseEntity<MenuItem> addMenuItem(@RequestBody Map<String, String> params) {
 
     MenuItem menuItem = new MenuItem();
-    menuItem.setId(Long.valueOf(params.get("id")));
     menuItem.setName(params.get("name"));
     menuItem.setDescription(params.get("description"));
     menuItem.setPrice(Double.valueOf(params.get("price")));
