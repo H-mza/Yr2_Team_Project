@@ -3,6 +3,8 @@ package com.teamproject8.backend.controller;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.teamproject8.backend.models.MenuItem;
+import com.teamproject8.backend.repository.MenuItemRepository;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -12,8 +14,11 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
+import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.ObjectMapper;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -27,6 +32,41 @@ public class MenuItemControllerTest {
   private MockMvc mockMvc;
   @Autowired
   private ObjectMapper objectMapper;
+
+  @Autowired
+  private MenuItemRepository menuItemRepository;
+
+  private List<MenuItem> storedMenuItems;
+
+  @BeforeEach
+  void beforeEach() {
+    storedMenuItems = new ArrayList<>();
+
+    MenuItem menuItem1 = new MenuItem();
+    menuItem1.setName("Burger");
+    menuItem1.setDescription("It's a burger.");
+    menuItem1.setPrice(7.35);
+    menuItem1.setCalories(1231L);
+    menuItem1.setStock(3L);
+    menuItemRepository.save(menuItem1);
+    storedMenuItems.add(menuItem1);
+    MenuItem menuItem2 = new MenuItem();
+    menuItem2.setName("Chips");
+    menuItem2.setDescription("Chips.");
+    menuItem2.setPrice(3.00);
+    menuItem2.setCalories(100L);
+    menuItem2.setStock(6L);
+    menuItemRepository.save(menuItem2);
+    storedMenuItems.add(menuItem2);
+    MenuItem menuItem3 = new MenuItem();
+    menuItem3.setName("Steak");
+    menuItem3.setDescription("It's a steak.");
+    menuItem3.setPrice(15.99);
+    menuItem3.setCalories(800L);
+    menuItem3.setStock(25L);
+    menuItemRepository.save(menuItem3);
+    storedMenuItems.add(menuItem3);
+  }
 
   @Test
   void addMenuItemTest() throws Exception {
@@ -59,5 +99,30 @@ public class MenuItemControllerTest {
     assertEquals(price, menuItem.getPrice());
     assertEquals(calories, menuItem.getCalories());
     assertEquals(stock, menuItem.getStock());
+  }
+
+  @Test
+  void getMenuItemsTest() throws Exception {
+
+    Map<String, String> params = new HashMap<>();
+
+    MvcResult action = mockMvc.perform(
+            MockMvcRequestBuilders.get("/menu/getMenuItems").contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(params)).accept(MediaType.APPLICATION_JSON))
+        .andReturn();
+
+    List<MenuItem> menuItems = objectMapper.readValue(action.getResponse().getContentAsString(),
+        new TypeReference<List<MenuItem>>() {
+        });
+
+    assertEquals(storedMenuItems.size(), menuItems.size());
+
+    for (int i = 0; i < menuItems.size(); i++) {
+      assertEquals(storedMenuItems.get(i).getName(), menuItems.get(i).getName());
+      assertEquals(storedMenuItems.get(i).getDescription(), menuItems.get(i).getDescription());
+      assertEquals(storedMenuItems.get(i).getPrice(), menuItems.get(i).getPrice());
+      assertEquals(storedMenuItems.get(i).getCalories(), menuItems.get(i).getCalories());
+      assertEquals(storedMenuItems.get(i).getStock(), menuItems.get(i).getStock());
+    }
   }
 }
