@@ -40,6 +40,8 @@ public class MenuItemControllerTest {
 
   @BeforeEach
   void beforeEach() {
+    menuItemRepository.deleteAll();
+    
     storedMenuItems = new ArrayList<>();
 
     MenuItem menuItem1 = new MenuItem();
@@ -50,6 +52,7 @@ public class MenuItemControllerTest {
     menuItem1.setStock(3L);
     menuItemRepository.save(menuItem1);
     storedMenuItems.add(menuItem1);
+
     MenuItem menuItem2 = new MenuItem();
     menuItem2.setName("Chips");
     menuItem2.setDescription("Chips.");
@@ -58,6 +61,7 @@ public class MenuItemControllerTest {
     menuItem2.setStock(6L);
     menuItemRepository.save(menuItem2);
     storedMenuItems.add(menuItem2);
+
     MenuItem menuItem3 = new MenuItem();
     menuItem3.setName("Steak");
     menuItem3.setDescription("It's a steak.");

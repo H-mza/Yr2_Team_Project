@@ -49,13 +49,16 @@ public class MenuItemController {
   }
 
   /**
-   * API endpoint to get items in menu
+   * API endpoint to get items in menu.
    *
    * @param params Filter options.
    * @return Response status.
    */
   @GetMapping(value = "/menu/getMenuItems")
   public ResponseEntity<List<MenuItem>> getMenuItems(@RequestBody Map<String, String> params) {
-    return ResponseEntity.ok(null);
+
+    List<MenuItem> menuItems = (List<MenuItem>) menuItemRepository.findAll();
+
+    return ResponseEntity.ok(menuItems);
   }
 }
