@@ -5,6 +5,7 @@ import com.teamproject8.backend.repository.MenuItemRepository;
 import java.util.List;
 import java.util.Map;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -105,5 +106,11 @@ public class MenuItemController {
     menuItem = menuItemRepository.save(menuItem);
 
     return ResponseEntity.ok(menuItem);
+  }
+
+  @DeleteMapping(value = "/menu/deleteMenuItem")
+  public ResponseEntity<MenuItem> deleteMenuItem(@RequestBody Map<String, String> params) {
+
+    return ResponseEntity.ok(null);
   }
 }
