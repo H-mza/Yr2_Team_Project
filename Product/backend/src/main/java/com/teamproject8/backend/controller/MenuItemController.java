@@ -2,8 +2,10 @@ package com.teamproject8.backend.controller;
 
 import com.teamproject8.backend.models.MenuItem;
 import com.teamproject8.backend.repository.MenuItemRepository;
+import java.util.List;
 import java.util.Map;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
@@ -44,5 +46,16 @@ public class MenuItemController {
     menuItem = menuItemRepository.save(menuItem);
 
     return ResponseEntity.ok(menuItem);
+  }
+
+  /**
+   * API endpoint to get items in menu
+   *
+   * @param params Filter options.
+   * @return Response status.
+   */
+  @GetMapping(value = "/menu/getMenuItems")
+  public ResponseEntity<List<MenuItem>> getMenuItems(@RequestBody Map<String, String> params) {
+    return ResponseEntity.ok(null);
   }
 }
