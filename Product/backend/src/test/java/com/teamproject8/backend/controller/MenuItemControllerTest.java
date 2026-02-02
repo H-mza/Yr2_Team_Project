@@ -82,22 +82,21 @@ public class MenuItemControllerTest {
     Long calories = 345L;
     Long stock = 10L;
 
-    Map<String, String> params = new HashMap<>();
-    params.put("name", name);
-    params.put("description", description);
-    params.put("price", price.toString());
-    params.put("calories", calories.toString());
-    params.put("stock", stock.toString());
+    MenuItem menuItem = new MenuItem();
+    menuItem.setName(name);
+    menuItem.setDescription(description);
+    menuItem.setPrice(price);
+    menuItem.setCalories(calories);
+    menuItem.setStock(stock);
 
     MvcResult action = mockMvc.perform(
-            MockMvcRequestBuilders.post("/menu/addMenuItem").contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsString(params)).accept(MediaType.APPLICATION_JSON))
+            MockMvcRequestBuilders.post("/menu-item").contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(menuItem)).accept(MediaType.APPLICATION_JSON))
         .andReturn();
 
     assertEquals(HttpStatus.OK.value(), action.getResponse().getStatus());
 
-    MenuItem menuItem =
-        objectMapper.readValue(action.getResponse().getContentAsString(), MenuItem.class);
+    menuItem = objectMapper.readValue(action.getResponse().getContentAsString(), MenuItem.class);
 
     assertEquals(name, menuItem.getName());
     assertEquals(description, menuItem.getDescription());
@@ -112,12 +111,12 @@ public class MenuItemControllerTest {
     Map<String, String> params = new HashMap<>();
 
     MvcResult action = mockMvc.perform(
-            MockMvcRequestBuilders.get("/menu/getMenuItems").contentType(MediaType.APPLICATION_JSON)
+            MockMvcRequestBuilders.get("/menu-item").contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(params)).accept(MediaType.APPLICATION_JSON))
         .andReturn();
 
-    List<MenuItem> menuItems = objectMapper.readValue(action.getResponse().getContentAsString(),
-        new TypeReference<List<MenuItem>>() {
+    List<MenuItem> menuItems =
+        objectMapper.readValue(action.getResponse().getContentAsString(), new TypeReference<>() {
         });
 
     assertEquals(storedMenuItems.size(), menuItems.size());
@@ -135,21 +134,16 @@ public class MenuItemControllerTest {
   @Test
   void updateMenuItemTest() throws Exception {
 
-    MenuItem existingMenuItem = storedMenuItems.getFirst();
     String newDescription = "This is the new description";
 
-    Map<String, String> params = new HashMap<>();
-    params.put("id", existingMenuItem.getId().toString());
-    params.put("name", existingMenuItem.getName());
-    params.put("description", newDescription);
-    params.put("price", existingMenuItem.getPrice().toString());
-    params.put("calories", existingMenuItem.getCalories().toString());
-    params.put("stock", existingMenuItem.getStock().toString());
+    MenuItem existingMenuItem = storedMenuItems.getFirst();
+    existingMenuItem.setDescription(newDescription);
 
     MvcResult action = mockMvc.perform(
-            MockMvcRequestBuilders.put("/menu/updateMenuItem").contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsString(params)).accept(MediaType.APPLICATION_JSON))
-        .andReturn();
+        MockMvcRequestBuilders.put("/menu-item/" + existingMenuItem.getId())
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(objectMapper.writeValueAsString(existingMenuItem))
+            .accept(MediaType.APPLICATION_JSON)).andReturn();
 
     assertEquals(HttpStatus.OK.value(), action.getResponse().getStatus());
 
@@ -174,9 +168,11 @@ public class MenuItemControllerTest {
     params.put("id", existingMenuItem.getId().toString());
     params.put("stock", newStock.toString());
 
-    MvcResult action = mockMvc.perform(MockMvcRequestBuilders.patch("/menu/updateMenuItemStock")
-        .contentType(MediaType.APPLICATION_JSON).content(objectMapper.writeValueAsString(params))
-        .accept(MediaType.APPLICATION_JSON)).andReturn();
+    MvcResult action = mockMvc.perform(
+            MockMvcRequestBuilders.patch("/menu-item/" + existingMenuItem.getId() + "/stock")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(params)).accept(MediaType.APPLICATION_JSON))
+        .andReturn();
 
     assertEquals(HttpStatus.OK.value(), action.getResponse().getStatus());
 
@@ -197,12 +193,7 @@ public class MenuItemControllerTest {
     MenuItem existingMenuItem = storedMenuItems.getFirst();
     Long id = existingMenuItem.getId();
 
-    Map<String, String> params = new HashMap<>();
-    params.put("id", id.toString());
-
-    MvcResult action = mockMvc.perform(MockMvcRequestBuilders.delete("/menu/deleteMenuItem")
-        .contentType(MediaType.APPLICATION_JSON).content(objectMapper.writeValueAsString(params))
-        .accept(MediaType.APPLICATION_JSON)).andReturn();
+    mockMvc.perform(MockMvcRequestBuilders.delete("/menu-item/" + id)).andReturn();
 
     assertThrows(RuntimeException.class, () -> menuItemRepository.findById(id).orElseThrow());
   }
