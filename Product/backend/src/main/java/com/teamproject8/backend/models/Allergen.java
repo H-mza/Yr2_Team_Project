@@ -15,7 +15,7 @@ public class Allergen {
 
   @Id
   @GeneratedValue
-  private long id;
+  private Long id;
   private String name;
 
   @JsonIgnore
@@ -39,7 +39,7 @@ public class Allergen {
     this.name = name;
   }
 
-  public long getId() {
+  public Long getId() {
     return id;
   }
 
