@@ -34,7 +34,7 @@ public class MenuItemControllerTest {
     Long id = 123L;
     String name = "Pizza";
     String description = "It's a pizza.";
-    Long price = 100L;
+    Double price = 10.34;
     Long calories = 345L;
     Long stock = 10L;
 
