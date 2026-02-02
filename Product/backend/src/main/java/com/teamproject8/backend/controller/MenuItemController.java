@@ -117,6 +117,9 @@ public class MenuItemController {
   @DeleteMapping(value = "/menu/deleteMenuItem")
   public ResponseEntity<MenuItem> deleteMenuItem(@RequestBody Map<String, String> params) {
 
+    Long id = Long.valueOf(params.get("id"));
+    menuItemRepository.deleteById(id);
+
     return ResponseEntity.ok(null);
   }
 }
