@@ -10,6 +10,7 @@
     color: #FFF9E5;
     margin: 0;
     padding: 0;
+    box-sizing: border-box;
 }
 
 /* Centered content wrapper with readable max width */
@@ -18,18 +19,20 @@
     padding: 20px;
     max-width: 900px;
     width: 100%;
+    box-sizing: border-box;
 }
 
 /* Top heading */
 .menu-landing-container .header-text {
-    font-size: 3rem;
-    margin-bottom: 0;
+    font-size: clamp(1.5rem, 4vw, 3rem);
+    margin-bottom: 0.5rem;
+    margin-top: 0;
     letter-spacing: 2px;
 }
 
 /* Logo row alignment */
 .menu-landing-container .logo-container {
-    margin: 0.1rem 0;
+    margin: 0.5rem 0;
     display: flex;
     justify-content: center;
     align-items: center;
@@ -38,7 +41,7 @@
 /* Logo sizing and centering */
 .menu-landing-container .logo-image {
     max-width: 100%;
-    width: 650px;
+    width: min(450px, 70vw);
     height: auto;
     display: block;
     margin: 0 auto;
@@ -46,17 +49,18 @@
 
 /* Main welcome message */
 .menu-landing-container .welcome-text {
-    font-size: 3.5rem;
-    margin-top: 0.1rem;
-    margin-bottom: 1rem;
+    font-size: clamp(1.8rem, 5vw, 3rem);
+    margin-top: 0.5rem;
+    margin-bottom: 0.8rem;
     letter-spacing: 2px;
     text-shadow: 0 4px 8px rgba(0, 0, 0, 0.5);
 }
 
 /* Subheading prompt */
 .menu-landing-container .ready-text {
-    font-size: 2rem;
-    margin-bottom: 2rem;
+    font-size: clamp(1.1rem, 3vw, 1.8rem);
+    margin-bottom: 1.5rem;
+    margin-top: 0;
 }
 
 /* Primary menu button */
@@ -64,8 +68,8 @@
     background-color: #4A2F28;
     color: #FFF9E5;
     font-family: 'Bakbak One', sans-serif;
-    font-size: 2rem;
-    padding: 20px 80px;
+    font-size: clamp(1.1rem, 3vw, 1.8rem); 
+    padding: clamp(12px, 1.5vh, 18px) clamp(35px, 6vw, 70px);
     border: none;
     border-radius: 50px;
     cursor: pointer;
@@ -86,24 +90,11 @@
 
 /* Responsive adjustments for tablets and below */
 @media (max-width: 768px) {
-    .menu-landing-container .header-text {
-        font-size: 2rem;
-    }
-
-    .menu-landing-container .welcome-text {
-        font-size: 2.5rem;
-    }
-
-    .menu-landing-container .ready-text {
-        font-size: 1.5rem;
-    }
-
-    .menu-landing-container .menu-button {
-        font-size: 1.5rem;
-        padding: 15px 60px;
-    }
-
     .menu-landing-container .logo-image {
-        max-width: 450px;
+        width: min(350px, 75vw);
+    }
+    
+    .menu-landing-container .container {
+        padding: 15px;
     }
 }
