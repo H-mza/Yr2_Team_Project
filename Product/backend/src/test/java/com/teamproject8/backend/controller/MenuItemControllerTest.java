@@ -162,4 +162,31 @@ public class MenuItemControllerTest {
     assertEquals(existingMenuItem.getCalories(), menuItem.getCalories());
     assertEquals(existingMenuItem.getStock(), menuItem.getStock());
   }
+
+  @Test
+  void updateMenuItemStockTest() throws Exception {
+
+    MenuItem existingMenuItem = storedMenuItems.getFirst();
+    Long newStock = 1_000_000L;
+
+    Map<String, String> params = new HashMap<>();
+    params.put("id", existingMenuItem.getId().toString());
+    params.put("stock", newStock.toString());
+
+    MvcResult action = mockMvc.perform(MockMvcRequestBuilders.patch("/menu/updateMenuItemStock")
+        .contentType(MediaType.APPLICATION_JSON).content(objectMapper.writeValueAsString(params))
+        .accept(MediaType.APPLICATION_JSON)).andReturn();
+
+    assertEquals(HttpStatus.OK.value(), action.getResponse().getStatus());
+
+    MenuItem menuItem =
+        objectMapper.readValue(action.getResponse().getContentAsString(), MenuItem.class);
+
+    assertEquals(existingMenuItem.getId(), menuItem.getId());
+    assertEquals(existingMenuItem.getName(), menuItem.getName());
+    assertEquals(existingMenuItem.getDescription(), menuItem.getDescription());
+    assertEquals(existingMenuItem.getPrice(), menuItem.getPrice());
+    assertEquals(existingMenuItem.getCalories(), menuItem.getCalories());
+    assertEquals(newStock, menuItem.getStock());
+  }
 }
