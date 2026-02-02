@@ -37,7 +37,7 @@ public class MenuItem {
   @ManyToMany(fetch = FetchType.LAZY)
   @JoinTable(name = "menuitem_allergen", joinColumns = @JoinColumn(name = "menuitem_id"),
       inverseJoinColumns = @JoinColumn(name = "allergen_id"))
-  private List<Allergen> allergies;
+  private List<Allergen> allergens;
 
   /**
    * Construct a MenuItem with null attributes.
