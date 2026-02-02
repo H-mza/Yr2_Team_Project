@@ -5,7 +5,11 @@ import com.teamproject8.backend.repository.MenuItemRepository;
 import java.util.List;
 import java.util.Map;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RestController;
 
 /**
  * API endpoint controller for MenuItem.
@@ -68,6 +72,16 @@ public class MenuItemController {
   @PutMapping(value = "/menu/updateMenuItem")
   public ResponseEntity<MenuItem> updateMenuItem(@RequestBody Map<String, String> params) {
 
-    return ResponseEntity.ok(null);
+    MenuItem menuItem = new MenuItem();
+    menuItem.setId(Long.valueOf(params.get("id")));
+    menuItem.setName(params.get("name"));
+    menuItem.setDescription(params.get("description"));
+    menuItem.setPrice(Double.valueOf(params.get("price")));
+    menuItem.setCalories(Long.valueOf(params.get("calories")));
+    menuItem.setStock(Long.valueOf(params.get("stock")));
+
+    menuItem = menuItemRepository.save(menuItem);
+
+    return ResponseEntity.ok(menuItem);
   }
 }
