@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Map;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -83,5 +84,11 @@ public class MenuItemController {
     menuItem = menuItemRepository.save(menuItem);
 
     return ResponseEntity.ok(menuItem);
+  }
+
+  @PatchMapping(value = "/menu/updateMenuItemStock")
+  public ResponseEntity<MenuItem> updateMenuItemStock(@RequestBody Map<String, String> params) {
+
+    return ResponseEntity.ok(null);
   }
 }
