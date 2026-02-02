@@ -47,7 +47,7 @@ public class MenuItemControllerTest {
     params.put("stock", stock.toString());
 
     MvcResult action = mockMvc.perform(
-            MockMvcRequestBuilders.post("/menu/addItem").contentType(MediaType.APPLICATION_JSON)
+            MockMvcRequestBuilders.post("/menu/addMenuItem").contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(params)).accept(MediaType.APPLICATION_JSON))
         .andReturn();
 
