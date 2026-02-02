@@ -108,6 +108,12 @@ public class MenuItemController {
     return ResponseEntity.ok(menuItem);
   }
 
+  /**
+   * API endpoint to delete item from menu.
+   *
+   * @param params MenuItem id and stock.
+   * @return Response status.
+   */
   @DeleteMapping(value = "/menu/deleteMenuItem")
   public ResponseEntity<MenuItem> deleteMenuItem(@RequestBody Map<String, String> params) {
 

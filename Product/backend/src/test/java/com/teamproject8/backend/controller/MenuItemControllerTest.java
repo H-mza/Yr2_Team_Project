@@ -1,6 +1,7 @@
 package com.teamproject8.backend.controller;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import com.teamproject8.backend.models.MenuItem;
 import com.teamproject8.backend.repository.MenuItemRepository;
@@ -188,5 +189,21 @@ public class MenuItemControllerTest {
     assertEquals(existingMenuItem.getPrice(), menuItem.getPrice());
     assertEquals(existingMenuItem.getCalories(), menuItem.getCalories());
     assertEquals(newStock, menuItem.getStock());
+  }
+
+  @Test
+  void deleteMenuItemTest() throws Exception {
+
+    MenuItem existingMenuItem = storedMenuItems.getFirst();
+    Long id = existingMenuItem.getId();
+
+    Map<String, String> params = new HashMap<>();
+    params.put("id", id.toString());
+
+    MvcResult action = mockMvc.perform(MockMvcRequestBuilders.delete("/menu/deleteMenuItem")
+        .contentType(MediaType.APPLICATION_JSON).content(objectMapper.writeValueAsString(params))
+        .accept(MediaType.APPLICATION_JSON)).andReturn();
+
+    assertThrows(RuntimeException.class, () -> menuItemRepository.findById(id).orElseThrow());
   }
 }
