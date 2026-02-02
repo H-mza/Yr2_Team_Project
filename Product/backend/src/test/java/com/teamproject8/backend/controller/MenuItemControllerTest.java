@@ -41,7 +41,7 @@ public class MenuItemControllerTest {
   @BeforeEach
   void beforeEach() {
     menuItemRepository.deleteAll();
-    
+
     storedMenuItems = new ArrayList<>();
 
     MenuItem menuItem1 = new MenuItem();
@@ -50,7 +50,7 @@ public class MenuItemControllerTest {
     menuItem1.setPrice(7.35);
     menuItem1.setCalories(1231L);
     menuItem1.setStock(3L);
-    menuItemRepository.save(menuItem1);
+    menuItem1 = menuItemRepository.save(menuItem1);
     storedMenuItems.add(menuItem1);
 
     MenuItem menuItem2 = new MenuItem();
@@ -59,7 +59,7 @@ public class MenuItemControllerTest {
     menuItem2.setPrice(3.00);
     menuItem2.setCalories(100L);
     menuItem2.setStock(6L);
-    menuItemRepository.save(menuItem2);
+    menuItem2 = menuItemRepository.save(menuItem2);
     storedMenuItems.add(menuItem2);
 
     MenuItem menuItem3 = new MenuItem();
@@ -68,7 +68,7 @@ public class MenuItemControllerTest {
     menuItem3.setPrice(15.99);
     menuItem3.setCalories(800L);
     menuItem3.setStock(25L);
-    menuItemRepository.save(menuItem3);
+    menuItem3 = menuItemRepository.save(menuItem3);
     storedMenuItems.add(menuItem3);
   }
 
@@ -122,11 +122,44 @@ public class MenuItemControllerTest {
     assertEquals(storedMenuItems.size(), menuItems.size());
 
     for (int i = 0; i < menuItems.size(); i++) {
+      assertEquals(storedMenuItems.get(i).getId(), menuItems.get(i).getId());
       assertEquals(storedMenuItems.get(i).getName(), menuItems.get(i).getName());
       assertEquals(storedMenuItems.get(i).getDescription(), menuItems.get(i).getDescription());
       assertEquals(storedMenuItems.get(i).getPrice(), menuItems.get(i).getPrice());
       assertEquals(storedMenuItems.get(i).getCalories(), menuItems.get(i).getCalories());
       assertEquals(storedMenuItems.get(i).getStock(), menuItems.get(i).getStock());
     }
+  }
+
+  @Test
+  void updateMenuItemTest() throws Exception {
+
+    MenuItem existingMenuItem = storedMenuItems.getFirst();
+    String newDescription = "This is the new description";
+
+    Map<String, String> params = new HashMap<>();
+    params.put("id", existingMenuItem.getId().toString());
+    params.put("name", existingMenuItem.getName());
+    params.put("description", newDescription);
+    params.put("price", existingMenuItem.getPrice().toString());
+    params.put("calories", existingMenuItem.getCalories().toString());
+    params.put("stock", existingMenuItem.getStock().toString());
+
+    MvcResult action = mockMvc.perform(
+            MockMvcRequestBuilders.put("/menu/updateMenuItem").contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(params)).accept(MediaType.APPLICATION_JSON))
+        .andReturn();
+
+    assertEquals(HttpStatus.OK.value(), action.getResponse().getStatus());
+
+    MenuItem menuItem =
+        objectMapper.readValue(action.getResponse().getContentAsString(), MenuItem.class);
+
+    assertEquals(existingMenuItem.getId(), menuItem.getId());
+    assertEquals(existingMenuItem.getName(), menuItem.getName());
+    assertEquals(newDescription, menuItem.getDescription());
+    assertEquals(existingMenuItem.getPrice(), menuItem.getPrice());
+    assertEquals(existingMenuItem.getCalories(), menuItem.getCalories());
+    assertEquals(existingMenuItem.getStock(), menuItem.getStock());
   }
 }
