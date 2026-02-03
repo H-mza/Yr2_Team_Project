@@ -15,8 +15,12 @@ public class MenuItemSpecifications {
   }
 
   public static Specification<MenuItem> hasAllergen(Long allergenId) {
-    // TODO Auto-generated method stub
-    return null;
+    if (allergenId == null) {
+      return null;
+    }
+    return (root, query, cb) -> {
+      return cb.equal(root.join("allergens").get("id"), allergenId);
+    };
   }
 
   public static Specification<MenuItem> hasRestriction(Long restrictionId) {
