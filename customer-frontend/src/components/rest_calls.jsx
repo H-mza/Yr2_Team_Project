@@ -1,7 +1,7 @@
 
 async function getMenuItems(section,allergen){
   try{
-    const response = await fetch("http://localhost:8080");
+    const response = await fetch("http://localhost:8080/menuItem"); // endpoint is there for example
     if (response.ok){
       const data = await response.json();
       console.log(data);
@@ -12,3 +12,5 @@ async function getMenuItems(section,allergen){
     console.error('Error', error);
   }
 }
+
+export default getMenuItems;
