@@ -24,7 +24,7 @@ function MenuLanding() {
                 <p className="ready-text">Ready to eat?</p>
                 
                 {/* Primary button linking to menu */}
-                <Link to="/Menu" className='menu-button'>
+                <Link to="/menu" className='menu-button'>
                     View Menu
                 </Link>
             </div>
