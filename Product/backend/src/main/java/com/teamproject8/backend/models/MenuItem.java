@@ -1,0 +1,116 @@
+package com.teamproject8.backend.models;
+
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinTable;
+import jakarta.persistence.ManyToMany;
+import jakarta.persistence.ManyToOne;
+import java.util.List;
+
+/**
+ * Represents an item on the restaurant menu.
+ */
+@Entity
+public class MenuItem {
+
+  @Id
+  @GeneratedValue
+  private Long id;
+  private String name;
+  private String description;
+  private Double price;
+  private Long calories;
+  private Long stock;
+
+  @ManyToOne(fetch = FetchType.LAZY)
+  @JoinColumn(name = "menucategory_id")
+  private MenuCategory menuCategory;
+
+  @ManyToMany(fetch = FetchType.LAZY)
+  @JoinTable(name = "menuitem_dietaryrestriction", joinColumns = @JoinColumn(name = "menuitem_id"),
+      inverseJoinColumns = @JoinColumn(name = "dietaryrestriction_id"))
+  private List<DietaryRestriction> dietaryRestrictions;
+
+  @ManyToMany(fetch = FetchType.LAZY)
+  @JoinTable(name = "menuitem_allergen", joinColumns = @JoinColumn(name = "menuitem_id"),
+      inverseJoinColumns = @JoinColumn(name = "allergen_id"))
+  private List<Allergen> allergens;
+
+  /**
+   * Construct a MenuItem with null attributes.
+   */
+  public MenuItem() {
+
+  }
+
+  /**
+   * Construct a MenuItem with given attributes.
+   *
+   * @param id          ID of item
+   * @param name        name of item
+   * @param description description of item
+   * @param price       price of item
+   * @param calories    number of calories of item
+   * @param stock       amount of item in stock
+   */
+  public MenuItem(Long id, String name, String description, Double price, Long calories,
+      Long stock) {
+    this.id = id;
+    this.name = name;
+    this.description = description;
+    this.price = price;
+    this.calories = calories;
+    this.stock = stock;
+  }
+
+  public Long getId() {
+    return id;
+  }
+
+  public String getName() {
+    return name;
+  }
+
+  public String getDescription() {
+    return description;
+  }
+
+  public Double getPrice() {
+    return price;
+  }
+
+  public Long getCalories() {
+    return calories;
+  }
+
+  public Long getStock() {
+    return stock;
+  }
+
+  public void setId(Long id) {
+    this.id = id;
+  }
+
+  public void setName(String name) {
+    this.name = name;
+  }
+
+  public void setDescription(String description) {
+    this.description = description;
+  }
+
+  public void setPrice(Double price) {
+    this.price = price;
+  }
+
+  public void setCalories(Long calories) {
+    this.calories = calories;
+  }
+
+  public void setStock(Long stock) {
+    this.stock = stock;
+  }
+}
