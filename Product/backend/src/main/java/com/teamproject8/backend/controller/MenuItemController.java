@@ -1,0 +1,101 @@
+package com.teamproject8.backend.controller;
+
+import com.teamproject8.backend.models.MenuItem;
+import com.teamproject8.backend.repository.MenuItemRepository;
+import java.util.List;
+import java.util.Map;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+/**
+ * API endpoint controller for MenuItem.
+ */
+@RestController
+@RequestMapping("/menu-item")
+public class MenuItemController {
+
+  private MenuItemRepository menuItemRepository;
+
+  /**
+   * Construct controller with injected dependency.
+   *
+   * @param menuItemRepository MenuItemRepository dependency.
+   */
+  public MenuItemController(MenuItemRepository menuItemRepository) {
+    this.menuItemRepository = menuItemRepository;
+  }
+
+  /**
+   * API endpoint to add item to menu.
+   *
+   * @param menuItem MenuItem to save
+   * @return Response status.
+   */
+  @PostMapping
+  public ResponseEntity<MenuItem> create(@RequestBody MenuItem menuItem) {
+    return ResponseEntity.ok(menuItemRepository.save(menuItem));
+  }
+
+  /**
+   * API endpoint to get items in menu.
+   *
+   * @param params Filter options.
+   * @return Response status.
+   */
+  @GetMapping
+  public ResponseEntity<List<MenuItem>> getAll(@RequestBody Map<String, String> params) {
+    return ResponseEntity.ok((List<MenuItem>) menuItemRepository.findAll());
+  }
+
+  /**
+   * API endpoint to update item in menu.
+   *
+   * @param id ID of MenuItem to update.
+   * @return Response status.
+   */
+  @PutMapping("/{id}")
+  public ResponseEntity<MenuItem> update(@PathVariable Long id, @RequestBody MenuItem menuItem) {
+    MenuItem existing = menuItemRepository.findById(id).orElseThrow();
+    existing.setName(menuItem.getName());
+    existing.setDescription(menuItem.getDescription());
+    existing.setPrice(menuItem.getPrice());
+    existing.setCalories(menuItem.getCalories());
+    existing.setStock(menuItem.getStock());
+    return ResponseEntity.ok(menuItemRepository.save(existing));
+  }
+
+  /**
+   * API endpoint to update item stock.
+   *
+   * @param id     ID of MenuItem to update stock for.
+   * @param params New menu item stock.
+   * @return Response status.
+   */
+  @PatchMapping("/{id}/stock")
+  public ResponseEntity<MenuItem> updateStock(@PathVariable Long id,
+      @RequestBody Map<String, Long> params) {
+    MenuItem item = menuItemRepository.findById(id).orElseThrow();
+    item.setStock(params.get("stock"));
+    return ResponseEntity.ok(menuItemRepository.save(item));
+  }
+
+  /**
+   * API endpoint to delete item from menu.
+   *
+   * @param id ID of MenuItem to delete.
+   * @return Response status.
+   */
+  @DeleteMapping("/{id}")
+  public ResponseEntity<Void> delete(@PathVariable Long id) {
+    menuItemRepository.deleteById(id);
+    return ResponseEntity.noContent().build();
+  }
+}
