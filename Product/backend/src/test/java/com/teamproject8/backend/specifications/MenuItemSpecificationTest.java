@@ -9,6 +9,7 @@ import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.boot.jpa.test.autoconfigure.TestEntityManager;
 import org.springframework.data.jpa.domain.Specification;
 import com.teamproject8.backend.models.Allergen;
+import com.teamproject8.backend.models.DietaryRestriction;
 import com.teamproject8.backend.models.MenuCategory;
 import com.teamproject8.backend.models.MenuItem;
 import com.teamproject8.backend.repository.MenuItemRepository;
@@ -49,6 +50,24 @@ public class MenuItemSpecificationTest {
     entityManager.flush();
 
     Specification<MenuItem> spec = MenuItemSpecifications.hasAllergen(allergy.getId());
+    List<MenuItem> results = repository.findAll(spec);
+    assertEquals("Pizza", results.get(0).getName());
+  }
+
+  @Test
+  void filterByRestrictionTest() {
+    // Test 2
+    DietaryRestriction restriction = new DietaryRestriction();
+    entityManager.persist(restriction);
+    MenuItem item = new MenuItem(null, "Pizza", "A pizza", (double) 100, 1000L, 1L);
+    List<DietaryRestriction> restrictions = new ArrayList<>();
+    restrictions.add(restriction);
+    item.setDietaryRestrictions(restrictions);
+    entityManager.persist(item);
+    entityManager.flush();
+
+    Specification<MenuItem> spec =
+        MenuItemSpecifications.hasDietaryRestriction(restriction.getId());
     List<MenuItem> results = repository.findAll(spec);
     assertEquals("Pizza", results.get(0).getName());
   }
