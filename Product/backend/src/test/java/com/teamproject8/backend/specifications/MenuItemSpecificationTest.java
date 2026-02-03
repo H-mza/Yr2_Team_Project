@@ -36,4 +36,20 @@ public class MenuItemSpecificationTest {
     assertEquals("Pizza", results.get(0).getName());
   }
 
+  @Test
+  void filterByAllergenTest() {
+    // Test 2
+    Allergen allergy = new Allergen();
+    entityManager.persist(allergy);
+    MenuItem item = new MenuItem(null, "Pizza", "A pizza", (double) 100, 1000L, 1L);
+    List<Allergen> allergens = new ArrayList<>();
+    allergens.add(allergy);
+    item.setAllergens(allergens);
+    entityManager.persist(item);
+    entityManager.flush();
+
+    Specification<MenuItem> spec = MenuItemSpecifications.hasAllergen(allergy.getId());
+    List<MenuItem> results = repository.findAll(spec);
+    assertEquals("Pizza", results.get(0).getName());
+  }
 }
