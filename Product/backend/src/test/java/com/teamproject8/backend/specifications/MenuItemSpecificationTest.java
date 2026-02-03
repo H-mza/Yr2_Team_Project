@@ -55,8 +55,8 @@ public class MenuItemSpecificationTest {
   }
 
   @Test
-  void filterByRestrictionTest() {
-    // Test 2
+  void filterByDietaryRestrictionTest() {
+    // Test 3
     DietaryRestriction restriction = new DietaryRestriction();
     entityManager.persist(restriction);
     MenuItem item = new MenuItem(null, "Pizza", "A pizza", (double) 100, 1000L, 1L);
