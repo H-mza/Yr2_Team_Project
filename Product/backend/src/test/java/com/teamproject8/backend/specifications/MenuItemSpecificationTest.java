@@ -19,7 +19,7 @@ public class MenuItemSpecificationTest {
   private TestEntityManager entityManager;
 
   @Test
-  void filterByCategory() {
+  void filterByCategoryTest() {
     // Test 1
     MenuCategory category = new MenuCategory(1L, "Main", 0L);
     entityManager.persist(category);
