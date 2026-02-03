@@ -62,6 +62,8 @@ public class DietaryRestrictionController {
   @PutMapping("/{id}")
   public ResponseEntity<DietaryRestriction> update(@PathVariable Long id,
       @RequestBody DietaryRestriction dietaryRestriction) {
-    return ResponseEntity.ok(null);
+    DietaryRestriction existing = dietaryRestrictionRepository.findById(id).orElseThrow();
+    existing.setName(dietaryRestriction.getName());
+    return ResponseEntity.ok(dietaryRestrictionRepository.save(existing));
   }
 }
