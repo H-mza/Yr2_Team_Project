@@ -99,4 +99,27 @@ public class DietaryRestrictionControllerTest {
           dietaryRestrictions.get(i).getName());
     }
   }
+
+  @Test
+  void updateDietaryRestrictionTest() throws Exception {
+
+    String newName = "NewDietaryRestrictionName";
+
+    DietaryRestriction existingDietaryRestriction = storedDietaryRestrictions.getFirst();
+    existingDietaryRestriction.setName(newName);
+
+    MvcResult action = mockMvc.perform(
+        MockMvcRequestBuilders.put("/dietary-restriction/" + existingDietaryRestriction.getId())
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(objectMapper.writeValueAsString(existingDietaryRestriction))
+            .accept(MediaType.APPLICATION_JSON)).andReturn();
+
+    assertEquals(HttpStatus.OK.value(), action.getResponse().getStatus());
+
+    DietaryRestriction dietaryRestriction =
+        objectMapper.readValue(action.getResponse().getContentAsString(), DietaryRestriction.class);
+
+    assertEquals(existingDietaryRestriction.getId(), dietaryRestriction.getId());
+    assertEquals(newName, dietaryRestriction.getName());
+  }
 }
