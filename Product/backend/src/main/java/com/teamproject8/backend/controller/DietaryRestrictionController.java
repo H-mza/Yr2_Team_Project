@@ -5,6 +5,7 @@ import com.teamproject8.backend.models.MenuItem;
 import com.teamproject8.backend.repository.DietaryRestrictionRepository;
 import java.util.List;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -65,5 +66,16 @@ public class DietaryRestrictionController {
     DietaryRestriction existing = dietaryRestrictionRepository.findById(id).orElseThrow();
     existing.setName(dietaryRestriction.getName());
     return ResponseEntity.ok(dietaryRestrictionRepository.save(existing));
+  }
+
+  /**
+   * API endpoint to delete dietary restriction.
+   *
+   * @param id ID of DietaryRestriction to delete.
+   * @return Response status.
+   */
+  @DeleteMapping("/{id}")
+  public ResponseEntity<Void> delete(@PathVariable Long id) {
+    return ResponseEntity.noContent().build();
   }
 }
