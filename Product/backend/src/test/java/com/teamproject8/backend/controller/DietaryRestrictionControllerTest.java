@@ -1,6 +1,7 @@
 package com.teamproject8.backend.controller;
 
 import com.teamproject8.backend.models.DietaryRestriction;
+import com.teamproject8.backend.models.MenuItem;
 import com.teamproject8.backend.repository.DietaryRestrictionRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -19,6 +20,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
  * Unit tests for DietaryRestrictionController.
@@ -121,5 +123,17 @@ public class DietaryRestrictionControllerTest {
 
     assertEquals(existingDietaryRestriction.getId(), dietaryRestriction.getId());
     assertEquals(newName, dietaryRestriction.getName());
+  }
+
+  @Test
+  void deleteDietaryRestrictionTest() throws Exception {
+
+    DietaryRestriction existingDietaryRestriction = storedDietaryRestrictions.getFirst();
+    Long id = existingDietaryRestriction.getId();
+
+    mockMvc.perform(MockMvcRequestBuilders.delete("/dietary-restriction/" + id)).andReturn();
+
+    assertThrows(RuntimeException.class,
+        () -> dietaryRestrictionRepository.findById(id).orElseThrow());
   }
 }
