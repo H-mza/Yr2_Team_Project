@@ -1,5 +1,6 @@
 import React from 'react';
 import './MenuLanding.css';
+import {Link} from "react-router-dom"
 
 // Landing page hero section with optional menu navigation
 const MenuLanding = ({ onViewMenu }) => {
