@@ -5,12 +5,14 @@ import com.teamproject8.backend.repository.DietaryRestrictionRepository;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
  * API endpoint controller for DietaryRestriction.
  */
 @RestController
+@RequestMapping("/dietary-restriction")
 public class DietaryRestrictionController {
 
   private DietaryRestrictionRepository dietaryRestrictionRepository;
@@ -33,6 +35,6 @@ public class DietaryRestrictionController {
   @PostMapping
   public ResponseEntity<DietaryRestriction> create(
       @RequestBody DietaryRestriction dietaryRestriction) {
-    return ResponseEntity.ok(null);
+    return ResponseEntity.ok(dietaryRestrictionRepository.save(dietaryRestriction));
   }
 }
