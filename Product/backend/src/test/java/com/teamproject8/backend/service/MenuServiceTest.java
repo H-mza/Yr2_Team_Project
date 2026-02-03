@@ -3,6 +3,7 @@ package com.teamproject8.backend.service;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -24,6 +25,7 @@ public class MenuServiceTest {
   @InjectMocks
   private MenuService service;
 
+  @SuppressWarnings("unchecked")
   @Test
   void getItemsFilteredByCategoryServiceTest() {
     // Test 1
@@ -31,12 +33,12 @@ public class MenuServiceTest {
     filter.setCategoryId(1L);
 
     List<MenuItem> expected = List.of(new MenuItem());
-    when(repository.findAll(any(Specification.class))).thenReturn(expected);
+    when(repository.findAll((Specification<MenuItem>) any())).thenReturn(expected);
 
     List<MenuItem> result = service.getMenuItems(filter);
 
     assertEquals(expected, result);
-    verify(repository).findAll(any(specification.class));
+    verify(repository).findAll((Specification<MenuItem>) any());
   }
 
 }
