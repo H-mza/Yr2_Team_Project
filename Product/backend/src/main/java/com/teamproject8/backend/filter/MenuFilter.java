@@ -1,31 +1,32 @@
 package com.teamproject8.backend.filter;
 
 public class MenuFilter {
-  private Integer categoryId;
-  private Integer allergenId;
+  private Long restrictionId;
+  private Long categoryId;
+  private Long allergenId;
 
-  public Integer getCategoryId() {
+  public Long getCategoryId() {
     return categoryId;
   }
 
-  public void setCategoryId(Integer categoryId) {
+  public void setCategoryId(Long categoryId) {
     this.categoryId = categoryId;
   }
 
-  public Integer getAllergenId() {
+  public Long getAllergenId() {
     return allergenId;
   }
 
-  public void setAllergenId(Integer allergenId) {
+  public void setAllergenId(Long allergenId) {
     this.allergenId = allergenId;
   }
 
-  public Integer getRestrictionId() {
+  public Long getRestrictionId() {
     return restrictionId;
   }
 
-  public void setRestrictionId(Integer restrictionId) {
+  public void setRestrictionId(Long restrictionId) {
     this.restrictionId = restrictionId;
   }
-  private Integer restrictionId;
+
 }

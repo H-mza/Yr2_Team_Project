@@ -9,11 +9,11 @@ public class MenuFilterTest {
   void menuFilterTest() {
     // Test 1
     MenuFilter tempMenuFilter = new MenuFilter();
-    tempMenuFilter.setCategoryId(1);
-    tempMenuFilter.setAllergenId(1);
-    tempMenuFilter.setRestrictionId(1);
-    assertEquals(1, tempMenuFilter.getCategoryId());
-    assertEquals(1, tempMenuFilter.getAllergenId());
-    assertEquals(1, tempMenuFilter.getRestrictionId());
+    tempMenuFilter.setCategoryId(1L);
+    tempMenuFilter.setAllergenId(1L);
+    tempMenuFilter.setRestrictionId(1L);
+    assertEquals(1L, tempMenuFilter.getCategoryId());
+    assertEquals(1L, tempMenuFilter.getAllergenId());
+    assertEquals(1L, tempMenuFilter.getRestrictionId());
   }
 }
