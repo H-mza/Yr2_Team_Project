@@ -23,8 +23,12 @@ public class MenuItemSpecifications {
     };
   }
 
-  public static Specification<MenuItem> hasRestriction(Long restrictionId) {
-    // TODO Auto-generated method stub
-    return null;
+  public static Specification<MenuItem> hasDietaryRestriction(Long restrictionId) {
+    if (restrictionId == null) {
+      return null;
+    }
+    return (root, query, cb) -> {
+      return cb.equal(root.join("dietaryRestrictions").get("id"), restrictionId);
+    };
   }
 }
