@@ -1,12 +1,14 @@
 package com.teamproject8.backend.specifications;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.boot.jpa.test.autoconfigure.TestEntityManager;
 import org.springframework.data.jpa.domain.Specification;
+import com.teamproject8.backend.models.Allergen;
 import com.teamproject8.backend.models.MenuCategory;
 import com.teamproject8.backend.models.MenuItem;
 import com.teamproject8.backend.repository.MenuItemRepository;
@@ -16,20 +18,22 @@ public class MenuItemSpecificationTest {
 
   @Autowired
   private MenuItemRepository repository;
+  @Autowired
   private TestEntityManager entityManager;
 
   @Test
   void filterByCategoryTest() {
     // Test 1
-    MenuCategory category = new MenuCategory(1L, "Main", 0L);
+    MenuCategory category = new MenuCategory();
     entityManager.persist(category);
-    MenuItem item = new MenuItem(0L, "Pizza", "A pizza", (double) 100, 1000L, 1L);
+    MenuItem item = new MenuItem(null, "Pizza", "A pizza", (double) 100, 1000L, 1L);
+    item.setMenuCategory(category);
     entityManager.persist(item);
     entityManager.flush();
 
     Specification<MenuItem> spec = MenuItemSpecifications.hasCategory(category.getId());
     List<MenuItem> results = repository.findAll(spec);
-    assertEquals("Burger", results.get(0).getName());
+    assertEquals("Pizza", results.get(0).getName());
   }
 
 }
