@@ -1,7 +1,6 @@
 package com.teamproject8.backend.controller;
 
 import com.teamproject8.backend.models.DietaryRestriction;
-import com.teamproject8.backend.models.MenuItem;
 import com.teamproject8.backend.repository.DietaryRestrictionRepository;
 import java.util.List;
 import org.springframework.http.ResponseEntity;
@@ -76,6 +75,7 @@ public class DietaryRestrictionController {
    */
   @DeleteMapping("/{id}")
   public ResponseEntity<Void> delete(@PathVariable Long id) {
+    dietaryRestrictionRepository.deleteById(id);
     return ResponseEntity.noContent().build();
   }
 }
