@@ -126,4 +126,11 @@ public class MenuItemController {
 
     return ResponseEntity.ok(menuItem);
   }
+
+  @DeleteMapping("/{menuItemId}/dietary-restriction/{dietaryRestrictionId}")
+  public ResponseEntity<MenuItem> deleteDietaryRestriction(@PathVariable Long menuItemId,
+      @PathVariable Long dietaryRestrictionId) {
+
+    return ResponseEntity.ok(null);
+  }
 }
