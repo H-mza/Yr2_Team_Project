@@ -36,12 +36,12 @@ public class MenuServiceTest {
     filter.setCategoryIds(temp);
 
     List<MenuItem> expected = List.of(new MenuItem());
-    when(repository.findAll((Specification<MenuItem>) any())).thenReturn(expected);
+    when(repository.findAll(any(Specification.class))).thenReturn(expected);
 
     List<MenuItem> result = service.getMenuItems(filter);
 
     assertEquals(expected, result);
-    verify(repository).findAll((Specification<MenuItem>) any());
+    verify(repository).findAll(any(Specification.class));
   }
 
 }
