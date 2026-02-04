@@ -2,6 +2,7 @@ import React, { useRef } from 'react';
 import './Menu.css';
 import getMenuItems from "../components/rest_calls";
 
+// Menu page component displaying menu items with category navigation
 function Menu() {
     const sidesRef = useRef(null);
     const pizzaRef = useRef(null);
@@ -14,18 +15,24 @@ function Menu() {
     };
 
     return (
+        // Full-page menu container with background color
         <div className="menu-container">
+            {/* Centered content wrapper with bordered container */}
             <div className="menu-content">
+            {/* Menu header section with title and navigation */}
             <div className="menu-header">
+                {/* Menu title with decorative lines */}
                 <div className="menu-title">
                     <div className="the-text">THE</div>
                     <div className="menu-text">MENU</div>
                 </div>
+                {/* Category navigation tabs */}
                 <div className="category-tabs">
                     <button className="tab" onClick={() => scrollToSection(sidesRef)}>SIDES</button>
                     <button className="tab" onClick={() => scrollToSection(pizzaRef)}>PIZZA</button>
                     <button className="tab" onClick={() => scrollToSection(drinksRef)}>DRINKS</button>
                 </div>
+                {/* Dietary information icons */}
                 <div className="dietary-info">
                     <div className="dietary-item">
                         <span className="emoji">🌱</span>
@@ -42,10 +49,11 @@ function Menu() {
                 </div>
             </div>
 
-            {/* SIDES SECTION */}
+            {/* Sides */}
             <div className="section" ref={sidesRef}>
                 <h2 className="section-title">SIDES</h2>
                 
+                {/* Menu item entry */}
                 <div className="menu-item">
                     <div className="item-header">
                         <span className="item-name">Loaded Fries <span className="emoji">🌱</span></span>
@@ -55,6 +63,7 @@ function Menu() {
                     <div className="item-allergens">contains: gluten, dairy 🌾</div>
                 </div>
 
+                {/* Menu item entry */}
                 <div className="menu-item">
                     <div className="item-header">
                         <span className="item-name">Sweet Potato Fries <span className="emoji">🥬</span></span>
@@ -65,10 +74,11 @@ function Menu() {
                 </div>
             </div>
 
-            {/* PIZZA SECTION */}
+            {/* Mains */}
             <div className="section" ref={pizzaRef}>
                 <h2 className="section-title">PIZZA</h2>
                 
+                {/* Menu item entry */}
                 <div className="menu-item">
                     <div className="item-header">
                         <span className="item-name">Margherita <span className="emoji">🌱</span></span>
@@ -78,6 +88,7 @@ function Menu() {
                     <div className="item-allergens">contains: gluten, dairy 🌾</div>
                 </div>
 
+                {/* Menu item entry */}
                 <div className="menu-item">
                     <div className="item-header">
                         <span className="item-name">Pepperoni <span className="emoji">🍗</span></span>
@@ -87,6 +98,7 @@ function Menu() {
                     <div className="item-allergens">(60 kcal)<br />contains: gluten, dairy 🌾</div>
                 </div>
 
+                {/* Menu item entry */}
                 <div className="menu-item">
                     <div className="item-header">
                         <span className="item-name">BBQ Chicken <span className="emoji">🍗</span></span>
@@ -96,6 +108,7 @@ function Menu() {
                     <div className="item-allergens">(82 kcal)<br />contains: gluten, dairy 🌾</div>
                 </div>
 
+                {/* Menu item entry */}
                 <div className="menu-item">
                     <div className="item-header">
                         <span className="item-name">Margherita <span className="emoji">🌱</span></span>
@@ -105,6 +118,7 @@ function Menu() {
                     <div className="item-allergens">(83 kcal)<br />contains: gluten, dairy 🌾</div>
                 </div>
 
+                {/* Menu item entry */}
                 <div className="menu-item">
                     <div className="item-header">
                         <span className="item-name">Pepperoni <span className="emoji">🍗</span></span>
@@ -114,6 +128,7 @@ function Menu() {
                     <div className="item-allergens">contains: gluten, dairy 🌾</div>
                 </div>
 
+                {/* Menu item entry */}
                 <div className="menu-item">
                     <div className="item-header">
                         <span className="item-name">BBQ Chicken <span className="emoji">🍗</span></span>
@@ -124,10 +139,11 @@ function Menu() {
                 </div>
             </div>
 
-            {/* DRINKS SECTION */}
+            {/* Drinks*/}
             <div className="section" ref={drinksRef}>
                 <h2 className="section-title">DRINKS</h2>
                 
+                {/* Menu item entry */}
                 <div className="menu-item">
                     <div className="item-header">
                         <span className="item-name">Cola</span>
@@ -137,6 +153,7 @@ function Menu() {
                     <div className="item-allergens">(70 kcal)</div>
                 </div>
 
+                {/* Menu item entry */}
                 <div className="menu-item">
                     <div className="item-header">
                         <span className="item-name">Diet Cola</span>
@@ -145,6 +162,7 @@ function Menu() {
                     <div className="item-description">Chilled sparkling cola over ice</div>
                 </div>
 
+                {/* Menu item entry */}
                 <div className="menu-item">
                     <div className="item-header">
                         <span className="item-name">Lemonade</span>
@@ -153,6 +171,7 @@ function Menu() {
                     <div className="item-description">Refreshing sparkling lemonade served cold</div>
                 </div>
 
+                {/* Menu item entry */}
                 <div className="menu-item">
                     <div className="item-header">
                         <span className="item-name">Orange Juice</span>
@@ -161,6 +180,7 @@ function Menu() {
                     <div className="item-description">Freshly squeezed orange juice</div>
                 </div>
 
+                {/* Menu item entry */}
                 <div className="menu-item">
                     <div className="item-header">
                         <span className="item-name">Water (Still / Sparkling)</span>

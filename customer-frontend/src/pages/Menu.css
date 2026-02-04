@@ -4,6 +4,7 @@
     box-sizing: border-box;
 }
 
+/* Full-page menu container with background color matching landing page */
 .menu-container {
     font-family: 'Bakbak One', sans-serif;
     background-color: #4A9782;
@@ -18,6 +19,7 @@
     align-items: center;
 }
 
+/* Centered content wrapper with bordered container */
 .menu-content {
     max-width: 500px;
     width: 100%;
@@ -26,11 +28,13 @@
     box-sizing: border-box;
 }
 
+/* Menu header section */
 .menu-header {
     text-align: center;
     margin-bottom: 20px;
 }
 
+/* Menu title container */
 .menu-title {
     display: flex;
     flex-direction: column;
@@ -39,6 +43,7 @@
     margin-bottom: 15px;
 }
 
+/* "THE" text with decorative lines */
 .the-text {
     font-size: 1.2rem;
     display: flex;
@@ -47,6 +52,7 @@
     margin-bottom: 5px;
 }
 
+/* Decorative lines before and after "THE" text */
 .the-text::before,
 .the-text::after {
     content: '';
@@ -55,11 +61,13 @@
     background-color: #FFF9E5;
 }
 
+/* Main "MENU" text */
 .menu-text {
     font-size: 3rem;
     letter-spacing: 5px;
 }
 
+/* Category navigation tabs container */
 .category-tabs {
     display: flex;
     justify-content: center;
@@ -67,6 +75,7 @@
     margin-bottom: 20px;
 }
 
+/* Category tab button */
 .tab {
     background-color: #FFF9E5;
     color: #2D1810;
@@ -78,11 +87,13 @@
     transition: all 0.3s ease;
 }
 
+/* Tab hover effect */
 .tab:hover {
     background-color: #4A9782;
     color: #FFF9E5;
 }
 
+/* Dietary information container */
 .dietary-info {
     display: flex;
     justify-content: space-around;
@@ -92,16 +103,19 @@
     margin-bottom: 20px;
 }
 
+/* Individual dietary item */
 .dietary-item {
     display: flex;
     align-items: center;
     gap: 5px;
 }
 
+/* Menu section container */
 .section {
     margin-bottom: 30px;
 }
 
+/* Section title styling */
 .section-title {
     text-align: center;
     font-size: 1.5rem;
@@ -114,16 +128,19 @@
     border-bottom: 2px solid #FFF9E5;
 }
 
+/* Individual menu item */
 .menu-item {
     margin-bottom: 15px;
     padding-bottom: 15px;
     border-bottom: 1px solid rgba(255, 249, 229, 0.3);
 }
 
+/* Remove border from last menu item */
 .menu-item:last-child {
     border-bottom: none;
 }
 
+/* Menu item header with name and price */
 .item-header {
     display: flex;
     justify-content: space-between;
@@ -131,15 +148,18 @@
     margin-bottom: 5px;
 }
 
+/* Item name styling */
 .item-name {
     font-size: 1.1rem;
     letter-spacing: 1px;
 }
 
+/* Item price styling */
 .item-price {
     font-size: 1.2rem;
 }
 
+/* Item description text */
 .item-description {
     font-size: 0.75rem;
     line-height: 1.4;
@@ -148,6 +168,7 @@
     font-weight: normal;
 }
 
+/* Allergen information text */
 .item-allergens {
     font-size: 0.65rem;
     margin-top: 3px;
@@ -156,10 +177,12 @@
     font-style: italic;
 }
 
+/* Emoji styling */
 .emoji {
     font-size: 1rem;
 }
 
+/* Responsive adjustments for mobile devices */
 @media (max-width: 600px) {
     .menu-container {
         padding: 15px;
@@ -169,6 +192,7 @@
         padding: 15px;
     }
 
+    /* Smaller decorative lines on mobile */
     .the-text {
         font-size: 1rem;
     }
@@ -178,19 +202,23 @@
         width: 40px;
     }
 
+    /* Smaller menu title on mobile */
     .menu-text {
         font-size: 2.2rem;
     }
 
+    /* Allow tabs to wrap on smaller screens */
     .category-tabs {
         flex-wrap: wrap;
     }
 
+    /* Smaller tab buttons on mobile */
     .tab {
         padding: 6px 15px;
         font-size: 0.8rem;
     }
 
+    /* Smaller text sizes on mobile */
     .item-name {
         font-size: 1rem;
     }
