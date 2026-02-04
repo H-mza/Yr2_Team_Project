@@ -75,6 +75,8 @@
     cursor: pointer;
     box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
     transition: all 0.3s ease;
+    text-decoration: none;
+    display: inline-block;
 }
 
 /* Hover lift effect */

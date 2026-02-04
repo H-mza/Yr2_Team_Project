@@ -1,19 +1,10 @@
 import React from 'react';
 import './MenuLanding.css';
+import {Link} from "react-router-dom"
 
 // Landing page hero section with optional menu navigation
-const MenuLanding = ({ onViewMenu }) => {
-    // Handle menu button click, falling back to placeholder behavior
-    const handleViewMenu = () => {
-        if (onViewMenu) {
-            // Use provided callback when available
-            onViewMenu();
-        } else {
-            // TODO: Implement navigation once routing is set up
-            console.log('Navigate to menu page');
-        }
-    };
-
+function MenuLanding() {
+  
     return (
         // Full-page layout container
         <div className="menu-landing-container">
@@ -32,10 +23,10 @@ const MenuLanding = ({ onViewMenu }) => {
                 {/* Subheading prompt */}
                 <p className="ready-text">Ready to eat?</p>
                 
-                {/* Primary button */}
-                <button className="menu-button" onClick={handleViewMenu}>
+                {/* Primary button linking to menu */}
+                <Link to="/menu" className='menu-button'>
                     View Menu
-                </button>
+                </Link>
             </div>
         </div>
     );
