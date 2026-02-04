@@ -51,7 +51,9 @@ function Menu() {
 
             {/* Sides */}
             <div className="section" ref={sidesRef}>
-                <h2 className="section-title">SIDES</h2>
+                <div className="section-title-wrapper">
+                    <h2 className="section-title">SIDES</h2>
+                </div>
                 
                 {/* Menu item entry */}
                 <div className="menu-item">
@@ -76,7 +78,9 @@ function Menu() {
 
             {/* Mains */}
             <div className="section" ref={pizzaRef}>
-                <h2 className="section-title">PIZZA</h2>
+                <div className="section-title-wrapper">
+                    <h2 className="section-title">PIZZA</h2>
+                </div>
                 
                 {/* Menu item entry */}
                 <div className="menu-item">
@@ -141,7 +145,9 @@ function Menu() {
 
             {/* Drinks*/}
             <div className="section" ref={drinksRef}>
-                <h2 className="section-title">DRINKS</h2>
+                <div className="section-title-wrapper">
+                    <h2 className="section-title">DRINKS</h2>
+                </div>
                 
                 {/* Menu item entry */}
                 <div className="menu-item">

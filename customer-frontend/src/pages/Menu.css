@@ -115,17 +115,34 @@
     margin-bottom: 30px;
 }
 
+/* Section title wrapper for centering with decorative lines */
+.section-title-wrapper {
+    text-align: center;
+    margin-bottom: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+}
+
+/* Decorative lines before and after section title (outside the brown box) */
+.section-title-wrapper::before,
+.section-title-wrapper::after {
+    content: '';
+    width: 60px;
+    height: 2px;
+    background-color: #FFF9E5;
+    flex-shrink: 0;
+}
+
 /* Section title styling */
 .section-title {
-    text-align: center;
     font-size: 1.5rem;
     letter-spacing: 2px;
     background-color: #2D1810;
     color: #FFF9E5;
     padding: 8px;
-    margin-bottom: 15px;
-    border-top: 2px solid #FFF9E5;
-    border-bottom: 2px solid #FFF9E5;
+    display: inline-block;
 }
 
 /* Individual menu item */
