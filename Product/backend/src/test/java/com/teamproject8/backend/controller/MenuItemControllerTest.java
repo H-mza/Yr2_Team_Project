@@ -46,6 +46,7 @@ public class MenuItemControllerTest {
   @BeforeEach
   void beforeEach() {
     menuItemRepository.deleteAll();
+    dietaryRestrictionRepository.deleteAll();
 
     storedMenuItems = new ArrayList<>();
 
@@ -55,6 +56,7 @@ public class MenuItemControllerTest {
     menuItem1.setPrice(7.35);
     menuItem1.setCalories(1231L);
     menuItem1.setStock(3L);
+    menuItem1.setDietaryRestrictions(new ArrayList<>());
     menuItem1 = menuItemRepository.save(menuItem1);
     storedMenuItems.add(menuItem1);
 
@@ -64,6 +66,7 @@ public class MenuItemControllerTest {
     menuItem2.setPrice(3.00);
     menuItem2.setCalories(100L);
     menuItem2.setStock(6L);
+    menuItem2.setDietaryRestrictions(new ArrayList<>());
     menuItem2 = menuItemRepository.save(menuItem2);
     storedMenuItems.add(menuItem2);
 
@@ -73,6 +76,7 @@ public class MenuItemControllerTest {
     menuItem3.setPrice(15.99);
     menuItem3.setCalories(800L);
     menuItem3.setStock(25L);
+    menuItem3.setDietaryRestrictions(new ArrayList<>());
     menuItem3 = menuItemRepository.save(menuItem3);
     storedMenuItems.add(menuItem3);
 

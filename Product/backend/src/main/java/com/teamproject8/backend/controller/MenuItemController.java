@@ -1,6 +1,8 @@
 package com.teamproject8.backend.controller;
 
+import com.teamproject8.backend.models.DietaryRestriction;
 import com.teamproject8.backend.models.MenuItem;
+import com.teamproject8.backend.repository.DietaryRestrictionRepository;
 import com.teamproject8.backend.repository.MenuItemRepository;
 import java.util.List;
 import java.util.Map;
@@ -23,14 +25,18 @@ import org.springframework.web.bind.annotation.RestController;
 public class MenuItemController {
 
   private MenuItemRepository menuItemRepository;
+  private DietaryRestrictionRepository dietaryRestrictionRepository;
 
   /**
    * Construct controller with injected dependency.
    *
-   * @param menuItemRepository MenuItemRepository dependency.
+   * @param menuItemRepository           MenuItemRepository dependency.
+   * @param dietaryRestrictionRepository DietaryRestrictionRepository dependency.
    */
-  public MenuItemController(MenuItemRepository menuItemRepository) {
+  public MenuItemController(MenuItemRepository menuItemRepository,
+      DietaryRestrictionRepository dietaryRestrictionRepository) {
     this.menuItemRepository = menuItemRepository;
+    this.dietaryRestrictionRepository = dietaryRestrictionRepository;
   }
 
   /**
@@ -109,6 +115,15 @@ public class MenuItemController {
   @PostMapping("/{menuItemId}/dietary-restriction/{dietaryRestrictionId}")
   public ResponseEntity<MenuItem> addDietaryRestriction(@PathVariable Long menuItemId,
       @PathVariable Long dietaryRestrictionId) {
-    return ResponseEntity.ok(null);
+
+    MenuItem menuItem = menuItemRepository.findById(menuItemId).orElseThrow();
+    DietaryRestriction dietaryRestriction =
+        dietaryRestrictionRepository.findById(dietaryRestrictionId).orElseThrow();
+
+    if (!menuItem.getDietaryRestrictions().contains(dietaryRestriction)) {
+      menuItem.getDietaryRestrictions().add(dietaryRestriction);
+    }
+
+    return ResponseEntity.ok(menuItem);
   }
 }
