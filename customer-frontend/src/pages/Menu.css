@@ -87,10 +87,11 @@
     transition: all 0.3s ease;
 }
 
-/* Tab hover effect */
+/* Tab hover effect - match section title brown banner style */
 .tab:hover {
-    background-color: #4A9782;
+    background-color: #2D1810;
     color: #FFF9E5;
+    border: 2px solid #2D1810;
 }
 
 /* Dietary information container */
