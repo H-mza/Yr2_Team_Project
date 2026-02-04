@@ -124,13 +124,26 @@ public class MenuItemController {
       menuItem.getDietaryRestrictions().add(dietaryRestriction);
     }
 
-    return ResponseEntity.ok(menuItem);
+    return ResponseEntity.ok(menuItemRepository.save(menuItem));
   }
 
+  /**
+   * API endpoint to delete dietary restriction from menu item.
+   *
+   * @param menuItemId           ID of MenuItem.
+   * @param dietaryRestrictionId ID of DietaryRestriction.
+   * @return Response status.
+   */
   @DeleteMapping("/{menuItemId}/dietary-restriction/{dietaryRestrictionId}")
   public ResponseEntity<MenuItem> deleteDietaryRestriction(@PathVariable Long menuItemId,
       @PathVariable Long dietaryRestrictionId) {
 
-    return ResponseEntity.ok(null);
+    MenuItem menuItem = menuItemRepository.findById(menuItemId).orElseThrow();
+    DietaryRestriction dietaryRestriction =
+        dietaryRestrictionRepository.findById(dietaryRestrictionId).orElseThrow();
+
+    menuItem.getDietaryRestrictions().remove(dietaryRestriction);
+
+    return ResponseEntity.ok(menuItemRepository.save(menuItem));
   }
 }
