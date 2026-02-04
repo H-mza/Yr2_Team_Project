@@ -186,10 +186,29 @@
     font-weight: normal;
 }
 
+/* Item info row container for allergens and calories */
+.item-info-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-top: 3px;
+    font-size: 0.65rem;
+    opacity: 0.7;
+    font-family: Arial, sans-serif;
+    font-style: italic;
+}
+
 /* Allergen information text */
 .item-allergens {
     font-size: 0.65rem;
-    margin-top: 3px;
+    opacity: 0.7;
+    font-family: Arial, sans-serif;
+    font-style: italic;
+}
+
+/* Calories information text */
+.item-calories {
+    font-size: 0.65rem;
     opacity: 0.7;
     font-family: Arial, sans-serif;
     font-style: italic;
