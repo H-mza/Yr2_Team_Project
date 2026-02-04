@@ -17,6 +17,7 @@ import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.ObjectMapper;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -233,6 +234,36 @@ public class MenuItemControllerTest {
         }
       }
       throw new Exception();
+    });
+  }
+
+  @Test
+  void deleteDietaryRestrictionTest() throws Exception {
+
+    addDietaryRestrictionTest();
+
+    MenuItem existingMenuItem = storedMenuItems.getFirst();
+    existingMenuItem.setDietaryRestrictions(Arrays.asList(dietaryRestriction));
+    menuItemRepository.save(existingMenuItem);
+
+    Long menuItemId = existingMenuItem.getId();
+    Long dietaryRestrictionId = dietaryRestriction.getId();
+
+    MvcResult action = mockMvc.perform(MockMvcRequestBuilders.delete(
+            "/menu-item/" + menuItemId + "/dietary-restriction/" + dietaryRestrictionId)
+        .accept(MediaType.APPLICATION_JSON)).andReturn();
+
+    MenuItem menuItem =
+        objectMapper.readValue(action.getResponse().getContentAsString(), MenuItem.class);
+
+    assertEquals(existingMenuItem.getDietaryRestrictions().size() - 1,
+        menuItem.getDietaryRestrictions().size());
+    assertDoesNotThrow(() -> {
+      for (DietaryRestriction menuItemDietaryRestriction : menuItem.getDietaryRestrictions()) {
+        if (menuItemDietaryRestriction.getId().equals(dietaryRestrictionId)) {
+          throw new Exception();
+        }
+      }
     });
   }
 }
