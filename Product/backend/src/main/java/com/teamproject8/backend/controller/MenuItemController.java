@@ -98,4 +98,17 @@ public class MenuItemController {
     menuItemRepository.deleteById(id);
     return ResponseEntity.noContent().build();
   }
+
+  /**
+   * API endpoint to add dietary restriction to menu item.
+   *
+   * @param menuItemId           ID of MenuItem.
+   * @param dietaryRestrictionId ID of DietaryRestriction.
+   * @return Response status.
+   */
+  @PostMapping("/{menuItemId}/dietary-restriction/{dietaryRestrictionId}")
+  public ResponseEntity<MenuItem> addDietaryRestriction(@PathVariable Long menuItemId,
+      @PathVariable Long dietaryRestrictionId) {
+    return ResponseEntity.ok(null);
+  }
 }
