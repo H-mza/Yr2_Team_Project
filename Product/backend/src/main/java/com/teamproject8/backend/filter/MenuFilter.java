@@ -2,6 +2,9 @@ package com.teamproject8.backend.filter;
 
 import java.util.List;
 
+/**
+ * This class acts as a datastore for which filters should be used when searching the database.
+ */
 public class MenuFilter {
   private List<Long> restrictionIds;
   private List<Long> categoryIds;

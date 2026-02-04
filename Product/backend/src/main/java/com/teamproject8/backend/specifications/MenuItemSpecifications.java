@@ -1,11 +1,23 @@
 package com.teamproject8.backend.specifications;
 
+import com.teamproject8.backend.models.MenuItem;
 import java.util.List;
 import org.springframework.data.jpa.domain.Specification;
-import com.teamproject8.backend.models.MenuItem;
 
+
+/**
+ * This is the specification class for MenuItem. It constructs rules for what to retrieve from the
+ * database based on filters.
+ */
 public class MenuItemSpecifications {
 
+  /**
+   * This is the specification which adds the required categories to the filter.
+   *
+   * @param categoryIds This is a list containing the ids of all categories that should be included
+   *        in the filter.
+   * @return This returns a specification filtering the required categories.
+   */
   public static Specification<MenuItem> hasCategory(List<Long> categoryIds) {
     if (categoryIds == null || categoryIds.isEmpty()) {
       return (root, query, cb) -> null;
@@ -15,6 +27,13 @@ public class MenuItemSpecifications {
     };
   }
 
+  /**
+   * This is the specification which adds the required allergens to the filter.
+   *
+   * @param allergenIds This is a list containing the ids of all allergens that should be included
+   *        in the filter.
+   * @return This returns a specification filtering the required allergens.
+   */
   public static Specification<MenuItem> hasAllergen(List<Long> allergenIds) {
     if (allergenIds == null || allergenIds.isEmpty()) {
       return (root, query, cb) -> null;
@@ -24,6 +43,13 @@ public class MenuItemSpecifications {
     };
   }
 
+  /**
+   * This is the specification which adds the required dietary restrictions to the filter.
+   *
+   * @param restrictionIds allergenIds This is a list containing the ids of all dietary restrictions
+   *        that should be included in the filter.
+   * @return This returns a specification filtering the required dietary restrictions.
+   */
   public static Specification<MenuItem> hasDietaryRestriction(List<Long> restrictionIds) {
     if (restrictionIds == null || restrictionIds.isEmpty()) {
       return (root, query, cb) -> null;

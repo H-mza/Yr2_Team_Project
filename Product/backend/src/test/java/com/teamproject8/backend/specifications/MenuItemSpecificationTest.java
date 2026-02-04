@@ -1,6 +1,12 @@
 package com.teamproject8.backend.specifications;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import com.teamproject8.backend.models.Allergen;
+import com.teamproject8.backend.models.DietaryRestriction;
+import com.teamproject8.backend.models.MenuCategory;
+import com.teamproject8.backend.models.MenuItem;
+import com.teamproject8.backend.repository.MenuItemRepository;
 import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -8,12 +14,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.boot.jpa.test.autoconfigure.TestEntityManager;
 import org.springframework.data.jpa.domain.Specification;
-import com.teamproject8.backend.models.Allergen;
-import com.teamproject8.backend.models.DietaryRestriction;
-import com.teamproject8.backend.models.MenuCategory;
-import com.teamproject8.backend.models.MenuItem;
-import com.teamproject8.backend.repository.MenuItemRepository;
 
+/**
+ * This class contains the test suite for the MenuItem specification.
+ */
 @DataJpaTest
 public class MenuItemSpecificationTest {
 
