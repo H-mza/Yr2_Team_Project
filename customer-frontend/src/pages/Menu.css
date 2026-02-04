@@ -45,7 +45,7 @@
 
 /* "THE" text with decorative lines */
 .the-text {
-    font-size: 1.2rem;
+    font-size: 1.5rem;
     display: flex;
     align-items: center;
     gap: 15px;
@@ -194,7 +194,7 @@
 
     /* Smaller decorative lines on mobile */
     .the-text {
-        font-size: 1rem;
+        font-size: 1.2rem;
     }
 
     .the-text::before,
