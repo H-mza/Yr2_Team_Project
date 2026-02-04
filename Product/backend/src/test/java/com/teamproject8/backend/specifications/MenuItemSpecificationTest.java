@@ -7,7 +7,6 @@ import com.teamproject8.backend.models.DietaryRestriction;
 import com.teamproject8.backend.models.MenuCategory;
 import com.teamproject8.backend.models.MenuItem;
 import com.teamproject8.backend.repository.MenuItemRepository;
-import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -26,19 +25,40 @@ public class MenuItemSpecificationTest {
   @Autowired
   private TestEntityManager entityManager;
 
+  private MenuCategory createCategory() {
+    MenuCategory category = new MenuCategory();
+    entityManager.persist(category);
+    return category;
+  }
+
+  private Allergen createAllergen() {
+    Allergen allergy = new Allergen();
+    entityManager.persist(allergy);
+    return allergy;
+  }
+
+  private DietaryRestriction createRestriction() {
+    DietaryRestriction restriction = new DietaryRestriction();
+    entityManager.persist(restriction);
+    return restriction;
+  }
+
+  private MenuItem createMenuItem(String name) {
+    MenuItem item = new MenuItem(null, name, "Blank", (double) 100, 100L, 1L);
+    entityManager.persist(item);
+    return item;
+  }
+
   @Test
   void filterByCategoryTest() {
     // Test 1
-    MenuCategory category = new MenuCategory();
-    entityManager.persist(category);
-    MenuItem item = new MenuItem(null, "Pizza", "A pizza", (double) 100, 1000L, 1L);
+    MenuCategory category = createCategory();
+    MenuItem item = createMenuItem("Pizza");
     item.setMenuCategory(category);
-    entityManager.persist(item);
     entityManager.flush();
 
-    List<Long> categoryIds = new ArrayList<>();
-    categoryIds.add(category.getId());
-    Specification<MenuItem> spec = MenuItemSpecifications.hasCategory(categoryIds);
+    Specification<MenuItem> spec = MenuItemSpecifications.hasCategory(List.of(category.getId()));
+
     List<MenuItem> results = repository.findAll(spec);
     assertEquals("Pizza", results.get(0).getName());
   }
@@ -46,38 +66,28 @@ public class MenuItemSpecificationTest {
   @Test
   void filterByAllergenTest() {
     // Test 2
-    Allergen allergy = new Allergen();
-    entityManager.persist(allergy);
-    MenuItem item = new MenuItem(null, "Pizza", "A pizza", (double) 100, 1000L, 1L);
-    List<Allergen> allergens = new ArrayList<>();
-    allergens.add(allergy);
-    item.setAllergens(allergens);
-    entityManager.persist(item);
+    Allergen allergen = createAllergen();
+    MenuItem item = createMenuItem("Pizza");
+    item.setAllergens(List.of(allergen));
     entityManager.flush();
 
-    List<Long> allergyIds = new ArrayList<>();
-    allergyIds.add(allergy.getId());
-    Specification<MenuItem> spec = MenuItemSpecifications.hasAllergen(allergyIds);
+    Specification<MenuItem> spec = MenuItemSpecifications.hasAllergen(List.of(allergen.getId()));
+
     List<MenuItem> results = repository.findAll(spec);
     assertEquals("Pizza", results.get(0).getName());
   }
 
   @Test
-  void filterByDietaryRestrictionTest() {
+  void filterByRestrictionTest() {
     // Test 3
-    DietaryRestriction restriction = new DietaryRestriction();
-    entityManager.persist(restriction);
-    MenuItem item = new MenuItem(null, "Pizza", "A pizza", (double) 100, 1000L, 1L);
-    List<DietaryRestriction> restrictions = new ArrayList<>();
-    restrictions.add(restriction);
-    item.setDietaryRestrictions(restrictions);
-    entityManager.persist(item);
+    DietaryRestriction restriction = createRestriction();
+    MenuItem item = createMenuItem("Pizza");
+    item.setDietaryRestrictions(List.of(restriction));
     entityManager.flush();
 
-    List<Long> restrictionIds = new ArrayList<>();
-    restrictionIds.add(restriction.getId());
     Specification<MenuItem> spec =
-        MenuItemSpecifications.hasDietaryRestriction(restrictionIds);
+        MenuItemSpecifications.hasDietaryRestriction(List.of(restriction.getId()));
+
     List<MenuItem> results = repository.findAll(spec);
     assertEquals("Pizza", results.get(0).getName());
   }
