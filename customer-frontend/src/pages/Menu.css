@@ -1,0 +1,202 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+.menu-container {
+    font-family: 'Bakbak One', sans-serif;
+    background-color: #4A9782;
+    color: #FFF9E5;
+    min-height: 100vh;
+    width: 100%;
+    margin: 0;
+    padding: 20px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.menu-content {
+    max-width: 500px;
+    width: 100%;
+    border: 3px solid #FFF9E5;
+    padding: 20px;
+    box-sizing: border-box;
+}
+
+.menu-header {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.menu-title {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    letter-spacing: 3px;
+    margin-bottom: 15px;
+}
+
+.the-text {
+    font-size: 1.2rem;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 5px;
+}
+
+.the-text::before,
+.the-text::after {
+    content: '';
+    width: 60px;
+    height: 2px;
+    background-color: #FFF9E5;
+}
+
+.menu-text {
+    font-size: 3rem;
+    letter-spacing: 5px;
+}
+
+.category-tabs {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.tab {
+    background-color: #FFF9E5;
+    color: #2D1810;
+    padding: 8px 20px;
+    border: 2px solid #FFF9E5;
+    cursor: pointer;
+    font-size: 0.9rem;
+    font-family: 'Bakbak One', sans-serif;
+    transition: all 0.3s ease;
+}
+
+.tab:hover {
+    background-color: #4A9782;
+    color: #FFF9E5;
+}
+
+.dietary-info {
+    display: flex;
+    justify-content: space-around;
+    font-size: 0.75rem;
+    padding: 10px;
+    border: 2px solid #FFF9E5;
+    margin-bottom: 20px;
+}
+
+.dietary-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.section {
+    margin-bottom: 30px;
+}
+
+.section-title {
+    text-align: center;
+    font-size: 1.5rem;
+    letter-spacing: 2px;
+    background-color: #2D1810;
+    color: #FFF9E5;
+    padding: 8px;
+    margin-bottom: 15px;
+    border-top: 2px solid #FFF9E5;
+    border-bottom: 2px solid #FFF9E5;
+}
+
+.menu-item {
+    margin-bottom: 15px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid rgba(255, 249, 229, 0.3);
+}
+
+.menu-item:last-child {
+    border-bottom: none;
+}
+
+.item-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 5px;
+}
+
+.item-name {
+    font-size: 1.1rem;
+    letter-spacing: 1px;
+}
+
+.item-price {
+    font-size: 1.2rem;
+}
+
+.item-description {
+    font-size: 0.75rem;
+    line-height: 1.4;
+    opacity: 0.9;
+    font-family: Arial, sans-serif;
+    font-weight: normal;
+}
+
+.item-allergens {
+    font-size: 0.65rem;
+    margin-top: 3px;
+    opacity: 0.7;
+    font-family: Arial, sans-serif;
+    font-style: italic;
+}
+
+.emoji {
+    font-size: 1rem;
+}
+
+@media (max-width: 600px) {
+    .menu-container {
+        padding: 15px;
+    }
+    
+    .menu-content {
+        padding: 15px;
+    }
+
+    .the-text {
+        font-size: 1rem;
+    }
+
+    .the-text::before,
+    .the-text::after {
+        width: 40px;
+    }
+
+    .menu-text {
+        font-size: 2.2rem;
+    }
+
+    .category-tabs {
+        flex-wrap: wrap;
+    }
+
+    .tab {
+        padding: 6px 15px;
+        font-size: 0.8rem;
+    }
+
+    .item-name {
+        font-size: 1rem;
+    }
+
+    .item-price {
+        font-size: 1.1rem;
+    }
+}
+
