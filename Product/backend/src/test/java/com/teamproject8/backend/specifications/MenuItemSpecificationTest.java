@@ -32,7 +32,9 @@ public class MenuItemSpecificationTest {
     entityManager.persist(item);
     entityManager.flush();
 
-    Specification<MenuItem> spec = MenuItemSpecifications.hasCategory(category.getId());
+    List<Long> categoryIds = new ArrayList<>();
+    categoryIds.add(category.getId());
+    Specification<MenuItem> spec = MenuItemSpecifications.hasCategory(categoryIds);
     List<MenuItem> results = repository.findAll(spec);
     assertEquals("Pizza", results.get(0).getName());
   }
@@ -49,7 +51,9 @@ public class MenuItemSpecificationTest {
     entityManager.persist(item);
     entityManager.flush();
 
-    Specification<MenuItem> spec = MenuItemSpecifications.hasAllergen(allergy.getId());
+    List<Long> allergyIds = new ArrayList<>();
+    allergyIds.add(allergy.getId());
+    Specification<MenuItem> spec = MenuItemSpecifications.hasAllergen(allergyIds);
     List<MenuItem> results = repository.findAll(spec);
     assertEquals("Pizza", results.get(0).getName());
   }
@@ -66,8 +70,10 @@ public class MenuItemSpecificationTest {
     entityManager.persist(item);
     entityManager.flush();
 
+    List<Long> restrictionIds = new ArrayList<>();
+    restrictionIds.add(restriction.getId());
     Specification<MenuItem> spec =
-        MenuItemSpecifications.hasDietaryRestriction(restriction.getId());
+        MenuItemSpecifications.hasDietaryRestriction(restrictionIds);
     List<MenuItem> results = repository.findAll(spec);
     assertEquals("Pizza", results.get(0).getName());
   }

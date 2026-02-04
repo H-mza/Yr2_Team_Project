@@ -1,32 +1,34 @@
 package com.teamproject8.backend.filter;
 
+import java.util.List;
+
 public class MenuFilter {
-  private Long restrictionId;
-  private Long categoryId;
-  private Long allergenId;
+  private List<Long> restrictionIds;
+  private List<Long> categoryIds;
+  private List<Long> allergenIds;
 
-  public Long getCategoryId() {
-    return categoryId;
+  public List<Long> getCategoryIds() {
+    return categoryIds;
   }
 
-  public void setCategoryId(Long categoryId) {
-    this.categoryId = categoryId;
+  public void setCategoryIds(List<Long> categoryId) {
+    this.categoryIds = categoryId;
   }
 
-  public Long getAllergenId() {
-    return allergenId;
+  public List<Long> getAllergenIds() {
+    return allergenIds;
   }
 
-  public void setAllergenId(Long allergenId) {
-    this.allergenId = allergenId;
+  public void setAllergenIds(List<Long> allergenId) {
+    this.allergenIds = allergenId;
   }
 
-  public Long getRestrictionId() {
-    return restrictionId;
+  public List<Long> getRestrictionIds() {
+    return restrictionIds;
   }
 
-  public void setRestrictionId(Long restrictionId) {
-    this.restrictionId = restrictionId;
+  public void setRestrictionIds(List<Long> restrictionId) {
+    this.restrictionIds = restrictionId;
   }
 
 }

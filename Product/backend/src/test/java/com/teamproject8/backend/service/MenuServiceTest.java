@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -30,7 +31,9 @@ public class MenuServiceTest {
   void getItemsFilteredByCategoryServiceTest() {
     // Test 1
     MenuFilter filter = new MenuFilter();
-    filter.setCategoryId(1L);
+    List<Long> temp = new ArrayList<>();
+    temp.add(1L);
+    filter.setCategoryIds(temp);
 
     List<MenuItem> expected = List.of(new MenuItem());
     when(repository.findAll((Specification<MenuItem>) any())).thenReturn(expected);

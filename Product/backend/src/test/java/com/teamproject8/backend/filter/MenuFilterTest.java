@@ -1,6 +1,8 @@
 package com.teamproject8.backend.filter;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import java.util.ArrayList;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 
 public class MenuFilterTest {
@@ -9,11 +11,13 @@ public class MenuFilterTest {
   void menuFilterTest() {
     // Test 1
     MenuFilter tempMenuFilter = new MenuFilter();
-    tempMenuFilter.setCategoryId(1L);
-    tempMenuFilter.setAllergenId(1L);
-    tempMenuFilter.setRestrictionId(1L);
-    assertEquals(1L, tempMenuFilter.getCategoryId());
-    assertEquals(1L, tempMenuFilter.getAllergenId());
-    assertEquals(1L, tempMenuFilter.getRestrictionId());
+    List<Long> temp = new ArrayList<>();
+    temp.add(1L);
+    tempMenuFilter.setCategoryIds(temp);
+    tempMenuFilter.setAllergenIds(temp);
+    tempMenuFilter.setRestrictionIds(temp);
+    assertEquals(temp, tempMenuFilter.getCategoryIds());
+    assertEquals(temp, tempMenuFilter.getAllergenIds());
+    assertEquals(temp, tempMenuFilter.getRestrictionIds());
   }
 }
