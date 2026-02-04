@@ -1,0 +1,292 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* Full-page menu container with background color matching landing page */
+.menu-container {
+    font-family: 'Bakbak One', sans-serif;
+    background-color: #4A9782;
+    color: #FFF9E5;
+    min-height: 100vh;
+    width: 100%;
+    margin: 0;
+    padding: 20px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+/* Centered content wrapper with bordered container */
+.menu-content {
+    max-width: 500px;
+    width: 100%;
+    border: 3px solid #FFF9E5;
+    padding: 20px;
+    box-sizing: border-box;
+}
+
+/* Menu header section */
+.menu-header {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+/* Menu title container */
+.menu-title {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    letter-spacing: 3px;
+    margin-bottom: 15px;
+}
+
+/* "THE" text with decorative lines */
+.the-text {
+    font-size: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 5px;
+}
+
+/* Decorative lines before and after "THE" text */
+.the-text::before,
+.the-text::after {
+    content: '';
+    width: 60px;
+    height: 2px;
+    background-color: #FFF9E5;
+}
+
+/* Main "MENU" text */
+.menu-text {
+    font-size: 3rem;
+    letter-spacing: 5px;
+}
+
+/* Category navigation tabs container */
+.category-tabs {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+/* Category tab button */
+.tab {
+    background-color: #FFF9E5;
+    color: #2D1810;
+    padding: 8px 20px;
+    border: 2px solid #FFF9E5;
+    cursor: pointer;
+    font-size: 0.9rem;
+    font-family: 'Bakbak One', sans-serif;
+    transition: all 0.3s ease;
+}
+
+/* Tab hover effect - match section title brown banner style */
+.tab:hover {
+    background-color: #2D1810;
+    color: #FFF9E5;
+    border: 2px solid #2D1810;
+}
+
+/* Dietary information container */
+.dietary-info {
+    display: flex;
+    justify-content: space-around;
+    font-size: 0.75rem;
+    padding: 10px;
+    border: 2px solid #FFF9E5;
+    margin-bottom: 20px;
+}
+
+/* Individual dietary item */
+.dietary-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+/* Menu section container */
+.section {
+    margin-bottom: 30px;
+}
+
+/* Section title wrapper for centering with decorative lines */
+.section-title-wrapper {
+    text-align: center;
+    margin-bottom: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+}
+
+/* Decorative lines before and after section title (outside the brown box) */
+.section-title-wrapper::before,
+.section-title-wrapper::after {
+    content: '';
+    width: 60px;
+    height: 2px;
+    background-color: #FFF9E5;
+    flex-shrink: 0;
+}
+
+/* Section title styling */
+.section-title {
+    font-size: 1.5rem;
+    letter-spacing: 2px;
+    background-color: #2D1810;
+    color: #FFF9E5;
+    padding: 8px;
+    display: inline-block;
+}
+
+/* Individual menu item */
+.menu-item {
+    margin-bottom: 15px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid rgba(255, 249, 229, 0.3);
+}
+
+/* Remove border from last menu item */
+.menu-item:last-child {
+    border-bottom: none;
+}
+
+/* Menu item header with name and price */
+.item-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 5px;
+}
+
+/* Item name styling */
+.item-name {
+    font-size: 1.1rem;
+    letter-spacing: 1px;
+}
+
+/* Item price styling */
+.item-price {
+    font-size: 1.2rem;
+}
+
+/* Item description text */
+.item-description {
+    font-size: 0.75rem;
+    line-height: 1.4;
+    opacity: 0.9;
+    font-family: Arial, sans-serif;
+    font-weight: normal;
+}
+
+/* Item info row container for allergens and calories */
+.item-info-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-top: 3px;
+    font-size: 0.65rem;
+    opacity: 0.7;
+    font-family: Arial, sans-serif;
+    font-style: italic;
+}
+
+/* Allergen information text */
+.item-allergens {
+    font-size: 0.65rem;
+    opacity: 0.7;
+    font-family: Arial, sans-serif;
+    font-style: italic;
+}
+
+/* Calories information text */
+.item-calories {
+    font-size: 0.65rem;
+    opacity: 0.7;
+    font-family: Arial, sans-serif;
+    font-style: italic;
+}
+
+/* Emoji styling */
+.emoji {
+    font-size: 1rem;
+}
+
+/* Add to cart button */
+.add-to-cart-btn {
+    background-color: transparent;
+    color: #FFF9E5;
+    border: 1px solid #FFF9E5;
+    padding: 4px 12px;
+    font-family: 'Bakbak One', sans-serif;
+    font-size: 0.7rem;
+    cursor: pointer;
+    margin-top: 8px;
+    transition: all 0.3s ease;
+    letter-spacing: 0.5px;
+    display: block;
+    opacity: 0.8;
+    width: fit-content;
+    margin-left: auto;
+}
+
+/* Add to cart button hover effect */
+.add-to-cart-btn:hover {
+    background-color: #FFF9E5;
+    color: #2D1810;
+    opacity: 1;
+}
+
+/* Responsive adjustments for mobile devices */
+@media (max-width: 600px) {
+    .menu-container {
+        padding: 15px;
+    }
+    
+    .menu-content {
+        padding: 15px;
+    }
+
+    /* Smaller decorative lines on mobile */
+    .the-text {
+        font-size: 1.2rem;
+    }
+
+    .the-text::before,
+    .the-text::after {
+        width: 40px;
+    }
+
+    /* Smaller menu title on mobile */
+    .menu-text {
+        font-size: 2.2rem;
+    }
+
+    /* Allow tabs to wrap on smaller screens */
+    .category-tabs {
+        flex-wrap: wrap;
+    }
+
+    /* Smaller tab buttons on mobile */
+    .tab {
+        padding: 6px 15px;
+        font-size: 0.8rem;
+    }
+
+    /* Smaller text sizes on mobile */
+    .item-name {
+        font-size: 1rem;
+    }
+
+    .item-price {
+        font-size: 1.1rem;
+    }
+}
+
