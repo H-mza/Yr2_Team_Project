@@ -113,4 +113,28 @@ public class MenuItem {
   public void setStock(Long stock) {
     this.stock = stock;
   }
+
+  public MenuCategory getMenuCategory() {
+    return menuCategory;
+  }
+
+  public void setMenuCategory(MenuCategory menuCategory) {
+    this.menuCategory = menuCategory;
+  }
+
+  public List<DietaryRestriction> getDietaryRestrictions() {
+    return dietaryRestrictions;
+  }
+
+  public void setDietaryRestrictions(List<DietaryRestriction> dietaryRestrictions) {
+    this.dietaryRestrictions = dietaryRestrictions;
+  }
+
+  public List<Allergen> getAllergens() {
+    return allergens;
+  }
+
+  public void setAllergens(List<Allergen> allergens) {
+    this.allergens = allergens;
+  }
 }
