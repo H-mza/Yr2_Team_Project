@@ -200,6 +200,31 @@
     font-size: 1rem;
 }
 
+/* Add to cart button */
+.add-to-cart-btn {
+    background-color: transparent;
+    color: #FFF9E5;
+    border: 1px solid #FFF9E5;
+    padding: 4px 12px;
+    font-family: 'Bakbak One', sans-serif;
+    font-size: 0.7rem;
+    cursor: pointer;
+    margin-top: 8px;
+    transition: all 0.3s ease;
+    letter-spacing: 0.5px;
+    display: block;
+    opacity: 0.8;
+    width: fit-content;
+    margin-left: auto;
+}
+
+/* Add to cart button hover effect */
+.add-to-cart-btn:hover {
+    background-color: #FFF9E5;
+    color: #2D1810;
+    opacity: 1;
+}
+
 /* Responsive adjustments for mobile devices */
 @media (max-width: 600px) {
     .menu-container {

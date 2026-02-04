@@ -63,6 +63,7 @@ function Menu() {
                     </div>
                     <div className="item-description">Crispy golden fries lightly salted and served hot</div>
                     <div className="item-allergens">contains: gluten, dairy 🌾</div>
+                    <button className="add-to-cart-btn">Add to Cart</button>
                 </div>
 
                 {/* Menu item entry */}
@@ -73,6 +74,7 @@ function Menu() {
                     </div>
                     <div className="item-description">Crispy on the outside soft on the inside with a subtle natural sweetness</div>
                     <div className="item-allergens">contains: gluten 🌾</div>
+                    <button className="add-to-cart-btn">Add to Cart</button>
                 </div>
             </div>
 
@@ -90,6 +92,7 @@ function Menu() {
                     </div>
                     <div className="item-description">Classic tomato sauce mozzarella and fresh basil</div>
                     <div className="item-allergens">contains: gluten, dairy 🌾</div>
+                    <button className="add-to-cart-btn">Add to Cart</button>
                 </div>
 
                 {/* Menu item entry */}
@@ -100,6 +103,7 @@ function Menu() {
                     </div>
                     <div className="item-description">Tomato sauce mozzarella and spicy pepperoni</div>
                     <div className="item-allergens">(60 kcal)<br />contains: gluten, dairy 🌾</div>
+                    <button className="add-to-cart-btn">Add to Cart</button>
                 </div>
 
                 {/* Menu item entry */}
@@ -110,6 +114,7 @@ function Menu() {
                     </div>
                     <div className="item-description">BBQ sauce topped with grilled chicken and mozzarella</div>
                     <div className="item-allergens">(82 kcal)<br />contains: gluten, dairy 🌾</div>
+                    <button className="add-to-cart-btn">Add to Cart</button>
                 </div>
 
                 {/* Menu item entry */}
@@ -120,6 +125,7 @@ function Menu() {
                     </div>
                     <div className="item-description">Classic tomato sauce mozzarella and fresh basil</div>
                     <div className="item-allergens">(83 kcal)<br />contains: gluten, dairy 🌾</div>
+                    <button className="add-to-cart-btn">Add to Cart</button>
                 </div>
 
                 {/* Menu item entry */}
@@ -130,6 +136,7 @@ function Menu() {
                     </div>
                     <div className="item-description">Tomato sauce mozzarella and spicy pepperoni</div>
                     <div className="item-allergens">contains: gluten, dairy 🌾</div>
+                    <button className="add-to-cart-btn">Add to Cart</button>
                 </div>
 
                 {/* Menu item entry */}
@@ -140,6 +147,7 @@ function Menu() {
                     </div>
                     <div className="item-description">BBQ sauce topped with grilled chicken and mozzarella</div>
                     <div className="item-allergens">contains: gluten, dairy 🌾</div>
+                    <button className="add-to-cart-btn">Add to Cart</button>
                 </div>
             </div>
 
@@ -157,6 +165,7 @@ function Menu() {
                     </div>
                     <div className="item-description">Chilled sparkling cola over ice</div>
                     <div className="item-allergens">(70 kcal)</div>
+                    <button className="add-to-cart-btn">Add to Cart</button>
                 </div>
 
                 {/* Menu item entry */}
@@ -166,6 +175,7 @@ function Menu() {
                         <span className="item-price">£3</span>
                     </div>
                     <div className="item-description">Chilled sparkling cola over ice</div>
+                    <button className="add-to-cart-btn">Add to Cart</button>
                 </div>
 
                 {/* Menu item entry */}
@@ -175,6 +185,7 @@ function Menu() {
                         <span className="item-price">£3</span>
                     </div>
                     <div className="item-description">Refreshing sparkling lemonade served cold</div>
+                    <button className="add-to-cart-btn">Add to Cart</button>
                 </div>
 
                 {/* Menu item entry */}
@@ -184,6 +195,7 @@ function Menu() {
                         <span className="item-price">£4</span>
                     </div>
                     <div className="item-description">Freshly squeezed orange juice</div>
+                    <button className="add-to-cart-btn">Add to Cart</button>
                 </div>
 
                 {/* Menu item entry */}
@@ -194,6 +206,7 @@ function Menu() {
                     </div>
                     <div className="item-description">Chilled still or sparkling water</div>
                     <div className="item-allergens">(0 kcal)</div>
+                    <button className="add-to-cart-btn">Add to Cart</button>
                 </div>
             </div>
             </div>
