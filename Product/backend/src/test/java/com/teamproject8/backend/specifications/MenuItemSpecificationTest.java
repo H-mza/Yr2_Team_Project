@@ -91,4 +91,83 @@ public class MenuItemSpecificationTest {
     List<MenuItem> results = repository.findAll(spec);
     assertEquals("Pizza", results.get(0).getName());
   }
+
+  @Test
+  void filterByCategoryAndAllergen() {
+    // Test 4
+    MenuCategory category = createCategory();
+    Allergen allergen = createAllergen();
+
+    MenuItem item = createMenuItem("Pizza");
+    item.setMenuCategory(category);
+    item.setAllergens(List.of(allergen));
+    entityManager.flush();
+
+    Specification<MenuItem> spec =
+        Specification.where(MenuItemSpecifications.hasCategory(List.of(category.getId())))
+            .and(MenuItemSpecifications.hasAllergen(List.of(allergen.getId())));
+
+    List<MenuItem> results = repository.findAll(spec);
+    assertEquals("Pizza", results.get(0).getName());
+  }
+
+  @Test
+  void filterByCategoryAndRestriction() {
+    // Test 5
+    MenuCategory category = createCategory();
+    DietaryRestriction restriction = createRestriction();
+
+    MenuItem item = createMenuItem("Pizza");
+    item.setMenuCategory(category);
+    item.setDietaryRestrictions(List.of(restriction));
+    entityManager.flush();
+
+    Specification<MenuItem> spec =
+        Specification.where(MenuItemSpecifications.hasCategory(List.of(category.getId())))
+            .and(MenuItemSpecifications.hasDietaryRestriction(List.of(restriction.getId())));
+
+    List<MenuItem> results = repository.findAll(spec);
+    assertEquals("Pizza", results.get(0).getName());
+  }
+
+  @Test
+  void filterByAllergenAndRestriction() {
+    // Test 6
+    Allergen allergen = createAllergen();
+    DietaryRestriction restriction = createRestriction();
+
+    MenuItem item = createMenuItem("Pizza");
+    item.setAllergens(List.of(allergen));
+    item.setDietaryRestrictions(List.of(restriction));
+    entityManager.flush();
+
+    Specification<MenuItem> spec =
+        Specification.where(MenuItemSpecifications.hasAllergen(List.of(allergen.getId())))
+            .and(MenuItemSpecifications.hasDietaryRestriction(List.of(restriction.getId())));
+
+    List<MenuItem> results = repository.findAll(spec);
+    assertEquals("Pizza", results.get(0).getName());
+  }
+
+  @Test
+  void filterByAllThree() {
+    // Test 7
+    MenuCategory category = createCategory();
+    Allergen allergen = createAllergen();
+    DietaryRestriction restriction = createRestriction();
+
+    MenuItem item = createMenuItem("Pizza");
+    item.setMenuCategory(category);
+    item.setAllergens(List.of(allergen));
+    item.setDietaryRestrictions(List.of(restriction));
+    entityManager.flush();
+
+    Specification<MenuItem> spec =
+        Specification.where(MenuItemSpecifications.hasCategory(List.of(category.getId())))
+            .and(MenuItemSpecifications.hasAllergen(List.of(allergen.getId())))
+            .and(MenuItemSpecifications.hasDietaryRestriction(List.of(restriction.getId())));
+
+    List<MenuItem> results = repository.findAll(spec);
+    assertEquals("Pizza", results.get(0).getName());
+  }
 }
