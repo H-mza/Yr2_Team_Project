@@ -7,6 +7,7 @@ import com.teamproject8.backend.models.DietaryRestriction;
 import com.teamproject8.backend.models.MenuCategory;
 import com.teamproject8.backend.models.MenuItem;
 import com.teamproject8.backend.repository.MenuItemRepository;
+import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -170,4 +171,42 @@ public class MenuItemSpecificationTest {
     List<MenuItem> results = repository.findAll(spec);
     assertEquals("Pizza", results.get(0).getName());
   }
+
+  @Test
+  void emptyListDoesNotFilter() {
+    // Test 8
+    createMenuItem("Pizza");
+    entityManager.flush();
+
+    Specification<MenuItem> spec = MenuItemSpecifications.hasCategory(new ArrayList<>());
+
+    List<MenuItem> results = repository.findAll(spec);
+    assertEquals(1, results.size());
+  }
+
+  @Test
+  void nullListDoesNotFilter() {
+    // Test 9
+    createMenuItem("Pizza");
+    entityManager.flush();
+
+    Specification<MenuItem> spec = MenuItemSpecifications.hasCategory(null);
+
+    List<MenuItem> results = repository.findAll(spec);
+    assertEquals(1, results.size());
+  }
+
+  @Test
+  void noFiltersReturnsAllItems() {
+    // Test 10
+    createMenuItem("Pizza");
+    createMenuItem("Burger");
+    entityManager.flush();
+
+    Specification<MenuItem> spec = (root, query, cb) -> null;
+
+    List<MenuItem> results = repository.findAll(spec);
+    assertEquals(2, results.size());
+  }
+
 }
