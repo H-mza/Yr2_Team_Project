@@ -55,4 +55,26 @@ public class MenuCategoryControllerTest {
         objectMapper.readValue(action.getResponse().getContentAsString(), MenuCategory.class);
     assertEquals(name, savedCategory.getName());
   }
+
+  @Test
+  void getMenuCategoriesTest() throws Exception {
+    MenuCategory category1 = new MenuCategory();
+    category1.setName("Entrees");
+    category1 = menuCategoryRepository.save(category1);
+    MenuCategory category2 = new MenuCategory();
+    category2.setName("Desserts");
+    category2 = menuCategoryRepository.save(category2);
+    MvcResult action = mockMvc
+        .perform(MockMvcRequestBuilders.get("/menu-category").accept(MediaType.APPLICATION_JSON))
+        .andReturn();
+    assertEquals(HttpStatus.OK.value(), action.getResponse().getStatus());
+    List<MenuCategory> categories =
+        objectMapper.readValue(action.getResponse().getContentAsString(),
+            new tools.jackson.core.type.TypeReference<List<MenuCategory>>() {});
+    assertEquals(2, categories.size());
+    assertEquals(category1.getId(), categories.get(0).getId());
+    assertEquals(category1.getName(), categories.get(0).getName());
+    assertEquals(category2.getId(), categories.get(1).getId());
+    assertEquals(category2.getName(), categories.get(1).getName());
+  }
 }
