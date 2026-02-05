@@ -49,7 +49,8 @@ public class MenuCategoryController {
   }
 
   @DeleteMapping("/{id}")
-  public void deleteMenuCategory(@PathVariable Long id) {
+  public ResponseEntity<Void> delete(@PathVariable Long id) {
     menuCategoryRepository.deleteById(id);
+    return ResponseEntity.noContent().build();
   }
 }
