@@ -4,20 +4,20 @@ import getMenuItems from "../components/rest_calls";
 
 // Menu page component displaying menu items with category navigation
 function Menu() {
-    const sidesRef = useRef(null);
     const pizzaRef = useRef(null);
+    const sidesRef = useRef(null);
     const drinksRef = useRef(null);
     
     // State for all dropdown menus
     const [dropdowns, setDropdowns] = useState({
         loadedFries: false,
         sweetPotatoFries: false,
-        margherita1: false,
-        pepperoni1: false,
-        bbqChicken1: false,
-        margherita2: false,
-        pepperoni2: false,
-        bbqChicken2: false,
+        margherita: false,
+        pepperoni: false,
+        bbqChicken: false,
+        hawaiian: false,
+        vegetarianSupreme: false,
+        meatLovers: false,
         cola: false,
         dietCola: false,
         lemonade: false,
@@ -52,8 +52,8 @@ function Menu() {
                 </div>
                 {/* Category navigation tabs */}
                 <div className="category-tabs">
-                    <button className="tab" onClick={() => scrollToSection(sidesRef)}>SIDES</button>
                     <button className="tab" onClick={() => scrollToSection(pizzaRef)}>PIZZA</button>
+                    <button className="tab" onClick={() => scrollToSection(sidesRef)}>SIDES</button>
                     <button className="tab" onClick={() => scrollToSection(drinksRef)}>DRINKS</button>
                 </div>
                 {/* Dietary information icons */}
@@ -70,6 +70,225 @@ function Menu() {
                         <span className="emoji">🍗</span>
                         <span>Non-Veg</span>
                     </div>
+                </div>
+            </div>
+
+            {/* Mains */}
+            <div className="section" ref={pizzaRef}>
+                <div className="section-title-wrapper">
+                    <h2 className="section-title">PIZZA</h2>
+                </div>
+                
+                {/* Menu item entry */}
+                <div className="menu-item">
+                    <div className="item-header">
+                        <span className="item-name">Margherita<span className="emoji">🌱</span></span>
+                        <span className="item-price">£12</span>
+                    </div>
+                    <div className="item-description">Classic tomato sauce mozzarella and fresh basil</div>
+                    <div className="item-info-row">
+                        <div className="item-allergens">contains: gluten, dairy 🌾</div>
+                        <div className="item-calories">(75 kcal)</div>
+                    </div>
+                    
+                    <button 
+                        className="ingredients-toggle-btn"
+                        onClick={() => toggleDropdown('margherita')}
+                    >
+                        {dropdowns.margherita ? '▲' : '▼'} Ingredients
+                    </button>
+                    
+                    {dropdowns.margherita && (
+                        <div className="ingredients-dropdown">
+                            <ul className="ingredients-list">
+                                <li>Pizza dough</li>
+                                <li>Tomato sauce</li>
+                                <li>Mozzarella cheese</li>
+                                <li>Fresh basil</li>
+                                <li>Olive oil</li>
+                                <li>Salt</li>
+                            </ul>
+                        </div>
+                    )}
+                    
+                    <button className="add-to-order-btn">Add to Order</button>
+                </div>
+
+                {/* Menu item entry */}
+                <div className="menu-item">
+                    <div className="item-header">
+                        <span className="item-name">Pepperoni<span className="emoji">🍗</span></span>
+                        <span className="item-price">£12</span>
+                    </div>
+                    <div className="item-description">Tomato sauce mozzarella and spicy pepperoni</div>
+                    <div className="item-info-row">
+                        <div className="item-allergens">contains: gluten, dairy 🌾</div>
+                        <div className="item-calories">(60 kcal)</div>
+                    </div>                    
+                    <button 
+                        className="ingredients-toggle-btn"
+                        onClick={() => toggleDropdown('pepperoni')}
+                    >
+                        {dropdowns.pepperoni ? '▲' : '▼'} Ingredients
+                    </button>
+                    
+                    {dropdowns.pepperoni && (
+                        <div className="ingredients-dropdown">
+                            <ul className="ingredients-list">
+                                <li>Pizza dough</li>
+                                <li>Tomato sauce</li>
+                                <li>Mozzarella cheese</li>
+                                <li>Pepperoni</li>
+                                <li>Olive oil</li>
+                                <li>Oregano</li>
+                            </ul>
+                        </div>
+                    )}
+
+                    <button className="add-to-order-btn">Add to Order</button>
+                </div>
+
+                {/* Menu item entry */}
+                <div className="menu-item">
+                    <div className="item-header">
+                        <span className="item-name">BBQ Chicken<span className="emoji">🍗</span></span>
+                        <span className="item-price">£12</span>
+                    </div>
+                    <div className="item-description">BBQ sauce topped with grilled chicken and mozzarella</div>
+                    <div className="item-info-row">
+                        <div className="item-allergens">contains: gluten, dairy 🌾</div>
+                        <div className="item-calories">(82 kcal)</div>
+                    </div>
+                    
+                    <button 
+                        className="ingredients-toggle-btn"
+                        onClick={() => toggleDropdown('bbqChicken')}
+                    >
+                        {dropdowns.bbqChicken ? '▲' : '▼'} Ingredients
+                    </button>
+                    
+                    {dropdowns.bbqChicken && (
+                        <div className="ingredients-dropdown">
+                            <ul className="ingredients-list">
+                                <li>Pizza dough</li>
+                                <li>BBQ sauce</li>
+                                <li>Grilled chicken</li>
+                                <li>Mozzarella cheese</li>
+                                <li>Red onion</li>
+                                <li>Cilantro</li>
+                            </ul>
+                        </div>
+                    )}
+                    
+                    <button className="add-to-order-btn">Add to Order</button>
+                </div>
+
+                {/* Menu item entry */}
+                <div className="menu-item">
+                    <div className="item-header">
+                        <span className="item-name">Hawaiian <span className="emoji">🍗</span></span>
+                        <span className="item-price">£13</span>
+                    </div>
+                    <div className="item-description">Ham pineapple and mozzarella on tomato sauce base</div>
+                    <div className="item-info-row">
+                        <div className="item-allergens">contains: gluten, dairy 🌾</div>
+                        <div className="item-calories">(88 kcal)</div>
+                    </div>
+                    
+                    <button 
+                        className="ingredients-toggle-btn"
+                        onClick={() => toggleDropdown('hawaiian')}
+                    >
+                        {dropdowns.hawaiian ? '▲' : '▼'} Ingredients
+                    </button>
+                    
+                    {dropdowns.hawaiian && (
+                        <div className="ingredients-dropdown">
+                            <ul className="ingredients-list">
+                                <li>Pizza dough</li>
+                                <li>Tomato sauce</li>
+                                <li>Mozzarella cheese</li>
+                                <li>Ham</li>
+                                <li>Pineapple</li>
+                                <li>Oregano</li>
+                            </ul>
+                        </div>
+                    )}
+                    
+                    <button className="add-to-order-btn">Add to Order</button>
+                </div>
+
+                {/* Menu item entry */}
+                <div className="menu-item">
+                    <div className="item-header">
+                        <span className="item-name">Vegetarian Supreme <span className="emoji">🌱</span></span>
+                        <span className="item-price">£13</span>
+                    </div>
+                    <div className="item-description">Bell peppers mushrooms olives onions and spinach</div>
+                    <div className="item-info-row">
+                        <div className="item-allergens">contains: gluten, dairy 🌾</div>
+                        <div className="item-calories">(68 kcal)</div>
+                    </div>
+                    
+                    <button 
+                        className="ingredients-toggle-btn"
+                        onClick={() => toggleDropdown('vegetarianSupreme')}
+                    >
+                        {dropdowns.vegetarianSupreme ? '▲' : '▼'} Ingredients
+                    </button>
+                    
+                    {dropdowns.vegetarianSupreme && (
+                        <div className="ingredients-dropdown">
+                            <ul className="ingredients-list">
+                                <li>Pizza dough</li>
+                                <li>Tomato sauce</li>
+                                <li>Mozzarella cheese</li>
+                                <li>Bell peppers</li>
+                                <li>Mushrooms</li>
+                                <li>Black olives</li>
+                                <li>Red onions</li>
+                                <li>Spinach</li>
+                            </ul>
+                        </div>
+                    )}
+                    
+                    <button className="add-to-order-btn">Add to Order</button>
+                </div>
+
+                {/* Menu item entry */}
+                <div className="menu-item">
+                    <div className="item-header">
+                        <span className="item-name">Meat Lovers <span className="emoji">🍗</span></span>
+                        <span className="item-price">£14</span>
+                    </div>
+                    <div className="item-description">Pepperoni Italian sausage bacon and ground beef</div>
+                    <div className="item-info-row">
+                        <div className="item-allergens">contains: gluten, dairy 🌾</div>
+                        <div className="item-calories">(95 kcal)</div>
+                    </div>
+                    
+                    <button 
+                        className="ingredients-toggle-btn"
+                        onClick={() => toggleDropdown('meatLovers')}
+                    >
+                        {dropdowns.meatLovers ? '▲' : '▼'} Ingredients
+                    </button>
+                    
+                    {dropdowns.meatLovers && (
+                        <div className="ingredients-dropdown">
+                            <ul className="ingredients-list">
+                                <li>Pizza dough</li>
+                                <li>Tomato sauce</li>
+                                <li>Mozzarella cheese</li>
+                                <li>Pepperoni</li>
+                                <li>Italian sausage</li>
+                                <li>Bacon</li>
+                                <li>Ground beef</li>
+                            </ul>
+                        </div>
+                    )}
+                    
+                    <button className="add-to-order-btn">Add to Order</button>
                 </div>
             </div>
 
@@ -143,222 +362,6 @@ function Menu() {
                                 <li>Vegetable oil</li>
                                 <li>Sea salt</li>
                                 <li>Paprika</li>
-                            </ul>
-                        </div>
-                    )}
-                    
-                    <button className="add-to-order-btn">Add to Order</button>
-                </div>
-            </div>
-
-            {/* Mains */}
-            <div className="section" ref={pizzaRef}>
-                <div className="section-title-wrapper">
-                    <h2 className="section-title">PIZZA</h2>
-                </div>
-                
-                {/* Menu item entry */}
-                <div className="menu-item">
-                    <div className="item-header">
-                        <span className="item-name">Margherita <span className="emoji">🌱</span></span>
-                        <span className="item-price">£12</span>
-                    </div>
-                    <div className="item-description">Classic tomato sauce mozzarella and fresh basil</div>
-                    <div className="item-info-row">
-                        <div className="item-allergens">contains: gluten, dairy 🌾</div>
-                        <div className="item-calories">(75 kcal)</div>
-                    </div>
-                    
-                    <button 
-                        className="ingredients-toggle-btn"
-                        onClick={() => toggleDropdown('margherita1')}
-                    >
-                        {dropdowns.margherita1 ? '▲' : '▼'} Ingredients
-                    </button>
-                    
-                    {dropdowns.margherita1 && (
-                        <div className="ingredients-dropdown">
-                            <ul className="ingredients-list">
-                                <li>Pizza dough</li>
-                                <li>Tomato sauce</li>
-                                <li>Mozzarella cheese</li>
-                                <li>Fresh basil</li>
-                                <li>Olive oil</li>
-                                <li>Salt</li>
-                            </ul>
-                        </div>
-                    )}
-                    
-                    <button className="add-to-order-btn">Add to Order</button>
-                </div>
-
-                {/* Menu item entry */}
-                <div className="menu-item">
-                    <div className="item-header">
-                        <span className="item-name">Pepperoni <span className="emoji">🍗</span></span>
-                        <span className="item-price">£12</span>
-                    </div>
-                    <div className="item-description">Tomato sauce mozzarella and spicy pepperoni</div>
-                    <div className="item-info-row">
-                        <div className="item-allergens">contains: gluten, dairy 🌾</div>
-                        <div className="item-calories">(60 kcal)</div>
-                    </div>                    
-                    <button 
-                        className="ingredients-toggle-btn"
-                        onClick={() => toggleDropdown('pepperoni1')}
-                    >
-                        {dropdowns.pepperoni1 ? '▲' : '▼'} Ingredients
-                    </button>
-                    
-                    {dropdowns.pepperoni1 && (
-                        <div className="ingredients-dropdown">
-                            <ul className="ingredients-list">
-                                <li>Pizza dough</li>
-                                <li>Tomato sauce</li>
-                                <li>Mozzarella cheese</li>
-                                <li>Pepperoni</li>
-                                <li>Olive oil</li>
-                                <li>Oregano</li>
-                            </ul>
-                        </div>
-                    )}
-
-                    <button className="add-to-order-btn">Add to Order</button>
-                </div>
-
-                {/* Menu item entry */}
-                <div className="menu-item">
-                    <div className="item-header">
-                        <span className="item-name">BBQ Chicken <span className="emoji">🍗</span></span>
-                        <span className="item-price">£12</span>
-                    </div>
-                    <div className="item-description">BBQ sauce topped with grilled chicken and mozzarella</div>
-                    <div className="item-info-row">
-                        <div className="item-allergens">contains: gluten, dairy 🌾</div>
-                        <div className="item-calories">(82 kcal)</div>
-                    </div>
-                    
-                    <button 
-                        className="ingredients-toggle-btn"
-                        onClick={() => toggleDropdown('bbqChicken1')}
-                    >
-                        {dropdowns.bbqChicken1 ? '▲' : '▼'} Ingredients
-                    </button>
-                    
-                    {dropdowns.bbqChicken1 && (
-                        <div className="ingredients-dropdown">
-                            <ul className="ingredients-list">
-                                <li>Pizza dough</li>
-                                <li>BBQ sauce</li>
-                                <li>Grilled chicken</li>
-                                <li>Mozzarella cheese</li>
-                                <li>Red onion</li>
-                                <li>Cilantro</li>
-                            </ul>
-                        </div>
-                    )}
-                    
-                    <button className="add-to-order-btn">Add to Order</button>
-                </div>
-
-                {/* Menu item entry */}
-                <div className="menu-item">
-                    <div className="item-header">
-                        <span className="item-name">Margherita <span className="emoji">🌱</span></span>
-                        <span className="item-price">£12</span>
-                    </div>
-                    <div className="item-description">Classic tomato sauce mozzarella and fresh basil</div>
-                    <div className="item-info-row">
-                        <div className="item-allergens">contains: gluten, dairy 🌾</div>
-                        <div className="item-calories">(83 kcal)</div>
-                    </div>
-                    
-                    <button 
-                        className="ingredients-toggle-btn"
-                        onClick={() => toggleDropdown('margherita2')}
-                    >
-                        {dropdowns.margherita2 ? '▲' : '▼'} Ingredients
-                    </button>
-                    
-                    {dropdowns.margherita2 && (
-                        <div className="ingredients-dropdown">
-                            <ul className="ingredients-list">
-                                <li>Pizza dough</li>
-                                <li>Tomato sauce</li>
-                                <li>Mozzarella cheese</li>
-                                <li>Fresh basil</li>
-                                <li>Olive oil</li>
-                                <li>Salt</li>
-                            </ul>
-                        </div>
-                    )}
-                    
-                    <button className="add-to-order-btn">Add to Order</button>
-                </div>
-
-                {/* Menu item entry */}
-                <div className="menu-item">
-                    <div className="item-header">
-                        <span className="item-name">Pepperoni <span className="emoji">🍗</span></span>
-                        <span className="item-price">£12</span>
-                    </div>
-                    <div className="item-description">Tomato sauce mozzarella and spicy pepperoni</div>
-                    <div className="item-info-row">
-                        <div className="item-allergens">contains: gluten, dairy 🌾</div>
-                        <div className="item-calories">(60 kcal)</div>
-                    </div>
-                    
-                    <button 
-                        className="ingredients-toggle-btn"
-                        onClick={() => toggleDropdown('pepperoni2')}
-                    >
-                        {dropdowns.pepperoni2 ? '▲' : '▼'} Ingredients
-                    </button>
-                    
-                    {dropdowns.pepperoni2 && (
-                        <div className="ingredients-dropdown">
-                            <ul className="ingredients-list">
-                                <li>Pizza dough</li>
-                                <li>Tomato sauce</li>
-                                <li>Mozzarella cheese</li>
-                                <li>Pepperoni</li>
-                                <li>Olive oil</li>
-                                <li>Oregano</li>
-                            </ul>
-                        </div>
-                    )}
-                    
-                    <button className="add-to-order-btn">Add to Order</button>
-                </div>
-
-                {/* Menu item entry */}
-                <div className="menu-item">
-                    <div className="item-header">
-                        <span className="item-name">BBQ Chicken <span className="emoji">🍗</span></span>
-                        <span className="item-price">£12</span>
-                    </div>
-                    <div className="item-description">BBQ sauce topped with grilled chicken and mozzarella</div>
-                    <div className="item-info-row">
-                        <div className="item-allergens">contains: gluten, dairy 🌾</div>
-                        <div className="item-calories">(82 kcal)</div>
-                    </div>
-                    
-                    <button 
-                        className="ingredients-toggle-btn"
-                        onClick={() => toggleDropdown('bbqChicken2')}
-                    >
-                        {dropdowns.bbqChicken2 ? '▲' : '▼'} Ingredients
-                    </button>
-                    
-                    {dropdowns.bbqChicken2 && (
-                        <div className="ingredients-dropdown">
-                            <ul className="ingredients-list">
-                                <li>Pizza dough</li>
-                                <li>BBQ sauce</li>
-                                <li>Grilled chicken</li>
-                                <li>Mozzarella cheese</li>
-                                <li>Red onion</li>
-                                <li>Cilantro</li>
                             </ul>
                         </div>
                     )}
