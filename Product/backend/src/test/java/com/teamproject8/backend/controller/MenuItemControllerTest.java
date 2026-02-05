@@ -287,4 +287,20 @@ public class MenuItemControllerTest {
     assertEquals(category.getId(),
         menuItemRepository.findById(menuItem.getId()).orElseThrow().getMenuCategory().getId());
   }
+
+  @Test
+  void removeMenuCategoryFromMenuItemTest() throws Exception {
+    MenuCategory category = new MenuCategory();
+    category.setName("Mains");
+    category = menuCategoryRepository.save(category);
+    MenuItem menuItem = storedMenuItems.getFirst();
+    menuItem.setMenuCategory(category);
+    menuItemRepository.save(menuItem);
+    assertEquals(HttpStatus.NO_CONTENT.value(),
+        mockMvc
+            .perform(MockMvcRequestBuilders
+                .delete("/menu-item/" + menuItem.getId() + "/menu-category/" + category.getId()))
+            .andReturn().getResponse().getStatus());
+    assertNull(menuItemRepository.findById(menuItem.getId()).orElseThrow().getMenuCategory());
+  }
 }
