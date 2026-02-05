@@ -1,0 +1,108 @@
+package com.teamproject8.backend.controller;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import com.teamproject8.backend.models.MenuCategory;
+import com.teamproject8.backend.repository.MenuCategoryRepository;
+import java.util.ArrayList;
+import java.util.List;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
+import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
+
+import tools.jackson.databind.ObjectMapper;
+
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.MOCK)
+@AutoConfigureMockMvc
+public class MenuCategoryControllerTest {
+
+  @Autowired
+  private MockMvc mockMvc;
+
+  @Autowired
+  private ObjectMapper objectMapper;
+
+  @Autowired
+  private MenuCategoryRepository menuCategoryRepository;
+
+  private List<MenuCategory> storedCategories;
+
+  @BeforeEach
+  void beforeEach() {
+    menuCategoryRepository.deleteAll();
+    storedCategories = new ArrayList<>();
+  }
+
+  @Test
+  void addMenuCategoryTest() throws Exception {
+    String name = "Drinks";
+    MenuCategory category = new MenuCategory();
+    category.setName(name);
+    MvcResult action = mockMvc
+        .perform(MockMvcRequestBuilders.post("/menu-category")
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(objectMapper.writeValueAsString(category)).accept(MediaType.APPLICATION_JSON))
+        .andReturn();
+    assertEquals(HttpStatus.OK.value(), action.getResponse().getStatus());
+    MenuCategory savedCategory =
+        objectMapper.readValue(action.getResponse().getContentAsString(), MenuCategory.class);
+    assertEquals(name, savedCategory.getName());
+  }
+
+  @Test
+  void getMenuCategoriesTest() throws Exception {
+    MenuCategory category1 = new MenuCategory();
+    category1.setName("Entrees");
+    category1 = menuCategoryRepository.save(category1);
+    MenuCategory category2 = new MenuCategory();
+    category2.setName("Desserts");
+    category2 = menuCategoryRepository.save(category2);
+    MvcResult action = mockMvc
+        .perform(MockMvcRequestBuilders.get("/menu-category").accept(MediaType.APPLICATION_JSON))
+        .andReturn();
+    assertEquals(HttpStatus.OK.value(), action.getResponse().getStatus());
+    List<MenuCategory> categories =
+        objectMapper.readValue(action.getResponse().getContentAsString(),
+            new tools.jackson.core.type.TypeReference<List<MenuCategory>>() {});
+    assertEquals(2, categories.size());
+    assertEquals(category1.getId(), categories.get(0).getId());
+    assertEquals(category1.getName(), categories.get(0).getName());
+    assertEquals(category2.getId(), categories.get(1).getId());
+    assertEquals(category2.getName(), categories.get(1).getName());
+  }
+
+  @Test
+  void updateMenuCategoryTest() throws Exception {
+    MenuCategory category = new MenuCategory();
+    category.setName("Old Name");
+    category = menuCategoryRepository.save(category);
+    category.setName("New Name");
+    MvcResult action = mockMvc
+        .perform(MockMvcRequestBuilders.put("/menu-category/" + category.getId())
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(objectMapper.writeValueAsString(category)).accept(MediaType.APPLICATION_JSON))
+        .andReturn();
+    assertEquals(HttpStatus.OK.value(), action.getResponse().getStatus());
+    MenuCategory updatedCategory =
+        objectMapper.readValue(action.getResponse().getContentAsString(), MenuCategory.class);
+    assertEquals(category.getId(), updatedCategory.getId());
+    assertEquals("New Name", updatedCategory.getName());
+  }
+
+  @Test
+  void deleteMenuCategoryTest() throws Exception {
+    MenuCategory category = new MenuCategory();
+    category.setName("To Be Deleted");
+    category = menuCategoryRepository.save(category);
+    Long id = category.getId();
+    mockMvc.perform(MockMvcRequestBuilders.delete("/menu-category/" + id)).andReturn();
+    assertThrows(RuntimeException.class, () -> menuCategoryRepository.findById(id).orElseThrow());
+  }
+}
