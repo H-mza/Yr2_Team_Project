@@ -1,12 +1,13 @@
 import React, { useRef, useState, useEffect } from 'react';
 import './Menu.css';
-import { getAllMenuItems, getAllCategories } from '../services/menuService';
+import { getAllMenuItems, getAllCategories, getAllDietaryRestrictions } from '../services/menuService';
 
 // Menu page component displaying menu items with category navigation
 function Menu() {
     // State for menu items, categories, and UI
     const [menuItems, setMenuItems] = useState([]);
     const [categories, setCategories] = useState([]);
+    const [dietary, setDietary] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
 
@@ -21,14 +22,16 @@ function Menu() {
         const fetchData = async () => {
             try {
                 setLoading(true);
-                const [items, cats] = await Promise.all([
+                const [items, cats, dietaryList] = await Promise.all([
                     getAllMenuItems(),
-                    getAllCategories()
+                    getAllCategories(),
+                    getAllDietaryRestrictions()
                 ]);
                 setMenuItems(items);
                 // Sort categories by displayOrder
                 const sortedCats = [...cats].sort((a, b) => a.displayOrder - b.displayOrder);
                 setCategories(sortedCats);
+                setDietary(dietaryList);
                 setError(null);
             } catch (err) {
                 setError('Failed to load menu items. Please try again later.');
@@ -55,20 +58,27 @@ function Menu() {
         }
     };
 
+    // Emoji mapping for dietary restrictions
+    const dietaryEmojiMap = {
+        'vegetarian': '🌱',
+        'vegan': '🥬',
+        'non-veg': '🍗',
+    };
+
     // Helper function to get dietary emoji
     const getDietaryEmoji = (dietaryRestrictions) => {
         if (!dietaryRestrictions || dietaryRestrictions.length === 0) {
-            return '🍗'; // Non-veg by default
+            return null; // No emoji if no dietary restriction
         }
 
         const restrictionNames = dietaryRestrictions.map(r => r.name.toLowerCase());
 
-        if (restrictionNames.includes('vegan')) {
-            return '🥬';
-        } else if (restrictionNames.includes('vegetarian')) {
-            return '🌱';
+        for (const name of restrictionNames) {
+            if (dietaryEmojiMap[name]) {
+                return dietaryEmojiMap[name];
+            }
         }
-        return '🍗';
+        return null;
     };
 
     // Helper function to format allergens
@@ -106,7 +116,9 @@ function Menu() {
                 <div className="item-header">
                     <span className="item-name">
                         {item.name}
-                        <span className="emoji">{getDietaryEmoji(item.dietaryRestrictions)}</span>
+                        {getDietaryEmoji(item.dietaryRestrictions) && (
+                            <span className="emoji">{getDietaryEmoji(item.dietaryRestrictions)}</span>
+                        )}
                     </span>
                     <span className="item-price">{formatPrice(item.price)}</span>
                 </div>
@@ -223,18 +235,12 @@ function Menu() {
                     </div>
                     {/* Dietary information icons */}
                     <div className="dietary-info">
-                        <div className="dietary-item">
-                            <span className="emoji">🌱</span>
-                            <span>Vegetarian</span>
-                        </div>
-                        <div className="dietary-item">
-                            <span className="emoji">🥬</span>
-                            <span>Vegan</span>
-                        </div>
-                        <div className="dietary-item">
-                            <span className="emoji">🍗</span>
-                            <span>Non-Veg</span>
-                        </div>
+                        {dietary.map(diet => (
+                            <div key={diet.id} className="dietary-item">
+                                <span className="emoji">{dietaryEmojiMap[diet.name.toLowerCase()] || '🍽️'}</span>
+                                <span>{diet.name}</span>
+                            </div>
+                        ))}
                     </div>
                 </div>
 
