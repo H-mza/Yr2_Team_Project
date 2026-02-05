@@ -2,6 +2,7 @@ package com.teamproject8.backend.controller;
 
 import com.teamproject8.backend.models.MenuCategory;
 import com.teamproject8.backend.repository.MenuCategoryRepository;
+import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RestController;
@@ -30,8 +31,8 @@ public class MenuCategoryController {
   }
   
   @GetMapping
-  public Iterable<MenuCategory> getMenuCategories() {
-    return menuCategoryRepository.findAll();
+  public ResponseEntity<List<MenuCategory>> getAll() {
+    return ResponseEntity.ok((List<MenuCategory>) menuCategoryRepository.findAll());
   }
   
   @PutMapping("/{id}")
