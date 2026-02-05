@@ -30,11 +30,13 @@ public class MenuItemController {
   private MenuItemRepository menuItemRepository;
   private DietaryRestrictionRepository dietaryRestrictionRepository;
   private MenuCategoryRepository menuCategoryRepository;
+  
   /**
-   * Construct controller with injected dependency.
+   * Construct controller with injected dependencies.
    *
-   * @param menuItemRepository           MenuItemRepository dependency.
+   * @param menuItemRepository MenuItemRepository dependency.
    * @param dietaryRestrictionRepository DietaryRestrictionRepository dependency.
+   * @param menuCategoryRepository MenuCategoryRepository dependency.
    */
   public MenuItemController(MenuItemRepository menuItemRepository,
       DietaryRestrictionRepository dietaryRestrictionRepository,
