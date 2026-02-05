@@ -543,6 +543,7 @@ function Menu() {
                 </div>
             </div>
             </div>
+            <p1>*An average adult consumes 2000 calories</p1>
         </div>
     );
 }
