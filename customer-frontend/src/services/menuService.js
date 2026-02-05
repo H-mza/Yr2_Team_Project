@@ -35,3 +35,39 @@ export async function getAllMenuItems() {
     throw error;
   }
 }
+
+/**
+ * Fetch all allergens from the backend
+ * @returns {Promise<Array>} Array of allergens
+ */
+export async function getAllAllergens() {
+  try {
+    const response = await fetch(`${API_BASE_URL}/allergen`);
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+    const data = await response.json();
+    return data;
+  } catch (error) {
+    console.error('Error fetching allergens:', error);
+    throw error;
+  }
+}
+
+/**
+ * Fetch all dietary restrictions from the backend
+ * @returns {Promise<Array>} Array of dietary restrictions
+ */
+export async function getAllDietaryRestrictions() {
+  try {
+    const response = await fetch(`${API_BASE_URL}/dietary-restriction`);
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+    const data = await response.json();
+    return data;
+  } catch (error) {
+    console.error('Error fetching dietary restrictions:', error);
+    throw error;
+  }
+}
