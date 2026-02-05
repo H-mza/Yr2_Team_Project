@@ -117,6 +117,7 @@ public class MenuItem {
   public void setStock(Long stock) {
     this.stock = stock;
   }
+
   public void setMenuCategory(MenuCategory menuCategory) {
     this.menuCategory = menuCategory;
   }
