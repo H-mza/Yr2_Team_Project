@@ -1,3 +1,4 @@
 backend:
   trigger:
     include: Product/backend/.gitlab-ci.yml
+    strategy: depend
