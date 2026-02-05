@@ -1,6 +1,8 @@
 package com.teamproject8.backend.controller;
 
+import com.teamproject8.backend.models.DietaryRestriction;
 import com.teamproject8.backend.models.MenuItem;
+import com.teamproject8.backend.repository.DietaryRestrictionRepository;
 import com.teamproject8.backend.repository.MenuItemRepository;
 import java.util.List;
 import java.util.Map;
@@ -13,6 +15,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
@@ -23,14 +26,18 @@ import org.springframework.web.bind.annotation.RestController;
 public class MenuItemController {
 
   private MenuItemRepository menuItemRepository;
+  private DietaryRestrictionRepository dietaryRestrictionRepository;
 
   /**
    * Construct controller with injected dependency.
    *
-   * @param menuItemRepository MenuItemRepository dependency.
+   * @param menuItemRepository           MenuItemRepository dependency.
+   * @param dietaryRestrictionRepository DietaryRestrictionRepository dependency.
    */
-  public MenuItemController(MenuItemRepository menuItemRepository) {
+  public MenuItemController(MenuItemRepository menuItemRepository,
+      DietaryRestrictionRepository dietaryRestrictionRepository) {
     this.menuItemRepository = menuItemRepository;
+    this.dietaryRestrictionRepository = dietaryRestrictionRepository;
   }
 
   /**
@@ -51,7 +58,7 @@ public class MenuItemController {
    * @return Response status.
    */
   @GetMapping
-  public ResponseEntity<List<MenuItem>> getAll(@RequestBody Map<String, String> params) {
+  public ResponseEntity<List<MenuItem>> getAll(@RequestParam Map<String, String> params) {
     return ResponseEntity.ok((List<MenuItem>) menuItemRepository.findAll());
   }
 
@@ -97,5 +104,47 @@ public class MenuItemController {
   public ResponseEntity<Void> delete(@PathVariable Long id) {
     menuItemRepository.deleteById(id);
     return ResponseEntity.noContent().build();
+  }
+
+  /**
+   * API endpoint to add dietary restriction to menu item.
+   *
+   * @param menuItemId           ID of MenuItem.
+   * @param dietaryRestrictionId ID of DietaryRestriction.
+   * @return Response status.
+   */
+  @PostMapping("/{menuItemId}/dietary-restriction/{dietaryRestrictionId}")
+  public ResponseEntity<MenuItem> addDietaryRestriction(@PathVariable Long menuItemId,
+      @PathVariable Long dietaryRestrictionId) {
+
+    MenuItem menuItem = menuItemRepository.findById(menuItemId).orElseThrow();
+    DietaryRestriction dietaryRestriction =
+        dietaryRestrictionRepository.findById(dietaryRestrictionId).orElseThrow();
+
+    if (!menuItem.getDietaryRestrictions().contains(dietaryRestriction)) {
+      menuItem.getDietaryRestrictions().add(dietaryRestriction);
+    }
+
+    return ResponseEntity.ok(menuItemRepository.save(menuItem));
+  }
+
+  /**
+   * API endpoint to delete dietary restriction from menu item.
+   *
+   * @param menuItemId           ID of MenuItem.
+   * @param dietaryRestrictionId ID of DietaryRestriction.
+   * @return Response status.
+   */
+  @DeleteMapping("/{menuItemId}/dietary-restriction/{dietaryRestrictionId}")
+  public ResponseEntity<MenuItem> deleteDietaryRestriction(@PathVariable Long menuItemId,
+      @PathVariable Long dietaryRestrictionId) {
+
+    MenuItem menuItem = menuItemRepository.findById(menuItemId).orElseThrow();
+    DietaryRestriction dietaryRestriction =
+        dietaryRestrictionRepository.findById(dietaryRestrictionId).orElseThrow();
+
+    menuItem.getDietaryRestrictions().remove(dietaryRestriction);
+
+    return ResponseEntity.ok(menuItemRepository.save(menuItem));
   }
 }

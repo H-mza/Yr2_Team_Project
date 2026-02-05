@@ -1,9 +1,8 @@
 package com.teamproject8.backend.controller;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-
+import com.teamproject8.backend.models.DietaryRestriction;
 import com.teamproject8.backend.models.MenuItem;
+import com.teamproject8.backend.repository.DietaryRestrictionRepository;
 import com.teamproject8.backend.repository.MenuItemRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -18,9 +17,12 @@ import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.ObjectMapper;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Unit tests for MenuItemController.
@@ -36,12 +38,16 @@ public class MenuItemControllerTest {
 
   @Autowired
   private MenuItemRepository menuItemRepository;
+  @Autowired
+  private DietaryRestrictionRepository dietaryRestrictionRepository;
 
   private List<MenuItem> storedMenuItems;
+  private DietaryRestriction dietaryRestriction;
 
   @BeforeEach
   void beforeEach() {
     menuItemRepository.deleteAll();
+    dietaryRestrictionRepository.deleteAll();
 
     storedMenuItems = new ArrayList<>();
 
@@ -51,6 +57,7 @@ public class MenuItemControllerTest {
     menuItem1.setPrice(7.35);
     menuItem1.setCalories(1231L);
     menuItem1.setStock(3L);
+    menuItem1.setDietaryRestrictions(new ArrayList<>());
     menuItem1 = menuItemRepository.save(menuItem1);
     storedMenuItems.add(menuItem1);
 
@@ -60,6 +67,7 @@ public class MenuItemControllerTest {
     menuItem2.setPrice(3.00);
     menuItem2.setCalories(100L);
     menuItem2.setStock(6L);
+    menuItem2.setDietaryRestrictions(new ArrayList<>());
     menuItem2 = menuItemRepository.save(menuItem2);
     storedMenuItems.add(menuItem2);
 
@@ -69,8 +77,13 @@ public class MenuItemControllerTest {
     menuItem3.setPrice(15.99);
     menuItem3.setCalories(800L);
     menuItem3.setStock(25L);
+    menuItem3.setDietaryRestrictions(new ArrayList<>());
     menuItem3 = menuItemRepository.save(menuItem3);
     storedMenuItems.add(menuItem3);
+
+    dietaryRestriction = new DietaryRestriction();
+    dietaryRestriction.setName("Gluten");
+    dietaryRestriction = dietaryRestrictionRepository.save(dietaryRestriction);
   }
 
   @Test
@@ -196,5 +209,61 @@ public class MenuItemControllerTest {
     mockMvc.perform(MockMvcRequestBuilders.delete("/menu-item/" + id)).andReturn();
 
     assertThrows(RuntimeException.class, () -> menuItemRepository.findById(id).orElseThrow());
+  }
+
+  @Test
+  void addDietaryRestrictionTest() throws Exception {
+
+    MenuItem existingMenuItem = storedMenuItems.getFirst();
+    Long menuItemId = existingMenuItem.getId();
+    Long dietaryRestrictionId = dietaryRestriction.getId();
+
+    MvcResult action = mockMvc.perform(MockMvcRequestBuilders.post(
+            "/menu-item/" + menuItemId + "/dietary-restriction/" + dietaryRestrictionId)
+        .accept(MediaType.APPLICATION_JSON)).andReturn();
+
+    MenuItem menuItem =
+        objectMapper.readValue(action.getResponse().getContentAsString(), MenuItem.class);
+
+    assertEquals(existingMenuItem.getDietaryRestrictions().size() + 1,
+        menuItem.getDietaryRestrictions().size());
+    assertDoesNotThrow(() -> {
+      for (DietaryRestriction menuItemDietaryRestriction : menuItem.getDietaryRestrictions()) {
+        if (menuItemDietaryRestriction.getId().equals(dietaryRestrictionId)) {
+          return;
+        }
+      }
+      throw new Exception();
+    });
+  }
+
+  @Test
+  void deleteDietaryRestrictionTest() throws Exception {
+
+    addDietaryRestrictionTest();
+
+    MenuItem existingMenuItem = storedMenuItems.getFirst();
+    existingMenuItem.setDietaryRestrictions(Arrays.asList(dietaryRestriction));
+    menuItemRepository.save(existingMenuItem);
+
+    Long menuItemId = existingMenuItem.getId();
+    Long dietaryRestrictionId = dietaryRestriction.getId();
+
+    MvcResult action = mockMvc.perform(MockMvcRequestBuilders.delete(
+            "/menu-item/" + menuItemId + "/dietary-restriction/" + dietaryRestrictionId)
+        .accept(MediaType.APPLICATION_JSON)).andReturn();
+
+    MenuItem menuItem =
+        objectMapper.readValue(action.getResponse().getContentAsString(), MenuItem.class);
+
+    assertEquals(existingMenuItem.getDietaryRestrictions().size() - 1,
+        menuItem.getDietaryRestrictions().size());
+    assertDoesNotThrow(() -> {
+      for (DietaryRestriction menuItemDietaryRestriction : menuItem.getDietaryRestrictions()) {
+        if (menuItemDietaryRestriction.getId().equals(dietaryRestrictionId)) {
+          throw new Exception();
+        }
+      }
+    });
   }
 }
