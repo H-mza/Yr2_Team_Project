@@ -12,7 +12,8 @@ import org.springframework.data.jpa.domain.Specification;
 public class MenuItemSpecifications {
 
   /**
-   * This is the specification which adds the required categories to the filter.
+   * This is the method which generates a specification to retrieve items from the database based on
+   * category.
    *
    * @param categoryIds This is a list containing the ids of all categories that should be included
    *        in the filter.
@@ -28,7 +29,8 @@ public class MenuItemSpecifications {
   }
 
   /**
-   * This is the specification which adds the required allergens to the filter.
+   * This is the method which generates a specification to retrieve items from the database based on
+   * allergen.
    *
    * @param allergenIds This is a list containing the ids of all allergens that should be included
    *        in the filter.
@@ -44,7 +46,8 @@ public class MenuItemSpecifications {
   }
 
   /**
-   * This is the specification which adds the required dietary restrictions to the filter.
+   * This is the method which generates a specification to retrieve items from the database based on
+   * dietary restrictions.
    *
    * @param restrictionIds allergenIds This is a list containing the ids of all dietary restrictions
    *        that should be included in the filter.
