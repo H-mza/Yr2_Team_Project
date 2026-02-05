@@ -14,10 +14,18 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 
+/**
+ * API endpoint controller for MenuCategory.
+ */
 @RestController
 @RequestMapping("/menu-category")
 public class MenuCategoryController {
 
+  /**
+   * Construct controller with injected dependency.
+   *
+   * @param menuCategoryRepository MenuCategoryRepository dependency.
+   */
   @Autowired
   private MenuCategoryRepository menuCategoryRepository;
 
@@ -25,16 +33,34 @@ public class MenuCategoryController {
     this.menuCategoryRepository = menuCategoryRepository;
   }
   
+  /**
+   * API endpoint to add a menu category.
+   *
+   * @param menuCategory MenuCategory to save.
+   * @return Response status.
+   */
   @PostMapping
   public ResponseEntity<MenuCategory> create(@RequestBody MenuCategory menuCategory) {
     return ResponseEntity.ok(menuCategoryRepository.save(menuCategory));
   }
   
+  /**
+   * API endpoint to get menu categories.
+   *
+   * @return Response status.
+   */
   @GetMapping
   public ResponseEntity<List<MenuCategory>> getAll() {
     return ResponseEntity.ok((List<MenuCategory>) menuCategoryRepository.findAll());
   }
   
+  /**
+   * API endpoint to update a menu category.
+   *
+   * @param id ID of MenuCategory to update.
+   * @param menuCategory Updated menu category.
+   * @return Response status.
+   */
   @PutMapping("/{id}")
   public ResponseEntity<MenuCategory> update(
       @PathVariable Long id,
@@ -48,6 +74,12 @@ public class MenuCategoryController {
     return ResponseEntity.ok(menuCategoryRepository.save(existing));
   }
 
+  /**
+   * API endpoint to delete a menu category.
+   *
+   * @param id ID of MenuCategory to delete.
+   * @return Response status.
+   */
   @DeleteMapping("/{id}")
   public ResponseEntity<Void> delete(@PathVariable Long id) {
     menuCategoryRepository.deleteById(id);
