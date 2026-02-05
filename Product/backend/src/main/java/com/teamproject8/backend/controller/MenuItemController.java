@@ -1,8 +1,10 @@
 package com.teamproject8.backend.controller;
 
 import com.teamproject8.backend.models.DietaryRestriction;
+import com.teamproject8.backend.models.MenuCategory;
 import com.teamproject8.backend.models.MenuItem;
 import com.teamproject8.backend.repository.DietaryRestrictionRepository;
+import com.teamproject8.backend.repository.MenuCategoryRepository;
 import com.teamproject8.backend.repository.MenuItemRepository;
 import java.util.List;
 import java.util.Map;
@@ -27,18 +29,25 @@ public class MenuItemController {
 
   private MenuItemRepository menuItemRepository;
   private DietaryRestrictionRepository dietaryRestrictionRepository;
-
+  private MenuCategoryRepository menuCategoryRepository;
+  
   /**
-   * Construct controller with injected dependency.
+   * Construct controller with injected dependencies.
    *
-   * @param menuItemRepository           MenuItemRepository dependency.
+   * @param menuItemRepository MenuItemRepository dependency.
    * @param dietaryRestrictionRepository DietaryRestrictionRepository dependency.
+   * @param menuCategoryRepository MenuCategoryRepository dependency.
    */
   public MenuItemController(MenuItemRepository menuItemRepository,
-      DietaryRestrictionRepository dietaryRestrictionRepository) {
+      DietaryRestrictionRepository dietaryRestrictionRepository,
+      MenuCategoryRepository menuCategoryRepository) {
+
     this.menuItemRepository = menuItemRepository;
     this.dietaryRestrictionRepository = dietaryRestrictionRepository;
+    this.menuCategoryRepository = menuCategoryRepository;
   }
+
+
 
   /**
    * API endpoint to add item to menu.
@@ -93,6 +102,40 @@ public class MenuItemController {
     item.setStock(params.get("stock"));
     return ResponseEntity.ok(menuItemRepository.save(item));
   }
+
+  /**
+   * API endpoint to assign a menu category to a menu item.
+   *
+   * @param menuItemId ID of MenuItem.
+   * @param menuCategoryId ID of MenuCategory.
+   * @return Response status.
+   */
+  @PostMapping("/{menuItemId}/menu-category/{menuCategoryId}")
+  public ResponseEntity<MenuItem> addMenuCategory(
+      @PathVariable Long menuItemId,
+      @PathVariable Long menuCategoryId) {
+    MenuItem menuItem = menuItemRepository.findById(menuItemId).orElseThrow();
+    MenuCategory menuCategory =
+        menuCategoryRepository.findById(menuCategoryId).orElseThrow();
+    menuItem.setMenuCategory(menuCategory);
+    return ResponseEntity.ok(menuItemRepository.save(menuItem));
+  }
+
+  /**
+   * API endpoint to remove a menu category from a menu item.
+   *
+   * @param menuItemId ID of MenuItem.
+   * @param menuCategoryId ID of MenuCategory.
+   * @return Response status.
+   */
+  @DeleteMapping("/{menuItemId}/menu-category/{menuCategoryId}")
+  public ResponseEntity<MenuItem> removeMenuCategory(@PathVariable Long menuItemId,
+      @PathVariable Long menuCategoryId) {
+    MenuItem menuItem = menuItemRepository.findById(menuItemId).orElseThrow();
+    menuItem.setMenuCategory(null);
+    return ResponseEntity.ok(menuItemRepository.save(menuItem));
+  }
+
 
   /**
    * API endpoint to delete item from menu.

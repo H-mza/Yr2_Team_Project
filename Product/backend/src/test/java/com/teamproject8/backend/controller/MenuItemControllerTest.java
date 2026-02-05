@@ -4,6 +4,9 @@ import com.teamproject8.backend.models.DietaryRestriction;
 import com.teamproject8.backend.models.MenuItem;
 import com.teamproject8.backend.repository.DietaryRestrictionRepository;
 import com.teamproject8.backend.repository.MenuItemRepository;
+import com.teamproject8.backend.models.MenuCategory;
+import com.teamproject8.backend.repository.MenuCategoryRepository;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -43,6 +46,9 @@ public class MenuItemControllerTest {
 
   private List<MenuItem> storedMenuItems;
   private DietaryRestriction dietaryRestriction;
+
+  @Autowired
+  private MenuCategoryRepository menuCategoryRepository;
 
   @BeforeEach
   void beforeEach() {
@@ -265,5 +271,40 @@ public class MenuItemControllerTest {
         }
       }
     });
+  }
+
+  @Test
+  void addMenuCategoryToMenuItemTest() throws Exception {
+    MenuCategory category = new MenuCategory();
+    category.setName("Entrees");
+    category = menuCategoryRepository.save(category);
+    MenuItem menuItem = storedMenuItems.getFirst();
+    assertEquals(HttpStatus.OK.value(),
+        mockMvc
+            .perform(MockMvcRequestBuilders
+                .post("/menu-item/" + menuItem.getId() + "/menu-category/" + category.getId()))
+            .andReturn().getResponse().getStatus());
+    assertEquals(category.getId(),
+        menuItemRepository.findById(menuItem.getId()).orElseThrow().getMenuCategory().getId());
+  }
+
+  @Test
+  void removeMenuCategoryFromMenuItemTest() throws Exception {
+    MenuCategory category = new MenuCategory();
+    category.setName("Mains");
+    category = menuCategoryRepository.save(category);
+    MenuItem menuItem = storedMenuItems.getFirst();
+    menuItem.setMenuCategory(category);
+    menuItemRepository.save(menuItem);
+    MvcResult action =
+        mockMvc.perform(
+            MockMvcRequestBuilders
+                .delete("/menu-item/" + menuItem.getId() + "/menu-category/" + category.getId()))
+            .andReturn();
+    assertEquals(HttpStatus.OK.value(), action.getResponse().getStatus());
+    MenuItem updated =
+        objectMapper.readValue(
+            action.getResponse().getContentAsString(), MenuItem.class);
+    assertNull(updated.getMenuCategory());
   }
 }
