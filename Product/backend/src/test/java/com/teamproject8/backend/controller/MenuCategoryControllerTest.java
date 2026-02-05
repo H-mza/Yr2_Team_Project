@@ -77,4 +77,22 @@ public class MenuCategoryControllerTest {
     assertEquals(category2.getId(), categories.get(1).getId());
     assertEquals(category2.getName(), categories.get(1).getName());
   }
+
+  @Test
+  void updateMenuCategoryTest() throws Exception {
+    MenuCategory category = new MenuCategory();
+    category.setName("Old Name");
+    category = menuCategoryRepository.save(category);
+    category.setName("New Name");
+    MvcResult action = mockMvc
+        .perform(MockMvcRequestBuilders.put("/menu-category/" + category.getId())
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(objectMapper.writeValueAsString(category)).accept(MediaType.APPLICATION_JSON))
+        .andReturn();
+    assertEquals(HttpStatus.OK.value(), action.getResponse().getStatus());
+    MenuCategory updatedCategory =
+        objectMapper.readValue(action.getResponse().getContentAsString(), MenuCategory.class);
+    assertEquals(category.getId(), updatedCategory.getId());
+    assertEquals("New Name", updatedCategory.getName());
+  }
 }
