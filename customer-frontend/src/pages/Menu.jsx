@@ -1,4 +1,4 @@
-import React, { useRef } from 'react';
+import React, { useRef, useState } from 'react';
 import './Menu.css';
 import getMenuItems from "../components/rest_calls";
 
@@ -7,6 +7,7 @@ function Menu() {
     const sidesRef = useRef(null);
     const pizzaRef = useRef(null);
     const drinksRef = useRef(null);
+    const [loadedFriesDropdownOpen, setLoadedFriesDropdownOpen] = useState(false);
 
     const scrollToSection = (sectionRef) => {
         if (sectionRef.current) {
@@ -66,6 +67,30 @@ function Menu() {
                         <div className="item-allergens">contains: gluten, dairy 🌾</div>
                         <div className="item-calories">(380 kcal)</div>
                     </div>
+                    
+                    {/* Ingredients dropdown button */}
+                    <button 
+                        className="ingredients-toggle-btn"
+                        onClick={() => setLoadedFriesDropdownOpen(!loadedFriesDropdownOpen)}
+                    >
+                        {loadedFriesDropdownOpen ? '▲' : '▼'} Ingredients
+                    </button>
+                    
+                    {/* Ingredients dropdown content */}
+                    {loadedFriesDropdownOpen && (
+                        <div className="ingredients-dropdown">
+                            <ul className="ingredients-list">
+                                <li>Potatoes</li>
+                                <li>Vegetable oil</li>
+                                <li>Cheddar cheese</li>
+                                <li>Sour cream</li>
+                                <li>Green onions</li>
+                                <li>Salt</li>
+                                <li>Black pepper</li>
+                            </ul>
+                        </div>
+                    )}
+                    
                     <button className="add-to-cart-btn">Add to Cart</button>
                 </div>
 
