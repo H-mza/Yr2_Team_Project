@@ -95,4 +95,14 @@ public class MenuCategoryControllerTest {
     assertEquals(category.getId(), updatedCategory.getId());
     assertEquals("New Name", updatedCategory.getName());
   }
+
+  @Test
+  void deleteMenuCategoryTest() throws Exception {
+    MenuCategory category = new MenuCategory();
+    category.setName("To Be Deleted");
+    category = menuCategoryRepository.save(category);
+    Long id = category.getId();
+    mockMvc.perform(MockMvcRequestBuilders.delete("/menu-category/" + id)).andReturn();
+    assertThrows(RuntimeException.class, () -> menuCategoryRepository.findById(id).orElseThrow());
+  }
 }
