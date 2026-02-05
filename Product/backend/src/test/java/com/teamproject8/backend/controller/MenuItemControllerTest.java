@@ -47,6 +47,9 @@ public class MenuItemControllerTest {
   private List<MenuItem> storedMenuItems;
   private DietaryRestriction dietaryRestriction;
 
+  @Autowired
+  private MenuCategoryRepository menuCategoryRepository;
+
   @BeforeEach
   void beforeEach() {
     menuItemRepository.deleteAll();
@@ -268,5 +271,20 @@ public class MenuItemControllerTest {
         }
       }
     });
+  }
+
+  @Test
+  void addMenuCategoryToMenuItemTest() throws Exception {
+    MenuCategory category = new MenuCategory();
+    category.setName("Entrees");
+    category = menuCategoryRepository.save(category);
+    MenuItem menuItem = storedMenuItems.getFirst();
+    assertEquals(HttpStatus.OK.value(),
+        mockMvc
+            .perform(MockMvcRequestBuilders
+                .post("/menu-item/" + menuItem.getId() + "/menu-category/" + category.getId()))
+            .andReturn().getResponse().getStatus());
+    assertEquals(category.getId(),
+        menuItemRepository.findById(menuItem.getId()).orElseThrow().getMenuCategory().getId());
   }
 }
