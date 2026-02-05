@@ -36,16 +36,16 @@ public class MenuCategoryController {
   }
   
   @PutMapping("/{id}")
-  public MenuCategory updateMenuCategory(
+  public ResponseEntity<MenuCategory> update(
       @PathVariable Long id,
-      @RequestBody MenuCategory category) {
+      @RequestBody MenuCategory menuCategory) {
 
     MenuCategory existing =
         menuCategoryRepository.findById(id).orElseThrow();
 
-    existing.setName(category.getName());
+    existing.setName(menuCategory.getName());
 
-    return menuCategoryRepository.save(existing);
+    return ResponseEntity.ok(menuCategoryRepository.save(existing));
   }
 
   @DeleteMapping("/{id}")
