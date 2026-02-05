@@ -1,0 +1,5 @@
+{
+  "outPath": "./target/api/doc",
+  "serverUrl": "localhost:8080",
+  "packageFilters": "com.teamproject8.backend.controller.*"
+}
