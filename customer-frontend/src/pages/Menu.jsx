@@ -7,7 +7,30 @@ function Menu() {
     const sidesRef = useRef(null);
     const pizzaRef = useRef(null);
     const drinksRef = useRef(null);
-    const [loadedFriesDropdownOpen, setLoadedFriesDropdownOpen] = useState(false);
+    
+    // State for all dropdown menus
+    const [dropdowns, setDropdowns] = useState({
+        loadedFries: false,
+        sweetPotatoFries: false,
+        margherita1: false,
+        pepperoni1: false,
+        bbqChicken1: false,
+        margherita2: false,
+        pepperoni2: false,
+        bbqChicken2: false,
+        cola: false,
+        dietCola: false,
+        lemonade: false,
+        orangeJuice: false,
+        water: false
+    });
+
+    const toggleDropdown = (itemKey) => {
+        setDropdowns(prev => ({
+            ...prev,
+            [itemKey]: !prev[itemKey]
+        }));
+    };
 
     const scrollToSection = (sectionRef) => {
         if (sectionRef.current) {
@@ -71,13 +94,13 @@ function Menu() {
                     {/* Ingredients dropdown button */}
                     <button 
                         className="ingredients-toggle-btn"
-                        onClick={() => setLoadedFriesDropdownOpen(!loadedFriesDropdownOpen)}
+                        onClick={() => toggleDropdown('loadedFries')}
                     >
-                        {loadedFriesDropdownOpen ? '▲' : '▼'} Ingredients
+                        {dropdowns.loadedFries ? '▲' : '▼'} Ingredients
                     </button>
                     
                     {/* Ingredients dropdown content */}
-                    {loadedFriesDropdownOpen && (
+                    {dropdowns.loadedFries && (
                         <div className="ingredients-dropdown">
                             <ul className="ingredients-list">
                                 <li>Potatoes</li>
@@ -105,6 +128,25 @@ function Menu() {
                         <div className="item-allergens">contains: gluten 🌾</div>
                         <div className="item-calories">(320 kcal)</div>
                     </div>
+                    
+                    <button 
+                        className="ingredients-toggle-btn"
+                        onClick={() => toggleDropdown('sweetPotatoFries')}
+                    >
+                        {dropdowns.sweetPotatoFries ? '▲' : '▼'} Ingredients
+                    </button>
+                    
+                    {dropdowns.sweetPotatoFries && (
+                        <div className="ingredients-dropdown">
+                            <ul className="ingredients-list">
+                                <li>Sweet potatoes</li>
+                                <li>Vegetable oil</li>
+                                <li>Sea salt</li>
+                                <li>Paprika</li>
+                            </ul>
+                        </div>
+                    )}
+                    
                     <button className="add-to-cart-btn">Add to Cart</button>
                 </div>
             </div>
@@ -126,6 +168,27 @@ function Menu() {
                         <div className="item-allergens">contains: gluten, dairy 🌾</div>
                         <div className="item-calories">(75 kcal)</div>
                     </div>
+                    
+                    <button 
+                        className="ingredients-toggle-btn"
+                        onClick={() => toggleDropdown('margherita1')}
+                    >
+                        {dropdowns.margherita1 ? '▲' : '▼'} Ingredients
+                    </button>
+                    
+                    {dropdowns.margherita1 && (
+                        <div className="ingredients-dropdown">
+                            <ul className="ingredients-list">
+                                <li>Pizza dough</li>
+                                <li>Tomato sauce</li>
+                                <li>Mozzarella cheese</li>
+                                <li>Fresh basil</li>
+                                <li>Olive oil</li>
+                                <li>Salt</li>
+                            </ul>
+                        </div>
+                    )}
+                    
                     <button className="add-to-cart-btn">Add to Cart</button>
                 </div>
 
@@ -139,7 +202,27 @@ function Menu() {
                     <div className="item-info-row">
                         <div className="item-allergens">contains: gluten, dairy 🌾</div>
                         <div className="item-calories">(60 kcal)</div>
-                    </div>
+                    </div>                    
+                    <button 
+                        className="ingredients-toggle-btn"
+                        onClick={() => toggleDropdown('pepperoni1')}
+                    >
+                        {dropdowns.pepperoni1 ? '▲' : '▼'} Ingredients
+                    </button>
+                    
+                    {dropdowns.pepperoni1 && (
+                        <div className="ingredients-dropdown">
+                            <ul className="ingredients-list">
+                                <li>Pizza dough</li>
+                                <li>Tomato sauce</li>
+                                <li>Mozzarella cheese</li>
+                                <li>Pepperoni</li>
+                                <li>Olive oil</li>
+                                <li>Oregano</li>
+                            </ul>
+                        </div>
+                    )}
+                    
                     <button className="add-to-cart-btn">Add to Cart</button>
                 </div>
 
@@ -154,6 +237,27 @@ function Menu() {
                         <div className="item-allergens">contains: gluten, dairy 🌾</div>
                         <div className="item-calories">(82 kcal)</div>
                     </div>
+                    
+                    <button 
+                        className="ingredients-toggle-btn"
+                        onClick={() => toggleDropdown('bbqChicken1')}
+                    >
+                        {dropdowns.bbqChicken1 ? '▲' : '▼'} Ingredients
+                    </button>
+                    
+                    {dropdowns.bbqChicken1 && (
+                        <div className="ingredients-dropdown">
+                            <ul className="ingredients-list">
+                                <li>Pizza dough</li>
+                                <li>BBQ sauce</li>
+                                <li>Grilled chicken</li>
+                                <li>Mozzarella cheese</li>
+                                <li>Red onion</li>
+                                <li>Cilantro</li>
+                            </ul>
+                        </div>
+                    )}
+                    
                     <button className="add-to-cart-btn">Add to Cart</button>
                 </div>
 
@@ -168,6 +272,27 @@ function Menu() {
                         <div className="item-allergens">contains: gluten, dairy 🌾</div>
                         <div className="item-calories">(83 kcal)</div>
                     </div>
+                    
+                    <button 
+                        className="ingredients-toggle-btn"
+                        onClick={() => toggleDropdown('margherita2')}
+                    >
+                        {dropdowns.margherita2 ? '▲' : '▼'} Ingredients
+                    </button>
+                    
+                    {dropdowns.margherita2 && (
+                        <div className="ingredients-dropdown">
+                            <ul className="ingredients-list">
+                                <li>Pizza dough</li>
+                                <li>Tomato sauce</li>
+                                <li>Mozzarella cheese</li>
+                                <li>Fresh basil</li>
+                                <li>Olive oil</li>
+                                <li>Salt</li>
+                            </ul>
+                        </div>
+                    )}
+                    
                     <button className="add-to-cart-btn">Add to Cart</button>
                 </div>
 
@@ -182,6 +307,27 @@ function Menu() {
                         <div className="item-allergens">contains: gluten, dairy 🌾</div>
                         <div className="item-calories">(60 kcal)</div>
                     </div>
+                    
+                    <button 
+                        className="ingredients-toggle-btn"
+                        onClick={() => toggleDropdown('pepperoni2')}
+                    >
+                        {dropdowns.pepperoni2 ? '▲' : '▼'} Ingredients
+                    </button>
+                    
+                    {dropdowns.pepperoni2 && (
+                        <div className="ingredients-dropdown">
+                            <ul className="ingredients-list">
+                                <li>Pizza dough</li>
+                                <li>Tomato sauce</li>
+                                <li>Mozzarella cheese</li>
+                                <li>Pepperoni</li>
+                                <li>Olive oil</li>
+                                <li>Oregano</li>
+                            </ul>
+                        </div>
+                    )}
+                    
                     <button className="add-to-cart-btn">Add to Cart</button>
                 </div>
 
@@ -196,6 +342,27 @@ function Menu() {
                         <div className="item-allergens">contains: gluten, dairy 🌾</div>
                         <div className="item-calories">(82 kcal)</div>
                     </div>
+                    
+                    <button 
+                        className="ingredients-toggle-btn"
+                        onClick={() => toggleDropdown('bbqChicken2')}
+                    >
+                        {dropdowns.bbqChicken2 ? '▲' : '▼'} Ingredients
+                    </button>
+                    
+                    {dropdowns.bbqChicken2 && (
+                        <div className="ingredients-dropdown">
+                            <ul className="ingredients-list">
+                                <li>Pizza dough</li>
+                                <li>BBQ sauce</li>
+                                <li>Grilled chicken</li>
+                                <li>Mozzarella cheese</li>
+                                <li>Red onion</li>
+                                <li>Cilantro</li>
+                            </ul>
+                        </div>
+                    )}
+                    
                     <button className="add-to-cart-btn">Add to Cart</button>
                 </div>
             </div>
@@ -217,6 +384,27 @@ function Menu() {
                         <div className="item-allergens"></div>
                         <div className="item-calories">(70 kcal)</div>
                     </div>
+                    
+                    <button 
+                        className="ingredients-toggle-btn"
+                        onClick={() => toggleDropdown('cola')}
+                    >
+                        {dropdowns.cola ? '▲' : '▼'} Ingredients
+                    </button>
+                    
+                    {dropdowns.cola && (
+                        <div className="ingredients-dropdown">
+                            <ul className="ingredients-list">
+                                <li>Carbonated water</li>
+                                <li>Sugar</li>
+                                <li>Caramel color</li>
+                                <li>Phosphoric acid</li>
+                                <li>Natural flavors</li>
+                                <li>Caffeine</li>
+                            </ul>
+                        </div>
+                    )}
+                    
                     <button className="add-to-cart-btn">Add to Cart</button>
                 </div>
 
@@ -231,6 +419,27 @@ function Menu() {
                         <div className="item-allergens"></div>
                         <div className="item-calories">(0 kcal)</div>
                     </div>
+                    
+                    <button 
+                        className="ingredients-toggle-btn"
+                        onClick={() => toggleDropdown('dietCola')}
+                    >
+                        {dropdowns.dietCola ? '▲' : '▼'} Ingredients
+                    </button>
+                    
+                    {dropdowns.dietCola && (
+                        <div className="ingredients-dropdown">
+                            <ul className="ingredients-list">
+                                <li>Carbonated water</li>
+                                <li>Aspartame</li>
+                                <li>Caramel color</li>
+                                <li>Phosphoric acid</li>
+                                <li>Natural flavors</li>
+                                <li>Caffeine</li>
+                            </ul>
+                        </div>
+                    )}
+                    
                     <button className="add-to-cart-btn">Add to Cart</button>
                 </div>
 
@@ -245,6 +454,26 @@ function Menu() {
                         <div className="item-allergens"></div>
                         <div className="item-calories">(110 kcal)</div>
                     </div>
+                    
+                    <button 
+                        className="ingredients-toggle-btn"
+                        onClick={() => toggleDropdown('lemonade')}
+                    >
+                        {dropdowns.lemonade ? '▲' : '▼'} Ingredients
+                    </button>
+                    
+                    {dropdowns.lemonade && (
+                        <div className="ingredients-dropdown">
+                            <ul className="ingredients-list">
+                                <li>Carbonated water</li>
+                                <li>Lemon juice</li>
+                                <li>Sugar</li>
+                                <li>Natural lemon flavor</li>
+                                <li>Citric acid</li>
+                            </ul>
+                        </div>
+                    )}
+                    
                     <button className="add-to-cart-btn">Add to Cart</button>
                 </div>
 
@@ -259,6 +488,23 @@ function Menu() {
                         <div className="item-allergens"></div>
                         <div className="item-calories">(120 kcal)</div>
                     </div>
+                    
+                    <button 
+                        className="ingredients-toggle-btn"
+                        onClick={() => toggleDropdown('orangeJuice')}
+                    >
+                        {dropdowns.orangeJuice ? '▲' : '▼'} Ingredients
+                    </button>
+                    
+                    {dropdowns.orangeJuice && (
+                        <div className="ingredients-dropdown">
+                            <ul className="ingredients-list">
+                                <li>Fresh orange juice</li>
+                                <li>Pulp</li>
+                            </ul>
+                        </div>
+                    )}
+                    
                     <button className="add-to-cart-btn">Add to Cart</button>
                 </div>
 
@@ -273,6 +519,23 @@ function Menu() {
                         <div className="item-allergens"></div>
                         <div className="item-calories">(0 kcal)</div>
                     </div>
+                    
+                    <button 
+                        className="ingredients-toggle-btn"
+                        onClick={() => toggleDropdown('water')}
+                    >
+                        {dropdowns.water ? '▲' : '▼'} Ingredients
+                    </button>
+                    
+                    {dropdowns.water && (
+                        <div className="ingredients-dropdown">
+                            <ul className="ingredients-list">
+                                <li>Purified water</li>
+                                <li>Natural minerals</li>
+                            </ul>
+                        </div>
+                    )}
+                    
                     <button className="add-to-cart-btn">Add to Cart</button>
                 </div>
             </div>
