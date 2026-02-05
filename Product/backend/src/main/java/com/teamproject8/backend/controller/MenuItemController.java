@@ -1,8 +1,10 @@
 package com.teamproject8.backend.controller;
 
 import com.teamproject8.backend.models.DietaryRestriction;
+import com.teamproject8.backend.models.MenuCategory;
 import com.teamproject8.backend.models.MenuItem;
 import com.teamproject8.backend.repository.DietaryRestrictionRepository;
+import com.teamproject8.backend.repository.MenuCategoryRepository;
 import com.teamproject8.backend.repository.MenuItemRepository;
 import java.util.List;
 import java.util.Map;
@@ -27,7 +29,7 @@ public class MenuItemController {
 
   private MenuItemRepository menuItemRepository;
   private DietaryRestrictionRepository dietaryRestrictionRepository;
-
+  private MenuCategoryRepository menuCategoryRepository;
   /**
    * Construct controller with injected dependency.
    *
@@ -35,10 +37,15 @@ public class MenuItemController {
    * @param dietaryRestrictionRepository DietaryRestrictionRepository dependency.
    */
   public MenuItemController(MenuItemRepository menuItemRepository,
-      DietaryRestrictionRepository dietaryRestrictionRepository) {
+      DietaryRestrictionRepository dietaryRestrictionRepository,
+      MenuCategoryRepository menuCategoryRepository) {
+
     this.menuItemRepository = menuItemRepository;
     this.dietaryRestrictionRepository = dietaryRestrictionRepository;
+    this.menuCategoryRepository = menuCategoryRepository;
   }
+
+
 
   /**
    * API endpoint to add item to menu.
