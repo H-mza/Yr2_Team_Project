@@ -117,11 +117,6 @@ public class MenuItem {
   public void setStock(Long stock) {
     this.stock = stock;
   }
-
-  public MenuCategory getMenuCategory() {
-    return menuCategory;
-  }
-
   public void setMenuCategory(MenuCategory menuCategory) {
     this.menuCategory = menuCategory;
   }
@@ -141,4 +136,5 @@ public class MenuItem {
   public void setAllergens(List<Allergen> allergens) {
     this.allergens = allergens;
   }
+
 }
