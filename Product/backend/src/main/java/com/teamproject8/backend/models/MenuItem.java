@@ -90,6 +90,10 @@ public class MenuItem {
     return stock;
   }
 
+  public MenuCategory getMenuCategory() {
+    return menuCategory;
+  }
+
   public void setId(Long id) {
     this.id = id;
   }
