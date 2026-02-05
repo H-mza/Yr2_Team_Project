@@ -113,7 +113,8 @@
 
 /* Menu section container */
 .section {
-    margin-bottom: 30px;
+    margin-bottom: 20px;
+    scroll-margin-top: 15px;
 }
 
 /* Section title wrapper for centering with decorative lines */
@@ -219,8 +220,8 @@
     font-size: 1rem;
 }
 
-/* Add to cart button */
-.add-to-cart-btn {
+/* Add to order button */
+.add-to-order-btn {
     background-color: transparent;
     color: #FFF9E5;
     border: 1px solid #FFF9E5;
@@ -237,8 +238,8 @@
     margin-left: auto;
 }
 
-/* Add to cart button hover effect */
-.add-to-cart-btn:hover {
+/* Add to order button hover effect */
+.add-to-order-btn:hover {
     background-color: #FFF9E5;
     color: #2D1810;
     opacity: 1;

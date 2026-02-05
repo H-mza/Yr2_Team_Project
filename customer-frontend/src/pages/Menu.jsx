@@ -114,7 +114,7 @@ function Menu() {
                         </div>
                     )}
                     
-                    <button className="add-to-cart-btn">Add to Cart</button>
+                    <button className="add-to-order-btn">Add to Order</button>
                 </div>
 
                 {/* Menu item entry */}
@@ -147,7 +147,7 @@ function Menu() {
                         </div>
                     )}
                     
-                    <button className="add-to-cart-btn">Add to Cart</button>
+                    <button className="add-to-order-btn">Add to Order</button>
                 </div>
             </div>
 
@@ -189,7 +189,7 @@ function Menu() {
                         </div>
                     )}
                     
-                    <button className="add-to-cart-btn">Add to Cart</button>
+                    <button className="add-to-order-btn">Add to Order</button>
                 </div>
 
                 {/* Menu item entry */}
@@ -222,8 +222,8 @@ function Menu() {
                             </ul>
                         </div>
                     )}
-                    
-                    <button className="add-to-cart-btn">Add to Cart</button>
+
+                    <button className="add-to-order-btn">Add to Order</button>
                 </div>
 
                 {/* Menu item entry */}
@@ -258,7 +258,7 @@ function Menu() {
                         </div>
                     )}
                     
-                    <button className="add-to-cart-btn">Add to Cart</button>
+                    <button className="add-to-order-btn">Add to Order</button>
                 </div>
 
                 {/* Menu item entry */}
@@ -293,7 +293,7 @@ function Menu() {
                         </div>
                     )}
                     
-                    <button className="add-to-cart-btn">Add to Cart</button>
+                    <button className="add-to-order-btn">Add to Order</button>
                 </div>
 
                 {/* Menu item entry */}
@@ -328,7 +328,7 @@ function Menu() {
                         </div>
                     )}
                     
-                    <button className="add-to-cart-btn">Add to Cart</button>
+                    <button className="add-to-order-btn">Add to Order</button>
                 </div>
 
                 {/* Menu item entry */}
@@ -363,7 +363,7 @@ function Menu() {
                         </div>
                     )}
                     
-                    <button className="add-to-cart-btn">Add to Cart</button>
+                    <button className="add-to-order-btn">Add to Order</button>
                 </div>
             </div>
 
@@ -405,7 +405,7 @@ function Menu() {
                         </div>
                     )}
                     
-                    <button className="add-to-cart-btn">Add to Cart</button>
+                    <button className="add-to-order-btn">Add to Order</button>
                 </div>
 
                 {/* Menu item entry */}
@@ -440,7 +440,7 @@ function Menu() {
                         </div>
                     )}
                     
-                    <button className="add-to-cart-btn">Add to Cart</button>
+                    <button className="add-to-order-btn">Add to Order</button>
                 </div>
 
                 {/* Menu item entry */}
@@ -474,7 +474,7 @@ function Menu() {
                         </div>
                     )}
                     
-                    <button className="add-to-cart-btn">Add to Cart</button>
+                    <button className="add-to-order-btn">Add to Order</button>
                 </div>
 
                 {/* Menu item entry */}
@@ -505,7 +505,7 @@ function Menu() {
                         </div>
                     )}
                     
-                    <button className="add-to-cart-btn">Add to Cart</button>
+                    <button className="add-to-order-btn">Add to Order</button>
                 </div>
 
                 {/* Menu item entry */}
@@ -536,7 +536,7 @@ function Menu() {
                         </div>
                     )}
                     
-                    <button className="add-to-cart-btn">Add to Cart</button>
+                    <button className="add-to-order-btn">Add to Order</button>
                 </div>
             </div>
             </div>
