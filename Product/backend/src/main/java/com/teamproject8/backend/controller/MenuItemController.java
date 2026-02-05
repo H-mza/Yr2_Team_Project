@@ -114,15 +114,28 @@ public class MenuItemController {
   public ResponseEntity<MenuItem> addMenuCategory(
       @PathVariable Long menuItemId,
       @PathVariable Long menuCategoryId) {
-
     MenuItem menuItem = menuItemRepository.findById(menuItemId).orElseThrow();
     MenuCategory menuCategory =
         menuCategoryRepository.findById(menuCategoryId).orElseThrow();
-
     menuItem.setMenuCategory(menuCategory);
     return ResponseEntity.ok(menuItemRepository.save(menuItem));
   }
 
+  /**
+   * API endpoint to remove a menu category from a menu item.
+   *
+   * @param menuItemId ID of MenuItem.
+   * @param menuCategoryId ID of MenuCategory.
+   * @return Response status.
+   */
+  @DeleteMapping("/{menuItemId}/menu-category/{menuCategoryId}")
+  public ResponseEntity<Void> removeMenuCategory(@PathVariable Long menuItemId,
+      @PathVariable Long menuCategoryId) {
+    MenuItem menuItem = menuItemRepository.findById(menuItemId).orElseThrow();
+    menuItem.setMenuCategory(null);
+    menuItemRepository.save(menuItem);
+    return ResponseEntity.noContent().build();
+  }
 
   /**
    * API endpoint to delete item from menu.
