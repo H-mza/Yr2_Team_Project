@@ -3,7 +3,6 @@ package com.teamproject8.backend.controller;
 import com.teamproject8.backend.models.MenuCategory;
 import com.teamproject8.backend.repository.MenuCategoryRepository;
 import java.util.List;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -26,7 +25,6 @@ public class MenuCategoryController {
    *
    * @param menuCategoryRepository MenuCategoryRepository dependency.
    */
-  @Autowired
   private MenuCategoryRepository menuCategoryRepository;
 
   public MenuCategoryController(MenuCategoryRepository menuCategoryRepository) {
