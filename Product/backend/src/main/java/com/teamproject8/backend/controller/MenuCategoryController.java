@@ -1,22 +1,16 @@
 package com.teamproject8.backend.controller;
 
+import com.teamproject8.backend.models.MenuCategory;
 import com.teamproject8.backend.repository.MenuCategoryRepository;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.RequestMapping;
 
-/**
- * API endpoint controller for MenuCategory.
- */
 @RestController
+@RequestMapping("/menu-category")
 public class MenuCategoryController {
 
+  @Autowired
   private MenuCategoryRepository menuCategoryRepository;
 
-  /**
-   * Construct controller with injected dependency.
-   *
-   * @param menuCategoryRepository MenuCategoryRepository dependency.
-   */
-  public MenuCategoryController(MenuCategoryRepository menuCategoryRepository) {
-    this.menuCategoryRepository = menuCategoryRepository;
-  }
 }
