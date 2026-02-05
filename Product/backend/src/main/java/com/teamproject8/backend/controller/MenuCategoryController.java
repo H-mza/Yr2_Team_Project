@@ -3,6 +3,7 @@ package com.teamproject8.backend.controller;
 import com.teamproject8.backend.models.MenuCategory;
 import com.teamproject8.backend.repository.MenuCategoryRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -18,10 +19,14 @@ public class MenuCategoryController {
 
   @Autowired
   private MenuCategoryRepository menuCategoryRepository;
+
+  public MenuCategoryController(MenuCategoryRepository menuCategoryRepository) {
+    this.menuCategoryRepository = menuCategoryRepository;
+  }
   
   @PostMapping
-  public MenuCategory addMenuCategory(@RequestBody MenuCategory category) {
-    return menuCategoryRepository.save(category);
+  public ResponseEntity<MenuCategory> create(@RequestBody MenuCategory menuCategory) {
+    return ResponseEntity.ok(menuCategoryRepository.save(menuCategory));
   }
   
   @GetMapping
