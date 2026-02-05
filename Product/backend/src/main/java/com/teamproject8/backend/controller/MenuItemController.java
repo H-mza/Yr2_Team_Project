@@ -129,13 +129,13 @@ public class MenuItemController {
    * @return Response status.
    */
   @DeleteMapping("/{menuItemId}/menu-category/{menuCategoryId}")
-  public ResponseEntity<Void> removeMenuCategory(@PathVariable Long menuItemId,
+  public ResponseEntity<MenuItem> removeMenuCategory(@PathVariable Long menuItemId,
       @PathVariable Long menuCategoryId) {
     MenuItem menuItem = menuItemRepository.findById(menuItemId).orElseThrow();
     menuItem.setMenuCategory(null);
-    menuItemRepository.save(menuItem);
-    return ResponseEntity.noContent().build();
+    return ResponseEntity.ok(menuItemRepository.save(menuItem));
   }
+
 
   /**
    * API endpoint to delete item from menu.

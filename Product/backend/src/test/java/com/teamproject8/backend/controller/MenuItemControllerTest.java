@@ -296,11 +296,15 @@ public class MenuItemControllerTest {
     MenuItem menuItem = storedMenuItems.getFirst();
     menuItem.setMenuCategory(category);
     menuItemRepository.save(menuItem);
-    assertEquals(HttpStatus.NO_CONTENT.value(),
-        mockMvc
-            .perform(MockMvcRequestBuilders
+    MvcResult action =
+        mockMvc.perform(
+            MockMvcRequestBuilders
                 .delete("/menu-item/" + menuItem.getId() + "/menu-category/" + category.getId()))
-            .andReturn().getResponse().getStatus());
-    assertNull(menuItemRepository.findById(menuItem.getId()).orElseThrow().getMenuCategory());
+            .andReturn();
+    assertEquals(HttpStatus.OK.value(), action.getResponse().getStatus());
+    MenuItem updated =
+        objectMapper.readValue(
+            action.getResponse().getContentAsString(), MenuItem.class);
+    assertNull(updated.getMenuCategory());
   }
 }
