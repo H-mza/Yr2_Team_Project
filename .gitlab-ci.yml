@@ -2,3 +2,7 @@ backend:
   trigger:
     include: Product/backend/.gitlab-ci.yml
     strategy: depend
+  rules:
+    - changes: 
+	- Product/backend/**/*
+    - when: never
