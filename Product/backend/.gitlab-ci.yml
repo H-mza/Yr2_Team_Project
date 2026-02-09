@@ -5,12 +5,12 @@ default:
     - changes: 
       - Product/backend/**/*
 
-
 stages:
   - test
   - jacoco
   - checkstyle
   - spotbugs
+  - runalways
 
 cache:
   paths:
@@ -39,3 +39,10 @@ spotbugs:
   needs: []
   script:
     - mvn spotbugs:check
+    
+runalways:
+  stage: runalways
+  script:
+    - echo ""
+  rules:
+    - when: always
