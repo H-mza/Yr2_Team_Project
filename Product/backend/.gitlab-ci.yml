@@ -14,20 +14,24 @@ cache:
 
 test:
   stage: test
+  needs: []
   script:
     - mvn test
 
 jacoco:
   stage: jacoco
+  needs: ["test"]
   script:
     - mvn verify
 
 checkstyle:
   stage: checkstyle
+  needs: []
   script:
     - mvn checkstyle:check
 
 spotbugs:
   stage: spotbugs
+  needs: []
   script:
     - mvn spotbugs:check
