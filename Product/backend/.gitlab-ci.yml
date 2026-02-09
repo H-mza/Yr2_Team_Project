@@ -3,7 +3,6 @@ default:
     cd Product/backend
 
 stages:
-  - build
   - test
   - jacoco
   - checkstyle
@@ -12,11 +11,6 @@ stages:
 cache:
   paths:
     - .m2/repository
-
-build:
-  stage: build
-  script:
-    - mvn compile
 
 test:
   stage: test
@@ -37,5 +31,3 @@ spotbugs:
   stage: spotbugs
   script:
     - mvn spotbugs:check
-
-
