@@ -70,9 +70,15 @@
 /* Category navigation tabs container */
 .category-tabs {
     display: flex;
-    justify-content: center;
+    justify-content: flex-start;
     gap: 10px;
     margin-bottom: 20px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-behavior: smooth;
+    scroll-snap-type: x proximity;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 6px;
 }
 
 /* Category tab button */
@@ -85,6 +91,8 @@
     font-size: 0.9rem;
     font-family: 'Bakbak One', sans-serif;
     transition: all 0.3s ease;
+    flex: 0 0 auto;
+    scroll-snap-align: center;
 }
 
 /* Tab hover effect - match section title brown banner style */
@@ -342,9 +350,9 @@
         font-size: 2.2rem;
     }
 
-    /* Allow tabs to wrap on smaller screens */
+    /* Keep category tabs in one row for horizontal scrolling */
     .category-tabs {
-        flex-wrap: wrap;
+        flex-wrap: nowrap;
     }
 
     /* Smaller tab buttons on mobile */
