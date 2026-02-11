@@ -1,41 +1,55 @@
 default:
   before_script:
     cd Product/backend
-
+  
 stages:
-  - build
   - test
   - jacoco
   - checkstyle
   - spotbugs
+  - runalways
 
 cache:
   paths:
     - .m2/repository
 
-build:
-  stage: build
-  script:
-    - mvn compile
-
 test:
   stage: test
+  needs: []
   script:
     - mvn test
+  rules:
+    - changes: 
+      - Product/backend/**/*
 
 jacoco:
   stage: jacoco
+  needs: ["test"]
   script:
     - mvn verify
+  rules:
+    - changes: 
+      - Product/backend/**/*
 
 checkstyle:
   stage: checkstyle
+  needs: []
   script:
     - mvn checkstyle:check
+  rules:
+    - changes: 
+      - Product/backend/**/*
 
 spotbugs:
   stage: spotbugs
+  needs: []
   script:
     - mvn spotbugs:check
+  rules:
+    - changes: 
+      - Product/backend/**/*
 
-
+runalways:
+  stage: runalways
+  script:
+    - echo ""
