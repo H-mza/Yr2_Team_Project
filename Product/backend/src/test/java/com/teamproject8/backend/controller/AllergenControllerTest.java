@@ -13,7 +13,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
-import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.ObjectMapper;
 
@@ -42,8 +41,9 @@ public class AllergenControllerTest {
 
   @BeforeEach
   void beforeEach() {
-    allergenRepository.deleteAll();
+    // Clear data before each test so IDs are auto-generated properly
     menuItemRepository.deleteAll();
+    allergenRepository.deleteAll();
 
     storedAllergens = new ArrayList<>();
 
@@ -60,12 +60,12 @@ public class AllergenControllerTest {
 
   @Test
   void addAllergenTest() throws Exception {
-
     Allergen allergen = new Allergen();
     allergen.setName("Dairy");
 
     MvcResult action = mockMvc
-        .perform(MockMvcRequestBuilders.post("/allergen").contentType(MediaType.APPLICATION_JSON)
+        .perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
+            .post("/allergen").contentType(MediaType.APPLICATION_JSON)
             .content(objectMapper.writeValueAsString(allergen)).accept(MediaType.APPLICATION_JSON))
         .andReturn();
 
@@ -73,21 +73,22 @@ public class AllergenControllerTest {
 
     Allergen response =
         objectMapper.readValue(action.getResponse().getContentAsString(), Allergen.class);
-
     assertEquals("Dairy", response.getName());
+    assertNotNull(response.getId()); // ensure ID is generated
   }
 
   @Test
   void getAllergensTest() throws Exception {
-
-    MvcResult action = mockMvc.perform(MockMvcRequestBuilders.get("/allergen")
-        .contentType(MediaType.APPLICATION_JSON).accept(MediaType.APPLICATION_JSON)).andReturn();
+    MvcResult action = mockMvc
+        .perform(
+            org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get("/allergen")
+                .contentType(MediaType.APPLICATION_JSON).accept(MediaType.APPLICATION_JSON))
+        .andReturn();
 
     List<Allergen> allergens =
         objectMapper.readValue(action.getResponse().getContentAsString(), new TypeReference<>() {});
 
     assertEquals(storedAllergens.size(), allergens.size());
-
     for (int i = 0; i < allergens.size(); i++) {
       assertEquals(storedAllergens.get(i).getId(), allergens.get(i).getId());
       assertEquals(storedAllergens.get(i).getName(), allergens.get(i).getName());
@@ -96,13 +97,12 @@ public class AllergenControllerTest {
 
   @Test
   void updateAllergenTest() throws Exception {
-
-    Allergen existing = storedAllergens.getFirst();
+    Allergen existing = storedAllergens.get(0);
     existing.setName("UpdatedAllergen");
 
     MvcResult action = mockMvc
-        .perform(MockMvcRequestBuilders.put("/allergen/" + existing.getId())
-            .contentType(MediaType.APPLICATION_JSON)
+        .perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
+            .put("/allergen/" + existing.getId()).contentType(MediaType.APPLICATION_JSON)
             .content(objectMapper.writeValueAsString(existing)).accept(MediaType.APPLICATION_JSON))
         .andReturn();
 
@@ -110,34 +110,32 @@ public class AllergenControllerTest {
 
     Allergen response =
         objectMapper.readValue(action.getResponse().getContentAsString(), Allergen.class);
-
     assertEquals(existing.getId(), response.getId());
     assertEquals("UpdatedAllergen", response.getName());
-  }
+    }
 
   @Test
   void deleteAllergenTest() throws Exception {
-
-    Allergen existing = storedAllergens.getFirst();
+    Allergen existing = storedAllergens.get(0);
     Long id = existing.getId();
 
-    mockMvc.perform(MockMvcRequestBuilders.delete("/allergen/" + id)).andReturn();
+    mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
+        .delete("/allergen/" + id)).andReturn();
 
     assertThrows(RuntimeException.class, () -> allergenRepository.findById(id).orElseThrow());
   }
 
   @Test
   void addMenuItemAllergenRelationTest() throws Exception {
-
     MenuItem menuItem = new MenuItem();
     menuItem.setName("Burger");
     menuItem = menuItemRepository.save(menuItem);
 
-    Allergen allergen = storedAllergens.getFirst();
+    Allergen allergen = storedAllergens.get(0);
 
     MvcResult action =
         mockMvc
-            .perform(MockMvcRequestBuilders
+            .perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
                 .post("/menu-item/" + menuItem.getId() + "/allergen/" + allergen.getId()))
             .andReturn();
 
@@ -146,18 +144,19 @@ public class AllergenControllerTest {
 
   @Test
   void deleteMenuItemAllergenRelationTest() throws Exception {
-
     MenuItem menuItem = new MenuItem();
     menuItem.setName("Pizza");
     menuItem = menuItemRepository.save(menuItem);
 
-    Allergen allergen = storedAllergens.getFirst();
+    Allergen allergen = storedAllergens.get(0);
 
-    mockMvc.perform(MockMvcRequestBuilders
+    // First add the relation
+    mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
         .post("/menu-item/" + menuItem.getId() + "/allergen/" + allergen.getId())).andReturn();
 
+    // Then delete it
     MvcResult action = mockMvc
-        .perform(MockMvcRequestBuilders
+        .perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
             .delete("/menu-item/" + menuItem.getId() + "/allergen/" + allergen.getId()))
         .andReturn();
 
