@@ -257,7 +257,7 @@ function Menu() {
                     ) : null;
                 })}
             </div>
-            <p>*An average adult consumes 2000 calories</p>
+            <p>*The recommended calorie intake per day for adults is 2000Kcals ♀️ and 2500Kcals ♂️</p>
         </div>
     );
 }
