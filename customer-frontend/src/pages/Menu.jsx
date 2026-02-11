@@ -11,8 +11,6 @@ function Menu() {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
 
-    // State for dropdown menus (keyed by item ID)
-    const [dropdowns, setDropdowns] = useState({});
 
     // Dynamic refs for each category section (keyed by category ID)
     const sectionRefs = useRef({});
@@ -44,12 +42,6 @@ function Menu() {
         fetchData();
     }, []);
 
-    const toggleDropdown = (itemId) => {
-        setDropdowns(prev => ({
-            ...prev,
-            [itemId]: !prev[itemId]
-        }));
-    };
 
     const scrollToSection = (categoryId) => {
         const ref = sectionRefs.current[categoryId];
@@ -108,8 +100,7 @@ function Menu() {
 
     // Render a menu item
     const renderMenuItem = (item) => {
-        // Parse ingredients from description (comma-separated)
-        const ingredients = item.description ? item.description.split(',').map(i => i.trim()) : [];
+        const description = item.description ? item.description.trim() : '';
 
         return (
             <div key={item.id} className="menu-item">
@@ -122,31 +113,13 @@ function Menu() {
                     </span>
                     <span className="item-price">{formatPrice(item.price)}</span>
                 </div>
+                {description && (
+                    <div className="item-description">{description}</div>
+                )}
                 <div className="item-info-row">
                     <div className="item-allergens">{formatAllergens(item.allergens)}</div>
                     <div className="item-calories">{formatCalories(item.calories)}</div>
                 </div>
-
-                <button
-                    className="ingredients-toggle-btn"
-                    onClick={() => toggleDropdown(item.id)}
-                >
-                    {dropdowns[item.id] ? '▲' : '▼'} Ingredients
-                </button>
-
-                {dropdowns[item.id] && (
-                    <div className="ingredients-dropdown">
-                        <ul className="ingredients-list">
-                            {ingredients.length > 0 ? (
-                                ingredients.map((ingredient, idx) => (
-                                    <li key={idx}>{ingredient}</li>
-                                ))
-                            ) : (
-                                <li>No ingredient information available</li>
-                            )}
-                        </ul>
-                    </div>
-                )}
 
                 <button className="add-to-order-btn">Add to Order</button>
             </div>
