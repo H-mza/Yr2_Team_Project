@@ -24,7 +24,7 @@ public class User {
    * @param email email of user
    * @param passwordHash password hash of user
    */
-  public User(long id, String name, String email, String passwordHash) {
+  public User(Long id, String name, String email, String passwordHash) {
     this.id = id;
     this.name = name;
     this.email = email;
