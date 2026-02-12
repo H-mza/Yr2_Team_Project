@@ -1,18 +1,25 @@
 package com.teamproject8.backend.controller;
 
+import java.util.List;
+import java.util.Optional;
+
 import com.teamproject8.backend.models.Allergen;
 import com.teamproject8.backend.models.MenuItem;
 import com.teamproject8.backend.repository.AllergenRepository;
 import com.teamproject8.backend.repository.MenuItemRepository;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
-import java.util.List;
-import java.util.Optional;
 
 /**
  * API endpoint controller for managing allergens and their relation to menu items.
- * 
  * Provides CRUD operations for allergens and endpoints to add/remove allergens from menu items.
  */
 @RestController
