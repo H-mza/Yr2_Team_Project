@@ -1,10 +1,21 @@
 package com.teamproject8.backend.models;
 
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Inheritance;
+import jakarta.persistence.InheritanceType;
+
 /**
  * A base class representing a user, which will be inherited by concrete users.
  */
-public class User {
+@Entity
+@Inheritance(strategy = InheritanceType.JOINED)
+public abstract class User {
 
+  @Id
+  @GeneratedValue(strategy = GenerationType.IDENTITY)
   private Long id;
   private String name;
   private String email;
