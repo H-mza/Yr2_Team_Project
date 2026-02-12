@@ -1,6 +1,7 @@
 package com.teamproject8.backend.models;
 
 import java.time.LocalDateTime;
+import com.teamproject8.backend.models.enums.OrderStatus;
 
 /**
  * Represents an order made by a customer.
@@ -11,7 +12,7 @@ public class Order {
   private Long customerId;
   private LocalDateTime creationTime;
   private Long tableNumber;
-  private String status;
+  private OrderStatus status;
 
   /**
    * Constructs an order with null attributes.
@@ -28,7 +29,7 @@ public class Order {
    * @param status The status of the order.
    */
   public Order(Long id, Long customerId, LocalDateTime creationTime, Long tableNumber,
-      String status) {
+      OrderStatus status) {
     this.id = id;
     this.customerId = customerId;
     this.creationTime = creationTime;
@@ -68,11 +69,11 @@ public class Order {
     this.tableNumber = tableNumber;
   }
 
-  public String getStatus() {
+  public OrderStatus getStatus() {
     return status;
   }
 
-  public void setStatus(String status) {
+  public void setStatus(OrderStatus status) {
     this.status = status;
   }
 
