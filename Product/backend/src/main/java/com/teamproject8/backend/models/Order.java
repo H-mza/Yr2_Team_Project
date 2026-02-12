@@ -1,7 +1,7 @@
 package com.teamproject8.backend.models;
 
-import java.time.LocalDateTime;
 import com.teamproject8.backend.models.enums.OrderStatus;
+import java.time.LocalDateTime;
 
 /**
  * Represents an order made by a customer.
