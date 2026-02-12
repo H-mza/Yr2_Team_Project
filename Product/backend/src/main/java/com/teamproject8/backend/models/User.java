@@ -1,7 +1,7 @@
 package com.teamproject8.backend.models;
 
 /**
- * A base class representing a user, which will be inherited by concrete users
+ * A base class representing a user, which will be inherited by concrete users.
  */
 public class User {
 
