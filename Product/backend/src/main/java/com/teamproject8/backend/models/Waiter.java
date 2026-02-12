@@ -5,7 +5,6 @@ import jakarta.persistence.Entity;
 /**
  * Represents a waiter in the system. A waiter can confirm or cancel orders and update menu items.
  */
-@Entity
 public class Waiter extends User {
   private boolean onShift;
 
