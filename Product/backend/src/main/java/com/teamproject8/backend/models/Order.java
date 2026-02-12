@@ -1,18 +1,40 @@
 package com.teamproject8.backend.models;
 
 import com.teamproject8.backend.models.enums.OrderStatus;
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinTable;
+import jakarta.persistence.ManyToMany;
+import jakarta.persistence.ManyToOne;
 import java.time.LocalDateTime;
+import java.util.List;
 
 /**
  * Represents an order made by a customer.
  */
+@Entity
 public class Order {
 
+  @Id
+  @GeneratedValue(strategy = GenerationType.IDENTITY)
   private Long id;
-  private Long customerId;
   private LocalDateTime creationTime;
   private Long tableNumber;
   private OrderStatus status;
+
+  @ManyToOne(fetch = FetchType.LAZY)
+  @JoinColumn(name = "customer_id")
+  private Long customerId;
+
+  @ManyToMany(fetch = FetchType.LAZY)
+  @JoinTable(name = "order_menuitem", joinColumns = @JoinColumn(name = "order_id"),
+      inverseJoinColumns = @JoinColumn(name = "menuitem_id"))
+  private List<MenuItem> menuItems;
+
 
   /**
    * Constructs an order with null attributes.
@@ -75,6 +97,14 @@ public class Order {
 
   public void setStatus(OrderStatus status) {
     this.status = status;
+  }
+
+  public List<MenuItem> getMenuItems() {
+    return menuItems;
+  }
+
+  public void setMenuItems(List<MenuItem> menuItems) {
+    this.menuItems = menuItems;
   }
 
 }
