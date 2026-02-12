@@ -30,8 +30,8 @@ public class Order {
   @Enumerated(EnumType.STRING)
   private OrderStatus status;
 
-  @ManyToOne(fetch = FetchType.LAZY)
-  @JoinColumn(name = "customer_id")
+  // @ManyToOne(fetch = FetchType.LAZY)
+  // @JoinColumn(name = "customer_id")
   private Long customerId;
 
   @ManyToMany(fetch = FetchType.LAZY)
