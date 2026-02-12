@@ -1,22 +1,12 @@
 package com.teamproject8.backend.models;
 
 import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
 
 /**
  * Represents a waiter in the system. A waiter can confirm or cancel orders and update menu items.
  */
 @Entity
 public class Waiter extends User {
-  @Override
-  @Id
-  @GeneratedValue(strategy = GenerationType.IDENTITY)
-  public Long getId() {
-    return super.getId();
-  }
-
   private boolean onShift;
 
   /**
