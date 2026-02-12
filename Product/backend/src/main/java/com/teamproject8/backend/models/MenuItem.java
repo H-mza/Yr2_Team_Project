@@ -1,5 +1,6 @@
 package com.teamproject8.backend.models;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
@@ -10,6 +11,7 @@ import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
 import java.util.List;
+
 
 /**
  * Represents an item on the restaurant menu.
@@ -39,6 +41,12 @@ public class MenuItem {
   @JoinTable(name = "menuitem_allergen", joinColumns = @JoinColumn(name = "menuitem_id"),
       inverseJoinColumns = @JoinColumn(name = "allergen_id"))
   private List<Allergen> allergens;
+
+  @ManyToMany(fetch = FetchType.LAZY)
+  @JoinTable(name = "order_menuitem", joinColumns = @JoinColumn(name = "menuitem_id"),
+      inverseJoinColumns = @JoinColumn(name = "order_id"))
+  @JsonIgnore
+  private List<Order> orders;
 
   /**
    * Construct a MenuItem with null attributes.
