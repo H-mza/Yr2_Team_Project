@@ -1,9 +1,7 @@
 package com.teamproject8.backend.controller;
 
 import com.teamproject8.backend.models.Allergen;
-import com.teamproject8.backend.models.MenuItem;
 import com.teamproject8.backend.repository.AllergenRepository;
-import com.teamproject8.backend.repository.MenuItemRepository;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.http.ResponseEntity;
@@ -16,141 +14,69 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+
 /**
- * API endpoint controller for managing allergens and their relation to menu items.
- * Provides CRUD operations for allergens and endpoints to add/remove allergens from menu items.
+ * API endpoint controller for managing allergens. Provides CRUD operations for allergens.
  */
 @RestController
-@RequestMapping
+@RequestMapping("/allergen")
 public class AllergenController {
 
   private final AllergenRepository allergenRepository;
-  private final MenuItemRepository menuItemRepository;
 
-  /**
-   * Construct the controller with injected dependencies.
-   *
-   * @param allergenRepository repository for allergens
-   * @param menuItemRepository repository for menu items
-   */
-  public AllergenController(AllergenRepository allergenRepository,
-      MenuItemRepository menuItemRepository) {
+  public AllergenController(AllergenRepository allergenRepository) {
     this.allergenRepository = allergenRepository;
-    this.menuItemRepository = menuItemRepository;
+  }
+
+  @GetMapping
+  public List<Allergen> getAllAllergens() {
+    return allergenRepository.findAll();
+  }
+
+  @GetMapping("/{id}")
+  public ResponseEntity<Allergen> getAllergenById(@PathVariable Long id) {
+    return allergenRepository.findById(id).map(ResponseEntity::ok)
+        .orElse(ResponseEntity.notFound().build());
+  }
+
+  @PostMapping
+  public Allergen createAllergen(@RequestBody Allergen allergen) {
+    return allergenRepository.save(allergen);
   }
 
   /**
-   * Add a new allergen. ID will be generated automatically.
-   *
-   * @param allergen the allergen to add
-   * @return the saved allergen with generated ID
-   */
-  @PostMapping("/allergen")
-  public ResponseEntity<Allergen> addAllergen(@RequestBody Allergen allergen) {
-    allergen.setId(null); // ensure ID is generated
-    Allergen saved = allergenRepository.save(allergen);
-    return ResponseEntity.ok(saved);
-  }
-
-  /**
-   * Retrieve all allergens.
-   *
-   * @return list of all allergens
-   */
-  @GetMapping("/allergen")
-  public ResponseEntity<List<Allergen>> getAllergens() {
-    List<Allergen> allergens = (List<Allergen>) allergenRepository.findAll();
-    return ResponseEntity.ok(allergens);
-  }
-
-  /**
-   * Update an existing allergen.
+   * Updates an existing allergen.
    *
    * @param id the ID of the allergen to update
-   * @param allergen the allergen object with updated values
-   * @return the updated allergen or 404 if not found
+   * @param updatedAllergen the updated allergen data
+   * @return 200 OK with the updated allergen if found, or 404 Not Found otherwise
    */
-  @PutMapping("/allergen/{id}")
+  @PutMapping("/{id}")
   public ResponseEntity<Allergen> updateAllergen(@PathVariable Long id,
-      @RequestBody Allergen allergen) {
+      @RequestBody Allergen updatedAllergen) {
+
     Optional<Allergen> existing = allergenRepository.findById(id);
     if (existing.isEmpty()) {
       return ResponseEntity.notFound().build();
     }
-    Allergen updated = existing.get();
-    updated.setName(allergen.getName());
-    allergenRepository.save(updated);
-    return ResponseEntity.ok(updated);
+
+    Allergen allergen = existing.get();
+    allergen.setName(updatedAllergen.getName());
+    return ResponseEntity.ok(allergenRepository.save(allergen));
   }
 
   /**
-   * Delete an allergen.
+   * Deletes an allergen by its ID.
    *
    * @param id the ID of the allergen to delete
-   * @return 200 OK if deleted, 404 if not found
+   * @return 204 No Content if deleted, or 404 Not Found if it does not exist
    */
-  @DeleteMapping("/allergen/{id}")
+  @DeleteMapping("/{id}")
   public ResponseEntity<Void> deleteAllergen(@PathVariable Long id) {
     if (!allergenRepository.existsById(id)) {
       return ResponseEntity.notFound().build();
     }
     allergenRepository.deleteById(id);
-    return ResponseEntity.ok().build();
-  }
-
-  /**
-   * Add an allergen to a menu item.
-   *
-   * @param menuItemId the ID of the menu item
-   * @param allergenId the ID of the allergen
-   * @return 200 OK if relation added, 404 if menu item or allergen not found
-   */
-  @PostMapping("/menu-item/{menuItemId}/allergen/{allergenId}")
-  public ResponseEntity<Void> addAllergenToMenuItem(@PathVariable Long menuItemId,
-      @PathVariable Long allergenId) {
-    Optional<MenuItem> menuItemOpt = menuItemRepository.findById(menuItemId);
-    Optional<Allergen> allergenOpt = allergenRepository.findById(allergenId);
-
-    if (menuItemOpt.isEmpty() || allergenOpt.isEmpty()) {
-      return ResponseEntity.notFound().build();
-    }
-
-    MenuItem menuItem = menuItemOpt.get();
-    Allergen allergen = allergenOpt.get();
-
-    if (!menuItem.getAllergens().contains(allergen)) {
-      menuItem.getAllergens().add(allergen);
-      menuItemRepository.save(menuItem);
-    }
-
-    return ResponseEntity.ok().build();
-  }
-
-  /**
-   * Remove an allergen from a menu item.
-   *
-   * @param menuItemId the ID of the menu item
-   * @param allergenId the ID of the allergen
-   * @return 200 OK if relation removed, 404 if menu item or allergen not found
-   */
-  @DeleteMapping("/menu-item/{menuItemId}/allergen/{allergenId}")
-  public ResponseEntity<Void> removeAllergenFromMenuItem(@PathVariable Long menuItemId,
-      @PathVariable Long allergenId) {
-    Optional<MenuItem> menuItemOpt = menuItemRepository.findById(menuItemId);
-    Optional<Allergen> allergenOpt = allergenRepository.findById(allergenId);
-
-    if (menuItemOpt.isEmpty() || allergenOpt.isEmpty()) {
-      return ResponseEntity.notFound().build();
-    }
-
-    MenuItem menuItem = menuItemOpt.get();
-    Allergen allergen = allergenOpt.get();
-
-    if (menuItem.getAllergens().contains(allergen)) {
-      menuItem.getAllergens().remove(allergen);
-      menuItemRepository.save(menuItem);
-    }
-
-    return ResponseEntity.ok().build();
+    return ResponseEntity.noContent().build();
   }
 }
