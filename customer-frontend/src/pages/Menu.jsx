@@ -10,6 +10,7 @@ function Menu() {
     const [dietary, setDietary] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
+    const [showFilterDropdown, setShowFilterDropdown] = useState(false);
 
 
     // Dynamic refs for each category section (keyed by category ID)
@@ -48,6 +49,11 @@ function Menu() {
         if (ref) {
             ref.scrollIntoView({ behavior: 'smooth' });
         }
+    };
+
+    // Toggle filter dropdown
+    const toggleFilterDropdown = () => {
+        setShowFilterDropdown(!showFilterDropdown);
     };
 
     // Emoji mapping for dietary restrictions
@@ -215,6 +221,32 @@ function Menu() {
                             </div>
                         ))}
                     </div>
+                </div>
+
+                <div className='filter'>
+                    <button className='filter-toggle-btn' onClick={toggleFilterDropdown}>
+                        Filter
+                    </button>
+                    
+                    {showFilterDropdown && (
+                        <div className='filter-dropdown'>
+                            <div className='filter-dropdown-header'>
+                                <h3>Dietary Restrictions</h3>
+                            </div>
+                            
+                            <div className='filter-list'>
+                                {dietary.length === 0 ? (
+                                    <div className='no-options'>No dietary restrictions available</div>
+                                ) : (
+                                    <ul>
+                                        {dietary.map(diet => (
+                                            <li key={diet.id}>{diet.name}</li>
+                                        ))}
+                                    </ul>
+                                )}
+                            </div>
+                        </div>
+                    )}
                 </div>
 
                 {/* Dynamic category sections */}
