@@ -32,9 +32,9 @@ public class Order {
   @Enumerated(EnumType.STRING)
   private OrderStatus status;
 
-  // @ManyToOne(fetch = FetchType.LAZY)
-  // @JoinColumn(name = "customer_id")
-  private Long customerId;
+  @ManyToOne(fetch = FetchType.LAZY)
+  @JoinColumn(name = "customer_id")
+  private Customer customer;
 
   @ManyToMany(fetch = FetchType.LAZY)
   @JoinTable(name = "order_menuitem", joinColumns = @JoinColumn(name = "order_id"),
@@ -51,15 +51,15 @@ public class Order {
    * Constructs a customer with given attributes.
    *
    * @param id The unique identifier for an order.
-   * @param customerId The unique identifier of the customer an order is associated with
+   * @param customer The customer an order is associated with
    * @param creationTime The time at the creation of the order.
    * @param tableNumber The table number the order should be delivered to.
    * @param status The status of the order.
    */
-  public Order(Long id, Long customerId, LocalDateTime creationTime, Long tableNumber,
+  public Order(Long id, Customer customer, LocalDateTime creationTime, Long tableNumber,
       OrderStatus status) {
     this.id = id;
-    this.customerId = customerId;
+    this.customer = customer;
     this.creationTime = creationTime;
     this.tableNumber = tableNumber;
     this.status = status;
@@ -73,12 +73,12 @@ public class Order {
     this.id = id;
   }
 
-  public Long getCustomerId() {
-    return customerId;
+  public Customer getCustomer() {
+    return customer;
   }
 
-  public void setCustomerId(Long customerId) {
-    this.customerId = customerId;
+  public void setCustomer(Customer customer) {
+    this.customer = customer;
   }
 
   public LocalDateTime getCreationTime() {

@@ -12,26 +12,29 @@ public class OrderTest {
     //Test 1
     Order order = new Order();
     OrderStatus status = OrderStatus.ORDERED;
+    Customer customer = new Customer();
     order.setId(1L);
-    order.setCustomerId(1L);
+    order.setCustomer(customer);
     order.setTableNumber(1L);
     LocalDateTime created = LocalDateTime.now();
     order.setCreationTime(created);
     order.setStatus(status);
     assertEquals(1L,order.getId());
-    assertEquals(1L,order.getCustomerId());
+    assertEquals(customer, order.getCustomer());
     assertEquals(1L,order.getTableNumber());
     assertEquals(created, order.getCreationTime());
     assertEquals(status,order.getStatus());
   }
 
+  @Test
   void orderTest2() {
     //Test 2
     LocalDateTime created = LocalDateTime.now();
     OrderStatus status = OrderStatus.ORDERED;
-    Order order = new Order(1L,1L,created,1L,status);
+    Customer customer = new Customer();
+    Order order = new Order(1L, customer, created, 1L, status);
     assertEquals(1L,order.getId());
-    assertEquals(1L,order.getCustomerId());
+    assertEquals(customer, order.getCustomer());
     assertEquals(1L,order.getTableNumber());
     assertEquals(created, order.getCreationTime());
     assertEquals(status,order.getStatus());
