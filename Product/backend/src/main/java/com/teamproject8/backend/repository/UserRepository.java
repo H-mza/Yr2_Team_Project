@@ -7,7 +7,7 @@ import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.stereotype.Repository;
 
 /**
- * JPA repository for Customer.
+ * JPA repository for User.
  */
 @Repository
 public interface UserRepository
