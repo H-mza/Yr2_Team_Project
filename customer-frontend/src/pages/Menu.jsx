@@ -11,6 +11,7 @@ function Menu() {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
     const [showFilterDropdown, setShowFilterDropdown] = useState(false);
+    const [selectedDietaryRestrictions, setSelectedDietaryRestrictions] = useState([]);
 
 
     // Dynamic refs for each category section (keyed by category ID)
