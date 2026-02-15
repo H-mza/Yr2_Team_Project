@@ -577,8 +577,12 @@
         font-size: 0.9rem;
     }
 
-    .filter-list li {
+    .filter-option span {
         font-size: 0.85rem;
+    }
+
+    .filter-tag {
+        font-size: 0.7rem;
     }
 }
 
