@@ -57,6 +57,36 @@ function Menu() {
         setShowFilterDropdown(!showFilterDropdown);
     };
 
+    // Handle dietary restriction checkbox toggle
+    const handleDietaryToggle = (dietaryId) => {
+        setSelectedDietaryRestrictions(prev => {
+            if (prev.includes(dietaryId)) {
+                return prev.filter(id => id !== dietaryId);
+            } else {
+                return [...prev, dietaryId];
+            }
+        });
+    };
+
+    // Clear all filters
+    const clearAllFilters = () => {
+        setSelectedDietaryRestrictions([]);
+    };
+
+    // Check if item matches selected dietary restrictions
+    const itemMatchesDietaryFilter = (item) => {
+        // If no filters selected, show all items
+        if (selectedDietaryRestrictions.length === 0) return true;
+        
+        // If item has no dietary restrictions, don't show it when filters are active
+        if (!item.dietaryRestrictions || item.dietaryRestrictions.length === 0) return false;
+        
+        // Check if item has at least one of the selected dietary restrictions
+        return item.dietaryRestrictions.some(restriction => 
+            selectedDietaryRestrictions.includes(restriction.id)
+        );
+    };
+
     // Emoji mapping for dietary restrictions
     const dietaryEmojiMap = {
         'vegetarian': '🌱',
