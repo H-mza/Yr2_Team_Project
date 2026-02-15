@@ -258,26 +258,58 @@ function Menu() {
 
                 <div className='filter'>
                     <button className='filter-toggle-btn' onClick={toggleFilterDropdown}>
-                        Filter
+                        Filter {selectedDietaryRestrictions.length > 0 && `(${selectedDietaryRestrictions.length})`}
                     </button>
                     
                     {showFilterDropdown && (
                         <div className='filter-dropdown'>
                             <div className='filter-dropdown-header'>
-                                <h3>Dietary Restrictions</h3>
+                                <h3>Filter by Dietary Restrictions</h3>
+                                {selectedDietaryRestrictions.length > 0 && (
+                                    <button className='clear-all-btn' onClick={clearAllFilters}>
+                                        Clear All
+                                    </button>
+                                )}
                             </div>
                             
-                            <div className='filter-list'>
+                            <div className='filter-options'>
                                 {dietary.length === 0 ? (
                                     <div className='no-options'>No dietary restrictions available</div>
                                 ) : (
-                                    <ul>
-                                        {dietary.map(diet => (
-                                            <li key={diet.id}>{diet.name}</li>
-                                        ))}
-                                    </ul>
+                                    dietary.map(diet => (
+                                        <label key={diet.id} className='filter-option'>
+                                            <input
+                                                type='checkbox'
+                                                checked={selectedDietaryRestrictions.includes(diet.id)}
+                                                onChange={() => handleDietaryToggle(diet.id)}
+                                            />
+                                            <span className='diet-emoji'>{dietaryEmojiMap[diet.name.toLowerCase()] || '🍽️'}</span>
+                                            <span>{diet.name}</span>
+                                        </label>
+                                    ))
                                 )}
                             </div>
+                            
+                            <button className='apply-filter-btn' onClick={toggleFilterDropdown}>
+                                Apply Filters
+                            </button>
+                        </div>
+                    )}
+                    
+                    {selectedDietaryRestrictions.length > 0 && (
+                        <div className='active-filters'>
+                            <span>Showing: </span>
+                            {dietary
+                                .filter(d => selectedDietaryRestrictions.includes(d.id))
+                                .map(diet => (
+                                    <span key={diet.id} className='filter-tag'>
+                                        <span className='diet-emoji'>{dietaryEmojiMap[diet.name.toLowerCase()] || '🍽️'}</span>
+                                        {diet.name}
+                                        <button onClick={() => handleDietaryToggle(diet.id)}>
+                                            ×
+                                        </button>
+                                    </span>
+                                ))}
                         </div>
                     )}
                 </div>
