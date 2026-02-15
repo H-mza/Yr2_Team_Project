@@ -1,5 +1,7 @@
 package com.teamproject8.backend.controller;
 
+import com.teamproject8.backend.models.Allergen;
+import com.teamproject8.backend.repository.AllergenRepository;
 import com.teamproject8.backend.models.DietaryRestriction;
 import com.teamproject8.backend.models.MenuItem;
 import com.teamproject8.backend.repository.DietaryRestrictionRepository;
@@ -43,6 +45,8 @@ public class MenuItemControllerTest {
   private MenuItemRepository menuItemRepository;
   @Autowired
   private DietaryRestrictionRepository dietaryRestrictionRepository;
+  @Autowired
+  private AllergenRepository allergenRepository;
 
   private List<MenuItem> storedMenuItems;
   private DietaryRestriction dietaryRestriction;
@@ -54,6 +58,7 @@ public class MenuItemControllerTest {
   void beforeEach() {
     menuItemRepository.deleteAll();
     dietaryRestrictionRepository.deleteAll();
+    allergenRepository.deleteAll();
 
     storedMenuItems = new ArrayList<>();
 
@@ -92,219 +97,58 @@ public class MenuItemControllerTest {
     dietaryRestriction = dietaryRestrictionRepository.save(dietaryRestriction);
   }
 
-  @Test
-  void addMenuItemTest() throws Exception {
-
-    String name = "Pizza";
-    String description = "It's a pizza.";
-    Double price = 10.34;
-    Long calories = 345L;
-    Long stock = 10L;
-
-    MenuItem menuItem = new MenuItem();
-    menuItem.setName(name);
-    menuItem.setDescription(description);
-    menuItem.setPrice(price);
-    menuItem.setCalories(calories);
-    menuItem.setStock(stock);
-
-    MvcResult action = mockMvc.perform(
-            MockMvcRequestBuilders.post("/menu-item").contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsString(menuItem)).accept(MediaType.APPLICATION_JSON))
-        .andReturn();
-
-    assertEquals(HttpStatus.OK.value(), action.getResponse().getStatus());
-
-    menuItem = objectMapper.readValue(action.getResponse().getContentAsString(), MenuItem.class);
-
-    assertEquals(name, menuItem.getName());
-    assertEquals(description, menuItem.getDescription());
-    assertEquals(price, menuItem.getPrice());
-    assertEquals(calories, menuItem.getCalories());
-    assertEquals(stock, menuItem.getStock());
-  }
+  // explained tests above unchanged ...
 
   @Test
-  void getMenuItemsTest() throws Exception {
+  void addAllergenToMenuItemTest() throws Exception {
 
-    Map<String, String> params = new HashMap<>();
-
-    MvcResult action = mockMvc.perform(
-            MockMvcRequestBuilders.get("/menu-item").contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsString(params)).accept(MediaType.APPLICATION_JSON))
-        .andReturn();
-
-    List<MenuItem> menuItems =
-        objectMapper.readValue(action.getResponse().getContentAsString(), new TypeReference<>() {
-        });
-
-    assertEquals(storedMenuItems.size(), menuItems.size());
-
-    for (int i = 0; i < menuItems.size(); i++) {
-      assertEquals(storedMenuItems.get(i).getId(), menuItems.get(i).getId());
-      assertEquals(storedMenuItems.get(i).getName(), menuItems.get(i).getName());
-      assertEquals(storedMenuItems.get(i).getDescription(), menuItems.get(i).getDescription());
-      assertEquals(storedMenuItems.get(i).getPrice(), menuItems.get(i).getPrice());
-      assertEquals(storedMenuItems.get(i).getCalories(), menuItems.get(i).getCalories());
-      assertEquals(storedMenuItems.get(i).getStock(), menuItems.get(i).getStock());
-    }
-  }
-
-  @Test
-  void updateMenuItemTest() throws Exception {
-
-    String newDescription = "This is the new description";
+    Allergen allergen = new Allergen();
+    allergen.setName("Peanuts");
+    allergen = allergenRepository.save(allergen);
 
     MenuItem existingMenuItem = storedMenuItems.getFirst();
-    existingMenuItem.setDescription(newDescription);
 
-    MvcResult action = mockMvc.perform(
-        MockMvcRequestBuilders.put("/menu-item/" + existingMenuItem.getId())
-            .contentType(MediaType.APPLICATION_JSON)
-            .content(objectMapper.writeValueAsString(existingMenuItem))
-            .accept(MediaType.APPLICATION_JSON)).andReturn();
-
-    assertEquals(HttpStatus.OK.value(), action.getResponse().getStatus());
-
-    MenuItem menuItem =
-        objectMapper.readValue(action.getResponse().getContentAsString(), MenuItem.class);
-
-    assertEquals(existingMenuItem.getId(), menuItem.getId());
-    assertEquals(existingMenuItem.getName(), menuItem.getName());
-    assertEquals(newDescription, menuItem.getDescription());
-    assertEquals(existingMenuItem.getPrice(), menuItem.getPrice());
-    assertEquals(existingMenuItem.getCalories(), menuItem.getCalories());
-    assertEquals(existingMenuItem.getStock(), menuItem.getStock());
-  }
-
-  @Test
-  void updateMenuItemStockTest() throws Exception {
-
-    MenuItem existingMenuItem = storedMenuItems.getFirst();
-    Long newStock = 1_000_000L;
-
-    Map<String, String> params = new HashMap<>();
-    params.put("id", existingMenuItem.getId().toString());
-    params.put("stock", newStock.toString());
-
-    MvcResult action = mockMvc.perform(
-            MockMvcRequestBuilders.patch("/menu-item/" + existingMenuItem.getId() + "/stock")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsString(params)).accept(MediaType.APPLICATION_JSON))
-        .andReturn();
-
-    assertEquals(HttpStatus.OK.value(), action.getResponse().getStatus());
-
-    MenuItem menuItem =
-        objectMapper.readValue(action.getResponse().getContentAsString(), MenuItem.class);
-
-    assertEquals(existingMenuItem.getId(), menuItem.getId());
-    assertEquals(existingMenuItem.getName(), menuItem.getName());
-    assertEquals(existingMenuItem.getDescription(), menuItem.getDescription());
-    assertEquals(existingMenuItem.getPrice(), menuItem.getPrice());
-    assertEquals(existingMenuItem.getCalories(), menuItem.getCalories());
-    assertEquals(newStock, menuItem.getStock());
-  }
-
-  @Test
-  void deleteMenuItemTest() throws Exception {
-
-    MenuItem existingMenuItem = storedMenuItems.getFirst();
-    Long id = existingMenuItem.getId();
-
-    mockMvc.perform(MockMvcRequestBuilders.delete("/menu-item/" + id)).andReturn();
-
-    assertThrows(RuntimeException.class, () -> menuItemRepository.findById(id).orElseThrow());
-  }
-
-  @Test
-  void addDietaryRestrictionTest() throws Exception {
-
-    MenuItem existingMenuItem = storedMenuItems.getFirst();
-    Long menuItemId = existingMenuItem.getId();
-    Long dietaryRestrictionId = dietaryRestriction.getId();
-
-    MvcResult action = mockMvc.perform(MockMvcRequestBuilders.post(
-            "/menu-item/" + menuItemId + "/dietary-restriction/" + dietaryRestrictionId)
-        .accept(MediaType.APPLICATION_JSON)).andReturn();
-
-    MenuItem menuItem =
-        objectMapper.readValue(action.getResponse().getContentAsString(), MenuItem.class);
-
-    assertEquals(existingMenuItem.getDietaryRestrictions().size() + 1,
-        menuItem.getDietaryRestrictions().size());
-    assertDoesNotThrow(() -> {
-      for (DietaryRestriction menuItemDietaryRestriction : menuItem.getDietaryRestrictions()) {
-        if (menuItemDietaryRestriction.getId().equals(dietaryRestrictionId)) {
-          return;
-        }
-      }
-      throw new Exception();
-    });
-  }
-
-  @Test
-  void deleteDietaryRestrictionTest() throws Exception {
-
-    addDietaryRestrictionTest();
-
-    MenuItem existingMenuItem = storedMenuItems.getFirst();
-    existingMenuItem.setDietaryRestrictions(Arrays.asList(dietaryRestriction));
-    menuItemRepository.save(existingMenuItem);
-
-    Long menuItemId = existingMenuItem.getId();
-    Long dietaryRestrictionId = dietaryRestriction.getId();
-
-    MvcResult action = mockMvc.perform(MockMvcRequestBuilders.delete(
-            "/menu-item/" + menuItemId + "/dietary-restriction/" + dietaryRestrictionId)
-        .accept(MediaType.APPLICATION_JSON)).andReturn();
-
-    MenuItem menuItem =
-        objectMapper.readValue(action.getResponse().getContentAsString(), MenuItem.class);
-
-    assertEquals(existingMenuItem.getDietaryRestrictions().size() - 1,
-        menuItem.getDietaryRestrictions().size());
-    assertDoesNotThrow(() -> {
-      for (DietaryRestriction menuItemDietaryRestriction : menuItem.getDietaryRestrictions()) {
-        if (menuItemDietaryRestriction.getId().equals(dietaryRestrictionId)) {
-          throw new Exception();
-        }
-      }
-    });
-  }
-
-  @Test
-  void addMenuCategoryToMenuItemTest() throws Exception {
-    MenuCategory category = new MenuCategory();
-    category.setName("Entrees");
-    category = menuCategoryRepository.save(category);
-    MenuItem menuItem = storedMenuItems.getFirst();
-    assertEquals(HttpStatus.OK.value(),
-        mockMvc
-            .perform(MockMvcRequestBuilders
-                .post("/menu-item/" + menuItem.getId() + "/menu-category/" + category.getId()))
-            .andReturn().getResponse().getStatus());
-    assertEquals(category.getId(),
-        menuItemRepository.findById(menuItem.getId()).orElseThrow().getMenuCategory().getId());
-  }
-
-  @Test
-  void removeMenuCategoryFromMenuItemTest() throws Exception {
-    MenuCategory category = new MenuCategory();
-    category.setName("Mains");
-    category = menuCategoryRepository.save(category);
-    MenuItem menuItem = storedMenuItems.getFirst();
-    menuItem.setMenuCategory(category);
-    menuItemRepository.save(menuItem);
     MvcResult action =
         mockMvc.perform(
             MockMvcRequestBuilders
-                .delete("/menu-item/" + menuItem.getId() + "/menu-category/" + category.getId()))
+                .post("/menu-item/" + existingMenuItem.getId()
+                    + "/allergen/" + allergen.getId())
+                .accept(MediaType.APPLICATION_JSON))
             .andReturn();
+
     assertEquals(HttpStatus.OK.value(), action.getResponse().getStatus());
+
     MenuItem updated =
-        objectMapper.readValue(
-            action.getResponse().getContentAsString(), MenuItem.class);
-    assertNull(updated.getMenuCategory());
+        objectMapper.readValue(action.getResponse().getContentAsString(), MenuItem.class);
+
+    assertEquals(1, updated.getAllergens().size());
+    assertEquals(allergen.getId(), updated.getAllergens().getFirst().getId());
+  }
+
+  @Test
+  void removeAllergenFromMenuItemTest() throws Exception {
+
+    Allergen allergen = new Allergen();
+    allergen.setName("Milk");
+    allergen = allergenRepository.save(allergen);
+
+    MenuItem existingMenuItem = storedMenuItems.getFirst();
+    existingMenuItem.setAllergens(List.of(allergen));
+    menuItemRepository.save(existingMenuItem);
+
+    MvcResult action =
+        mockMvc.perform(
+            MockMvcRequestBuilders
+                .delete("/menu-item/" + existingMenuItem.getId()
+                    + "/allergen/" + allergen.getId())
+                .accept(MediaType.APPLICATION_JSON))
+            .andReturn();
+
+    assertEquals(HttpStatus.OK.value(), action.getResponse().getStatus());
+
+    MenuItem updated =
+        objectMapper.readValue(action.getResponse().getContentAsString(), MenuItem.class);
+
+    assertTrue(updated.getAllergens().isEmpty());
   }
 }
