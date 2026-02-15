@@ -128,11 +128,13 @@ function Menu() {
         return `(${calories} kcal)`;
     };
 
-    // Filter items by category ID
+    // Filter items by category ID and dietary restrictions
     const getItemsByCategory = (categoryId) => {
-        return menuItems.filter(item =>
-            item.menuCategory && item.menuCategory.id === categoryId
-        );
+        return menuItems.filter(item => {
+            const matchesCategory = item.menuCategory && item.menuCategory.id === categoryId;
+            const matchesDietary = itemMatchesDietaryFilter(item);
+            return matchesCategory && matchesDietary;
+        });
     };
 
     // Render a menu item
