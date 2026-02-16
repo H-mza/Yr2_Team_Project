@@ -48,7 +48,7 @@ public class Order {
   public Order() {}
 
   /**
-   * Constructs a customer with given attributes.
+   * Constructs an order with given attributes.
    *
    * @param id The unique identifier for an order.
    * @param customer The customer an order is associated with
