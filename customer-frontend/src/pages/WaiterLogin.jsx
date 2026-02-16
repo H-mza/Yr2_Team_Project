@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import './WaiterLogin.css';
+import yumLogo from '../assets/yumlogo.png';
 
 // Waiter login page component
 function WaiterLogin() {
@@ -17,7 +18,9 @@ function WaiterLogin() {
         <div className="waiter-login-container">
             <div className="login-wrapper">
                 <div className="login-box">
-                <h1 className="restaurant-name">OAXACA</h1>
+                <div className="logo-container">
+                    <img src={yumLogo} alt="YUM Logo" className="restaurant-logo" />
+                </div>
                 <h2 className="page-title">Waiter Login</h2>
                 
                 <form className="login-form" onSubmit={handleSubmit}>
