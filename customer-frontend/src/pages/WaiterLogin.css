@@ -1,0 +1,158 @@
+.waiter-login-container {
+    width: 100%;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #4A9782;
+    color: #FFF9E5;
+    font-family: 'Bakbak One', sans-serif;
+    padding: 20px;
+    box-sizing: border-box;
+}
+
+.login-wrapper {
+    width: 100%;
+    max-width: 500px;
+    position: relative;
+}
+
+.close-btn {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    z-index: 10;
+    background-color: transparent;
+    color: #FFF9E5;
+    border: 2px solid #FFF9E5;
+    font-size: 1.5rem;
+    width: 35px;
+    height: 35px;
+    cursor: pointer;
+    font-family: Arial, sans-serif;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+}
+
+.close-btn:hover {
+    background-color: #FFF9E5;
+    color: #2D1810;
+}
+
+.login-box {
+    border: 3px solid #FFF9E5;
+    padding: 40px 30px;
+    text-align: center;
+    width: 100%;
+}
+
+.restaurant-name {
+    font-size: 3rem;
+    letter-spacing: 5px;
+    margin-bottom: 10px;
+    color: #FFF9E5;
+    font-family: 'Bakbak One', sans-serif;
+}
+
+.page-title {
+    font-size: 1.5rem;
+    letter-spacing: 2px;
+    margin-bottom: 30px;
+    color: #FFF9E5;
+    font-family: 'Bakbak One', sans-serif;
+}
+
+.login-form {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.form-group {
+    text-align: left;
+}
+
+.form-group label {
+    display: block;
+    font-size: 1.1rem;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+    color: #FFF9E5;
+    font-family: 'Bakbak One', sans-serif;
+}
+
+.form-group input {
+    width: 100%;
+    padding: 12px 15px;
+    font-size: 0.9rem;
+    background-color: transparent;
+    border: 2px solid #FFF9E5;
+    color: #FFF9E5;
+    font-family: Arial, sans-serif;
+    transition: all 0.3s ease;
+}
+
+.form-group input::placeholder {
+    color: rgba(255, 249, 229, 0.5);
+    font-style: italic;
+}
+
+.form-group input:focus {
+    outline: none;
+    background-color: rgba(255, 249, 229, 0.1);
+    border-color: #FFF9E5;
+}
+
+.login-btn {
+    background-color: #FFF9E5;
+    color: #2D1810;
+    padding: 12px 40px;
+    border: 2px solid #FFF9E5;
+    cursor: pointer;
+    font-size: 1rem;
+    font-family: 'Bakbak One', sans-serif;
+    letter-spacing: 2px;
+    margin-top: 10px;
+    transition: all 0.3s ease;
+}
+
+.login-btn:hover {
+    background-color: #2D1810;
+    color: #FFF9E5;
+    border: 2px solid #2D1810;
+}
+
+@media (max-width: 600px) {
+    .waiter-login-container {
+        padding: 15px;
+    }
+
+    .login-box {
+        padding: 30px 20px;
+    }
+
+    .restaurant-name {
+        font-size: 2.2rem;
+    }
+
+    .page-title {
+        font-size: 1.2rem;
+    }
+
+    .form-group label {
+        font-size: 1rem;
+    }
+
+    .form-group input {
+        padding: 10px 12px;
+    }
+
+    .login-btn {
+        padding: 10px 30px;
+        font-size: 0.9rem;
+    }
+}
+
