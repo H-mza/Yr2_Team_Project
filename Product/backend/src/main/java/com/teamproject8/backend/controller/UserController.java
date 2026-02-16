@@ -23,6 +23,7 @@ public class UserController {
 
   /**
    * Add new user to database.
+   *
    * @param userInfo User details.
    * @return Response status.
    */
@@ -33,6 +34,7 @@ public class UserController {
 
   /**
    * Get session token from existing user details.
+   *
    * @param authRequest Authentication information.
    * @return Response status.
    */
