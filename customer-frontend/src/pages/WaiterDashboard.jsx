@@ -2,19 +2,49 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import './WaiterDashboard.css';
 import yumLogo from '../assets/yumlogo.png';
+import EditOrderModal from './EditOrderModal';
 
 // Waiter dashboard page component
 function WaiterDashboard() {
     const navigate = useNavigate();
     const [waiterName] = useState('Waiter Name'); // TODO: Get from auth context
+    const [isModalOpen, setIsModalOpen] = useState(false);
+    const [selectedOrder, setSelectedOrder] = useState(null);
+
+    // Sample orders data - TODO: Replace with API call
+    const orders = [
+        { id: 1024, table: 5, time: '12:01', status: 'ready', action: 'Mark Delivered' },
+        { id: 1025, table: 7, time: '13:00', status: 'new', action: null },
+        { id: 1026, table: 2, time: '12:20', status: 'preparing', action: null },
+        { id: 1027, table: 1, time: '12:05', status: 'ready', action: 'Mark Delivered' },
+    ];
 
     const handleBack = () => {
         navigate(-1); // Go back to previous page
     };
 
     const handleEdit = (orderId) => {
-        // TODO: Navigate to edit order page
-        console.log('Edit order:', orderId);
+        // Find the order and add sample items
+        const order = orders.find(o => o.id === orderId);
+        if (order) {
+            // Add sample items to order - TODO: Replace with API call
+            const orderWithItems = {
+                ...order,
+                items: [
+                    { id: 1, name: 'Chicken Taco', price: 5.50, quantity: 2 },
+                    { id: 2, name: 'Beef Burrito', price: 7.00, quantity: 1 },
+                ],
+                notes: '',
+                timeOrdered: new Date().toISOString(),
+            };
+            setSelectedOrder(orderWithItems);
+            setIsModalOpen(true);
+        }
+    };
+
+    const handleCloseModal = () => {
+        setIsModalOpen(false);
+        setSelectedOrder(null);
     };
 
     const handleMarkDelivered = (orderId) => {
@@ -31,14 +61,6 @@ function WaiterDashboard() {
         // TODO: Handle quick actions
         console.log('Quick action:', action);
     };
-
-    // Sample orders data - TODO: Replace with API call
-    const orders = [
-        { id: 1024, table: 5, time: '12:01', status: 'ready', action: 'Mark Delivered' },
-        { id: 1025, table: 7, time: '13:00', status: 'new', action: null },
-        { id: 1026, table: 2, time: '12:20', status: 'preparing', action: null },
-        { id: 1027, table: 1, time: '12:05', status: 'ready', action: 'Mark Delivered' },
-    ];
 
     // Sample alerts data - TODO: Replace with API call
     const alerts = [
@@ -190,6 +212,12 @@ function WaiterDashboard() {
                     </section>
                 </aside>
             </main>
+
+            <EditOrderModal 
+                isOpen={isModalOpen}
+                onClose={handleCloseModal}
+                order={selectedOrder}
+            />
         </div>
     );
 }
