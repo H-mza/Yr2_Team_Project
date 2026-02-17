@@ -1,6 +1,8 @@
 package com.teamproject8.backend.controller;
 
+import com.teamproject8.backend.models.AuthRequest;
 import com.teamproject8.backend.models.Customer;
+import com.teamproject8.backend.models.MenuItem;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -13,6 +15,7 @@ import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import tools.jackson.databind.ObjectMapper;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 /**
  * Unit tests for UserController.
@@ -42,7 +45,21 @@ public class UserControllerTest {
   }
 
   @Test
-  void loginUserTest() {
+  void loginUserTest() throws Exception {
+    registerCustomerTest();
 
+    AuthRequest authRequest = new AuthRequest();
+    authRequest.setUsername("Kevin");
+    authRequest.setPassword("password123");
+
+    MvcResult action = mockMvc.perform(
+            MockMvcRequestBuilders.post("/auth/login").contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(authRequest)).accept(MediaType.APPLICATION_JSON))
+        .andReturn();
+
+    assertEquals(HttpStatus.OK.value(), action.getResponse().getStatus());
+
+    String token = objectMapper.readValue(action.getResponse().getContentAsString(), String.class);
+    assertNotNull(token);
   }
 }
