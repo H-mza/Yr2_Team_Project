@@ -4,8 +4,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Unit tests for JwtService.
@@ -33,5 +32,21 @@ public class JwtServiceTest {
         .build();
 
     assertTrue(jwtService.validateToken(token, user));
+  }
+
+  @Test
+  void validateToken_MismatchUser_ReturnsFalse() {
+    String validEmail = "kevin@example.com";
+    String invalidEmail = "invalid@example.com";
+
+    String token = jwtService.generateToken(validEmail);
+
+    UserDetails user = User
+        .withUsername(invalidEmail)
+        .password("pass")
+        .authorities("USER")
+        .build();
+
+    assertFalse(jwtService.validateToken(token, user));
   }
 }
