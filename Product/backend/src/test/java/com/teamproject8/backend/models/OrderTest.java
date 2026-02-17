@@ -39,4 +39,16 @@ public class OrderTest {
     assertEquals(created, order.getCreationTime());
     assertEquals(status,order.getStatus());
   }
+
+  @Test
+  void orderTest3() {
+    // Test 3
+    LocalDateTime created = LocalDateTime.now();
+    OrderStatus status = OrderStatus.ORDERED;
+    Customer customer = new Customer();
+    Order order = new Order(1L, customer, created, 1L, status);
+    MenuItem item1 = new MenuItem(1L, "Pizza", "A pizza", 15.2, 200L, 50L);
+    MenuItem item2 = new MenuItem(1L, "Pizza", "A pizza", 15.4, 200L, 50L);
+    assertEquals(30.6, order.getPrice());
+  }
 }
