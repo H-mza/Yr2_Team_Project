@@ -1,7 +1,7 @@
 package com.teamproject8.backend.controller;
 
 import com.teamproject8.backend.models.AuthRequest;
-import com.teamproject8.backend.models.UserInfo;
+import com.teamproject8.backend.models.User;
 import com.teamproject8.backend.service.JwtService;
 import com.teamproject8.backend.service.UserInfoService;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -28,7 +28,7 @@ public class UserController {
    * @return Response status.
    */
   @PostMapping("/register")
-  public String registerUser(@RequestBody UserInfo userInfo) {
+  public String registerUser(@RequestBody User user) {
     // TODO: Create new user
     return null;
   }
