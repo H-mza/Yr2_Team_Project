@@ -27,8 +27,9 @@ public class UserController {
    * @param userInfo User details.
    * @return Response status.
    */
-  @PostMapping("/addNewUser")
-  public String addNewUser(@RequestBody UserInfo userInfo) {
+  @PostMapping("/register")
+  public String registerUser(@RequestBody UserInfo userInfo) {
+    // TODO: Create new user
     return null;
   }
 
@@ -38,8 +39,9 @@ public class UserController {
    * @param authRequest Authentication information.
    * @return Response status.
    */
-  @PostMapping("/generateToken")
-  public String authenticateAndGetToken(@RequestBody AuthRequest authRequest) {
+  @PostMapping("/login")
+  public String loginUser(@RequestBody AuthRequest authRequest) {
+    // TODO: Validate login details and generate token
     return null;
   }
 }
