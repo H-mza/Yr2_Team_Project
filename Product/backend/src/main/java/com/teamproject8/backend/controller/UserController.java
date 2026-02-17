@@ -63,12 +63,12 @@ public class UserController {
    * @return Response status.
    */
   @PostMapping("/login")
-  public String loginUser(@RequestBody AuthRequest authRequest) {
+  public ResponseEntity<String> loginUser(@RequestBody AuthRequest authRequest) {
     Authentication authentication = authenticationManager.authenticate(
         new UsernamePasswordAuthenticationToken(authRequest.getUsername(), authRequest.getPassword())
     );
     if (authentication.isAuthenticated()) {
-      return  jwtService.generateToken(authRequest.getUsername());
+      return ResponseEntity.ok(jwtService.generateToken(authRequest.getUsername()));
     } else {
       throw new UsernameNotFoundException("Invalid user request");
     }
