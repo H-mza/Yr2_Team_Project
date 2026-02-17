@@ -40,7 +40,7 @@ public class AllergenController {
   }
 
   @PostMapping
-  public ResponseEntity<Allergen> createAllergen(@RequestBody Allergen allergen) {
+  public ResponseEntity<Allergen> create(@RequestBody Allergen allergen) {
     return ResponseEntity.ok(allergenRepository.save(allergen));
   }
 
