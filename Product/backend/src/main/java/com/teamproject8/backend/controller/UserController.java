@@ -5,6 +5,9 @@ import com.teamproject8.backend.models.UserInfo;
 import com.teamproject8.backend.service.JwtService;
 import com.teamproject8.backend.service.UserInfoService;
 import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -46,8 +49,7 @@ public class UserController {
    */
   @PostMapping("/register")
   public String registerUser(@RequestBody UserInfo userInfo) {
-    // TODO: Create new user
-    return null;
+    return userInfoService.addUser(userInfo);
   }
 
   /**
@@ -58,7 +60,13 @@ public class UserController {
    */
   @PostMapping("/login")
   public String loginUser(@RequestBody AuthRequest authRequest) {
-    // TODO: Validate login details and generate token
-    return null;
+    Authentication authentication = authenticationManager.authenticate(
+        new UsernamePasswordAuthenticationToken(authRequest.getUsername(), authRequest.getPassword())
+    );
+    if (authentication.isAuthenticated()) {
+      return  jwtService.generateToken(authRequest.getUsername());
+    } else {
+      throw new UsernameNotFoundException("Invalid user request");
+    }
   }
 }
