@@ -2,8 +2,10 @@ package com.teamproject8.backend.config;
 
 import com.teamproject8.backend.filter.JwtAuthFilter;
 import com.teamproject8.backend.service.UserInfoDetails;
+import java.util.List;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
@@ -18,6 +20,9 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 @Configuration
 @EnableWebSecurity
@@ -38,33 +43,55 @@ public class SecurityConfig {
      */
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
-        http
-            // Disable CSRF (not needed for stateless JWT)
-            .csrf(csrf -> csrf.disable())
+      http
+          // Enable CORS
+          .cors(cors -> cors.configurationSource(corsConfigurationSource()))
 
-            // Configure endpoint authorization
-            .authorizeHttpRequests(auth -> auth
-                // Public endpoints
-                .requestMatchers("/auth/welcome", "/auth/addNewUser", "/auth/generateToken").permitAll()
-                
-                // Role-based endpoints
-                .requestMatchers("/auth/user/**").hasAuthority("ROLE_USER")
-                .requestMatchers("/auth/admin/**").hasAuthority("ROLE_ADMIN")
-                
-                // All other endpoints require authentication
-                .anyRequest().authenticated()
-            )
+          // Disable CSRF (JWT is stateless)
+          .csrf(csrf -> csrf.disable())
 
-            // Stateless session (required for JWT)
-            .sessionManagement(sess -> sess.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-            
-            // Set custom authentication provider
-            .authenticationProvider(authenticationProvider())
-            
-            // Add JWT filter before Spring Security's default filter
-            .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
+          // Configure endpoint authorization
+          .authorizeHttpRequests(auth -> auth
 
-        return http.build();
+              // Public: Authentication endpoints
+              .requestMatchers("/auth/login", "/auth/register", "/auth/generateToken").permitAll()
+
+              // Public: Menu browsing (GET only)
+              .requestMatchers(HttpMethod.GET, "/menu-item/**").permitAll()
+              .requestMatchers(HttpMethod.GET, "/menu-category/**").permitAll()
+              .requestMatchers(HttpMethod.GET, "/dietary-restriction/**").permitAll()
+              .requestMatchers(HttpMethod.GET, "/allergen/**").permitAll()
+
+              // Protected: User-specific
+              .requestMatchers("/auth/user/**").hasAuthority("ROLE_USER")
+
+              // Protected: Waiter-specific
+              .requestMatchers("/auth/waiter/**").hasAuthority("ROLE_WAITER")
+
+              // Protected: Write operations (menu-item)
+              .requestMatchers(HttpMethod.POST, "/menu-item/**").authenticated()
+              .requestMatchers(HttpMethod.PUT, "/menu-item/**").authenticated()
+              .requestMatchers(HttpMethod.PATCH, "/menu-item/**").authenticated()
+              .requestMatchers(HttpMethod.DELETE, "/menu-item/**").authenticated()
+
+              // Protected: Write operations (menu-category)
+              .requestMatchers(HttpMethod.POST, "/menu-category/**").authenticated()
+              .requestMatchers(HttpMethod.PUT, "/menu-category/**").authenticated()
+              .requestMatchers(HttpMethod.DELETE, "/menu-category/**").authenticated()
+
+              // All other endpoints require authentication
+              .anyRequest().authenticated())
+
+          // Stateless session (JWT)
+          .sessionManagement(sess -> sess.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+
+          // Authentication provider
+          .authenticationProvider(authenticationProvider())
+
+          // Add JWT filter
+          .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
+
+      return http.build();
     }
 
     /* 
@@ -95,5 +122,26 @@ public class SecurityConfig {
     @Bean
     public AuthenticationManager authenticationManager(AuthenticationConfiguration config) throws Exception {
         return config.getAuthenticationManager();
+    }
+
+    // CORS Configuration
+    @Bean
+    public CorsConfigurationSource corsConfigurationSource() {
+
+      CorsConfiguration config = new CorsConfiguration();
+
+      config.setAllowedOrigins(List.of("http://localhost:3000"));
+      // Change to your frontend URL
+
+      config.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
+
+      config.setAllowedHeaders(List.of("*"));
+      config.setAllowCredentials(true);
+
+      UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+
+      source.registerCorsConfiguration("/**", config);
+
+      return source;
     }
 }
