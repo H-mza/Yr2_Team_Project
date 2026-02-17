@@ -6,5 +6,5 @@ import jakarta.persistence.Entity;
  * Represents a customer ordering from the restaurant.
  */
 @Entity
-public class Customer extends User {
+public class Customer extends UserInfo {
 }

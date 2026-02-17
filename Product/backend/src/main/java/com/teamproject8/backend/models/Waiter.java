@@ -1,11 +1,9 @@
 package com.teamproject8.backend.models;
 
-import jakarta.persistence.Entity;
-
 /**
  * Represents a waiter in the system. A waiter can confirm or cancel orders and update menu items.
  */
-public class Waiter extends User {
+public class Waiter extends UserInfo {
   private boolean onShift;
 
   /**

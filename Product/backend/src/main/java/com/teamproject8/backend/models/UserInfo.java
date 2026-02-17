@@ -13,7 +13,7 @@ import jakarta.persistence.InheritanceType;
  */
 @Entity
 @Inheritance(strategy = InheritanceType.JOINED)
-public abstract class User {
+public abstract class UserInfo {
 
   @Id
   @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -26,7 +26,7 @@ public abstract class User {
   /**
    * Construct a User with null attributes.
    */
-  public User() {
+  public UserInfo() {
   }
 
   /**
@@ -37,7 +37,7 @@ public abstract class User {
    * @param email email of user
    * @param passwordHash password hash of user
    */
-  public User(Long id, String name, String email, String passwordHash) {
+  public UserInfo(Long id, String name, String email, String passwordHash) {
     this.id = id;
     this.name = name;
     this.email = email;
