@@ -28,6 +28,7 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.NoSuchElementException;
 
 /**
  * Unit tests for MenuItemController.
@@ -232,12 +233,19 @@ public class MenuItemControllerTest {
   }
 
   @Test
-  void deleteAllergenTest() throws Exception {
-    Allergen existing = storedAllergens.get(0);
-    Long id = existing.getId();
+  void removeAllergenTest() throws Exception {
+    Allergen allergen = storedAllergens.get(0);
+    MenuItem menuItem = storedMenuItems.get(0);
+    menuItem.setAllergens(new ArrayList<>(List.of(allergen)));
+    menuItemRepository.save(menuItem);
 
-    mockMvc.perform(MockMvcRequestBuilders.delete("/menu-item/allergen/" + id)).andReturn();
-    assertThrows(RuntimeException.class, () -> allergenRepository.findById(id).orElseThrow());
+    MvcResult result = mockMvc.perform(MockMvcRequestBuilders
+        .delete("/menu-item/" + menuItem.getId() + "/allergen/" + allergen.getId())
+        .accept(MediaType.APPLICATION_JSON)).andReturn();
+
+    MenuItem updated =
+        objectMapper.readValue(result.getResponse().getContentAsString(), MenuItem.class);
+    assertTrue(updated.getAllergens().isEmpty(), "Allergens list should be empty after removal");
   }
 
   @Test
