@@ -2,6 +2,7 @@ package com.teamproject8.backend.models;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import org.junit.jupiter.api.Test;
 import com.teamproject8.backend.models.enums.OrderStatus;
 
@@ -42,13 +43,28 @@ public class OrderTest {
 
   @Test
   void orderTest3() {
-    // Test 3
-    LocalDateTime created = LocalDateTime.now();
-    OrderStatus status = OrderStatus.ORDERED;
-    Customer customer = new Customer();
-    Order order = new Order(1L, customer, created, 1L, status);
+    // Test 3 (Updated after test 4)
+    Order order = new Order();
+    ArrayList<MenuItem> initial = new ArrayList<MenuItem>();
     MenuItem item1 = new MenuItem(1L, "Pizza", "A pizza", 15.2, 200L, 50L);
     MenuItem item2 = new MenuItem(1L, "Pizza", "A pizza", 15.4, 200L, 50L);
+    order.setMenuItems(initial);
+    order.addItem(item1);
+    order.addItem(item2);
     assertEquals(30.6, order.getPrice());
+  }
+
+  @Test
+  void orderTest4() {
+    // Test 4
+    Order order = new Order();
+    ArrayList<MenuItem> initial = new ArrayList<MenuItem>();
+    MenuItem item = new MenuItem();
+    order.setMenuItems(initial);
+    order.addItem(item);
+    assertEquals(item, order.getMenuItems().get(0));
+    order.removeItem(item);
+    assertEquals(0, order.getMenuItems().size());
+
   }
 }

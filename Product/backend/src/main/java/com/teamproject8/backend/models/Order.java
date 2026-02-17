@@ -134,4 +134,12 @@ public class Order {
     return sum;
   }
 
+  public void addItem(MenuItem item) {
+    menuItems.add(item);
+  }
+
+  public void removeItem(MenuItem item) {
+    menuItems.remove(item);
+  }
+
 }
