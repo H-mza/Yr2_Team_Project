@@ -5,6 +5,8 @@ import com.teamproject8.backend.models.Customer;
 import com.teamproject8.backend.models.UserInfo;
 import com.teamproject8.backend.service.JwtService;
 import com.teamproject8.backend.service.UserInfoService;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -49,8 +51,9 @@ public class UserController {
    * @return Response status.
    */
   @PostMapping("/register")
-  public String registerCustomer(@RequestBody Customer customer) {
-    return userInfoService.addUser(customer);
+  public ResponseEntity<Void> registerCustomer(@RequestBody Customer customer) {
+    userInfoService.addUser(customer);
+    return ResponseEntity.status(HttpStatus.CREATED).build();
   }
 
   /**
