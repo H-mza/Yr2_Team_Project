@@ -134,10 +134,20 @@ public class Order {
     return sum;
   }
 
+  /**
+   * This method adds an item to the order.
+   *
+   * @param item The item to be added to the order.
+   */
   public void addItem(MenuItem item) {
     menuItems.add(item);
   }
 
+  /**
+   * This method removes an item from the order.
+   *
+   * @param item The item to be removed from the order.
+   */
   public void removeItem(MenuItem item) {
     menuItems.remove(item);
   }
