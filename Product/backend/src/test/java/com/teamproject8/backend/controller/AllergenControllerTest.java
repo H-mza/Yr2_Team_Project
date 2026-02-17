@@ -71,7 +71,7 @@ class AllergenControllerTest {
 
   @Test
   void updateAllergenTest() throws Exception {
-    Allergen existing = storedAllergens.get(0);
+    Allergen existing = storedAllergens.getFirst();
     existing.setName("UpdatedAllergen");
 
     MvcResult action = mockMvc
@@ -88,7 +88,7 @@ class AllergenControllerTest {
 
   @Test
   void deleteAllergenTest() throws Exception {
-    Allergen existing = storedAllergens.get(0);
+    Allergen existing = storedAllergens.getFirst();
     Long id = existing.getId();
 
     mockMvc.perform(delete("/allergen/" + id)).andExpect(status().isNoContent());

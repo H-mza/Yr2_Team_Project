@@ -29,7 +29,7 @@ public class AllergenController {
   }
 
   @GetMapping
-  public List<Allergen> getAllAllergens() {
+  public List<Allergen> getAll() {
     return allergenRepository.findAll();
   }
 
@@ -40,8 +40,8 @@ public class AllergenController {
   }
 
   @PostMapping
-  public Allergen createAllergen(@RequestBody Allergen allergen) {
-    return allergenRepository.save(allergen);
+  public ResponseEntity<Allergen> createAllergen(@RequestBody Allergen allergen) {
+    return ResponseEntity.ok(allergenRepository.save(allergen));
   }
 
   /**
@@ -52,7 +52,7 @@ public class AllergenController {
    * @return 200 OK with the updated allergen if found, or 404 Not Found otherwise
    */
   @PutMapping("/{id}")
-  public ResponseEntity<Allergen> updateAllergen(@PathVariable Long id,
+  public ResponseEntity<Allergen> update(@PathVariable Long id,
       @RequestBody Allergen updatedAllergen) {
 
     Optional<Allergen> existing = allergenRepository.findById(id);
@@ -72,7 +72,7 @@ public class AllergenController {
    * @return 204 No Content if deleted, or 404 Not Found if it does not exist
    */
   @DeleteMapping("/{id}")
-  public ResponseEntity<Void> deleteAllergen(@PathVariable Long id) {
+  public ResponseEntity<Void> delete(@PathVariable Long id) {
     if (!allergenRepository.existsById(id)) {
       return ResponseEntity.notFound().build();
     }
