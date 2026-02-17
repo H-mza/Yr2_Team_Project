@@ -24,7 +24,7 @@ public class UserController {
   /**
    * Add new user to database.
    *
-   * @param userInfo User details.
+   * @param user User details.
    * @return Response status.
    */
   @PostMapping("/register")
