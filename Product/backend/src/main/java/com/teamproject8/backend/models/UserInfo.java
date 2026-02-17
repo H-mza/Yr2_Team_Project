@@ -21,7 +21,7 @@ public abstract class UserInfo {
   private String name;
   @Column(unique = true, nullable = false)
   private String email;
-  private String passwordHash;
+  private String password;
 
   /**
    * Construct a User with null attributes.
@@ -35,13 +35,13 @@ public abstract class UserInfo {
    * @param id   ID of user
    * @param name name of user
    * @param email email of user
-   * @param passwordHash password hash of user
+   * @param password password of user
    */
-  public UserInfo(Long id, String name, String email, String passwordHash) {
+  public UserInfo(Long id, String name, String email, String password) {
     this.id = id;
     this.name = name;
     this.email = email;
-    this.passwordHash = passwordHash;
+    this.password = password;
   }
 
   public Long getId() {
@@ -68,11 +68,11 @@ public abstract class UserInfo {
     this.email = email;
   }
 
-  public String getPasswordHash() {
-    return passwordHash;
+  public String getPassword() {
+    return password;
   }
 
-  public void setPasswordHash(String passwordHash) {
-    this.passwordHash = passwordHash;
+  public void setPassword(String password) {
+    this.password = password;
   }
 }
