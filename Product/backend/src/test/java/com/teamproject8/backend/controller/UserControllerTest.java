@@ -22,7 +22,7 @@ public class UserControllerTest {
 
   @Test
   void registerUserTest() {
-    
+
   }
 
   @Test

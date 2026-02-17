@@ -1,6 +1,7 @@
 package com.teamproject8.backend.controller;
 
 import com.teamproject8.backend.models.AuthRequest;
+import com.teamproject8.backend.models.Customer;
 import com.teamproject8.backend.models.UserInfo;
 import com.teamproject8.backend.service.JwtService;
 import com.teamproject8.backend.service.UserInfoService;
@@ -42,14 +43,14 @@ public class UserController {
   }
 
   /**
-   * Add new user to database.
+   * Add new customer to database.
    *
-   * @param userInfo User details.
+   * @param customer Customer details.
    * @return Response status.
    */
   @PostMapping("/register")
-  public String registerUser(@RequestBody UserInfo userInfo) {
-    return userInfoService.addUser(userInfo);
+  public String registerCustomer(@RequestBody Customer customer) {
+    return userInfoService.addUser(customer);
   }
 
   /**
