@@ -1,15 +1,17 @@
 package com.teamproject8.backend.controller;
 
 import com.teamproject8.backend.models.Allergen;
-import com.teamproject8.backend.repository.AllergenRepository;
 import com.teamproject8.backend.models.DietaryRestriction;
 import com.teamproject8.backend.models.MenuCategory;
 import com.teamproject8.backend.models.MenuItem;
+import com.teamproject8.backend.repository.AllergenRepository;
 import com.teamproject8.backend.repository.DietaryRestrictionRepository;
 import com.teamproject8.backend.repository.MenuCategoryRepository;
 import com.teamproject8.backend.repository.MenuItemRepository;
+
 import java.util.List;
 import java.util.Map;
+
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -29,38 +31,75 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/menu-item")
 public class MenuItemController {
 
-  private MenuItemRepository menuItemRepository;
-  private DietaryRestrictionRepository dietaryRestrictionRepository;
-  private MenuCategoryRepository menuCategoryRepository;
-  private AllergenRepository allergenRepository;
+  private final MenuItemRepository menuItemRepository;
+  private final DietaryRestrictionRepository dietaryRestrictionRepository;
+  private final MenuCategoryRepository menuCategoryRepository;
+  private final AllergenRepository allergenRepository;
 
-  /**
-   * Construct controller with injected dependencies.
-   *
-   * @param menuItemRepository MenuItemRepository dependency.
-   * @param dietaryRestrictionRepository DietaryRestrictionRepository dependency.
-   * @param menuCategoryRepository MenuCategoryRepository dependency.
-   * @param allergenRepository AllergenRepository dependency.
-   */
   public MenuItemController(MenuItemRepository menuItemRepository,
       DietaryRestrictionRepository dietaryRestrictionRepository,
       MenuCategoryRepository menuCategoryRepository, AllergenRepository allergenRepository) {
-
     this.menuItemRepository = menuItemRepository;
     this.dietaryRestrictionRepository = dietaryRestrictionRepository;
     this.menuCategoryRepository = menuCategoryRepository;
     this.allergenRepository = allergenRepository;
   }
 
-  // --- existing endpoints unchanged ---
+  // --- CRUD endpoints for MenuItem ---
+  @PostMapping
+  public ResponseEntity<MenuItem> create(@RequestBody MenuItem menuItem) {
+    return ResponseEntity.ok(menuItemRepository.save(menuItem));
+  }
 
-  /**
-   * API endpoint to add an allergen to a menu item.
-   *
-   * @param menuItemId ID of MenuItem.
-   * @param allergenId ID of Allergen.
-   * @return Response status.
-   */
+  @GetMapping
+  public ResponseEntity<List<MenuItem>> getAll(@RequestParam Map<String, String> params) {
+    return ResponseEntity.ok((List<MenuItem>) menuItemRepository.findAll());
+  }
+
+  @PutMapping("/{id}")
+  public ResponseEntity<MenuItem> update(@PathVariable Long id, @RequestBody MenuItem menuItem) {
+    MenuItem existing = menuItemRepository.findById(id).orElseThrow();
+    existing.setName(menuItem.getName());
+    existing.setDescription(menuItem.getDescription());
+    existing.setPrice(menuItem.getPrice());
+    existing.setCalories(menuItem.getCalories());
+    existing.setStock(menuItem.getStock());
+    return ResponseEntity.ok(menuItemRepository.save(existing));
+  }
+
+  @PatchMapping("/{id}/stock")
+  public ResponseEntity<MenuItem> updateStock(@PathVariable Long id,
+      @RequestBody Map<String, Long> params) {
+    MenuItem item = menuItemRepository.findById(id).orElseThrow();
+    item.setStock(params.get("stock"));
+    return ResponseEntity.ok(menuItemRepository.save(item));
+  }
+
+  @DeleteMapping("/{id}")
+  public ResponseEntity<Void> delete(@PathVariable Long id) {
+    menuItemRepository.deleteById(id);
+    return ResponseEntity.noContent().build();
+  }
+
+  // --- Menu Category ---
+  @PostMapping("/{menuItemId}/menu-category/{menuCategoryId}")
+  public ResponseEntity<MenuItem> addMenuCategory(@PathVariable Long menuItemId,
+      @PathVariable Long menuCategoryId) {
+    MenuItem menuItem = menuItemRepository.findById(menuItemId).orElseThrow();
+    MenuCategory menuCategory = menuCategoryRepository.findById(menuCategoryId).orElseThrow();
+    menuItem.setMenuCategory(menuCategory);
+    return ResponseEntity.ok(menuItemRepository.save(menuItem));
+  }
+
+  @DeleteMapping("/{menuItemId}/menu-category/{menuCategoryId}")
+  public ResponseEntity<MenuItem> removeMenuCategory(@PathVariable Long menuItemId,
+      @PathVariable Long menuCategoryId) {
+    MenuItem menuItem = menuItemRepository.findById(menuItemId).orElseThrow();
+    menuItem.setMenuCategory(null);
+    return ResponseEntity.ok(menuItemRepository.save(menuItem));
+  }
+
+  // --- Allergens ---
   @PostMapping("/{menuItemId}/allergen/{allergenId}")
   public ResponseEntity<MenuItem> addAllergen(@PathVariable Long menuItemId,
       @PathVariable Long allergenId) {
@@ -72,13 +111,6 @@ public class MenuItemController {
     return ResponseEntity.ok(menuItemRepository.save(menuItem));
   }
 
-  /**
-   * API endpoint to remove an allergen from a menu item.
-   *
-   * @param menuItemId ID of MenuItem.
-   * @param allergenId ID of Allergen.
-   * @return Response status.
-   */
   @DeleteMapping("/{menuItemId}/allergen/{allergenId}")
   public ResponseEntity<MenuItem> removeAllergen(@PathVariable Long menuItemId,
       @PathVariable Long allergenId) {
@@ -87,4 +119,27 @@ public class MenuItemController {
     menuItem.getAllergens().remove(allergen);
     return ResponseEntity.ok(menuItemRepository.save(menuItem));
   }
+
+  // --- Dietary Restrictions ---
+  @PostMapping("/{menuItemId}/dietary-restriction/{dietaryRestrictionId}")
+  public ResponseEntity<MenuItem> addDietaryRestriction(@PathVariable Long menuItemId,
+      @PathVariable Long dietaryRestrictionId) {
+    MenuItem menuItem = menuItemRepository.findById(menuItemId).orElseThrow();
+    DietaryRestriction dietaryRestriction =
+        dietaryRestrictionRepository.findById(dietaryRestrictionId).orElseThrow();
+    if (!menuItem.getDietaryRestrictions().contains(dietaryRestriction)) {
+      menuItem.getDietaryRestrictions().add(dietaryRestriction);
+    }
+    return ResponseEntity.ok(menuItemRepository.save(menuItem));
+  }
+
+  @DeleteMapping("/{menuItemId}/dietary-restriction/{dietaryRestrictionId}")
+  public ResponseEntity<MenuItem> removeDietaryRestriction(@PathVariable Long menuItemId,
+      @PathVariable Long dietaryRestrictionId) {
+    MenuItem menuItem = menuItemRepository.findById(menuItemId).orElseThrow();
+    DietaryRestriction dietaryRestriction =
+        dietaryRestrictionRepository.findById(dietaryRestrictionId).orElseThrow();
+    menuItem.getDietaryRestrictions().remove(dietaryRestriction);
+    return ResponseEntity.ok(menuItemRepository.save(menuItem));
+    }
 }
