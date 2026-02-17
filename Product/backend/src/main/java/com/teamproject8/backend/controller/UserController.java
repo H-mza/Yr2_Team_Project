@@ -28,7 +28,11 @@ public class UserController {
    * @param jwtService JwtService dependency.
    * @param authenticationManager AuthenticationManager dependency.
    */
-  public UserController(UserInfoService userInfoService, JwtService jwtService, AuthenticationManager authenticationManager){
+  public UserController(
+      UserInfoService userInfoService,
+      JwtService jwtService,
+      AuthenticationManager authenticationManager)
+  {
     this.userInfoService = userInfoService;
     this.jwtService = jwtService;
     this.authenticationManager = authenticationManager;
