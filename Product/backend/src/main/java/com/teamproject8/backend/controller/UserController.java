@@ -17,9 +17,22 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/auth")
 public class UserController {
 
-  private UserInfoService service;
-  private JwtService jwtService;
-  private AuthenticationManager authenticationManager;
+  private final UserInfoService userInfoService;
+  private final JwtService jwtService;
+  private final AuthenticationManager authenticationManager;
+
+  /**
+   * Construct controller with injected dependencies
+   *
+   * @param userInfoService UserInfoService dependency.
+   * @param jwtService JwtService dependency.
+   * @param authenticationManager AuthenticationManager dependency.
+   */
+  public UserController(UserInfoService userInfoService, JwtService jwtService, AuthenticationManager authenticationManager){
+    this.userInfoService = userInfoService;
+    this.jwtService = jwtService;
+    this.authenticationManager = authenticationManager;
+  }
 
   /**
    * Add new user to database.
