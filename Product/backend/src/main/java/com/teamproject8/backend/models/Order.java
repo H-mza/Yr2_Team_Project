@@ -15,6 +15,7 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import java.time.LocalDateTime;
 import java.util.List;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Represents an order made by a customer.
@@ -111,6 +112,44 @@ public class Order {
 
   public void setMenuItems(List<MenuItem> menuItems) {
     this.menuItems = menuItems;
+  }
+
+  /**
+   * This method calculates the total price of an order.
+   *
+   * @return the price of an order.
+   */
+  public @Nullable Double getPrice() {
+    if (menuItems.size() == 0) {
+      return null;
+    }
+
+    double sum = 0;
+    for (MenuItem item : menuItems) {
+      if (item.getPrice() != 0) {
+        sum += item.getPrice();
+      }
+    }
+
+    return sum;
+  }
+
+  /**
+   * This method adds an item to the order.
+   *
+   * @param item The item to be added to the order.
+   */
+  public void addItem(MenuItem item) {
+    menuItems.add(item);
+  }
+
+  /**
+   * This method removes an item from the order.
+   *
+   * @param item The item to be removed from the order.
+   */
+  public void removeItem(MenuItem item) {
+    menuItems.remove(item);
   }
 
 }
