@@ -48,3 +48,53 @@
 .customer-error-message {
     background-color: rgba(255, 80, 80, 0.2);
     border: 1px solid rgba(255, 80, 80, 0.5);
+    color: #ff9999;
+    padding: 10px 15px;
+    margin-bottom: 20px;
+    font-family: Arial, sans-serif;
+    font-size: 0.9rem;
+}
+
+.customer-login-form {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.customer-form-group {
+    text-align: left;
+}
+
+.customer-form-group label {
+    display: block;
+    font-size: 1.1rem;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+    color: #FFF9E5;
+    font-family: 'Bakbak One', sans-serif;
+}
+
+.customer-form-group input {
+    width: 100%;
+    padding: 12px 15px;
+    font-size: 0.9rem;
+    background-color: transparent;
+    border: 2px solid #FFF9E5;
+    color: #FFF9E5;
+    font-family: Arial, sans-serif;
+    transition: all 0.3s ease;
+    box-sizing: border-box;
+}
+
+.customer-form-group input::placeholder {
+    color: rgba(255, 249, 229, 0.5);
+    font-style: italic;
+}
+
+.customer-form-group input:focus {
+    outline: none;
+    background-color: rgba(255, 249, 229, 0.1);
+    border-color: #FFF9E5;
+}
+
+.customer-login-btn {
