@@ -258,14 +258,25 @@ function Menu() {
                 </div>
 
                 <div className='filter'>
-                    <input
-                        type='text'
-                        placeholder='Search menu items by name...'
-                        value={searchTerm}
-                        onChange={(e) => setSearchTerm(e.target.value)}
-                        className='search-bar'
-                        aria-label='Search menu items'
-                    />
+                    <div className='search-container'>
+                        <input
+                            type='text'
+                            placeholder='Search menu items by name...'
+                            value={searchTerm}
+                            onChange={(e) => setSearchTerm(e.target.value)}
+                            className='search-bar'
+                            aria-label='Search menu items'
+                        />
+                        {searchTerm && (
+                            <button 
+                                className='search-clear-btn' 
+                                onClick={() => setSearchTerm('')}
+                                aria-label='Clear search'
+                            >
+                                ×
+                            </button>
+                        )}
+                    </div>
                     
                     <button className='filter-toggle-btn' onClick={toggleFilterDropdown}>
                         Filter {selectedDietaryRestrictions.length > 0 && `(${selectedDietaryRestrictions.length})`}
