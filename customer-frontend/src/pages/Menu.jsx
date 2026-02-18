@@ -81,9 +81,10 @@ function Menu() {
         // If item has no dietary restrictions, don't show it when filters are active
         if (!item.dietaryRestrictions || item.dietaryRestrictions.length === 0) return false;
         
-        // Check if item has at least one of the selected dietary restrictions
-        return item.dietaryRestrictions.some(restriction => 
-            selectedDietaryRestrictions.includes(restriction.id)
+        // Check if item has ALL of the selected dietary restrictions (AND logic)
+        const itemDietaryIds = item.dietaryRestrictions.map(restriction => restriction.id);
+        return selectedDietaryRestrictions.every(selectedId => 
+            itemDietaryIds.includes(selectedId)
         );
     };
 
