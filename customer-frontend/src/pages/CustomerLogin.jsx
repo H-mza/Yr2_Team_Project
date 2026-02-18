@@ -75,7 +75,68 @@ function CustomerLogin() {
                             </p>
                         </form>
                     ) : (
-                        <div>Register form will go here</div>
+                        <form className="customer-login-form" onSubmit={onRegisterSubmit}>
+                            <div className="customer-form-group">
+                                <label htmlFor="name">Name:</label>
+                                <input
+                                    type="text"
+                                    id="name"
+                                    placeholder="Enter your name"
+                                    value={name}
+                                    onChange={(e) => setName(e.target.value)}
+                                    required
+                                />
+                            </div>
+
+                            <div className="customer-form-group">
+                                <label htmlFor="reg-email">Email:</label>
+                                <input
+                                    type="email"
+                                    id="reg-email"
+                                    placeholder="Enter your email"
+                                    value={email}
+                                    onChange={(e) => setEmail(e.target.value)}
+                                    required
+                                />
+                            </div>
+
+                            <div className="customer-form-group">
+                                <label htmlFor="reg-password">Password:</label>
+                                <input
+                                    type="password"
+                                    id="reg-password"
+                                    placeholder="Enter your password"
+                                    value={password}
+                                    onChange={(e) => setPassword(e.target.value)}
+                                    required
+                                />
+                            </div>
+
+                            <div className="customer-form-group">
+                                <label htmlFor="confirm-password">Confirm Password:</label>
+                                <input
+                                    type="password"
+                                    id="confirm-password"
+                                    placeholder="Confirm your password"
+                                    value={confirmPassword}
+                                    onChange={(e) => setConfirmPassword(e.target.value)}
+                                    required
+                                />
+                            </div>
+
+                            <button type="submit" className="customer-login-btn">REGISTER</button>
+
+                            <p className="customer-switch-text">
+                                Already have an account?{' '}
+                                <button
+                                    type="button"
+                                    className="customer-switch-btn"
+                                    onClick={() => { setIsRegistering(false); setError(''); }}
+                                >
+                                    Log in
+                                </button>
+                            </p>
+                        </form>
                     )}
                 </div>
             </div>
