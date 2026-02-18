@@ -10,7 +10,8 @@ public class OrderTest {
 
   @Test
   void orderTest() {
-    //Test 1
+    // Test 1
+    // Tests getters and setters
     Order order = new Order();
     OrderStatus status = OrderStatus.ORDERED;
     Customer customer = new Customer();
@@ -20,30 +21,32 @@ public class OrderTest {
     LocalDateTime created = LocalDateTime.now();
     order.setCreationTime(created);
     order.setStatus(status);
-    assertEquals(1L,order.getId());
+    assertEquals(1L, order.getId());
     assertEquals(customer, order.getCustomer());
-    assertEquals(1L,order.getTableNumber());
+    assertEquals(1L, order.getTableNumber());
     assertEquals(created, order.getCreationTime());
-    assertEquals(status,order.getStatus());
+    assertEquals(status, order.getStatus());
   }
 
   @Test
   void orderTest2() {
-    //Test 2
+    // Test 2
+    // Tests constructor
     LocalDateTime created = LocalDateTime.now();
     OrderStatus status = OrderStatus.ORDERED;
     Customer customer = new Customer();
     Order order = new Order(1L, customer, created, 1L, status);
-    assertEquals(1L,order.getId());
+    assertEquals(1L, order.getId());
     assertEquals(customer, order.getCustomer());
-    assertEquals(1L,order.getTableNumber());
+    assertEquals(1L, order.getTableNumber());
     assertEquals(created, order.getCreationTime());
-    assertEquals(status,order.getStatus());
+    assertEquals(status, order.getStatus());
   }
 
   @Test
   void orderTest3() {
     // Test 3 (Updated after test 4)
+    // Tests getPrice
     Order order = new Order();
     ArrayList<MenuItem> initial = new ArrayList<MenuItem>();
     MenuItem item1 = new MenuItem(1L, "Pizza", "A pizza", 15.2, 200L, 50L);
@@ -57,6 +60,7 @@ public class OrderTest {
   @Test
   void orderTest4() {
     // Test 4
+    // Tests add and remove menuItems
     Order order = new Order();
     ArrayList<MenuItem> initial = new ArrayList<MenuItem>();
     MenuItem item = new MenuItem();
