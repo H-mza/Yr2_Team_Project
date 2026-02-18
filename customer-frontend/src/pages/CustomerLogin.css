@@ -98,3 +98,53 @@
 }
 
 .customer-login-btn {
+    background-color: #FFF9E5;
+    color: #2D1810;
+    padding: 12px 40px;
+    border: 2px solid #FFF9E5;
+    cursor: pointer;
+    font-size: 1rem;
+    font-family: 'Bakbak One', sans-serif;
+    letter-spacing: 2px;
+    margin-top: 10px;
+    transition: all 0.3s ease;
+    width: 100%;
+}
+
+.customer-login-btn:hover {
+    background-color: #2D1810;
+    color: #FFF9E5;
+    border: 2px solid #2D1810;
+}
+
+.customer-switch-text {
+    margin-top: 5px;
+    font-family: Arial, sans-serif;
+    font-size: 0.9rem;
+    color: rgba(255, 249, 229, 0.8);
+}
+
+.customer-switch-btn {
+    background: none;
+    border: none;
+    color: #FFF9E5;
+    text-decoration: underline;
+    cursor: pointer;
+    font-size: 0.9rem;
+    font-family: Arial, sans-serif;
+    padding: 0;
+    transition: color 0.3s ease;
+}
+
+.customer-switch-btn:hover {
+    color: #2D1810;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .customer-login-container {
+        padding: 15px;
+    }
+
+    .customer-login-box {
+        padding: 30px 20px;
