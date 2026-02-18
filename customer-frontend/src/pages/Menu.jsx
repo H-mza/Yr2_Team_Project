@@ -10,6 +10,8 @@ function Menu() {
     const [dietary, setDietary] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
+    const [showFilterDropdown, setShowFilterDropdown] = useState(false);
+    const [selectedDietaryRestrictions, setSelectedDietaryRestrictions] = useState([]);
 
 
     // Dynamic refs for each category section (keyed by category ID)
@@ -48,6 +50,41 @@ function Menu() {
         if (ref) {
             ref.scrollIntoView({ behavior: 'smooth' });
         }
+    };
+
+    // Toggle filter dropdown
+    const toggleFilterDropdown = () => {
+        setShowFilterDropdown(!showFilterDropdown);
+    };
+
+    // Handle dietary restriction checkbox toggle
+    const handleDietaryToggle = (dietaryId) => {
+        setSelectedDietaryRestrictions(prev => {
+            if (prev.includes(dietaryId)) {
+                return prev.filter(id => id !== dietaryId);
+            } else {
+                return [...prev, dietaryId];
+            }
+        });
+    };
+
+    // Clear all filters
+    const clearAllFilters = () => {
+        setSelectedDietaryRestrictions([]);
+    };
+
+    // Check if item matches selected dietary restrictions
+    const itemMatchesDietaryFilter = (item) => {
+        // If no filters selected, show all items
+        if (selectedDietaryRestrictions.length === 0) return true;
+        
+        // If item has no dietary restrictions, don't show it when filters are active
+        if (!item.dietaryRestrictions || item.dietaryRestrictions.length === 0) return false;
+        
+        // Check if item has at least one of the selected dietary restrictions
+        return item.dietaryRestrictions.some(restriction => 
+            selectedDietaryRestrictions.includes(restriction.id)
+        );
     };
 
     // Emoji mapping for dietary restrictions
@@ -91,11 +128,13 @@ function Menu() {
         return `(${calories} kcal)`;
     };
 
-    // Filter items by category ID
+    // Filter items by category ID and dietary restrictions
     const getItemsByCategory = (categoryId) => {
-        return menuItems.filter(item =>
-            item.menuCategory && item.menuCategory.id === categoryId
-        );
+        return menuItems.filter(item => {
+            const matchesCategory = item.menuCategory && item.menuCategory.id === categoryId;
+            const matchesDietary = itemMatchesDietaryFilter(item);
+            return matchesCategory && matchesDietary;
+        });
     };
 
     // Render a menu item
@@ -215,6 +254,64 @@ function Menu() {
                             </div>
                         ))}
                     </div>
+                </div>
+
+                <div className='filter'>
+                    <button className='filter-toggle-btn' onClick={toggleFilterDropdown}>
+                        Filter {selectedDietaryRestrictions.length > 0 && `(${selectedDietaryRestrictions.length})`}
+                    </button>
+                    
+                    {showFilterDropdown && (
+                        <div className='filter-dropdown'>
+                            <div className='filter-dropdown-header'>
+                                <h3>Filter by Dietary Restrictions</h3>
+                                {selectedDietaryRestrictions.length > 0 && (
+                                    <button className='clear-all-btn' onClick={clearAllFilters}>
+                                        Clear All
+                                    </button>
+                                )}
+                            </div>
+                            
+                            <div className='filter-options'>
+                                {dietary.length === 0 ? (
+                                    <div className='no-options'>No dietary restrictions available</div>
+                                ) : (
+                                    dietary.map(diet => (
+                                        <label key={diet.id} className='filter-option'>
+                                            <input
+                                                type='checkbox'
+                                                checked={selectedDietaryRestrictions.includes(diet.id)}
+                                                onChange={() => handleDietaryToggle(diet.id)}
+                                            />
+                                            <span className='diet-emoji'>{dietaryEmojiMap[diet.name.toLowerCase()] || '🍽️'}</span>
+                                            <span>{diet.name}</span>
+                                        </label>
+                                    ))
+                                )}
+                            </div>
+                            
+                            <button className='apply-filter-btn' onClick={toggleFilterDropdown}>
+                                Apply Filters
+                            </button>
+                        </div>
+                    )}
+                    
+                    {selectedDietaryRestrictions.length > 0 && (
+                        <div className='active-filters'>
+                            <span>Showing: </span>
+                            {dietary
+                                .filter(d => selectedDietaryRestrictions.includes(d.id))
+                                .map(diet => (
+                                    <span key={diet.id} className='filter-tag'>
+                                        <span className='diet-emoji'>{dietaryEmojiMap[diet.name.toLowerCase()] || '🍽️'}</span>
+                                        {diet.name}
+                                        <button onClick={() => handleDietaryToggle(diet.id)}>
+                                            ×
+                                        </button>
+                                    </span>
+                                ))}
+                        </div>
+                    )}
                 </div>
 
                 {/* Dynamic category sections */}

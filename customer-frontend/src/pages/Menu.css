@@ -371,3 +371,219 @@
     }
 }
 
+/* Filter section */
+.filter {
+    position: relative;
+    margin-bottom: 20px;
+}
+
+/* Filter toggle button */
+.filter-toggle-btn {
+    width: 100%;
+    background-color: #FFF9E5;
+    color: #2D1810;
+    border: 2px solid #FFF9E5;
+    padding: 10px 20px;
+    font-family: 'Bakbak One', sans-serif;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    letter-spacing: 1px;
+}
+
+.filter-toggle-btn:hover {
+    background-color: #2D1810;
+    color: #FFF9E5;
+}
+
+/* Filter dropdown container */
+.filter-dropdown {
+    background-color: #2D1810;
+    border: 2px solid #FFF9E5;
+    padding: 15px;
+    margin-top: 10px;
+    animation: slideDown 0.3s ease;
+}
+
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Filter dropdown header */
+.filter-dropdown-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid rgba(255, 249, 229, 0.3);
+}
+
+.filter-dropdown-header h3 {
+    font-size: 1rem;
+    letter-spacing: 1px;
+    margin: 0;
+}
+
+/* Clear all button */
+.clear-all-btn {
+    background-color: transparent;
+    color: #FFF9E5;
+    border: 1px solid #FFF9E5;
+    padding: 4px 10px;
+    font-family: 'Bakbak One', sans-serif;
+    font-size: 0.7rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.clear-all-btn:hover {
+    background-color: #FFF9E5;
+    color: #2D1810;
+}
+
+/* Filter options container */
+.filter-options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 15px;
+    max-height: 200px;
+    overflow-y: auto;
+}
+
+/* Individual filter option */
+.filter-option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    padding: 8px;
+    transition: background-color 0.2s ease;
+}
+
+.filter-option:hover {
+    background-color: rgba(255, 249, 229, 0.1);
+}
+
+.filter-option input[type='checkbox'] {
+    width: 18px;
+    height: 18px;
+    cursor: pointer;
+    accent-color: #4A9782;
+}
+
+.filter-option span {
+    font-size: 0.9rem;
+    letter-spacing: 0.5px;
+}
+
+.filter-option .diet-emoji {
+    font-size: 1.2rem;
+}
+
+/* No options message */
+.no-options {
+    text-align: center;
+    padding: 20px;
+    opacity: 0.7;
+    font-size: 0.9rem;
+}
+
+/* Apply filter button */
+.apply-filter-btn {
+    width: 100%;
+    background-color: #FFF9E5;
+    color: #2D1810;
+    border: 2px solid #FFF9E5;
+    padding: 10px;
+    font-family: 'Bakbak One', sans-serif;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    letter-spacing: 1px;
+}
+
+.apply-filter-btn:hover {
+    background-color: transparent;
+    color: #FFF9E5;
+}
+
+/* Active filters display */
+.active-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: 15px;
+    padding: 10px;
+    background-color: rgba(45, 24, 16, 0.3);
+    border: 1px solid rgba(255, 249, 229, 0.3);
+    font-size: 0.8rem;
+}
+
+/* Filter tag */
+.filter-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background-color: #2D1810;
+    border: 1px solid #FFF9E5;
+    padding: 4px 10px;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    letter-spacing: 0.5px;
+}
+
+.filter-tag .diet-emoji {
+    font-size: 1rem;
+}
+
+.filter-tag button {
+    background: transparent;
+    border: none;
+    color: #FFF9E5;
+    cursor: pointer;
+    font-size: 1.2rem;
+    line-height: 1;
+    padding: 0;
+    margin-left: 3px;
+    transition: transform 0.2s ease;
+}
+
+.filter-tag button:hover {
+    transform: scale(1.3);
+}
+
+/* Responsive adjustments for filter */
+@media (max-width: 600px) {
+    .filter-toggle-btn {
+        font-size: 0.8rem;
+        padding: 8px 15px;
+    }
+
+    .filter-dropdown {
+        padding: 12px;
+    }
+
+    .filter-dropdown-header h3 {
+        font-size: 0.9rem;
+    }
+
+    .filter-option span {
+        font-size: 0.85rem;
+    }
+
+    .filter-tag {
+        font-size: 0.7rem;
+    }
+}
+
+
