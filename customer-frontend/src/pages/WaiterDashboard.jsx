@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import './WaiterDashboard.css';
-import yumLogo from '../assets/yumlogo.png';
 import EditOrderModal from './EditOrderModal';
 
 // Waiter dashboard page component
@@ -91,7 +90,7 @@ function WaiterDashboard() {
         <div className="waiter-dashboard-container">
             <header className="dashboard-header">
                 <div className="header-left">
-                    <img src={yumLogo} alt="YUM Logo" className="restaurant-logo" />
+                    <img src="/yumlogo.png" alt="YUM Logo" className="restaurant-logo" />
                     <button className="back-btn" onClick={handleBack}>←</button>
                 </div>
                 <div className="header-center">

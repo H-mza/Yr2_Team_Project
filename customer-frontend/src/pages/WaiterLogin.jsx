@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import './WaiterLogin.css';
-import yumLogo from '../assets/yumlogo.png';
 
 // Waiter login page component
 function WaiterLogin() {
+    const navigate = useNavigate();
     const [username, setUsername] = useState('');
     const [password, setPassword] = useState('');
 
@@ -11,7 +12,8 @@ function WaiterLogin() {
         e.preventDefault();
         // TODO: Add authentication logic here
         console.log('Login attempt:', { username, password });
-        // Navigate to waiter dashboard or handle login
+        // Temporarily navigate to waiter dashboard (authentication not implemented yet)
+        navigate('/waiter-dashboard');
     };
 
     return (
@@ -19,7 +21,7 @@ function WaiterLogin() {
             <div className="login-wrapper">
                 <div className="login-box">
                 <div className="logo-container">
-                    <img src={yumLogo} alt="YUM Logo" className="restaurant-logo" />
+                    <img src="/yumlogo.png" alt="YUM Logo" className="restaurant-logo" />
                 </div>
                 <h2 className="page-title">Waiter Login</h2>
                 
@@ -33,7 +35,6 @@ function WaiterLogin() {
                             placeholder="Enter full username here"
                             value={username}
                             onChange={(e) => setUsername(e.target.value)}
-                            required
                         />
                     </div>
                     
@@ -46,7 +47,6 @@ function WaiterLogin() {
                             placeholder="Enter full password here"
                             value={password}
                             onChange={(e) => setPassword(e.target.value)}
-                            required
                         />
                     </div>
                     
