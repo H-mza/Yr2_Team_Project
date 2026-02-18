@@ -1,6 +1,7 @@
 package com.teamproject8.backend.models;
 
 import com.teamproject8.backend.models.enums.OrderStatus;
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -9,11 +10,11 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
-import jakarta.persistence.JoinTable;
-import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import org.jspecify.annotations.Nullable;
 
@@ -37,10 +38,8 @@ public class Order {
   @JoinColumn(name = "customer_id")
   private Customer customer;
 
-  @ManyToMany(fetch = FetchType.LAZY)
-  @JoinTable(name = "order_menuitem", joinColumns = @JoinColumn(name = "order_id"),
-      inverseJoinColumns = @JoinColumn(name = "menuitem_id"))
-  private List<MenuItem> menuItems;
+  @OneToMany(mappedBy = "order", cascade = CascadeType.ALL)
+  private List<MenuItem> menuItems = new ArrayList<>();
 
 
   /**

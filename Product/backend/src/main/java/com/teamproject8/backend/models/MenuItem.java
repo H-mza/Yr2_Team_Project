@@ -1,6 +1,6 @@
 package com.teamproject8.backend.models;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
@@ -10,6 +10,8 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
+import java.util.ArrayList;
 import java.util.List;
 
 
@@ -42,11 +44,8 @@ public class MenuItem {
       inverseJoinColumns = @JoinColumn(name = "allergen_id"))
   private List<Allergen> allergens;
 
-  @ManyToMany(fetch = FetchType.LAZY)
-  @JoinTable(name = "order_menuitem", joinColumns = @JoinColumn(name = "menuitem_id"),
-      inverseJoinColumns = @JoinColumn(name = "order_id"))
-  @JsonIgnore
-  private List<Order> orders;
+  @OneToMany(mappedBy = "menuItem", cascade = CascadeType.ALL)
+  private List<Order> orders = new ArrayList<>();
 
   /**
    * Construct a MenuItem with null attributes.
