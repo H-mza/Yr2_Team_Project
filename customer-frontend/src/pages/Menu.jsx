@@ -12,7 +12,7 @@ function Menu() {
     const [error, setError] = useState(null);
     const [showFilterDropdown, setShowFilterDropdown] = useState(false);
     const [selectedDietaryRestrictions, setSelectedDietaryRestrictions] = useState([]);
-
+    const [searchTerm, setSearchTerm] = useState('');
 
     // Dynamic refs for each category section (keyed by category ID)
     const sectionRefs = useRef({});
@@ -128,12 +128,13 @@ function Menu() {
         return `(${calories} kcal)`;
     };
 
-    // Filter items by category ID and dietary restrictions
+    // Filter items by category ID, dietary restrictions, and search term
     const getItemsByCategory = (categoryId) => {
         return menuItems.filter(item => {
             const matchesCategory = item.menuCategory && item.menuCategory.id === categoryId;
             const matchesDietary = itemMatchesDietaryFilter(item);
-            return matchesCategory && matchesDietary;
+            const matchesSearch = item.name.toLowerCase().includes(searchTerm.toLowerCase());
+            return matchesCategory && matchesDietary && matchesSearch;
         });
     };
 
@@ -257,6 +258,15 @@ function Menu() {
                 </div>
 
                 <div className='filter'>
+                    <input
+                        type='text'
+                        placeholder='Search menu items by name...'
+                        value={searchTerm}
+                        onChange={(e) => setSearchTerm(e.target.value)}
+                        className='search-bar'
+                        aria-label='Search menu items'
+                    />
+                    
                     <button className='filter-toggle-btn' onClick={toggleFilterDropdown}>
                         Filter {selectedDietaryRestrictions.length > 0 && `(${selectedDietaryRestrictions.length})`}
                     </button>
