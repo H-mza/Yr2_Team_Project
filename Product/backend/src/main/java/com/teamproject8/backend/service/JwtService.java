@@ -5,14 +5,14 @@ import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
 import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.security.core.userdetails.UserDetails;
-import org.springframework.stereotype.Component;
 import java.security.Key;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.function.Function;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.stereotype.Component;
 
 /**
  * Service for generating and validating tokens.
@@ -23,7 +23,7 @@ public class JwtService {
   @Value("${jwt.secret}")
   private static String SECRET;
 
-  private static final long EXPIRATION_SECONDS = 60*60;
+  private static final long EXPIRATION_SECONDS = 60 * 60;
 
   public String generateToken(String email) {
     Map<String, Object> claims = new HashMap<>();
