@@ -64,3 +64,58 @@ export async function registerUser(name, email, password, roles = 'ROLE_USER') {
   }
 }
 
+/**
+ * Handle login form submission
+ * @param {Event} e - Form event
+ * @param {string} email - User email
+ * @param {string} password - User password
+ * @param {Function} setError - Function to set error message
+ * @param {Function} navigate - React Router navigate function
+ */
+export async function handleLogin(e, email, password, setError, navigate) {
+  e.preventDefault();
+  setError('');
+
+  try {
+    const data = await loginUser(email, password);
+    localStorage.setItem('token', data.token);
+    localStorage.setItem('userEmail', email);
+    navigate('/menu');
+  } catch (err) {
+    setError(err.message);
+  }
+}
+
+/**
+ * Handle register form submission
+ * @param {Event} e - Form event
+ * @param {string} name - User name
+ * @param {string} email - User email
+ * @param {string} password - User password
+ * @param {string} confirmPassword - Confirmation password
+ * @param {Function} setError - Function to set error message
+ * @param {Function} setIsRegistering - Function to toggle registration mode
+ * @param {Function} setPassword - Function to clear password
+ * @param {Function} setConfirmPassword - Function to clear confirm password
+ * @param {Function} setName - Function to clear name
+ */
+export async function handleRegister(e, name, email, password, confirmPassword, setError, setIsRegistering, setPassword, setConfirmPassword, setName) {
+  e.preventDefault();
+  setError('');
+
+  if (password !== confirmPassword) {
+    setError('Passwords do not match');
+    return;
+  }
+
+  try {
+    await registerUser(name, email, password, 'ROLE_USER');
+    setIsRegistering(false);
+    setError('');
+    setPassword('');
+    setConfirmPassword('');
+    setName('');
+  } catch (err) {
+    setError(err.message);
+  }
+}
