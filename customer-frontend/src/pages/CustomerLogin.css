@@ -148,3 +148,36 @@
 
     .customer-login-box {
         padding: 30px 20px;
+    }
+
+    .customer-restaurant-logo {
+        width: min(500px, 85vw);
+    }
+}
+
+@media (max-width: 600px) {
+    .customer-login-box {
+        padding: 30px 20px;
+    }
+
+    .customer-restaurant-logo {
+        width: min(500px, 90vw);
+    }
+
+    .customer-page-title {
+        font-size: 1.2rem;
+    }
+
+    .customer-form-group label {
+        font-size: 1rem;
+    }
+
+    .customer-form-group input {
+        padding: 10px 12px;
+    }
+
+    .customer-login-btn {
+        padding: 10px 30px;
+        font-size: 0.9rem;
+    }
+}
