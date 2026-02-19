@@ -364,14 +364,14 @@ function Menu() {
                     </div>
                     
                     <button className='filter-toggle-btn' onClick={toggleFilterDropdown}>
-                        Filter {selectedDietaryRestrictions.length > 0 && `(${selectedDietaryRestrictions.length})`}
+                        Filter {(selectedDietaryRestrictions.length + selectedAllergens.length) > 0 && `(${selectedDietaryRestrictions.length + selectedAllergens.length})`}
                     </button>
                     
                     {showFilterDropdown && (
                         <div className='filter-dropdown'>
                             <div className='filter-dropdown-header'>
                                 <h3>Filter by Dietary Restrictions</h3>
-                                {selectedDietaryRestrictions.length > 0 && (
+                                {(selectedDietaryRestrictions.length > 0 || selectedAllergens.length > 0) && (
                                     <button className='clear-all-btn' onClick={clearAllFilters}>
                                         Clear All
                                     </button>
