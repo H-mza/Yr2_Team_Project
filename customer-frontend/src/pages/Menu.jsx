@@ -1,6 +1,6 @@
 import React, { useRef, useState, useEffect } from 'react';
 import './Menu.css';
-import { getAllMenuItems, getAllCategories, getAllDietaryRestrictions } from '../services/menuService';
+import { getAllMenuItems, getAllCategories, getAllDietaryRestrictions, getAllAllergens } from '../services/menuService';
 
 // Menu page component displaying menu items with category navigation
 function Menu() {
@@ -8,10 +8,12 @@ function Menu() {
     const [menuItems, setMenuItems] = useState([]);
     const [categories, setCategories] = useState([]);
     const [dietary, setDietary] = useState([]);
+    const [allergens, setAllergens] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
     const [showFilterDropdown, setShowFilterDropdown] = useState(false);
     const [selectedDietaryRestrictions, setSelectedDietaryRestrictions] = useState([]);
+    const [selectedAllergens, setSelectedAllergens] = useState([]);
     const [searchTerm, setSearchTerm] = useState('');
     const [orderItems, setOrderItems] = useState([]);
     const [isOrderOpen, setIsOrderOpen] = useState(false);
