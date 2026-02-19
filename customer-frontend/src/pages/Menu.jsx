@@ -15,6 +15,7 @@ function Menu() {
     const [searchTerm, setSearchTerm] = useState('');
     const [orderItems, setOrderItems] = useState([]);
     const [isOrderOpen, setIsOrderOpen] = useState(false);
+    const [tableNumber, setTableNumber] = useState('1');
 
     // Dynamic refs for each category section (keyed by category ID)
     const sectionRefs = useRef({});
@@ -449,19 +450,48 @@ function Menu() {
                 </div>
                 <div className="order-drawer-footer">
                     <div className="order-summary-row">
-                        <span>Total</span>
+                        <span>Total:</span>
                         <span>{formatPrice(orderTotalPrice)}</span>
                     </div>
                     <div className="order-summary-row">
-                        <span>Calories</span>
+                        <span>Calories:</span>
                         <span>{orderTotalCalories} kcal</span>
                     </div>
                     <div className="order-footer-actions">
+                        <div className="table-selector">
+                            <label htmlFor="table-number">Select Table</label>
+                            <input
+                                id="table-number"
+                                type="number"
+                                min="1"
+                                max="20"
+                                value={tableNumber}
+                                onChange={(e) => {
+                                    const value = e.target.value;
+                                    // Allow empty string or valid numbers
+                                    if (value === '' || (!isNaN(value) && parseInt(value) >= 0)) {
+                                        setTableNumber(value);
+                                    }
+                                }}
+                                onBlur={(e) => {
+                                    // Set to 1 if empty or invalid when user leaves the field
+                                    const value = e.target.value;
+                                    if (value === '' || isNaN(value) || parseInt(value) < 1) {
+                                        setTableNumber('1');
+                                    } else {
+                                        // Clamp to max 20
+                                        const num = Math.min(20, parseInt(value));
+                                        setTableNumber(String(num));
+                                    }
+                                }}
+                                placeholder="1-20"
+                            />
+                        </div>
                         <button className="order-clear-btn" onClick={clearOrder} disabled={orderItems.length === 0}>
                             Clear
                         </button>
-                        <button className="order-checkout-btn" disabled={orderItems.length === 0}>
-                            Checkout
+                        <button className="order-checkout-btn" disabled={orderItems.length === 0 || !tableNumber || isNaN(tableNumber) || parseInt(tableNumber) < 1}>
+                            Place Order
                         </button>
                     </div>
                 </div>

@@ -838,11 +838,39 @@
 .order-footer-actions {
     display: flex;
     gap: 10px;
+    align-items: center;
+}
+
+.table-selector {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.8rem;
+}
+
+.table-selector label {
+    font-size: 0.75rem;
+    white-space: nowrap;
+}
+
+.table-selector input {
+    width: 50px;
+    padding: 6px 8px;
+    border: 1px solid #2D1810;
+    background: #FFF9E5;
+    color: #2D1810;
+    font-family: 'Bakbak One', sans-serif;
+    font-size: 0.85rem;
+    text-align: center;
+}
+
+.table-selector input:focus {
+    outline: none;
+    border-color: #4A9782;
 }
 
 .order-clear-btn,
 .order-checkout-btn {
-    flex: 1;
     padding: 8px 10px;
     border: 2px solid #2D1810;
     background: #2D1810;
@@ -882,5 +910,15 @@
 
     .order-drawer.open {
         transform: translateY(0);
+    }
+
+    .order-footer-actions {
+        flex-wrap: wrap;
+    }
+
+    .table-selector {
+        width: 100%;
+        justify-content: center;
+        padding: 4px 0;
     }
 }
