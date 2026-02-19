@@ -35,7 +35,7 @@ public class Allergen {
    * @param id   ID of allergen
    * @param name name of allergen
    */
-  public Allergen(long id, String name) {
+  public Allergen(Long id, String name) {
     this.id = id;
     this.name = name;
   }
@@ -48,7 +48,7 @@ public class Allergen {
     return name;
   }
 
-  public void setId(long id) {
+  public void setId(Long id) {
     this.id = id;
   }
 
