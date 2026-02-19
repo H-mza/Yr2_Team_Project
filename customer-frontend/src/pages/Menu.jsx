@@ -13,6 +13,9 @@ function Menu() {
     const [showFilterDropdown, setShowFilterDropdown] = useState(false);
     const [selectedDietaryRestrictions, setSelectedDietaryRestrictions] = useState([]);
     const [searchTerm, setSearchTerm] = useState('');
+    const [orderItems, setOrderItems] = useState([]);
+    const [isOrderOpen, setIsOrderOpen] = useState(false);
+    const [tableNumber, setTableNumber] = useState('1');
 
     // Dynamic refs for each category section (keyed by category ID)
     const sectionRefs = useRef({});
@@ -129,6 +132,53 @@ function Menu() {
         return `(${calories} kcal)`;
     };
 
+    // Add item to order or increment quantity if already in order
+    const addToOrder = (item) => {
+        setOrderItems(prev => {
+            const existing = prev.find(orderItem => orderItem.id === item.id);
+            if (existing) {
+                // Item already in order - increment quantity
+                return prev.map(orderItem =>
+                    orderItem.id === item.id
+                        ? { ...orderItem, quantity: orderItem.quantity + 1 }
+                        : orderItem
+                );
+            }
+            // New item - add to order with quantity 1
+            return [
+                ...prev,
+                {
+                    id: item.id,
+                    name: item.name,
+                    price: Number(item.price),
+                    calories: Number(item.calories) || 0,
+                    quantity: 1
+                }
+            ];
+        });
+    };
+
+    // Update item quantity in order (removes item if quantity becomes 0)
+    const updateQuantity = (itemId, delta) => {
+        setOrderItems(prev => prev.flatMap(orderItem => {
+            if (orderItem.id !== itemId) return orderItem;
+            const nextQuantity = orderItem.quantity + delta;
+            if (nextQuantity <= 0) return []; // Remove item if quantity reaches 0
+            return { ...orderItem, quantity: nextQuantity };
+        }));
+    };
+
+    // Clear all items from order and close the drawer
+    const clearOrder = () => {
+        setOrderItems([]);
+        setIsOrderOpen(false);
+    };
+
+    // Calculate order totals
+    const orderItemCount = orderItems.reduce((sum, item) => sum + item.quantity, 0);
+    const orderTotalPrice = orderItems.reduce((sum, item) => sum + item.price * item.quantity, 0);
+    const orderTotalCalories = orderItems.reduce((sum, item) => sum + item.calories * item.quantity, 0);
+
     // Filter items by category ID, dietary restrictions, and search term
     const getItemsByCategory = (categoryId) => {
         return menuItems.filter(item => {
@@ -162,7 +212,9 @@ function Menu() {
                     <div className="item-calories">{formatCalories(item.calories)}</div>
                 </div>
 
-                <button className="add-to-order-btn">Add to Order</button>
+                <button className="add-to-order-btn" onClick={() => addToOrder(item)}>
+                    Add to Order
+                </button>
             </div>
         );
     };
@@ -226,7 +278,7 @@ function Menu() {
 
     return (
         // Full-page menu container with background color
-        <div className="menu-container">
+        <div className={`menu-container ${orderItemCount > 0 ? 'has-order-bar' : ''}`}>
             {/* Centered content wrapper with bordered container */}
             <div className="menu-content">
                 {/* Menu header section with title and navigation */}
@@ -350,6 +402,111 @@ function Menu() {
                 })}
             </div>
             <p>*The recommended calorie intake per day for adults is 2000Kcals ♀️ and 2500Kcals ♂️</p>
+
+            {/* Bottom order bar */}
+            {orderItemCount > 0 && (
+                <button className="order-bar" onClick={() => setIsOrderOpen(true)}>
+                    <div className="order-bar-left">
+                        <span className="order-bar-title">Your Order</span>
+                        <span className="order-bar-items">{orderItemCount} items</span>
+                    </div>
+                    <div className="order-bar-right">
+                        <span className="order-bar-total">{formatPrice(orderTotalPrice)}</span>
+                        <span className="order-bar-calories">{orderTotalCalories} kcal</span>
+                    </div>
+                </button>
+                
+            )}
+            {/* Backdrop overlay */}
+            {isOrderOpen && (
+                <div className="order-backdrop" onClick={() => setIsOrderOpen(false)} aria-hidden="true" />
+            )}
+            {/* Order drawer */}
+            <div className={`order-drawer ${isOrderOpen ? 'open' : ''}`}>
+                <div className="order-drawer-header">
+                    <h3>Your Order</h3>
+                    <button className="order-close-btn" onClick={() => setIsOrderOpen(false)} aria-label="Close order">
+                        ×
+                    </button>
+                </div>
+                <div className="order-drawer-body">
+                    {orderItems.length === 0 ? (
+                        <div className="order-empty">Your order is empty.</div>
+                    ) : (
+                        orderItems.map(orderItem => (
+                            <div key={orderItem.id} className="order-item">
+                                <div className="order-item-main">
+                                    <div className="order-item-title">{orderItem.name}</div>
+                                    <div className="order-item-price">
+                                        {formatPrice(orderItem.price * orderItem.quantity)}
+                                    </div>
+                                </div>
+                                <div className="order-item-meta">
+                                    <span>{orderItem.calories * orderItem.quantity} kcal</span>
+                                </div>
+                                <div className="order-qty-controls">
+                                    <button onClick={() => updateQuantity(orderItem.id, -1)} aria-label={`Decrease ${orderItem.name}`}>
+                                        −
+                                    </button>
+                                    <span>{orderItem.quantity}</span>
+                                    <button onClick={() => updateQuantity(orderItem.id, 1)} aria-label={`Increase ${orderItem.name}`}>
+                                        +
+                                    </button>
+                                </div>
+                            </div>
+                        ))
+                    )}
+                </div>
+                <div className="order-drawer-footer">
+                    <div className="order-summary-row">
+                        <span>Total:</span>
+                        <span>{formatPrice(orderTotalPrice)}</span>
+                    </div>
+                    <div className="order-summary-row">
+                        <span>Calories:</span>
+                        <span>{orderTotalCalories} kcal</span>
+                    </div>
+                    <div className="order-footer-actions">
+                        {/* Table number selector */}
+                        <div className="table-selector">
+                            <label htmlFor="table-number">Select Table</label>
+                            <input
+                                id="table-number"
+                                type="number"
+                                min="1"
+                                max="20"
+                                value={tableNumber}
+                                onChange={(e) => {
+                                    const value = e.target.value;
+                                    // Allow empty string or valid numbers
+                                    if (value === '' || (!isNaN(value) && parseInt(value) >= 0)) {
+                                        setTableNumber(value);
+                                    }
+                                }}
+                                onBlur={(e) => {
+                                    // Validate and fix table number when user leaves input
+                                    const value = e.target.value;
+                                    if (value === '' || isNaN(value) || parseInt(value) < 1) {
+                                        setTableNumber('1'); // Default to table 1
+                                    } else {
+                                        // Clamp to max 20
+                                        const num = Math.min(20, parseInt(value));
+                                        setTableNumber(String(num));
+                                    }
+                                }}
+                                placeholder="1-20"
+                            />
+                        </div>
+                        <button className="order-clear-btn" onClick={clearOrder} disabled={orderItems.length === 0}>
+                            Clear
+                        </button>
+                        {/* Place Order button */}
+                        <button className="order-checkout-btn" disabled={orderItems.length === 0 || !tableNumber || isNaN(tableNumber) || parseInt(tableNumber) < 1}>
+                            Place Order
+                        </button>
+                    </div>
+                </div>
+            </div>
         </div>
     );
 }
