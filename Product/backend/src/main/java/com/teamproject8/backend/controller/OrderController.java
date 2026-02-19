@@ -1,12 +1,15 @@
 package com.teamproject8.backend.controller;
 
+import com.teamproject8.backend.models.MenuItem;
 import com.teamproject8.backend.models.Order;
+import com.teamproject8.backend.models.OrderMenuItem;
 import com.teamproject8.backend.models.enums.OrderStatus;
 import com.teamproject8.backend.repository.MenuItemRepository;
 import com.teamproject8.backend.repository.OrderMenuItemRepository;
 import com.teamproject8.backend.repository.OrderRepository;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -83,7 +86,42 @@ public class OrderController {
     } catch (IllegalArgumentException e) {
       return ResponseEntity.badRequest().build();
     }
+  }
 
+  /**
+   * API endpoint for adding/removing items from an order.
+   *
+   * @param id The id of the order the item is in.
+   * @param params The id and quantity of the item being added.
+   * @return Response status.
+   */
+  @PostMapping("/{id}/item")
+  public ResponseEntity<Order> setItem(@PathVariable Long id,
+      @RequestBody Map<String, Long> params) {
+    Order order = orderRepository.findById(id).orElseThrow();
+    MenuItem menuItem = menuItemRepository.findById(params.get("itemId")).orElseThrow();
+    Long quantity = params.get("quantity");
+    Optional<OrderMenuItem> existing =
+        omiRepository.findByOrderIdAndMenuItemId(order.getId(), menuItem.getId());
+    if (existing.isPresent()) {
+      OrderMenuItem omi = existing.get();
+      if (quantity == 0L) {
+        order.getOrderMenuItems().remove(omi);
+        menuItem.getOrderMenuItems().remove(omi);
+        omi.setOrder(null);
+        omi.setMenuItem(null);
+        omiRepository.delete(omi);
+      } else {
+        omi.setQuantity(quantity);
+        omiRepository.save(omi);
+      }
+    } else {
+      if (quantity > 0L) {
+        order.addItem(menuItem);
+      }
+    }
+    Order saved = orderRepository.findById(order.getId()).orElse(order);
+    return ResponseEntity.ok(orderRepository.save(saved));
   }
 
 }
