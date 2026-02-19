@@ -92,7 +92,7 @@ public class MenuItem {
     if (id == null) {
       System.identityHashCode(this);
     }
-    return Objects.hash(id);
+    return id.hashCode();
   }
 
 
