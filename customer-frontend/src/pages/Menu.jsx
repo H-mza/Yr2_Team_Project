@@ -132,16 +132,19 @@ function Menu() {
         return `(${calories} kcal)`;
     };
 
+    // Add item to order or increment quantity if already in order
     const addToOrder = (item) => {
         setOrderItems(prev => {
             const existing = prev.find(orderItem => orderItem.id === item.id);
             if (existing) {
+                // Item already in order - increment quantity
                 return prev.map(orderItem =>
                     orderItem.id === item.id
                         ? { ...orderItem, quantity: orderItem.quantity + 1 }
                         : orderItem
                 );
             }
+            // New item - add to order with quantity 1
             return [
                 ...prev,
                 {
@@ -155,20 +158,23 @@ function Menu() {
         });
     };
 
+    // Update item quantity in order (removes item if quantity becomes 0)
     const updateQuantity = (itemId, delta) => {
         setOrderItems(prev => prev.flatMap(orderItem => {
             if (orderItem.id !== itemId) return orderItem;
             const nextQuantity = orderItem.quantity + delta;
-            if (nextQuantity <= 0) return [];
+            if (nextQuantity <= 0) return []; // Remove item if quantity reaches 0
             return { ...orderItem, quantity: nextQuantity };
         }));
     };
 
+    // Clear all items from order and close the drawer
     const clearOrder = () => {
         setOrderItems([]);
         setIsOrderOpen(false);
     };
 
+    // Calculate order totals
     const orderItemCount = orderItems.reduce((sum, item) => sum + item.quantity, 0);
     const orderTotalPrice = orderItems.reduce((sum, item) => sum + item.price * item.quantity, 0);
     const orderTotalCalories = orderItems.reduce((sum, item) => sum + item.calories * item.quantity, 0);
@@ -397,6 +403,7 @@ function Menu() {
             </div>
             <p>*The recommended calorie intake per day for adults is 2000Kcals ♀️ and 2500Kcals ♂️</p>
 
+            {/* Bottom order bar */}
             {orderItemCount > 0 && (
                 <button className="order-bar" onClick={() => setIsOrderOpen(true)}>
                     <div className="order-bar-left">
@@ -410,9 +417,11 @@ function Menu() {
                 </button>
                 
             )}
+            {/* Backdrop overlay */}
             {isOrderOpen && (
                 <div className="order-backdrop" onClick={() => setIsOrderOpen(false)} aria-hidden="true" />
             )}
+            {/* Order drawer */}
             <div className={`order-drawer ${isOrderOpen ? 'open' : ''}`}>
                 <div className="order-drawer-header">
                     <h3>Your Order</h3>
@@ -458,6 +467,7 @@ function Menu() {
                         <span>{orderTotalCalories} kcal</span>
                     </div>
                     <div className="order-footer-actions">
+                        {/* Table number selector */}
                         <div className="table-selector">
                             <label htmlFor="table-number">Select Table</label>
                             <input
@@ -474,10 +484,10 @@ function Menu() {
                                     }
                                 }}
                                 onBlur={(e) => {
-                                    // Set to 1 if empty or invalid when user leaves the field
+                                    // Validate and fix table number when user leaves input
                                     const value = e.target.value;
                                     if (value === '' || isNaN(value) || parseInt(value) < 1) {
-                                        setTableNumber('1');
+                                        setTableNumber('1'); // Default to table 1
                                     } else {
                                         // Clamp to max 20
                                         const num = Math.min(20, parseInt(value));
@@ -490,6 +500,7 @@ function Menu() {
                         <button className="order-clear-btn" onClick={clearOrder} disabled={orderItems.length === 0}>
                             Clear
                         </button>
+                        {/* Place Order button */}
                         <button className="order-checkout-btn" disabled={orderItems.length === 0 || !tableNumber || isNaN(tableNumber) || parseInt(tableNumber) < 1}>
                             Place Order
                         </button>
