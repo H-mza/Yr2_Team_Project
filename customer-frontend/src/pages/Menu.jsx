@@ -424,20 +424,40 @@ function Menu() {
                         </div>
                     )}
                     
-                    {selectedDietaryRestrictions.length > 0 && (
+                    {(selectedDietaryRestrictions.length > 0 || selectedAllergens.length > 0) && (
                         <div className='active-filters'>
-                            <span>Showing: </span>
-                            {dietary
-                                .filter(d => selectedDietaryRestrictions.includes(d.id))
-                                .map(diet => (
-                                    <span key={diet.id} className='filter-tag'>
-                                        <span className='diet-emoji'>{dietaryEmojiMap[diet.name.toLowerCase()] || '🍽️'}</span>
-                                        {diet.name}
-                                        <button onClick={() => handleDietaryToggle(diet.id)}>
-                                            ×
-                                        </button>
-                                    </span>
-                                ))}
+                            {selectedDietaryRestrictions.length > 0 && (
+                                <>
+                                    <span>Showing: </span>
+                                    {dietary
+                                        .filter(d => selectedDietaryRestrictions.includes(d.id))
+                                        .map(diet => (
+                                            <span key={diet.id} className='filter-tag'>
+                                                <span className='diet-emoji'>{dietaryEmojiMap[diet.name.toLowerCase()] || '🍽️'}</span>
+                                                {diet.name}
+                                                <button onClick={() => handleDietaryToggle(diet.id)}>
+                                                    ×
+                                                </button>
+                                            </span>
+                                        ))}
+                                </>
+                            )}
+                            {selectedAllergens.length > 0 && (
+                                <>
+                                    <span>Excluding: </span>
+                                    {allergens
+                                        .filter(a => selectedAllergens.includes(a.id))
+                                        .map(allergen => (
+                                            <span key={allergen.id} className='filter-tag'>
+                                                <span>🚫</span>
+                                                {allergen.name}
+                                                <button onClick={() => handleAllergenToggle(allergen.id)}>
+                                                    ×
+                                                </button>
+                                            </span>
+                                        ))}
+                                </>
+                            )}
                         </div>
                     )}
                 </div>
