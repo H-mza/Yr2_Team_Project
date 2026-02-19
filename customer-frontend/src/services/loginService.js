@@ -1,0 +1,121 @@
+const API_BASE_URL = 'http://localhost:8080';
+
+/**
+ * Login user with email and password
+ * @param {string} email - User email
+ * @param {string} password - User password
+ * @returns {Promise<Object>} Response with token and email
+ * @throws {Error} If login fails
+ */
+export async function loginUser(email, password) {
+  try {
+    const response = await fetch(`${API_BASE_URL}/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password })
+    });
+
+    if (!response.ok) {
+      if (response.status === 401) {
+        throw new Error('Invalid email or password');
+      }
+      throw new Error('Login failed');
+    }
+
+    const data = await response.json();
+    return data;
+  } catch (error) {
+    if (error.message === 'Invalid email or password' || error.message === 'Login failed') {
+      throw error;
+    }
+    throw new Error('Unable to connect to server');
+  }
+}
+
+/**
+ * Register new user
+ * @param {string} name - User full name
+ * @param {string} email - User email
+ * @param {string} password - User password
+ * @param {string} roles - User role (default: 'ROLE_USER')
+ * @returns {Promise<Object>} Response with registration status
+ * @throws {Error} If registration fails
+ */
+export async function registerUser(name, email, password, roles = 'ROLE_USER') {
+  try {
+    const response = await fetch(`${API_BASE_URL}/auth/register`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name, email, password, roles })
+    });
+
+    if (!response.ok) {
+      const data = await response.json();
+      throw new Error(data.message || 'Registration failed');
+    }
+
+    const data = await response.json();
+    return data;
+  } catch (error) {
+    if (error.message.includes('already exists') || error.message === 'Registration failed') {
+      throw error;
+    }
+    throw new Error('Unable to connect to server');
+  }
+}
+
+/**
+ * Handle login form submission
+ * @param {Event} e - Form event
+ * @param {string} email - User email
+ * @param {string} password - User password
+ * @param {Function} setError - Function to set error message
+ * @param {Function} navigate - React Router navigate function
+ */
+export async function handleLogin(e, email, password, setError, navigate) {
+  e.preventDefault();
+  setError('');
+
+  try {
+    const data = await loginUser(email, password);
+    localStorage.setItem('token', data.token);
+    localStorage.setItem('userEmail', email);
+    navigate('/menu');
+  } catch (err) {
+    setError(err.message);
+  }
+}
+
+/**
+ * Handle register form submission
+ * @param {Event} e - Form event
+ * @param {string} name - User name
+ * @param {string} email - User email
+ * @param {string} password - User password
+ * @param {string} confirmPassword - Confirmation password
+ * @param {Function} setError - Function to set error message
+ * @param {Function} setIsRegistering - Function to toggle registration mode
+ * @param {Function} setPassword - Function to clear password
+ * @param {Function} setConfirmPassword - Function to clear confirm password
+ * @param {Function} setName - Function to clear name
+ */
+export async function handleRegister(e, name, email, password, confirmPassword, setError, setIsRegistering, setPassword, setConfirmPassword, setName) {
+  e.preventDefault();
+  setError('');
+
+  if (password !== confirmPassword) {
+    setError('Passwords do not match');
+    return;
+  }
+
+  try {
+    await registerUser(name, email, password, 'ROLE_USER');
+    setIsRegistering(false);
+    setPassword('');
+    setConfirmPassword('');
+    setName('');
+    setError('✓ Account created successfully! Please log in.');
+  } catch (err) {
+    setError(err.message);
+  }
+}
