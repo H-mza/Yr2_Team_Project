@@ -24,124 +24,149 @@ import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
+/**
+ * Security configuration for endpoint access.
+ */
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {
 
-    private final JwtAuthFilter jwtAuthFilter;
-    private final UserDetailsService userDetailsService;
+  private final JwtAuthFilter jwtAuthFilter;
+  private final UserDetailsService userDetailsService;
 
-    // Constructor injection for required dependencies
-    public SecurityConfig(JwtAuthFilter jwtAuthFilter, 
-                     UserDetailsService userDetailsService) {
+  /**
+   * Construct with injected dependencies.
+   *
+   * @param jwtAuthFilter JwtAuthFilter instance.
+   * @param userDetailsService UserDetailsService instance.
+   */
+  public SecurityConfig(JwtAuthFilter jwtAuthFilter,
+                   UserDetailsService userDetailsService) {
     this.jwtAuthFilter = jwtAuthFilter;
     this.userDetailsService = userDetailsService;
-}
-    /* 
-     * Main security configuration
-     * Defines endpoint access rules and JWT filter setup
-     */
-    @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
-      http
-          // Enable CORS
-          .cors(cors -> cors.configurationSource(corsConfigurationSource()))
+  }
 
-          // Disable CSRF (JWT is stateless)
-          .csrf(csrf -> csrf.disable())
+  /**
+   * Main security configuration.
+   * Defines endpoint access rules and JWT filter setup.
+   *
+   * @param http Http request security configuration.
+   * @return SecurityFilterChain instance.
+   * @throws Exception if failed.
+   */
+  @Bean
+  public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+    http
+        // Enable CORS
+        .cors(cors -> cors.configurationSource(corsConfigurationSource()))
 
-          // Configure endpoint authorization
-          .authorizeHttpRequests(auth -> auth
+        // Disable CSRF (JWT is stateless)
+        .csrf(csrf -> csrf.disable())
 
-              // Public: Authentication endpoints
-              .requestMatchers("/auth/login", "/auth/register", "/auth/generateToken").permitAll()
+        // Configure endpoint authorization
+        .authorizeHttpRequests(auth -> auth
 
-              // Public: Menu browsing (GET only)
-              .requestMatchers(HttpMethod.GET, "/menu-item/**").permitAll()
-              .requestMatchers(HttpMethod.GET, "/menu-category/**").permitAll()
-              .requestMatchers(HttpMethod.GET, "/dietary-restriction/**").permitAll()
-              .requestMatchers(HttpMethod.GET, "/allergen/**").permitAll()
+            // Public: Authentication endpoints
+            .requestMatchers("/auth/login", "/auth/register", "/auth/generateToken").permitAll()
 
-              // Protected: User-specific
-              .requestMatchers("/auth/user/**").hasAuthority("ROLE_USER")
+            // Public: Menu browsing (GET only)
+            .requestMatchers(HttpMethod.GET, "/menu-item/**").permitAll()
+            .requestMatchers(HttpMethod.GET, "/menu-category/**").permitAll()
+            .requestMatchers(HttpMethod.GET, "/dietary-restriction/**").permitAll()
+            .requestMatchers(HttpMethod.GET, "/allergen/**").permitAll()
 
-              // Protected: Waiter-specific
-              .requestMatchers("/auth/waiter/**").hasAuthority("ROLE_WAITER")
+            // Protected: User-specific
+            .requestMatchers("/auth/user/**").hasAuthority("ROLE_USER")
 
-              // Protected: Write operations (menu-item)
-              .requestMatchers(HttpMethod.POST, "/menu-item/**").authenticated()
-              .requestMatchers(HttpMethod.PUT, "/menu-item/**").authenticated()
-              .requestMatchers(HttpMethod.PATCH, "/menu-item/**").authenticated()
-              .requestMatchers(HttpMethod.DELETE, "/menu-item/**").authenticated()
+            // Protected: Waiter-specific
+            .requestMatchers("/auth/waiter/**").hasAuthority("ROLE_WAITER")
 
-              // Protected: Write operations (menu-category)
-              .requestMatchers(HttpMethod.POST, "/menu-category/**").authenticated()
-              .requestMatchers(HttpMethod.PUT, "/menu-category/**").authenticated()
-              .requestMatchers(HttpMethod.DELETE, "/menu-category/**").authenticated()
+            // Protected: Write operations (menu-item)
+            .requestMatchers(HttpMethod.POST, "/menu-item/**").authenticated()
+            .requestMatchers(HttpMethod.PUT, "/menu-item/**").authenticated()
+            .requestMatchers(HttpMethod.PATCH, "/menu-item/**").authenticated()
+            .requestMatchers(HttpMethod.DELETE, "/menu-item/**").authenticated()
 
-              // All other endpoints require authentication
-              .anyRequest().authenticated())
+            // Protected: Write operations (menu-category)
+            .requestMatchers(HttpMethod.POST, "/menu-category/**").authenticated()
+            .requestMatchers(HttpMethod.PUT, "/menu-category/**").authenticated()
+            .requestMatchers(HttpMethod.DELETE, "/menu-category/**").authenticated()
 
-          // Stateless session (JWT)
-          .sessionManagement(sess -> sess.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+            // All other endpoints require authentication
+            .anyRequest().authenticated())
 
-          // Authentication provider
-          .authenticationProvider(authenticationProvider())
+        // Stateless session (JWT)
+        .sessionManagement(sess -> sess.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
 
-          // Add JWT filter
-          .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
+        // Authentication provider
+        .authenticationProvider(authenticationProvider())
 
-      return http.build();
-    }
+        // Add JWT filter
+        .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
 
-    /* 
-     * Password encoder bean (uses BCrypt hashing)
-     * Critical for secure password storage
-     */
-    @Bean
-    public PasswordEncoder passwordEncoder() {
-        return new BCryptPasswordEncoder();
-    }
+    return http.build();
+  }
 
-    /* 
-     * Authentication provider configuration
-     * Links UserDetailsService and PasswordEncoder
-     */
-    @Bean
-    public AuthenticationProvider authenticationProvider() {
-        DaoAuthenticationProvider provider = new DaoAuthenticationProvider();
-        provider.setUserDetailsService(userDetailsService);
-        provider.setPasswordEncoder(passwordEncoder());
-        return provider;
-    }
+  /**
+   * Password encoder bean (uses BCrypt hashing).
+   * Critical for secure password storage.
+   *
+   * @return PasswordEncoder instance.
+   */
+  @Bean
+  public PasswordEncoder passwordEncoder() {
+    return new BCryptPasswordEncoder();
+  }
 
-    /* 
-     * Authentication manager bean
-     * Required for programmatic authentication (e.g., in /generateToken)
-     */
-    @Bean
-    public AuthenticationManager authenticationManager(AuthenticationConfiguration config) throws Exception {
-        return config.getAuthenticationManager();
-    }
+  /**
+   * Authentication provider configuration.
+   * Links UserDetailsService and PasswordEncoder.
+   *
+   * @return AuthenticationProvider instance.
+   */
+  @Bean
+  public AuthenticationProvider authenticationProvider() {
+    DaoAuthenticationProvider provider = new DaoAuthenticationProvider();
+    provider.setUserDetailsService(userDetailsService);
+    provider.setPasswordEncoder(passwordEncoder());
+    return provider;
+  }
 
-    // CORS Configuration
-    @Bean
-    public CorsConfigurationSource corsConfigurationSource() {
+  /**
+   * Authentication manager bean.
+   * Required for programmatic authentication (e.g., in /generateToken).
+   *
+   * @param config AuthenticationConfiguration instance.
+   * @return AuthenticationManager instance.
+   */
+  @Bean
+  public AuthenticationManager authenticationManager(
+      AuthenticationConfiguration config) throws Exception {
+    return config.getAuthenticationManager();
+  }
 
-      CorsConfiguration config = new CorsConfiguration();
+  /**
+   * CORS configuration.
+   *
+   * @return CorsConfigurationSource instance.
+   */
+  @Bean
+  public CorsConfigurationSource corsConfigurationSource() {
 
-      config.setAllowedOrigins(List.of("http://localhost:5173"));
-      // Change to your frontend URL
+    CorsConfiguration config = new CorsConfiguration();
 
-      config.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
+    config.setAllowedOrigins(List.of("http://localhost:5173"));
+    // Change to your frontend URL
 
-      config.setAllowedHeaders(List.of("*"));
-      config.setAllowCredentials(true);
+    config.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
 
-      UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+    config.setAllowedHeaders(List.of("*"));
+    config.setAllowCredentials(true);
 
-      source.registerCorsConfiguration("/**", config);
+    UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
 
-      return source;
-    }
+    source.registerCorsConfiguration("/**", config);
+
+    return source;
+  }
 }
