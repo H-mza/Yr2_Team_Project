@@ -131,10 +131,47 @@ function Menu() {
         return `(${calories} kcal)`;
     };
 
+    const addToOrder = (item) => {
+        setOrderItems(prev => {
+            const existing = prev.find(orderItem => orderItem.id === item.id);
+            if (existing) {
+                return prev.map(orderItem =>
+                    orderItem.id === item.id
+                        ? { ...orderItem, quantity: orderItem.quantity + 1 }
+                        : orderItem
+                );
+            }
+            return [
+                ...prev,
+                {
+                    id: item.id,
+                    name: item.name,
+                    price: Number(item.price),
+                    calories: Number(item.calories) || 0,
+                    quantity: 1
+                }
+            ];
+        });
+    };
+
+    const updateQuantity = (itemId, delta) => {
+        setOrderItems(prev => prev.flatMap(orderItem => {
+            if (orderItem.id !== itemId) return orderItem;
+            const nextQuantity = orderItem.quantity + delta;
+            if (nextQuantity <= 0) return [];
+            return { ...orderItem, quantity: nextQuantity };
+        }));
+    };
+
+    const clearOrder = () => {
+        setOrderItems([]);
+        setIsOrderOpen(false);
+    };
+
     const orderItemCount = orderItems.reduce((sum, item) => sum + item.quantity, 0);
     const orderTotalPrice = orderItems.reduce((sum, item) => sum + item.price * item.quantity, 0);
     const orderTotalCalories = orderItems.reduce((sum, item) => sum + item.calories * item.quantity, 0);
-    
+
     // Filter items by category ID, dietary restrictions, and search term
     const getItemsByCategory = (categoryId) => {
         return menuItems.filter(item => {
