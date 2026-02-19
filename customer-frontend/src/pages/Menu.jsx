@@ -1,6 +1,6 @@
 import React, { useRef, useState, useEffect } from 'react';
 import './Menu.css';
-import { getAllMenuItems, getAllCategories, getAllDietaryRestrictions } from '../services/menuService';
+import { getAllMenuItems, getAllCategories, getAllDietaryRestrictions, getAllAllergens } from '../services/menuService';
 
 // Menu page component displaying menu items with category navigation
 function Menu() {
@@ -8,10 +8,12 @@ function Menu() {
     const [menuItems, setMenuItems] = useState([]);
     const [categories, setCategories] = useState([]);
     const [dietary, setDietary] = useState([]);
+    const [allergens, setAllergens] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
     const [showFilterDropdown, setShowFilterDropdown] = useState(false);
     const [selectedDietaryRestrictions, setSelectedDietaryRestrictions] = useState([]);
+    const [selectedAllergens, setSelectedAllergens] = useState([]);
     const [searchTerm, setSearchTerm] = useState('');
     const [orderItems, setOrderItems] = useState([]);
     const [isOrderOpen, setIsOrderOpen] = useState(false);
@@ -25,16 +27,18 @@ function Menu() {
         const fetchData = async () => {
             try {
                 setLoading(true);
-                const [items, cats, dietaryList] = await Promise.all([
+                const [items, cats, dietaryList, allergenList] = await Promise.all([
                     getAllMenuItems(),
                     getAllCategories(),
-                    getAllDietaryRestrictions()
+                    getAllDietaryRestrictions(),
+                    getAllAllergens()
                 ]);
                 setMenuItems(items);
                 // Sort categories by displayOrder
                 const sortedCats = [...cats].sort((a, b) => a.displayOrder - b.displayOrder);
                 setCategories(sortedCats);
                 setDietary(dietaryList);
+                setAllergens(allergenList);
                 setError(null);
             } catch (err) {
                 setError('Failed to load menu items. Please try again later.');
@@ -71,9 +75,21 @@ function Menu() {
         });
     };
 
+    // Handle allergen checkbox toggle
+    const handleAllergenToggle = (allergenId) => {
+        setSelectedAllergens(prev => {
+            if (prev.includes(allergenId)) {
+                return prev.filter(id => id !== allergenId);
+            } else {
+                return [...prev, allergenId];
+            }
+        });
+    };
+
     // Clear all filters
     const clearAllFilters = () => {
         setSelectedDietaryRestrictions([]);
+        setSelectedAllergens([]);
     };
 
     // Check if item matches selected dietary restrictions
@@ -88,6 +104,21 @@ function Menu() {
         const itemDietaryIds = item.dietaryRestrictions.map(restriction => restriction.id);
         return selectedDietaryRestrictions.every(selectedId => 
             itemDietaryIds.includes(selectedId)
+        );
+    };
+
+    // Check if item should be excluded based on allergen filters
+    const itemMatchesAllergenFilter = (item) => {
+        // If no allergen filters selected, show all items
+        if (selectedAllergens.length === 0) return true;
+        
+        // If item has no allergens, it's safe to show
+        if (!item.allergens || item.allergens.length === 0) return true;
+        
+        // Exclude item if it contains ANY of the selected allergens (exclude logic)
+        const itemAllergenIds = item.allergens.map(allergen => allergen.id);
+        return !selectedAllergens.some(selectedId => 
+            itemAllergenIds.includes(selectedId)
         );
     };
 
@@ -184,8 +215,9 @@ function Menu() {
         return menuItems.filter(item => {
             const matchesCategory = item.menuCategory && item.menuCategory.id === categoryId;
             const matchesDietary = itemMatchesDietaryFilter(item);
+            const matchesAllergen = itemMatchesAllergenFilter(item);
             const matchesSearch = item.name.toLowerCase().includes(searchTerm.toLowerCase());
-            return matchesCategory && matchesDietary && matchesSearch;
+            return matchesCategory && matchesDietary && matchesAllergen && matchesSearch;
         });
     };
 
@@ -332,14 +364,14 @@ function Menu() {
                     </div>
                     
                     <button className='filter-toggle-btn' onClick={toggleFilterDropdown}>
-                        Filter {selectedDietaryRestrictions.length > 0 && `(${selectedDietaryRestrictions.length})`}
+                        Filter {(selectedDietaryRestrictions.length + selectedAllergens.length) > 0 && `(${selectedDietaryRestrictions.length + selectedAllergens.length})`}
                     </button>
                     
                     {showFilterDropdown && (
                         <div className='filter-dropdown'>
                             <div className='filter-dropdown-header'>
                                 <h3>Filter by Dietary Restrictions</h3>
-                                {selectedDietaryRestrictions.length > 0 && (
+                                {(selectedDietaryRestrictions.length > 0 || selectedAllergens.length > 0) && (
                                     <button className='clear-all-btn' onClick={clearAllFilters}>
                                         Clear All
                                     </button>
@@ -363,6 +395,28 @@ function Menu() {
                                     ))
                                 )}
                             </div>
+
+                            <div className='filter-dropdown-header' style={{marginTop: '15px'}}>
+                                <h3>Exclude Allergens</h3>
+                            </div>
+                            
+                            <div className='filter-options'>
+                                {allergens.length === 0 ? (
+                                    <div className='no-options'>No allergens available</div>
+                                ) : (
+                                    allergens.map(allergen => (
+                                        <label key={allergen.id} className='filter-option'>
+                                            <input
+                                                type='checkbox'
+                                                checked={selectedAllergens.includes(allergen.id)}
+                                                onChange={() => handleAllergenToggle(allergen.id)}
+                                            />
+                                            <span>🚫</span>
+                                            <span>{allergen.name}</span>
+                                        </label>
+                                    ))
+                                )}
+                            </div>
                             
                             <button className='apply-filter-btn' onClick={toggleFilterDropdown}>
                                 Apply Filters
@@ -370,20 +424,40 @@ function Menu() {
                         </div>
                     )}
                     
-                    {selectedDietaryRestrictions.length > 0 && (
+                    {(selectedDietaryRestrictions.length > 0 || selectedAllergens.length > 0) && (
                         <div className='active-filters'>
-                            <span>Showing: </span>
-                            {dietary
-                                .filter(d => selectedDietaryRestrictions.includes(d.id))
-                                .map(diet => (
-                                    <span key={diet.id} className='filter-tag'>
-                                        <span className='diet-emoji'>{dietaryEmojiMap[diet.name.toLowerCase()] || '🍽️'}</span>
-                                        {diet.name}
-                                        <button onClick={() => handleDietaryToggle(diet.id)}>
-                                            ×
-                                        </button>
-                                    </span>
-                                ))}
+                            {selectedDietaryRestrictions.length > 0 && (
+                                <>
+                                    <span>Showing: </span>
+                                    {dietary
+                                        .filter(d => selectedDietaryRestrictions.includes(d.id))
+                                        .map(diet => (
+                                            <span key={diet.id} className='filter-tag'>
+                                                <span className='diet-emoji'>{dietaryEmojiMap[diet.name.toLowerCase()] || '🍽️'}</span>
+                                                {diet.name}
+                                                <button onClick={() => handleDietaryToggle(diet.id)}>
+                                                    ×
+                                                </button>
+                                            </span>
+                                        ))}
+                                </>
+                            )}
+                            {selectedAllergens.length > 0 && (
+                                <>
+                                    <span>Excluding: </span>
+                                    {allergens
+                                        .filter(a => selectedAllergens.includes(a.id))
+                                        .map(allergen => (
+                                            <span key={allergen.id} className='filter-tag'>
+                                                <span>🚫</span>
+                                                {allergen.name}
+                                                <button onClick={() => handleAllergenToggle(allergen.id)}>
+                                                    ×
+                                                </button>
+                                            </span>
+                                        ))}
+                                </>
+                            )}
                         </div>
                     )}
                 </div>
