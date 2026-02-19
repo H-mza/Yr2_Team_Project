@@ -13,6 +13,7 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 
 /**
@@ -45,7 +46,7 @@ public class MenuItem {
   private List<Allergen> allergens;
 
   @OneToMany(mappedBy = "menuItem", cascade = CascadeType.ALL)
-  private List<Order> orders = new ArrayList<>();
+  private List<OrderMenuItem> orderMenuItems = new ArrayList<>();
 
   /**
    * Construct a MenuItem with null attributes.
@@ -73,6 +74,27 @@ public class MenuItem {
     this.calories = calories;
     this.stock = stock;
   }
+
+  @Override
+  public boolean equals(Object o) {
+    if (this == o) {
+      return true;
+    }
+    if (o == null || !(o instanceof MenuItem)) {
+      return false;
+    }
+    MenuItem that = (MenuItem) o;
+    return id != null && id.equals(that.getId());
+  }
+
+  @Override
+  public int hashCode() {
+    if (id == null) {
+      System.identityHashCode(this);
+    }
+    return Objects.hash(id);
+  }
+
 
   public Long getId() {
     return id;
@@ -144,6 +166,14 @@ public class MenuItem {
 
   public void setAllergens(List<Allergen> allergens) {
     this.allergens = allergens;
+  }
+
+  public List<OrderMenuItem> getOrderMenuItems() {
+    return orderMenuItems;
+  }
+
+  public void setOrderMenuItems(List<OrderMenuItem> orderMenuItems) {
+    this.orderMenuItems = orderMenuItems;
   }
 
 }
