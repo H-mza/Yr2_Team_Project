@@ -30,6 +30,13 @@ public class OrderMenuItem {
   private Long quantity;
 
   /**
+   * This is the empty constructor for the OrderMenuItem class.
+   */
+  protected OrderMenuItem() {
+
+  }
+
+  /**
    * This is the constructor for the OrderMenuItem class.
    *
    * @param order The order the menu item is on.
