@@ -711,3 +711,164 @@
     font-size: 0.75rem;
     opacity: 0.8;
 }
+
+.order-backdrop {
+    position: fixed;
+    inset: 0;
+    background-color: rgba(45, 24, 16, 0.6);
+    z-index: 10;
+}
+
+.order-drawer {
+    position: fixed;
+    right: 0;
+    top: 0;
+    height: 100vh;
+    width: min(360px, 92vw);
+    background-color: #FFF9E5;
+    color: #2D1810;
+    border-left: 3px solid #2D1810;
+    transform: translateX(100%);
+    transition: transform 0.25s ease;
+    z-index: 11;
+    display: flex;
+    flex-direction: column;
+}
+
+.order-drawer.open {
+    transform: translateX(0);
+}
+
+.order-drawer-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px;
+    border-bottom: 2px solid #2D1810;
+}
+
+.order-close-btn {
+    background: transparent;
+    border: none;
+    font-size: 1.4rem;
+    cursor: pointer;
+    color: #2D1810;
+}
+
+.order-drawer-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px;
+    display: grid;
+    gap: 16px;
+}
+
+.order-empty {
+    text-align: center;
+    font-size: 0.9rem;
+    opacity: 0.7;
+}
+
+.order-item {
+    border: 1px solid rgba(45, 24, 16, 0.2);
+    padding: 12px;
+    display: grid;
+    gap: 8px;
+}
+
+.order-item-main {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+}
+
+.order-item-title {
+    font-size: 0.95rem;
+}
+
+.order-item-price {
+    font-size: 0.9rem;
+}
+
+.order-item-meta {
+    font-size: 0.75rem;
+    opacity: 0.7;
+}
+
+.order-qty-controls {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.order-qty-controls button {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 1px solid #2D1810;
+    background: transparent;
+    cursor: pointer;
+}
+
+.order-drawer-footer {
+    border-top: 2px solid #2D1810;
+    padding: 16px;
+    display: grid;
+    gap: 10px;
+}
+
+.order-summary-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.9rem;
+}
+
+.order-footer-actions {
+    display: flex;
+    gap: 10px;
+}
+
+.order-clear-btn,
+.order-checkout-btn {
+    flex: 1;
+    padding: 8px 10px;
+    border: 2px solid #2D1810;
+    background: #2D1810;
+    color: #FFF9E5;
+    font-family: 'Bakbak One', sans-serif;
+    cursor: pointer;
+    font-size: 0.8rem;
+}
+
+.order-clear-btn {
+    background: transparent;
+    color: #2D1810;
+}
+
+.order-clear-btn:disabled,
+.order-checkout-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+@media (max-width: 600px) {
+    .order-bar {
+        width: 92vw;
+        bottom: 10px;
+        padding: 10px 12px;
+    }
+
+    .order-drawer {
+        width: 100%;
+        height: 70vh;
+        top: auto;
+        bottom: 0;
+        border-left: none;
+        border-top: 3px solid #2D1810;
+        transform: translateY(100%);
+    }
+
+    .order-drawer.open {
+        transform: translateY(0);
+    }
+}
