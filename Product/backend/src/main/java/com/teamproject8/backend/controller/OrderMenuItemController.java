@@ -13,7 +13,7 @@ public class OrderMenuItemController {
   private OrderMenuItemRepository orderMenuItemRepository;
 
   /**
-   * Construct controller with injected dependancy.
+   * Construct controller with injected dependency.
    *
    * @param orderMenuItemRepository OrderMenuItemRepository dependency.
    */
