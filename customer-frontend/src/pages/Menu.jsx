@@ -269,7 +269,7 @@ function Menu() {
 
     return (
         // Full-page menu container with background color
-        <div className="menu-container">
+        <div className={`menu-container ${orderItemCount > 0 ? 'has-order-bar' : ''}`}>
             {/* Centered content wrapper with bordered container */}
             <div className="menu-content">
                 {/* Menu header section with title and navigation */}
