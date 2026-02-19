@@ -2,7 +2,6 @@ package com.teamproject8.backend.service;
 
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
-import io.jsonwebtoken.SignatureAlgorithm;
 import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
 import java.security.Key;
@@ -32,11 +31,11 @@ public class JwtService {
 
   private String createToken(Map<String, Object> claims, String email) {
     return Jwts.builder()
-        .setClaims(claims)
-        .setSubject(email)
-        .setIssuedAt(new Date())
-        .setExpiration(new Date(System.currentTimeMillis() + 1000 * EXPIRATION_SECONDS))
-        .signWith(getSignKey(), SignatureAlgorithm.HS256)
+        .claims(claims)
+        .subject(email)
+        .issuedAt(new Date())
+        .expiration(new Date(System.currentTimeMillis() + 1000 * EXPIRATION_SECONDS))
+        .signWith(getSignKey())
         .compact();
   }
 
@@ -60,10 +59,10 @@ public class JwtService {
 
   private Claims extractAllClaims(String token) {
     return Jwts.parser()
-        .setSigningKey(getSignKey())
+        .verifyWith(Keys.hmacShaKeyFor(Decoders.BASE64.decode(SECRET)))
         .build()
-        .parseClaimsJws(token)
-        .getBody();
+        .parseSignedClaims(token)
+        .getPayload();
   }
 
   private Boolean isTokenExpired(String token) {
