@@ -9,7 +9,9 @@ import java.util.List;
 import java.util.Map;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -46,8 +48,9 @@ public class OrderController {
    * @param order The order to be created.
    * @return Response status.
    */
-  @GetMapping
+  @PostMapping
   public ResponseEntity<Order> create(@RequestBody Order order) {
+    order.setStatus(OrderStatus.ORDERED);
     return ResponseEntity.ok(orderRepository.save(order));
   }
 
@@ -56,6 +59,7 @@ public class OrderController {
    *
    * @return Response status.
    */
+  @GetMapping
   public ResponseEntity<List<Order>> getAll() {
     return ResponseEntity.ok((List<Order>) orderRepository.findAll());
   }
@@ -67,6 +71,7 @@ public class OrderController {
    * @param params The new status for the order.
    * @return Response status.
    */
+  @PatchMapping("/{id}/status")
   public ResponseEntity<Order> updateStatus(@PathVariable Long id,
       @RequestBody Map<String, String> params) {
     Order order = orderRepository.findById(id).orElseThrow();
