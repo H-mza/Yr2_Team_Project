@@ -1,12 +1,11 @@
 package com.teamproject8.backend.service;
 
 import com.teamproject8.backend.models.UserInfo;
+import java.util.Collection;
+import java.util.List;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
-
-import java.util.Collection;
-import java.util.List;
 
 /**
  * Converts UserInfo into a format Spring Security understands.
@@ -17,6 +16,11 @@ public class UserInfoDetails implements UserDetails {
   private final String password;
   private final List<GrantedAuthority> authorities;
 
+  /**
+   * Constructs UserInfoDetails from a UserInfo entity.
+   *
+   * @param userInfo the user entity containing authentication data
+   */
   public UserInfoDetails(UserInfo userInfo) {
     this.email = userInfo.getEmail();
     this.password = userInfo.getPassword();
