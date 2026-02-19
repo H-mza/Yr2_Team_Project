@@ -27,16 +27,18 @@ function Menu() {
         const fetchData = async () => {
             try {
                 setLoading(true);
-                const [items, cats, dietaryList] = await Promise.all([
+                const [items, cats, dietaryList, allergenList] = await Promise.all([
                     getAllMenuItems(),
                     getAllCategories(),
-                    getAllDietaryRestrictions()
+                    getAllDietaryRestrictions(),
+                    getAllAllergens()
                 ]);
                 setMenuItems(items);
                 // Sort categories by displayOrder
                 const sortedCats = [...cats].sort((a, b) => a.displayOrder - b.displayOrder);
                 setCategories(sortedCats);
                 setDietary(dietaryList);
+                setAllergens(allergenList);
                 setError(null);
             } catch (err) {
                 setError('Failed to load menu items. Please try again later.');
