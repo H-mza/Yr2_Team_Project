@@ -1,6 +1,7 @@
 package com.teamproject8.backend.controller;
 
 import com.teamproject8.backend.models.Order;
+import com.teamproject8.backend.models.enums.OrderStatus;
 import com.teamproject8.backend.repository.MenuItemRepository;
 import com.teamproject8.backend.repository.OrderMenuItemRepository;
 import com.teamproject8.backend.repository.OrderRepository;
@@ -8,9 +9,9 @@ import java.util.List;
 import java.util.Map;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 
@@ -58,4 +59,26 @@ public class OrderController {
   public ResponseEntity<List<Order>> getAll() {
     return ResponseEntity.ok((List<Order>) orderRepository.findAll());
   }
+
+  /**
+   * API endpoint to update order status.
+   *
+   * @param id ID of Order to update status for
+   * @param params The new status for the order.
+   * @return Response status.
+   */
+  public ResponseEntity<Order> updateStatus(@PathVariable Long id,
+      @RequestBody Map<String, String> params) {
+    Order order = orderRepository.findById(id).orElseThrow();
+    String statusString = params.get("status");
+    try {
+      OrderStatus status = OrderStatus.valueOf(statusString);
+      order.setStatus(status);
+      return ResponseEntity.ok(orderRepository.save(order));
+    } catch (IllegalArgumentException e) {
+      return ResponseEntity.badRequest().build();
+    }
+
+  }
+
 }
