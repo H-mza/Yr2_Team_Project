@@ -107,6 +107,21 @@ function Menu() {
         );
     };
 
+    // Check if item should be excluded based on allergen filters
+    const itemMatchesAllergenFilter = (item) => {
+        // If no allergen filters selected, show all items
+        if (selectedAllergens.length === 0) return true;
+        
+        // If item has no allergens, it's safe to show
+        if (!item.allergens || item.allergens.length === 0) return true;
+        
+        // Exclude item if it contains ANY of the selected allergens (exclude logic)
+        const itemAllergenIds = item.allergens.map(allergen => allergen.id);
+        return !selectedAllergens.some(selectedId => 
+            itemAllergenIds.includes(selectedId)
+        );
+    };
+
     // Emoji mapping for dietary restrictions
     const dietaryEmojiMap = {
         'vegetarian': '🌱',
