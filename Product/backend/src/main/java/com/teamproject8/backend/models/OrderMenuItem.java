@@ -60,12 +60,50 @@ public class OrderMenuItem {
     return Objects.hash(order.getId(), menuItem.getId());
   }
 
+  public Order getOrder() {
+    return order;
+  }
+
+  public void setOrder(Order order) {
+    this.order = order;
+  }
+
+  public MenuItem getMenuItem() {
+    return menuItem;
+  }
+
+  public void setMenuItem(MenuItem menuItem) {
+    this.menuItem = menuItem;
+  }
+
   public Long getQuantity() {
     return quantity;
   }
 
   public void setQuantity(Long quantity) {
     this.quantity = quantity;
+  }
+
+  /**
+   * This increases the quantity of an item in an order by one.
+   */
+  public void incrementQuantity() {
+    if (this.quantity != null) {
+      this.quantity++;
+    } else {
+      this.quantity = 1L;
+    }
+  }
+
+  /**
+   * This decreases the quantity of an item in an order by one.
+   */
+  public void decrementQuantity() {
+    if (this.quantity != null && this.quantity > 0) {
+      this.quantity--;
+    } else {
+      this.quantity = 0L;
+    }
   }
 
 }
