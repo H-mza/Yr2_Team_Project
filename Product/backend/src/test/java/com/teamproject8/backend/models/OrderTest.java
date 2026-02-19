@@ -48,13 +48,11 @@ public class OrderTest {
     // Test 3 (Updated after test 4)
     // Tests getPrice
     Order order = new Order();
-    ArrayList<MenuItem> initial = new ArrayList<MenuItem>();
     MenuItem item1 = new MenuItem(1L, "Pizza", "A pizza", 15.2, 200L, 50L);
-    MenuItem item2 = new MenuItem(1L, "Pizza", "A pizza", 15.4, 200L, 50L);
-    order.setMenuItems(initial);
+    MenuItem item2 = new MenuItem(1L, "Pizza", "A pizza", 15.2, 200L, 50L);
     order.addItem(item1);
     order.addItem(item2);
-    assertEquals(30.6, order.getPrice());
+    assertEquals(30.4, order.getPrice());
   }
 
   @Test
@@ -62,13 +60,11 @@ public class OrderTest {
     // Test 4
     // Tests add and remove menuItems
     Order order = new Order();
-    ArrayList<MenuItem> initial = new ArrayList<MenuItem>();
     MenuItem item = new MenuItem();
-    order.setMenuItems(initial);
     order.addItem(item);
-    assertEquals(item, order.getMenuItems().get(0));
+    assertEquals(item, order.getOrderMenuItems().get(0).getMenuItem());
     order.removeItem(item);
-    assertEquals(0, order.getMenuItems().size());
+    assertEquals(0, order.getOrderMenuItems().size());
 
   }
 }
