@@ -13,6 +13,8 @@ function Menu() {
     const [showFilterDropdown, setShowFilterDropdown] = useState(false);
     const [selectedDietaryRestrictions, setSelectedDietaryRestrictions] = useState([]);
     const [searchTerm, setSearchTerm] = useState('');
+    const [orderItems, setOrderItems] = useState([]);
+    const [isOrderOpen, setIsOrderOpen] = useState(false);
 
     // Dynamic refs for each category section (keyed by category ID)
     const sectionRefs = useRef({});
@@ -129,6 +131,10 @@ function Menu() {
         return `(${calories} kcal)`;
     };
 
+    const orderItemCount = orderItems.reduce((sum, item) => sum + item.quantity, 0);
+    const orderTotalPrice = orderItems.reduce((sum, item) => sum + item.price * item.quantity, 0);
+    const orderTotalCalories = orderItems.reduce((sum, item) => sum + item.calories * item.quantity, 0);
+    
     // Filter items by category ID, dietary restrictions, and search term
     const getItemsByCategory = (categoryId) => {
         return menuItems.filter(item => {
