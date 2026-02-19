@@ -75,6 +75,17 @@ function Menu() {
         });
     };
 
+    // Handle allergen checkbox toggle
+    const handleAllergenToggle = (allergenId) => {
+        setSelectedAllergens(prev => {
+            if (prev.includes(allergenId)) {
+                return prev.filter(id => id !== allergenId);
+            } else {
+                return [...prev, allergenId];
+            }
+        });
+    };
+
     // Clear all filters
     const clearAllFilters = () => {
         setSelectedDietaryRestrictions([]);
