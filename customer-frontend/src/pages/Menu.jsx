@@ -395,6 +395,28 @@ function Menu() {
                                     ))
                                 )}
                             </div>
+
+                            <div className='filter-dropdown-header' style={{marginTop: '15px'}}>
+                                <h3>Exclude Allergens</h3>
+                            </div>
+                            
+                            <div className='filter-options'>
+                                {allergens.length === 0 ? (
+                                    <div className='no-options'>No allergens available</div>
+                                ) : (
+                                    allergens.map(allergen => (
+                                        <label key={allergen.id} className='filter-option'>
+                                            <input
+                                                type='checkbox'
+                                                checked={selectedAllergens.includes(allergen.id)}
+                                                onChange={() => handleAllergenToggle(allergen.id)}
+                                            />
+                                            <span>🚫</span>
+                                            <span>{allergen.name}</span>
+                                        </label>
+                                    ))
+                                )}
+                            </div>
                             
                             <button className='apply-filter-btn' onClick={toggleFilterDropdown}>
                                 Apply Filters
