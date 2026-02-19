@@ -16,6 +16,7 @@ import jakarta.persistence.Table;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -39,7 +40,7 @@ public class Order {
   private Customer customer;
 
   @OneToMany(mappedBy = "order", cascade = CascadeType.ALL)
-  private List<MenuItem> menuItems = new ArrayList<>();
+  private List<OrderMenuItem> orderMenuItems = new ArrayList<>();
 
 
   /**
@@ -63,6 +64,26 @@ public class Order {
     this.creationTime = creationTime;
     this.tableNumber = tableNumber;
     this.status = status;
+  }
+
+  @Override
+  public boolean equals(Object o) {
+    if (this == o) {
+      return true;
+    }
+    if (o == null || !(o instanceof Order)) {
+      return false;
+    }
+    Order that = (Order) o;
+    return id != null && id.equals(that.getId());
+  }
+
+  @Override
+  public int hashCode() {
+    if (id == null) {
+      System.identityHashCode(this);
+    }
+    return Objects.hash(id);
   }
 
   public Long getId() {
@@ -105,12 +126,12 @@ public class Order {
     this.status = status;
   }
 
-  public List<MenuItem> getMenuItems() {
-    return menuItems;
+  public List<OrderMenuItem> getOrderMenuItems() {
+    return orderMenuItems;
   }
 
-  public void setMenuItems(List<MenuItem> menuItems) {
-    this.menuItems = menuItems;
+  public void setOrderMenuItems(List<OrderMenuItem> orderMenuItems) {
+    this.orderMenuItems = orderMenuItems;
   }
 
   /**
@@ -119,14 +140,14 @@ public class Order {
    * @return the price of an order.
    */
   public @Nullable Double getPrice() {
-    if (menuItems.size() == 0) {
+    if (orderMenuItems.size() == 0) {
       return null;
     }
 
     double sum = 0;
-    for (MenuItem item : menuItems) {
-      if (item.getPrice() != 0) {
-        sum += item.getPrice();
+    for (OrderMenuItem orderMenuItem : orderMenuItems) {
+      if (orderMenuItem.getMenuItem().getPrice() != null) {
+        sum += orderMenuItem.getMenuItem().getPrice() * orderMenuItem.getQuantity();
       }
     }
 
@@ -139,7 +160,15 @@ public class Order {
    * @param item The item to be added to the order.
    */
   public void addItem(MenuItem item) {
-    menuItems.add(item);
+    for (OrderMenuItem orderMenuItem : orderMenuItems) {
+      if (orderMenuItem.getMenuItem().equals(item)) {
+        orderMenuItem.incrementQuantity();
+        return;
+      }
+    }
+    OrderMenuItem newOrderMenuItem = new OrderMenuItem(this, item, 1L);
+    orderMenuItems.add(newOrderMenuItem);
+    item.getOrderMenuItems().add(newOrderMenuItem);
   }
 
   /**
@@ -148,7 +177,16 @@ public class Order {
    * @param item The item to be removed from the order.
    */
   public void removeItem(MenuItem item) {
-    menuItems.remove(item);
+    for (OrderMenuItem orderMenuItem : orderMenuItems) {
+      if (orderMenuItem.getMenuItem().equals(item)) {
+        orderMenuItem.decrementQuantity();
+        if (orderMenuItem.getQuantity() == 0) {
+          orderMenuItems.remove(orderMenuItem);
+          item.getOrderMenuItems().remove(orderMenuItem);
+        }
+        return;
+      }
+    }
   }
 
 }
