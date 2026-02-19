@@ -407,6 +407,63 @@ function Menu() {
                 </button>
                 
             )}
+            {isOrderOpen && (
+                <div className="order-backdrop" onClick={() => setIsOrderOpen(false)} aria-hidden="true" />
+            )}
+            <div className={`order-drawer ${isOrderOpen ? 'open' : ''}`}>
+                <div className="order-drawer-header">
+                    <h3>Your Order</h3>
+                    <button className="order-close-btn" onClick={() => setIsOrderOpen(false)} aria-label="Close order">
+                        ×
+                    </button>
+                </div>
+                <div className="order-drawer-body">
+                    {orderItems.length === 0 ? (
+                        <div className="order-empty">Your order is empty.</div>
+                    ) : (
+                        orderItems.map(orderItem => (
+                            <div key={orderItem.id} className="order-item">
+                                <div className="order-item-main">
+                                    <div className="order-item-title">{orderItem.name}</div>
+                                    <div className="order-item-price">
+                                        {formatPrice(orderItem.price * orderItem.quantity)}
+                                    </div>
+                                </div>
+                                <div className="order-item-meta">
+                                    <span>{orderItem.calories * orderItem.quantity} kcal</span>
+                                </div>
+                                <div className="order-qty-controls">
+                                    <button onClick={() => updateQuantity(orderItem.id, -1)} aria-label={`Decrease ${orderItem.name}`}>
+                                        −
+                                    </button>
+                                    <span>{orderItem.quantity}</span>
+                                    <button onClick={() => updateQuantity(orderItem.id, 1)} aria-label={`Increase ${orderItem.name}`}>
+                                        +
+                                    </button>
+                                </div>
+                            </div>
+                        ))
+                    )}
+                </div>
+                <div className="order-drawer-footer">
+                    <div className="order-summary-row">
+                        <span>Total</span>
+                        <span>{formatPrice(orderTotalPrice)}</span>
+                    </div>
+                    <div className="order-summary-row">
+                        <span>Calories</span>
+                        <span>{orderTotalCalories} kcal</span>
+                    </div>
+                    <div className="order-footer-actions">
+                        <button className="order-clear-btn" onClick={clearOrder} disabled={orderItems.length === 0}>
+                            Clear
+                        </button>
+                        <button className="order-checkout-btn" disabled={orderItems.length === 0}>
+                            Checkout
+                        </button>
+                    </div>
+                </div>
+            </div>
         </div>
     );
 }
