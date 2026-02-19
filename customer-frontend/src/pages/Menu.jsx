@@ -393,6 +393,20 @@ function Menu() {
                 })}
             </div>
             <p>*The recommended calorie intake per day for adults is 2000Kcals ♀️ and 2500Kcals ♂️</p>
+
+            {orderItemCount > 0 && (
+                <button className="order-bar" onClick={() => setIsOrderOpen(true)}>
+                    <div className="order-bar-left">
+                        <span className="order-bar-title">Your Order</span>
+                        <span className="order-bar-items">{orderItemCount} items</span>
+                    </div>
+                    <div className="order-bar-right">
+                        <span className="order-bar-total">{formatPrice(orderTotalPrice)}</span>
+                        <span className="order-bar-calories">{orderTotalCalories} kcal</span>
+                    </div>
+                </button>
+                
+            )}
         </div>
     );
 }
