@@ -1,0 +1,35 @@
+package com.teamproject8.backend.controller;
+
+import com.teamproject8.backend.repository.MenuItemRepository;
+import com.teamproject8.backend.repository.OrderMenuItemRepository;
+import com.teamproject8.backend.repository.OrderRepository;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+
+/**
+ * API endpoint controller for Order.
+ */
+@RestController
+@RequestMapping("/order")
+public class OrderController {
+
+  private OrderRepository orderRepository;
+  private MenuItemRepository menuItemRepository;
+  private OrderMenuItemRepository omiRepository;
+
+  /**
+   * Construct controller with injected dependencies.
+   *
+   * @param orderRepository OrderRepository dependency.
+   * @param menuItemRepository MenuItemRepository dependency.
+   * @param omiRepository OrderMenuItemRepository dependency.
+   */
+  public OrderController(OrderRepository orderRepository, MenuItemRepository menuItemRepository,
+      OrderMenuItemRepository omiRepository) {
+    this.orderRepository = orderRepository;
+    this.menuItemRepository = menuItemRepository;
+    this.omiRepository = omiRepository;
+  }
+
+}
