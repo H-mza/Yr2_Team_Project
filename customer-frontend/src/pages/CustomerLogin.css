@@ -55,6 +55,16 @@
     font-size: 0.9rem;
 }
 
+.customer-success-message {
+    background-color: rgba(74, 151, 130, 0.3);
+    border: 1px solid rgba(74, 151, 130, 0.7);
+    color: #a8e6cf;
+    padding: 10px 15px;
+    margin-bottom: 20px;
+    font-family: Arial, sans-serif;
+    font-size: 0.9rem;
+}
+
 .customer-login-form {
     display: flex;
     flex-direction: column;

@@ -111,10 +111,10 @@ export async function handleRegister(e, name, email, password, confirmPassword, 
   try {
     await registerUser(name, email, password, 'ROLE_USER');
     setIsRegistering(false);
-    setError('');
     setPassword('');
     setConfirmPassword('');
     setName('');
+    setError('✓ Account created successfully! Please log in.');
   } catch (err) {
     setError(err.message);
   }

@@ -33,7 +33,7 @@ function CustomerLogin() {
                         {isRegistering ? 'Create Account' : 'Customer Login'}
                     </h2>
 
-                    {error && <p className="customer-error-message">{error}</p>}
+                    {error && <p className={error.startsWith('✓') ? "customer-success-message" : "customer-error-message"}>{error}</p>}
 
                     {!isRegistering ? (
                         <form className="customer-login-form" onSubmit={onLoginSubmit}>
