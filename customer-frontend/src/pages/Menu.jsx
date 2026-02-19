@@ -215,8 +215,9 @@ function Menu() {
         return menuItems.filter(item => {
             const matchesCategory = item.menuCategory && item.menuCategory.id === categoryId;
             const matchesDietary = itemMatchesDietaryFilter(item);
+            const matchesAllergen = itemMatchesAllergenFilter(item);
             const matchesSearch = item.name.toLowerCase().includes(searchTerm.toLowerCase());
-            return matchesCategory && matchesDietary && matchesSearch;
+            return matchesCategory && matchesDietary && matchesAllergen && matchesSearch;
         });
     };
 
