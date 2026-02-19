@@ -28,7 +28,7 @@ public class UserController {
   private final AuthenticationManager authenticationManager;
 
   /**
-   * Construct controller with injected dependencies
+   * Construct controller with injected dependencies.
    *
    * @param userInfoService UserInfoService dependency.
    * @param jwtService JwtService dependency.
@@ -37,8 +37,7 @@ public class UserController {
   public UserController(
       UserInfoService userInfoService,
       JwtService jwtService,
-      AuthenticationManager authenticationManager)
-  {
+      AuthenticationManager authenticationManager) {
     this.userInfoService = userInfoService;
     this.jwtService = jwtService;
     this.authenticationManager = authenticationManager;
@@ -65,7 +64,8 @@ public class UserController {
   @PostMapping("/login")
   public ResponseEntity<String> loginUser(@RequestBody AuthRequest authRequest) {
     Authentication authentication = authenticationManager.authenticate(
-        new UsernamePasswordAuthenticationToken(authRequest.getUsername(), authRequest.getPassword())
+        new UsernamePasswordAuthenticationToken(
+            authRequest.getUsername(), authRequest.getPassword())
     );
     if (authentication.isAuthenticated()) {
       return ResponseEntity.ok(jwtService.generateToken(authRequest.getUsername()));
