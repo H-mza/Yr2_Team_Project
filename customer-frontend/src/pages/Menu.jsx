@@ -89,6 +89,7 @@ function Menu() {
     // Clear all filters
     const clearAllFilters = () => {
         setSelectedDietaryRestrictions([]);
+        setSelectedAllergens([]);
     };
 
     // Check if item matches selected dietary restrictions
