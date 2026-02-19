@@ -205,7 +205,9 @@ function Menu() {
                     <div className="item-calories">{formatCalories(item.calories)}</div>
                 </div>
 
-                <button className="add-to-order-btn">Add to Order</button>
+                <button className="add-to-order-btn" onClick={() => addToOrder(item)}>
+                    Add to Order
+                </button>
             </div>
         );
     };
