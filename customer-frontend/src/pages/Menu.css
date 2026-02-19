@@ -761,6 +761,7 @@
     padding: 16px;
     display: grid;
     gap: 16px;
+    align-content: start;
 }
 
 .order-empty {
@@ -804,10 +805,21 @@
 .order-qty-controls button {
     width: 28px;
     height: 28px;
-    border-radius: 50%;
     border: 1px solid #2D1810;
     background: transparent;
     cursor: pointer;
+    font-family: 'Bakbak One', sans-serif;
+    font-size: 1rem;
+    color: #2D1810;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.2s ease;
+}
+
+.order-qty-controls button:hover {
+    background-color: #2D1810;
+    color: #FFF9E5;
 }
 
 .order-drawer-footer {
