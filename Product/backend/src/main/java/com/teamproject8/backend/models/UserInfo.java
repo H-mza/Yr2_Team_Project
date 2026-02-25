@@ -13,7 +13,7 @@ import jakarta.persistence.InheritanceType;
  */
 @Entity
 @Inheritance(strategy = InheritanceType.JOINED)
-public abstract class UserInfo {
+public class UserInfo {
 
   @Id
   @GeneratedValue(strategy = GenerationType.IDENTITY)
