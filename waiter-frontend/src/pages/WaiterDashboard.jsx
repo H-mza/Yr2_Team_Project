@@ -194,24 +194,26 @@ function WaiterDashboard() {
 
                     <section className="quick-actions">
                         <h3>Quick Actions</h3>
-                        <button 
-                            className="action-btn" 
-                            onClick={() => handleQuickAction('Update Menu Availability')}
-                        >
-                            Update Menu Availability
-                        </button>
-                        <button 
-                            className="action-btn" 
-                            onClick={() => handleQuickAction('Send Alert To Team')}
-                        >
-                            Send Alert To Team
-                        </button>
-                        <button 
-                            className="action-btn" 
-                            onClick={() => handleQuickAction('View Completed Orders')}
-                        >
-                            View Completed Orders
-                        </button>
+                        <div className="quick-actions-content">
+                            <button
+                                className="action-btn"
+                                onClick={() => handleQuickAction('Update Menu Availability')}
+                            >
+                                Update Menu Availability
+                            </button>
+                            <button
+                                className="action-btn"
+                                onClick={() => handleQuickAction('Send Alert To Team')}
+                            >
+                                Send Alert To Team
+                            </button>
+                            <button
+                                className="action-btn"
+                                onClick={() => handleQuickAction('View Completed Orders')}
+                            >
+                                View Completed Orders
+                            </button>
+                        </div>
                     </section>
                 </aside>
             </main>
