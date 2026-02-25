@@ -47,8 +47,6 @@ public class MenuItemController {
     this.menuCategoryRepository = menuCategoryRepository;
   }
 
-
-
   /**
    * API endpoint to add item to menu.
    *
