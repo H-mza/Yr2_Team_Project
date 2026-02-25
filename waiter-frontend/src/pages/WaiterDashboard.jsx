@@ -106,63 +106,65 @@ function WaiterDashboard() {
             <main className="dashboard-main">
                 <section className="live-orders">
                     <h2>Live Orders</h2>
-                    
-                    <table className="orders-table">
-                        <thead>
-                            <tr>
-                                <th>Table</th>
-                                <th>Order ID</th>
-                                <th>Time</th>
-                                <th>Status</th>
-                                <th>Action</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {orders.map((order) => (
-                                <tr key={order.id}>
-                                    <td>#{order.table}</td>
-                                    <td>[{order.id}]</td>
-                                    <td>{order.time}</td>
-                                    <td>
-                                        <button 
-                                            className="btn-edit" 
-                                            onClick={() => handleEdit(order.id)}
-                                        >
-                                            EDIT
-                                        </button>
-                                        <span className={`status-badge ${getStatusClass(order.status)}`}>
-                                            {getStatusText(order.status)}
-                                        </span>
-                                    </td>
-                                    <td>
-                                        {order.action && (
-                                            <button 
-                                                className="btn-action" 
-                                                onClick={() => handleMarkDelivered(order.id)}
+
+                    <div className="orders-table-container">
+                        <table className="orders-table">
+                            <thead>
+                                <tr>
+                                    <th>Table</th>
+                                    <th>Order ID</th>
+                                    <th>Time</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {orders.map((order) => (
+                                    <tr key={order.id}>
+                                        <td>#{order.table}</td>
+                                        <td>[{order.id}]</td>
+                                        <td>{order.time}</td>
+                                        <td>
+                                            <button
+                                                className="btn-edit"
+                                                onClick={() => handleEdit(order.id)}
                                             >
-                                                {order.action}
+                                                EDIT
                                             </button>
-                                        )}
-                                    </td>
-                                </tr>
-                            ))}
-                            {/* Placeholder rows */}
-                            {[1, 2, 3, 4, 5].map((i) => (
-                                <tr key={`placeholder-${i}`} className="row-faded">
-                                    <td>(Table no.)</td>
-                                    <td>[1027]</td>
-                                    <td>(Time Ordered)</td>
-                                    <td>
-                                        <button className="btn-edit">EDIT</button>
-                                        <span className="status-badge">(Status)</span>
-                                    </td>
-                                    <td>
-                                        <button className="btn-action">(Action Delivered/ Bill Delivered)</button>
-                                    </td>
-                                </tr>
-                            ))}
-                        </tbody>
-                    </table>
+                                            <span className={`status-badge ${getStatusClass(order.status)}`}>
+                                                {getStatusText(order.status)}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            {order.action && (
+                                                <button
+                                                    className="btn-action"
+                                                    onClick={() => handleMarkDelivered(order.id)}
+                                                >
+                                                    {order.action}
+                                                </button>
+                                            )}
+                                        </td>
+                                    </tr>
+                                ))}
+                                {/* Placeholder rows */}
+                                {[1, 2, 3, 4, 5].map((i) => (
+                                    <tr key={`placeholder-${i}`} className="row-faded">
+                                        <td>(Table no.)</td>
+                                        <td>[1027]</td>
+                                        <td>(Time Ordered)</td>
+                                        <td>
+                                            <button className="btn-edit">EDIT</button>
+                                            <span className="status-badge">(Status)</span>
+                                        </td>
+                                        <td>
+                                            <button className="btn-action">(Action Delivered/ Bill Delivered)</button>
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
                 </section>
 
                 <aside className="sidebar">
