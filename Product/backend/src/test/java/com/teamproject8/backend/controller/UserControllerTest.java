@@ -59,7 +59,7 @@ public class UserControllerTest {
     registerCustomerTest();
 
     AuthRequest authRequest = new AuthRequest();
-    authRequest.setUsername("Kevin");
+    authRequest.setUsername("kevin@example.com");
     authRequest.setPassword("password123");
 
     MvcResult action = mockMvc.perform(
