@@ -90,17 +90,15 @@ public class OrderControllerTest {
     order2.setTableNumber(2L);
     order2.addItem(menuItem1);
     order2.addItem(menuItem1);
-    order1.setStatus(OrderStatus.ORDERED);
+    order2.setStatus(OrderStatus.ORDERED);
     storedOrders.add(order2);
 
     Order order3 = new Order();
     order3.setTableNumber(3L);
     order3.addItem(menuItem1);
     order3.addItem(menuItem3);
-    order1.setStatus(OrderStatus.ORDERED);
+    order3.setStatus(OrderStatus.ORDERED);
     storedOrders.add(order3);
-
-
 
   }
 
