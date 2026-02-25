@@ -19,8 +19,8 @@ import org.springframework.stereotype.Component;
 @Component
 public class JwtService {
 
-  @Value("${jwt.secret}")
-  private static String SECRET;
+//  @Value("${jwt.secret}")
+  private static final String SECRET = "99Vcpi2fcfi8dm1cZ9PGEWSAFTOsdf17UOZ1jA1bn80";
 
   private static final long EXPIRATION_SECONDS = 60 * 60;
 
