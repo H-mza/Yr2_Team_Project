@@ -189,4 +189,31 @@ public class OrderControllerTest {
     }
   }
 
+  @Test
+  void updateStatusTest() throws Exception {
+
+    OrderStatus newStatus = OrderStatus.PREPARING;
+    Order existingOrder = storedOrders.getFirst();
+    existingOrder.setStatus(newStatus);
+
+    Map<String, String> body = Map.of("status", newStatus.name());
+
+
+    MvcResult action = mockMvc.perform(MockMvcRequestBuilders
+        .patch("/order/" + existingOrder.getId() + "/status")
+        .contentType(MediaType.APPLICATION_JSON)
+        .content(objectMapper.writeValueAsString(body)).accept(MediaType.APPLICATION_JSON))
+        .andReturn();
+
+    assertEquals(HttpStatus.OK.value(), action.getResponse().getStatus());
+
+    Order order = objectMapper.readValue(action.getResponse().getContentAsString(), Order.class);
+
+    assertEquals(existingOrder.getId(), order.getId());
+    assertEquals(existingOrder.getCreationTime(), order.getCreationTime());
+    assertEquals(existingOrder.getTableNumber(), order.getTableNumber());
+    assertEquals(newStatus, order.getStatus());
+
+  }
+
 }
