@@ -168,6 +168,10 @@
 }
 
 .orders-table th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background-color: #2D1810;
     padding: 12px 10px;
     text-align: left;
     font-size: 0.9rem;
@@ -272,7 +276,7 @@
 }
 
 .alerts {
-    flex: 1;
+    flex: 2;
     min-height: 0;
     display: flex;
     flex-direction: column;
@@ -376,10 +380,17 @@
 @media (max-width: 1024px) {
     .dashboard-main {
         flex-direction: column;
+        overflow-y: auto;
     }
 
     .sidebar {
         width: 100%;
+    }
+
+    .live-orders,
+    .alerts,
+    .quick-actions {
+        min-height: 240px;
     }
 }
 

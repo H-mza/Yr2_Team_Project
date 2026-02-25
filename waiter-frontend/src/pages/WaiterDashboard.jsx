@@ -16,6 +16,14 @@ function WaiterDashboard() {
         { id: 1025, table: 7, time: '13:00', status: 'new', action: null },
         { id: 1026, table: 2, time: '12:20', status: 'preparing', action: null },
         { id: 1027, table: 1, time: '12:05', status: 'ready', action: 'Mark Delivered' },
+        { id: 1028, table: 3, time: '12:08', status: 'new', action: null },
+        { id: 1029, table: 4, time: '12:12', status: 'preparing', action: null },
+        { id: 1030, table: 6, time: '12:14', status: 'ready', action: 'Mark Delivered' },
+        { id: 1031, table: 8, time: '12:18', status: 'preparing', action: null },
+        { id: 1032, table: 9, time: '12:22', status: 'new', action: null },
+        { id: 1033, table: 10, time: '12:26', status: 'ready', action: 'Mark Delivered' },
+        { id: 1034, table: 11, time: '12:30', status: 'new', action: null },
+        { id: 1035, table: 12, time: '12:34', status: 'preparing', action: null },
     ];
 
     const handleBack = () => {
