@@ -1,6 +1,6 @@
 package com.teamproject8.backend.controller;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.teamproject8.backend.models.Customer;
 import com.teamproject8.backend.models.MenuItem;
 import com.teamproject8.backend.models.Order;
@@ -10,6 +10,8 @@ import com.teamproject8.backend.repository.MenuItemRepository;
 import com.teamproject8.backend.repository.OrderMenuItemRepository;
 import com.teamproject8.backend.repository.OrderRepository;
 import com.teamproject8.backend.repository.UserRepository;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -18,7 +20,11 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
+import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 
 
 /**
@@ -90,14 +96,17 @@ public class OrderControllerTest {
     storedMenuItems.add(menuItem3);
 
     Customer customer1 = new Customer();
+    customer1.setEmail("FakeEmail@place.com");
     customer1 = customerRepository.save(customer1);
     storedCustomers.add(customer1);
 
     Customer customer2 = new Customer();
+    customer2.setEmail("FakeEmail2@place.com");
     customer2 = customerRepository.save(customer2);
     storedCustomers.add(customer2);
 
     Customer customer3 = new Customer();
+    customer3.setEmail("FakeEmail3@place.com");
     customer3 = customerRepository.save(customer3);
     storedCustomers.add(customer3);
 
@@ -114,7 +123,7 @@ public class OrderControllerTest {
     order2.addItem(menuItem1);
     order2.addItem(menuItem1);
     order2.setStatus(OrderStatus.ORDERED);
-    order1.setCustomer(customer2);
+    order2.setCustomer(customer2);
     order2 = orderRepository.save(order2);
     storedOrders.add(order2);
 
@@ -123,12 +132,36 @@ public class OrderControllerTest {
     order3.addItem(menuItem1);
     order3.addItem(menuItem3);
     order3.setStatus(OrderStatus.ORDERED);
-    order1.setCustomer(customer3);
+    order3.setCustomer(customer3);
     order3 = orderRepository.save(order3);
     storedOrders.add(order3);
 
   }
 
+  @Test
+  void addOrderTest() throws Exception {
 
+    LocalDateTime early = LocalDateTime.now();
+    Long tableNumber = 1L;
+    OrderStatus status = OrderStatus.ORDERED;
+
+    Order order = new Order();
+    order.setTableNumber(tableNumber);
+    order.setStatus(status);
+
+    MvcResult action = mockMvc
+        .perform(MockMvcRequestBuilders.post("/order").contentType(MediaType.APPLICATION_JSON)
+            .content(objectMapper.writeValueAsString(order)).accept(MediaType.APPLICATION_JSON))
+        .andReturn();
+
+    assertEquals(HttpStatus.OK.value(), action.getResponse().getStatus());
+
+    order = objectMapper.readValue(action.getResponse().getContentAsString(), Order.class);
+
+    assertTrue(early.isBefore(order.getCreationTime()));
+    assertEquals(tableNumber, order.getTableNumber());
+    assertEquals(status, order.getStatus());
+
+  }
 
 }
