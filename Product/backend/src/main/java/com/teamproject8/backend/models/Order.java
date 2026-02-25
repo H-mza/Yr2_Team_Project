@@ -1,5 +1,6 @@
 package com.teamproject8.backend.models;
 
+import com.fasterxml.jackson.annotation.JsonManagedReference;
 import com.teamproject8.backend.models.enums.OrderStatus;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
@@ -43,6 +44,7 @@ public class Order {
   private Customer customer;
 
   @OneToMany(mappedBy = "order", cascade = CascadeType.ALL)
+  @JsonManagedReference
   private List<OrderMenuItem> orderMenuItems = new ArrayList<>();
 
 
