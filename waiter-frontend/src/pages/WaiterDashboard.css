@@ -262,12 +262,20 @@
     display: flex;
     flex-direction: column;
     gap: 20px;
+    min-height: 0;
 }
 
 .alerts,
 .quick-actions {
     border: 2px solid #FFF9E5;
     padding: 15px;
+}
+
+.alerts {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
 }
 
 .alerts h3,
@@ -281,6 +289,12 @@
     text-align: center;
     margin: -15px -15px 15px -15px;
     font-family: 'Bakbak One', sans-serif;
+}
+
+.alerts-content {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
 }
 
 .alert-item {

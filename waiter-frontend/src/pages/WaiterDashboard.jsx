@@ -170,23 +170,25 @@ function WaiterDashboard() {
                 <aside className="sidebar">
                     <section className="alerts">
                         <h3>Alerts</h3>
-                        {alerts.map((alert, index) => (
-                            <div key={index} className="alert-item">
-                                <span>{alert.message}</span>
-                                <span className="table-number">Table {alert.table}</span>
-                                <button 
-                                    className="btn-resolve" 
-                                    onClick={() => handleResolveAlert(alert.table)}
-                                >
-                                    Resolve
-                                </button>
+                        <div className="alerts-content">
+                            {alerts.map((alert, index) => (
+                                <div key={index} className="alert-item">
+                                    <span>{alert.message}</span>
+                                    <span className="table-number">Table {alert.table}</span>
+                                    <button
+                                        className="btn-resolve"
+                                        onClick={() => handleResolveAlert(alert.table)}
+                                    >
+                                        Resolve
+                                    </button>
+                                </div>
+                            ))}
+                            {/* Placeholder alert */}
+                            <div className="alert-item">
+                                <span>(Table no.) - (Command)</span>
+                                <span className="table-number">(Table no.)</span>
+                                <button className="btn-resolve">Resolve</button>
                             </div>
-                        ))}
-                        {/* Placeholder alert */}
-                        <div className="alert-item">
-                            <span>(Table no.) - (Command)</span>
-                            <span className="table-number">(Table no.)</span>
-                            <button className="btn-resolve">Resolve</button>
                         </div>
                     </section>
 
