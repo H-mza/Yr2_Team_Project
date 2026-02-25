@@ -3,6 +3,8 @@ package com.teamproject8.backend.controller;
 import com.teamproject8.backend.models.AuthRequest;
 import com.teamproject8.backend.models.Customer;
 import com.teamproject8.backend.models.MenuItem;
+import com.teamproject8.backend.repository.UserInfoRepository;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -28,6 +30,14 @@ public class UserControllerTest {
   private MockMvc mockMvc;
   @Autowired
   private ObjectMapper objectMapper;
+
+  @Autowired
+  private UserInfoRepository userInfoRepository;
+
+  @BeforeEach
+  void beforeEach() {
+    userInfoRepository.deleteAll();
+  }
 
   @Test
   void registerCustomerTest() throws Exception {
