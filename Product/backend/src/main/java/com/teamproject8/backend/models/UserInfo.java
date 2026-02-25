@@ -22,6 +22,7 @@ public class UserInfo {
   @Column(unique = true, nullable = false)
   private String email;
   private String password;
+  private String roles;
 
   /**
    * Construct a User with null attributes.
@@ -74,5 +75,13 @@ public class UserInfo {
 
   public void setPassword(String password) {
     this.password = password;
+  }
+
+  public String getRoles() {
+    return roles;
+  }
+
+  public void setRoles(String roles) {
+    this.roles = roles;
   }
 }

@@ -3,6 +3,8 @@ package com.teamproject8.backend.service;
 import com.teamproject8.backend.models.UserInfo;
 import java.util.Collection;
 import java.util.List;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -24,7 +26,9 @@ public class UserInfoDetails implements UserDetails {
   public UserInfoDetails(UserInfo userInfo) {
     this.email = userInfo.getEmail();
     this.password = userInfo.getPassword();
-    this.authorities = List.of(new SimpleGrantedAuthority("ROLE_USER"));
+    this.authorities = Stream.of(userInfo.getRoles().split(","))
+        .map(SimpleGrantedAuthority::new)
+        .collect(Collectors.toList());
   }
 
   @Override

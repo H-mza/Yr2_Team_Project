@@ -29,18 +29,14 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 public class SecurityConfig {
 
   private final JwtAuthFilter jwtAuthFilter;
-  private final UserDetailsService userDetailsService;
 
   /**
    * Construct with injected dependencies.
    *
    * @param jwtAuthFilter JwtAuthFilter instance.
-   * @param userDetailsService UserDetailsService instance.
    */
-  public SecurityConfig(JwtAuthFilter jwtAuthFilter,
-                   UserDetailsService userDetailsService) {
+  public SecurityConfig(JwtAuthFilter jwtAuthFilter) {
     this.jwtAuthFilter = jwtAuthFilter;
-    this.userDetailsService = userDetailsService;
   }
 
   /**
@@ -53,14 +49,10 @@ public class SecurityConfig {
    */
   @Bean
   public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+
     http
-        // Enable CORS
         .cors(cors -> cors.configurationSource(corsConfigurationSource()))
-
-        // Disable CSRF (JWT is stateless)
         .csrf(csrf -> csrf.disable())
-
-        // Configure endpoint authorization
         .authorizeHttpRequests(auth -> auth
 
             // Public: Authentication endpoints
@@ -74,7 +66,6 @@ public class SecurityConfig {
 
             // Protected: User-specific
             .requestMatchers("/auth/user/**").hasAuthority("ROLE_USER")
-
             // Protected: Waiter-specific
             .requestMatchers("/auth/waiter/**").hasAuthority("ROLE_WAITER")
 
@@ -90,19 +81,68 @@ public class SecurityConfig {
             .requestMatchers(HttpMethod.DELETE, "/menu-category/**").authenticated()
 
             // All other endpoints require authentication
-            .anyRequest().authenticated())
-
-        // Stateless session (JWT)
+            .anyRequest().authenticated()
+        )
         .sessionManagement(sess -> sess.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-
-        // Authentication provider
-        .authenticationProvider(authenticationProvider())
-
-        // Add JWT filter
         .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
 
     return http.build();
   }
+  //  @Bean
+//  public SecurityFilterChain securityFilterChain(
+//      HttpSecurity http,
+//      UserDetailsService userDetailsService,
+//      AuthenticationProvider authenticationProvider) throws Exception {
+//    http
+//        // Enable CORS
+//        .cors(cors -> cors.configurationSource(corsConfigurationSource()))
+//
+//        // Disable CSRF (JWT is stateless)
+//        .csrf(csrf -> csrf.disable())
+//
+//        // Configure endpoint authorization
+//        .authorizeHttpRequests(auth -> auth
+//
+//            // Public: Authentication endpoints
+//            .requestMatchers("/auth/login", "/auth/register", "/auth/generateToken").permitAll()
+//
+//            // Public: Menu browsing (GET only)
+//            .requestMatchers(HttpMethod.GET, "/menu-item/**").permitAll()
+//            .requestMatchers(HttpMethod.GET, "/menu-category/**").permitAll()
+//            .requestMatchers(HttpMethod.GET, "/dietary-restriction/**").permitAll()
+//            .requestMatchers(HttpMethod.GET, "/allergen/**").permitAll()
+//
+//            // Protected: User-specific
+//            .requestMatchers("/auth/user/**").hasAuthority("ROLE_USER")
+//
+//            // Protected: Waiter-specific
+//            .requestMatchers("/auth/waiter/**").hasAuthority("ROLE_WAITER")
+//
+//            // Protected: Write operations (menu-item)
+//            .requestMatchers(HttpMethod.POST, "/menu-item/**").authenticated()
+//            .requestMatchers(HttpMethod.PUT, "/menu-item/**").authenticated()
+//            .requestMatchers(HttpMethod.PATCH, "/menu-item/**").authenticated()
+//            .requestMatchers(HttpMethod.DELETE, "/menu-item/**").authenticated()
+//
+//            // Protected: Write operations (menu-category)
+//            .requestMatchers(HttpMethod.POST, "/menu-category/**").authenticated()
+//            .requestMatchers(HttpMethod.PUT, "/menu-category/**").authenticated()
+//            .requestMatchers(HttpMethod.DELETE, "/menu-category/**").authenticated()
+//
+//            // All other endpoints require authentication
+//            .anyRequest().authenticated())
+//
+//        // Stateless session (JWT)
+//        .sessionManagement(sess -> sess.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+//
+//        // Authentication provider
+//        .authenticationProvider(authenticationProvider)
+//
+//        // Add JWT filter
+//        .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
+//
+//    return http.build();
+//  }
 
   /**
    * Password encoder bean (uses BCrypt hashing).
@@ -119,14 +159,16 @@ public class SecurityConfig {
    * Authentication provider configuration.
    * Links UserDetailsService and PasswordEncoder.
    *
+   * @param userDetailsService UserDetailsService dependency.
    * @return AuthenticationProvider instance.
    */
   @Bean
-  public AuthenticationProvider authenticationProvider() {
+  public AuthenticationProvider authenticationProvider(UserDetailsService userDetailsService) {
     DaoAuthenticationProvider provider = new DaoAuthenticationProvider(userDetailsService);
     provider.setPasswordEncoder(passwordEncoder());
     return provider;
   }
+
 
   /**
    * Authentication manager bean.
