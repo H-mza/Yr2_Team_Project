@@ -1,5 +1,6 @@
 package com.teamproject8.backend.controller;
 
+import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.ObjectMapper;
 import com.teamproject8.backend.models.Customer;
 import com.teamproject8.backend.models.MenuItem;
@@ -14,7 +15,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -162,6 +165,28 @@ public class OrderControllerTest {
     assertEquals(tableNumber, order.getTableNumber());
     assertEquals(status, order.getStatus());
 
+  }
+
+  @Test
+  void getOrdersTest() throws Exception {
+
+    Map<String, String> params = new HashMap<>();
+
+    MvcResult action = mockMvc
+        .perform(MockMvcRequestBuilders.get("/order").contentType(MediaType.APPLICATION_JSON)
+            .content(objectMapper.writeValueAsString(params)).accept(MediaType.APPLICATION_JSON))
+        .andReturn();
+
+    List<Order> orders =
+        objectMapper.readValue(action.getResponse().getContentAsString(), new TypeReference<>() {});
+
+    assertEquals(storedOrders.size(), orders.size());
+    for (int i = 0; i < orders.size(); i++) {
+      assertEquals(storedOrders.get(i).getId(), orders.get(i).getId());
+      assertEquals(storedOrders.get(i).getCreationTime(), orders.get(i).getCreationTime());
+      assertEquals(storedOrders.get(i).getTableNumber(), orders.get(i).getTableNumber());
+      assertEquals(storedOrders.get(i).getStatus(), orders.get(i).getStatus());
+    }
   }
 
 }
