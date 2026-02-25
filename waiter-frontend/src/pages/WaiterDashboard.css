@@ -1,11 +1,12 @@
 .waiter-dashboard-container {
     width: 100%;
-    min-height: 100vh;
+    height: 100vh;
     display: flex;
     flex-direction: column;
     background-color: #4A9782;
     color: #FFF9E5;
     font-family: 'Bakbak One', sans-serif;
+    overflow: hidden;
 }
 
 .dashboard-header {
@@ -126,6 +127,8 @@
     padding: 20px;
     gap: 20px;
     flex: 1;
+    min-height: 0;
+    overflow: hidden;
 }
 
 .live-orders {
