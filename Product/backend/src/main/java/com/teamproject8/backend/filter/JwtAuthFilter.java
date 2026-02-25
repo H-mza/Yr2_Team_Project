@@ -31,7 +31,7 @@ public class JwtAuthFilter extends OncePerRequestFilter {
    * @param jwtService JwtService for token operations.
    * @param userDetailsService UserDetailsService for loading user data.
    */
-  public JwtAuthFilter(JwtService jwtService, @Lazy UserDetailsService userDetailsService) {
+  public JwtAuthFilter(JwtService jwtService, UserDetailsService userDetailsService) {
     this.jwtService = jwtService;
     this.userDetailsService = userDetailsService;
   }
