@@ -51,6 +51,7 @@ public class UserController {
    */
   @PostMapping("/register")
   public ResponseEntity<Void> registerCustomer(@RequestBody Customer customer) {
+    customer.setRoles("ROLE_CUSTOMER");
     userInfoService.addUser(customer);
     return ResponseEntity.status(HttpStatus.CREATED).build();
   }

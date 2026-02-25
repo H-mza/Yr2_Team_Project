@@ -29,14 +29,17 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 public class SecurityConfig {
 
   private final JwtAuthFilter jwtAuthFilter;
+  private final UserDetailsService userDetailsService;
 
   /**
    * Construct with injected dependencies.
    *
    * @param jwtAuthFilter JwtAuthFilter instance.
+   * @param userDetailsService UserDetailsService instance.
    */
-  public SecurityConfig(JwtAuthFilter jwtAuthFilter) {
+  public SecurityConfig(JwtAuthFilter jwtAuthFilter, UserDetailsService userDetailsService) {
     this.jwtAuthFilter = jwtAuthFilter;
+    this.userDetailsService = userDetailsService;
   }
 
   /**
@@ -48,7 +51,8 @@ public class SecurityConfig {
    * @throws Exception if failed.
    */
   @Bean
-  public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+  public SecurityFilterChain securityFilterChain(
+      HttpSecurity http, AuthenticationProvider authenticationProvider) throws Exception {
 
     http
         .cors(cors -> cors.configurationSource(corsConfigurationSource()))
@@ -56,7 +60,7 @@ public class SecurityConfig {
         .authorizeHttpRequests(auth -> auth
 
             // Public: Authentication endpoints
-            .requestMatchers("/auth/login", "/auth/register", "/auth/generateToken").permitAll()
+            .requestMatchers("/auth/**").permitAll()
 
             // Public: Menu browsing (GET only)
             .requestMatchers(HttpMethod.GET, "/menu-item/**").permitAll()
@@ -80,69 +84,25 @@ public class SecurityConfig {
             .requestMatchers(HttpMethod.PUT, "/menu-category/**").authenticated()
             .requestMatchers(HttpMethod.DELETE, "/menu-category/**").authenticated()
 
+            // Protected: Write operations (dietary-restriction)
+            .requestMatchers(HttpMethod.POST, "/dietary-restriction/**").authenticated()
+            .requestMatchers(HttpMethod.PUT, "/dietary-restriction/**").authenticated()
+            .requestMatchers(HttpMethod.DELETE, "/dietary-restriction/**").authenticated()
+
+            // Protected: Write operations (allergen)
+            .requestMatchers(HttpMethod.POST, "/allergen/**").authenticated()
+            .requestMatchers(HttpMethod.PUT, "/allergen/**").authenticated()
+            .requestMatchers(HttpMethod.DELETE, "/allergen/**").authenticated()
+
             // All other endpoints require authentication
             .anyRequest().authenticated()
         )
         .sessionManagement(sess -> sess.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+        .authenticationProvider(authenticationProvider())
         .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
 
     return http.build();
   }
-  //  @Bean
-//  public SecurityFilterChain securityFilterChain(
-//      HttpSecurity http,
-//      UserDetailsService userDetailsService,
-//      AuthenticationProvider authenticationProvider) throws Exception {
-//    http
-//        // Enable CORS
-//        .cors(cors -> cors.configurationSource(corsConfigurationSource()))
-//
-//        // Disable CSRF (JWT is stateless)
-//        .csrf(csrf -> csrf.disable())
-//
-//        // Configure endpoint authorization
-//        .authorizeHttpRequests(auth -> auth
-//
-//            // Public: Authentication endpoints
-//            .requestMatchers("/auth/login", "/auth/register", "/auth/generateToken").permitAll()
-//
-//            // Public: Menu browsing (GET only)
-//            .requestMatchers(HttpMethod.GET, "/menu-item/**").permitAll()
-//            .requestMatchers(HttpMethod.GET, "/menu-category/**").permitAll()
-//            .requestMatchers(HttpMethod.GET, "/dietary-restriction/**").permitAll()
-//            .requestMatchers(HttpMethod.GET, "/allergen/**").permitAll()
-//
-//            // Protected: User-specific
-//            .requestMatchers("/auth/user/**").hasAuthority("ROLE_USER")
-//
-//            // Protected: Waiter-specific
-//            .requestMatchers("/auth/waiter/**").hasAuthority("ROLE_WAITER")
-//
-//            // Protected: Write operations (menu-item)
-//            .requestMatchers(HttpMethod.POST, "/menu-item/**").authenticated()
-//            .requestMatchers(HttpMethod.PUT, "/menu-item/**").authenticated()
-//            .requestMatchers(HttpMethod.PATCH, "/menu-item/**").authenticated()
-//            .requestMatchers(HttpMethod.DELETE, "/menu-item/**").authenticated()
-//
-//            // Protected: Write operations (menu-category)
-//            .requestMatchers(HttpMethod.POST, "/menu-category/**").authenticated()
-//            .requestMatchers(HttpMethod.PUT, "/menu-category/**").authenticated()
-//            .requestMatchers(HttpMethod.DELETE, "/menu-category/**").authenticated()
-//
-//            // All other endpoints require authentication
-//            .anyRequest().authenticated())
-//
-//        // Stateless session (JWT)
-//        .sessionManagement(sess -> sess.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-//
-//        // Authentication provider
-//        .authenticationProvider(authenticationProvider)
-//
-//        // Add JWT filter
-//        .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
-//
-//    return http.build();
-//  }
 
   /**
    * Password encoder bean (uses BCrypt hashing).
@@ -159,16 +119,14 @@ public class SecurityConfig {
    * Authentication provider configuration.
    * Links UserDetailsService and PasswordEncoder.
    *
-   * @param userDetailsService UserDetailsService dependency.
    * @return AuthenticationProvider instance.
    */
   @Bean
-  public AuthenticationProvider authenticationProvider(UserDetailsService userDetailsService) {
+  public AuthenticationProvider authenticationProvider() {
     DaoAuthenticationProvider provider = new DaoAuthenticationProvider(userDetailsService);
     provider.setPasswordEncoder(passwordEncoder());
     return provider;
   }
-
 
   /**
    * Authentication manager bean.
@@ -194,7 +152,6 @@ public class SecurityConfig {
     CorsConfiguration config = new CorsConfiguration();
 
     config.setAllowedOrigins(List.of("http://localhost:5173"));
-    // Change to your frontend URL
 
     config.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
 

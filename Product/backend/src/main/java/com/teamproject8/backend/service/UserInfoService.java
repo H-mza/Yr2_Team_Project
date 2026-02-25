@@ -2,14 +2,14 @@ package com.teamproject8.backend.service;
 
 import com.teamproject8.backend.models.UserInfo;
 import com.teamproject8.backend.repository.UserInfoRepository;
-import io.jsonwebtoken.security.Password;
+import java.util.Optional;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-import java.util.Optional;
 
 /**
  * Service for performing operations on UserInfo repository.
@@ -20,7 +20,7 @@ public class UserInfoService implements UserDetailsService {
   private final UserInfoRepository repository;
   private final PasswordEncoder passwordEncoder;
 
-  public UserInfoService(UserInfoRepository repository, PasswordEncoder passwordEncoder) {
+  public UserInfoService(UserInfoRepository repository, @Lazy PasswordEncoder passwordEncoder) {
     this.repository = repository;
     this.passwordEncoder = passwordEncoder;
   }
@@ -49,6 +49,10 @@ public class UserInfoService implements UserDetailsService {
       throw new UsernameNotFoundException("User not found with email: " + email);
     }
     UserDetails userDetails = new UserInfoDetails(userInfo.get());
-    return new User(userDetails.getUsername(), userDetails.getPassword(), userDetails.getAuthorities());
+    return new User(
+        userDetails.getUsername(),
+        userDetails.getPassword(),
+        userDetails.getAuthorities()
+    );
   }
 }

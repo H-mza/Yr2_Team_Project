@@ -9,7 +9,6 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.function.Function;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Component;
 
@@ -19,7 +18,6 @@ import org.springframework.stereotype.Component;
 @Component
 public class JwtService {
 
-//  @Value("${jwt.secret}")
   private static final String SECRET = "99Vcpi2fcfi8dm1cZ9PGEWSAFTOsdf17UOZ1jA1bn80";
 
   private static final long EXPIRATION_SECONDS = 60 * 60;
