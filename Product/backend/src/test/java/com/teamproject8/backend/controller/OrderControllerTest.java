@@ -106,6 +106,7 @@ public class OrderControllerTest {
     order1.addItem(menuItem1);
     order1.setStatus(OrderStatus.ORDERED);
     order1.setCustomer(null);
+    order1 = orderRepository.save(order1);
     storedOrders.add(order1);
 
     Order order2 = new Order();
@@ -113,6 +114,7 @@ public class OrderControllerTest {
     order2.addItem(menuItem1);
     order2.addItem(menuItem1);
     order2.setStatus(OrderStatus.ORDERED);
+    order2 = orderRepository.save(order2);
     storedOrders.add(order2);
 
     Order order3 = new Order();
@@ -120,9 +122,11 @@ public class OrderControllerTest {
     order3.addItem(menuItem1);
     order3.addItem(menuItem3);
     order3.setStatus(OrderStatus.ORDERED);
+    order3 = orderRepository.save(order3);
     storedOrders.add(order3);
 
   }
+
 
 
 }
