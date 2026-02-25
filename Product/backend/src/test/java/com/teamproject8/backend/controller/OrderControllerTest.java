@@ -1,0 +1,107 @@
+package com.teamproject8.backend.controller;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.teamproject8.backend.models.MenuItem;
+import com.teamproject8.backend.models.Order;
+import com.teamproject8.backend.models.OrderMenuItem;
+import com.teamproject8.backend.models.enums.OrderStatus;
+import com.teamproject8.backend.repository.MenuItemRepository;
+import com.teamproject8.backend.repository.OrderMenuItemRepository;
+import com.teamproject8.backend.repository.OrderRepository;
+import java.util.ArrayList;
+import java.util.List;
+import org.junit.jupiter.api.BeforeEach;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.test.web.servlet.MockMvc;
+
+
+/**
+ * Unit tests for OrderController.
+ */
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.MOCK)
+@AutoConfigureMockMvc
+public class OrderControllerTest {
+
+  @Autowired
+  private MockMvc mockMvc;
+  @Autowired
+  private ObjectMapper objectMapper;
+
+  @Autowired
+  private OrderRepository orderRepository;
+  @Autowired
+  private MenuItemRepository menuItemRepository;
+  @Autowired
+  private OrderMenuItemRepository omiRepository;
+
+  private List<Order> storedOrders;
+  private List<MenuItem> storedMenuItems;
+  private List<OrderMenuItem> storedOmis;
+
+  @BeforeEach
+  void beforeEach() {
+    orderRepository.deleteAll();
+    menuItemRepository.deleteAll();
+    omiRepository.deleteAll();
+
+    storedOrders = new ArrayList<>();
+    storedMenuItems = new ArrayList<>();
+    storedOmis = new ArrayList<>();
+
+    MenuItem menuItem1 = new MenuItem();
+    menuItem1.setName("Burger");
+    menuItem1.setDescription("It's a burger.");
+    menuItem1.setPrice(7.35);
+    menuItem1.setCalories(1231L);
+    menuItem1.setStock(3L);
+    menuItem1.setDietaryRestrictions(new ArrayList<>());
+    menuItem1 = menuItemRepository.save(menuItem1);
+    storedMenuItems.add(menuItem1);
+
+    MenuItem menuItem2 = new MenuItem();
+    menuItem2.setName("Chips");
+    menuItem2.setDescription("Chips.");
+    menuItem2.setPrice(3.00);
+    menuItem2.setCalories(100L);
+    menuItem2.setStock(6L);
+    menuItem2.setDietaryRestrictions(new ArrayList<>());
+    menuItem2 = menuItemRepository.save(menuItem2);
+    storedMenuItems.add(menuItem2);
+
+    MenuItem menuItem3 = new MenuItem();
+    menuItem3.setName("Steak");
+    menuItem3.setDescription("It's a steak.");
+    menuItem3.setPrice(15.99);
+    menuItem3.setCalories(800L);
+    menuItem3.setStock(25L);
+    menuItem3.setDietaryRestrictions(new ArrayList<>());
+    menuItem3 = menuItemRepository.save(menuItem3);
+    storedMenuItems.add(menuItem3);
+
+    Order order1 = new Order();
+    order1.setTableNumber(1L);
+    order1.addItem(menuItem1);
+    order1.setStatus(OrderStatus.ORDERED);
+    storedOrders.add(order1);
+
+    Order order2 = new Order();
+    order2.setTableNumber(2L);
+    order2.addItem(menuItem1);
+    order2.addItem(menuItem1);
+    order1.setStatus(OrderStatus.ORDERED);
+    storedOrders.add(order2);
+
+    Order order3 = new Order();
+    order3.setTableNumber(3L);
+    order3.addItem(menuItem1);
+    order3.addItem(menuItem3);
+    order1.setStatus(OrderStatus.ORDERED);
+    storedOrders.add(order3);
+
+
+
+  }
+
+}
