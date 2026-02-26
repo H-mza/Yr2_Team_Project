@@ -2,7 +2,7 @@ package com.teamproject8.backend.controller;
 
 import static java.util.stream.Collectors.toList;
 
-import com.teamproject8.backend.dto.AllergenDTO;
+import com.teamproject8.backend.dto.AllergenDto;
 import com.teamproject8.backend.mapper.AllergenMapper;
 import com.teamproject8.backend.models.Allergen;
 import com.teamproject8.backend.repository.AllergenRepository;
@@ -30,42 +30,59 @@ public class AllergenController {
   private final AllergenMapper allergenMapper;
 
   public AllergenController(
-          AllergenRepository allergenRepository, AllergenMapper allergenMapper) {
+      AllergenRepository allergenRepository, AllergenMapper allergenMapper) {
     this.allergenRepository = allergenRepository;
     this.allergenMapper = allergenMapper;
   }
 
+  /**
+   * Get all allergens.
+   *
+   * @return List of all allergens.
+   */
   @GetMapping
-  public List<AllergenDTO> getAll() {
+  public List<AllergenDto> getAll() {
     return allergenRepository.findAll()
-            .stream()
-            .map(allergenMapper::toDto)
-            .collect(toList());
+        .stream()
+        .map(allergenMapper::toDto)
+        .collect(toList());
   }
 
+  /**
+   * Get a specific allergen with provided ID.
+   *
+   * @param id ID of allergen.
+   * @return 200 OK with the found allergen, or 404 Not Found otherwise.
+   */
   @GetMapping("/{id}")
-  public ResponseEntity<AllergenDTO> getAllergenById(@PathVariable Long id) {
+  public ResponseEntity<AllergenDto> getAllergenById(@PathVariable Long id) {
     return allergenRepository.findById(id)
-            .map(allergenMapper::toDto)
-            .map(ResponseEntity::ok)
-            .orElse(ResponseEntity.notFound().build());
+        .map(allergenMapper::toDto)
+        .map(ResponseEntity::ok)
+        .orElse(ResponseEntity.notFound().build());
   }
 
+  /**
+   * Create a new Allergen.
+   *
+   * @param allergen Allergen to create.
+   * @return 200 OK with the new allergen.
+   */
   @PostMapping
-  public ResponseEntity<AllergenDTO> create(@RequestBody Allergen allergen) {
+  public ResponseEntity<AllergenDto> create(@RequestBody Allergen allergen) {
     return ResponseEntity.ok(allergenMapper.toDto(allergenRepository.save(allergen)));
   }
 
   /**
    * Updates an existing allergen.
    *
-   * @param id the ID of the allergen to update
-   * @param updatedAllergen the updated allergen data
-   * @return 200 OK with the updated allergen if found, or 404 Not Found otherwise
+   * @param id              the ID of the allergen to update.
+   * @param updatedAllergen the updated allergen data.
+   * @return 200 OK with the updated allergen if found, or 404 Not Found otherwise.
    */
   @PutMapping("/{id}")
-  public ResponseEntity<AllergenDTO> update(@PathVariable Long id,
-      @RequestBody Allergen updatedAllergen) {
+  public ResponseEntity<AllergenDto> update(@PathVariable Long id,
+                                            @RequestBody Allergen updatedAllergen) {
 
     Optional<Allergen> existing = allergenRepository.findById(id);
     if (existing.isEmpty()) {

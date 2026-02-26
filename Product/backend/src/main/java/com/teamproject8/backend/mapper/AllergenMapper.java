@@ -1,16 +1,25 @@
 package com.teamproject8.backend.mapper;
 
-import com.teamproject8.backend.dto.AllergenDTO;
+import com.teamproject8.backend.dto.AllergenDto;
 import com.teamproject8.backend.models.Allergen;
 import org.springframework.stereotype.Component;
 
+/**
+ * Mapper for Allergen, AllergenDTO.
+ */
 @Component
 public class AllergenMapper {
 
-    public AllergenDTO toDto(Allergen allergen) {
-        return new AllergenDTO(
-                allergen.getId(),
-                allergen.getName()
-        );
-    }
+  /**
+   * Map Allergen to AllergenDTO.
+   *
+   * @param allergen Allergen to map.
+   * @return AllergenDTo.
+   */
+  public AllergenDto toDto(Allergen allergen) {
+    return new AllergenDto(
+        allergen.getId(),
+        allergen.getName()
+    );
+  }
 }
