@@ -1,5 +1,9 @@
 package com.teamproject8.backend.controller;
 
+import static java.util.stream.Collectors.toList;
+
+import com.teamproject8.backend.dto.MenuCategoryDto;
+import com.teamproject8.backend.mapper.MenuCategoryMapper;
 import com.teamproject8.backend.models.MenuCategory;
 import com.teamproject8.backend.repository.MenuCategoryRepository;
 import java.util.List;
@@ -20,17 +24,23 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/menu-category")
 public class MenuCategoryController {
 
+  private final MenuCategoryRepository menuCategoryRepository;
+
+  private final MenuCategoryMapper menuCategoryMapper;
+
   /**
    * Construct controller with injected dependency.
    *
    * @param menuCategoryRepository MenuCategoryRepository dependency.
+   * @param menuCategoryMapper     MenuCategoryMapper dependency.
    */
-  private MenuCategoryRepository menuCategoryRepository;
-
-  public MenuCategoryController(MenuCategoryRepository menuCategoryRepository) {
+  public MenuCategoryController(
+      MenuCategoryRepository menuCategoryRepository,
+      MenuCategoryMapper menuCategoryMapper) {
     this.menuCategoryRepository = menuCategoryRepository;
+    this.menuCategoryMapper = menuCategoryMapper;
   }
-  
+
   /**
    * API endpoint to add a menu category.
    *
@@ -38,29 +48,35 @@ public class MenuCategoryController {
    * @return Response status.
    */
   @PostMapping
-  public ResponseEntity<MenuCategory> create(@RequestBody MenuCategory menuCategory) {
-    return ResponseEntity.ok(menuCategoryRepository.save(menuCategory));
+  public ResponseEntity<MenuCategoryDto> create(@RequestBody MenuCategory menuCategory) {
+    return ResponseEntity.ok(menuCategoryMapper.toDto(
+        menuCategoryRepository.save(menuCategory)));
   }
-  
+
   /**
    * API endpoint to get menu categories.
    *
    * @return Response status.
    */
   @GetMapping
-  public ResponseEntity<List<MenuCategory>> getAll() {
-    return ResponseEntity.ok((List<MenuCategory>) menuCategoryRepository.findAll());
+  public ResponseEntity<List<MenuCategoryDto>> getAll() {
+    return ResponseEntity.ok(
+        menuCategoryRepository.findAll()
+            .stream()
+            .map(menuCategoryMapper::toDto)
+            .collect(toList())
+    );
   }
-  
+
   /**
    * API endpoint to update a menu category.
    *
-   * @param id ID of MenuCategory to update.
+   * @param id           ID of MenuCategory to update.
    * @param menuCategory Updated menu category.
    * @return Response status.
    */
   @PutMapping("/{id}")
-  public ResponseEntity<MenuCategory> update(
+  public ResponseEntity<MenuCategoryDto> update(
       @PathVariable Long id,
       @RequestBody MenuCategory menuCategory) {
 
@@ -69,7 +85,8 @@ public class MenuCategoryController {
 
     existing.setName(menuCategory.getName());
 
-    return ResponseEntity.ok(menuCategoryRepository.save(existing));
+    return ResponseEntity.ok(menuCategoryMapper.toDto(
+        menuCategoryRepository.save(existing)));
   }
 
   /**
