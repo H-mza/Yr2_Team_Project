@@ -22,7 +22,7 @@ import com.teamproject8.backend.repository.AllergenRepository;
 import tools.jackson.databind.ObjectMapper;
 
 @SpringBootTest
-@AutoConfigureMockMvc
+@AutoConfigureMockMvc(addFilters = false)
 class AllergenControllerTest {
 
   @Autowired

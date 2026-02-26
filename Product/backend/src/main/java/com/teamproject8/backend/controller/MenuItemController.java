@@ -51,6 +51,12 @@ public class MenuItemController {
     this.allergenRepository = allergenRepository;
   }
 
+  /**
+   * API endpoint to add item to menu.
+   *
+   * @param menuItem MenuItem to save
+   * @return Response status.
+   */
   @PostMapping
   public ResponseEntity<MenuItem> create(@RequestBody MenuItem menuItem) {
     return ResponseEntity.ok(menuItemRepository.save(menuItem));
