@@ -38,7 +38,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * Unit tests for MenuItemController.
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.MOCK)
-@AutoConfigureMockMvc
+@AutoConfigureMockMvc(addFilters = false)
 public class MenuItemControllerTest {
 
   @Autowired

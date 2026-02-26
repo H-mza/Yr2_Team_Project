@@ -13,7 +13,7 @@ import jakarta.persistence.InheritanceType;
  */
 @Entity
 @Inheritance(strategy = InheritanceType.JOINED)
-public abstract class User {
+public class UserInfo {
 
   @Id
   @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -21,12 +21,13 @@ public abstract class User {
   private String name;
   @Column(unique = true, nullable = false)
   private String email;
-  private String passwordHash;
+  private String password;
+  private String roles;
 
   /**
    * Construct a User with null attributes.
    */
-  public User() {
+  public UserInfo() {
   }
 
   /**
@@ -35,13 +36,13 @@ public abstract class User {
    * @param id   ID of user
    * @param name name of user
    * @param email email of user
-   * @param passwordHash password hash of user
+   * @param password password of user
    */
-  public User(Long id, String name, String email, String passwordHash) {
+  public UserInfo(Long id, String name, String email, String password) {
     this.id = id;
     this.name = name;
     this.email = email;
-    this.passwordHash = passwordHash;
+    this.password = password;
   }
 
   public Long getId() {
@@ -68,11 +69,19 @@ public abstract class User {
     this.email = email;
   }
 
-  public String getPasswordHash() {
-    return passwordHash;
+  public String getPassword() {
+    return password;
   }
 
-  public void setPasswordHash(String passwordHash) {
-    this.passwordHash = passwordHash;
+  public void setPassword(String password) {
+    this.password = password;
+  }
+
+  public String getRoles() {
+    return roles;
+  }
+
+  public void setRoles(String roles) {
+    this.roles = roles;
   }
 }
