@@ -23,7 +23,7 @@ public class AlertService {
   }
 
   public List<Alert> getOpenAlerts() {
-    return List.of();
+    return alertRepository.findByStatus(com.teamproject8.backend.models.enums.AlertStatus.OPEN);
   }
 
   public Alert resolveAlert(Long id) {
