@@ -1,9 +1,12 @@
 package com.teamproject8.backend.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -44,4 +47,32 @@ class AlertServiceTest {
     verify(alertRepository).save(any(Alert.class));
   }
 
+  // checks getOpenAlerts returns an empty list if repo returns empty
+  @Test
+  void getOpenAlerts_returnsEmptyList() {
+    when(alertRepository.findByStatus(AlertStatus.OPEN)).thenReturn(List.of());
+
+    List<Alert> result = alertService.getOpenAlerts();
+
+    assertTrue(result.isEmpty());
+  }
+
+  // checks getOpenAlerts returns the same alerts from repo
+  @Test
+  void getOpenAlerts_returnsOpenAlertsFromRepo() {
+    Alert openAlertOne = new Alert();
+    openAlertOne.setStatus(AlertStatus.OPEN);
+
+    Alert openAlertTwo = new Alert();
+    openAlertTwo.setStatus(AlertStatus.OPEN);
+
+    when(alertRepository.findByStatus(AlertStatus.OPEN))
+        .thenReturn(List.of(openAlertOne, openAlertTwo));
+
+    List<Alert> result = alertService.getOpenAlerts();
+
+    assertEquals(2, result.size());
+    assertSame(openAlertOne, result.get(0));
+    assertSame(openAlertTwo, result.get(1));
+  }
 }
