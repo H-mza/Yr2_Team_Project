@@ -1,5 +1,8 @@
 package com.teamproject8.backend.controller;
 
+import com.teamproject8.backend.dto.CustomerDto;
+import com.teamproject8.backend.dto.LoginResponseDto;
+import com.teamproject8.backend.dto.UserInfoDto;
 import com.teamproject8.backend.models.AuthRequest;
 import com.teamproject8.backend.models.Customer;
 import com.teamproject8.backend.models.UserInfo;
@@ -56,7 +59,12 @@ public class UserControllerTest {
                 .content(objectMapper.writeValueAsString(customer)).accept(MediaType.APPLICATION_JSON))
         .andReturn();
 
-    assertEquals(HttpStatus.CREATED.value(), action.getResponse().getStatus());
+    assertEquals(HttpStatus.OK.value(), action.getResponse().getStatus());
+
+    CustomerDto customerDto = objectMapper.readValue(
+        action.getResponse().getContentAsString(), CustomerDto.class);
+    assertEquals(customer.getName(), customerDto.getName());
+    assertEquals(customer.getEmail(), customerDto.getEmail());
 
     Optional<UserInfo> savedCustomer = userInfoRepository.findByEmail("kevin@example.com");
     assertFalse(savedCustomer.isEmpty());
@@ -65,6 +73,8 @@ public class UserControllerTest {
 
   @Test
   void loginUserTest() throws Exception {
+
+    // Register customer before logging in.
     Customer customer = new Customer();
     customer.setName("Kevin");
     customer.setEmail("kevin@example.com");
@@ -87,7 +97,14 @@ public class UserControllerTest {
 
     assertEquals(HttpStatus.OK.value(), action.getResponse().getStatus());
 
-    String token = action.getResponse().getContentAsString();
+    LoginResponseDto loginResponseDto = objectMapper.readValue(
+        action.getResponse().getContentAsString(), LoginResponseDto.class);
+
+    UserInfoDto userInfoDto = loginResponseDto.getUserInfoDto();
+    assertEquals(customer.getName(), userInfoDto.getName());
+    assertEquals(customer.getEmail(), userInfoDto.getEmail());
+
+    String token = loginResponseDto.getToken();
     assertNotNull(token);
   }
 }
