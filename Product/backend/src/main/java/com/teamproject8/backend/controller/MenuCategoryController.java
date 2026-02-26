@@ -64,7 +64,7 @@ public class MenuCategoryController {
         menuCategoryRepository.findAll()
             .stream()
             .map(menuCategoryMapper::toDto)
-            .collect(toList())
+            .toList()
     );
   }
 

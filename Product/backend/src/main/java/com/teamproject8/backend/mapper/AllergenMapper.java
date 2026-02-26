@@ -22,4 +22,20 @@ public class AllergenMapper {
         allergen.getName()
     );
   }
+
+  /**
+   * Map AllergenDTO to Allergen.
+   *
+   * @param allergenDto AllergenDTO to map.
+   * @return Allergen.
+   */
+  public Allergen toAllergen(AllergenDto allergenDto) {
+
+    Allergen allergen = new Allergen();
+
+    allergen.setId(allergenDto.id());
+    allergen.setName(allergenDto.name());
+
+    return allergen;
+  }
 }

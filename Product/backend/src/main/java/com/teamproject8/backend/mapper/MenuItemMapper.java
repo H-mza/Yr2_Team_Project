@@ -1,9 +1,11 @@
 package com.teamproject8.backend.mapper;
 
-import static java.util.stream.Collectors.toList;
-
+import com.teamproject8.backend.dto.AllergenDto;
+import com.teamproject8.backend.dto.DietaryRestrictionDto;
+import com.teamproject8.backend.dto.MenuCategoryDto;
 import com.teamproject8.backend.dto.MenuItemDto;
 import com.teamproject8.backend.models.MenuItem;
+import java.util.List;
 import org.springframework.stereotype.Component;
 
 /**
@@ -40,6 +42,25 @@ public class MenuItemMapper {
    */
   public MenuItemDto toDto(MenuItem menuItem) {
 
+    MenuCategoryDto menuCategoryDto = null;
+    if (menuItem.getMenuCategory() != null) {
+      menuCategoryDto = menuCategoryMapper.toDto(menuItem.getMenuCategory());
+    }
+    List<AllergenDto> allergenDtos = null;
+    if (menuItem.getAllergens() != null) {
+      allergenDtos = menuItem.getAllergens()
+          .stream()
+          .map(allergenMapper::toDto)
+          .toList();
+    }
+    List<DietaryRestrictionDto> dietaryRestrictionDtos = null;
+    if (menuItem.getAllergens() != null) {
+      dietaryRestrictionDtos = menuItem.getDietaryRestrictions()
+          .stream()
+          .map(dietaryRestrictionMapper::toDto)
+          .toList();
+    }
+
     return new MenuItemDto(
         menuItem.getId(),
         menuItem.getName(),
@@ -47,15 +68,49 @@ public class MenuItemMapper {
         menuItem.getPrice(),
         menuItem.getCalories(),
         menuItem.getStock(),
-        menuCategoryMapper.toDto(menuItem.getMenuCategory()),
-        menuItem.getAllergens()
-            .stream()
-            .map(allergenMapper::toDto)
-            .collect(toList()),
-        menuItem.getDietaryRestrictions()
-            .stream()
-            .map(dietaryRestrictionMapper::toDto)
-            .collect(toList())
+        menuCategoryDto,
+        allergenDtos,
+        dietaryRestrictionDtos
     );
+  }
+
+  /**
+   * Map MenuItemDTO to MenuItem.
+   *
+   * @param menuItemDto MenuItemDTO to map.
+   * @return MenuItem.
+   */
+  public MenuItem toMenuItem(MenuItemDto menuItemDto) {
+
+    MenuItem menuItem = new MenuItem();
+
+    menuItem.setId(menuItemDto.id());
+    menuItem.setName(menuItemDto.name());
+    menuItem.setDescription(menuItemDto.description());
+    menuItem.setPrice(menuItemDto.price());
+    menuItem.setCalories(menuItemDto.calories());
+    menuItem.setStock(menuItemDto.stock());
+    if (menuItemDto.menuCategory() != null) {
+      menuItem.setMenuCategory(
+          menuCategoryMapper.toMenuCategory(menuItemDto.menuCategory()));
+    }
+    if (menuItemDto.allergens() != null) {
+      menuItem.setAllergens(
+          menuItemDto.allergens()
+              .stream()
+              .map(allergenMapper::toAllergen)
+              .toList()
+      );
+    }
+    if (menuItemDto.dietaryRestrictions() != null) {
+      menuItem.setDietaryRestrictions(
+          menuItemDto.dietaryRestrictions()
+              .stream()
+              .map(dietaryRestrictionMapper::toDietaryRestriction)
+              .toList()
+      );
+    }
+
+    return menuItem;
   }
 }

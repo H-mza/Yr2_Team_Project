@@ -41,11 +41,13 @@ public class AllergenController {
    * @return List of all allergens.
    */
   @GetMapping
-  public List<AllergenDto> getAll() {
-    return allergenRepository.findAll()
-        .stream()
-        .map(allergenMapper::toDto)
-        .collect(toList());
+  public ResponseEntity<List<AllergenDto>> getAll() {
+    return ResponseEntity.ok(
+        allergenRepository.findAll()
+            .stream()
+            .map(allergenMapper::toDto)
+            .toList()
+    );
   }
 
   /**
@@ -81,9 +83,9 @@ public class AllergenController {
    * @return 200 OK with the updated allergen if found, or 404 Not Found otherwise.
    */
   @PutMapping("/{id}")
-  public ResponseEntity<AllergenDto> update(@PathVariable Long id,
-                                            @RequestBody Allergen updatedAllergen) {
-
+  public ResponseEntity<AllergenDto> update(
+      @PathVariable Long id,
+      @RequestBody Allergen updatedAllergen) {
     Optional<Allergen> existing = allergenRepository.findById(id);
     if (existing.isEmpty()) {
       return ResponseEntity.notFound().build();

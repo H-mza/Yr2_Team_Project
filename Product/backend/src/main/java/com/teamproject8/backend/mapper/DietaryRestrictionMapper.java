@@ -22,4 +22,21 @@ public class DietaryRestrictionMapper {
         dietaryRestriction.getName()
     );
   }
+
+  /**
+   * Map DietaryRestrictionDTO to DietaryRestriction.
+   *
+   * @param dietaryRestrictionDto DietaryRestrictionDTO to map.
+   * @return DietaryRestriction.
+   */
+  public DietaryRestriction toDietaryRestriction(
+      DietaryRestrictionDto dietaryRestrictionDto) {
+
+    DietaryRestriction dietaryRestriction = new DietaryRestriction();
+
+    dietaryRestriction.setId(dietaryRestrictionDto.id());
+    dietaryRestriction.setName(dietaryRestrictionDto.name());
+
+    return dietaryRestriction;
+  }
 }

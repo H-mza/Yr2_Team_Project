@@ -65,7 +65,7 @@ public class DietaryRestrictionController {
         dietaryRestrictionRepository.findAll()
             .stream()
             .map(dietaryRestrictionMapper::toDto)
-            .collect(toList())
+            .toList()
     );
   }
 
