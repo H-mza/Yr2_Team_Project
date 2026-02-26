@@ -9,9 +9,9 @@ import org.springframework.stereotype.Component;
 @Component
 public class MenuItemMapper {
 
-    MenuCategoryMapper menuCategoryMapper;
-    AllergenMapper allergenMapper;
-    DietaryRestrictionMapper dietaryRestrictionMapper;
+    private final MenuCategoryMapper menuCategoryMapper;
+    private final AllergenMapper allergenMapper;
+    private final DietaryRestrictionMapper dietaryRestrictionMapper;
 
     public MenuItemMapper(
             MenuCategoryMapper menuCategoryMapper,

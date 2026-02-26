@@ -1,5 +1,9 @@
 package com.teamproject8.backend.controller;
 
+import static java.util.stream.Collectors.toList;
+
+import com.teamproject8.backend.dto.AllergenDTO;
+import com.teamproject8.backend.mapper.AllergenMapper;
 import com.teamproject8.backend.models.Allergen;
 import com.teamproject8.backend.repository.AllergenRepository;
 import java.util.List;
@@ -14,7 +18,6 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-
 /**
  * API endpoint controller for managing allergens. Provides CRUD operations for allergens.
  */
@@ -24,24 +27,33 @@ public class AllergenController {
 
   private final AllergenRepository allergenRepository;
 
-  public AllergenController(AllergenRepository allergenRepository) {
+  private final AllergenMapper allergenMapper;
+
+  public AllergenController(
+          AllergenRepository allergenRepository, AllergenMapper allergenMapper) {
     this.allergenRepository = allergenRepository;
+    this.allergenMapper = allergenMapper;
   }
 
   @GetMapping
-  public List<Allergen> getAll() {
-    return allergenRepository.findAll();
+  public List<AllergenDTO> getAll() {
+    return allergenRepository.findAll()
+            .stream()
+            .map(allergenMapper::toDto)
+            .collect(toList());
   }
 
   @GetMapping("/{id}")
-  public ResponseEntity<Allergen> getAllergenById(@PathVariable Long id) {
-    return allergenRepository.findById(id).map(ResponseEntity::ok)
-        .orElse(ResponseEntity.notFound().build());
+  public ResponseEntity<AllergenDTO> getAllergenById(@PathVariable Long id) {
+    return allergenRepository.findById(id)
+            .map(allergenMapper::toDto)
+            .map(ResponseEntity::ok)
+            .orElse(ResponseEntity.notFound().build());
   }
 
   @PostMapping
-  public ResponseEntity<Allergen> create(@RequestBody Allergen allergen) {
-    return ResponseEntity.ok(allergenRepository.save(allergen));
+  public ResponseEntity<AllergenDTO> create(@RequestBody Allergen allergen) {
+    return ResponseEntity.ok(allergenMapper.toDto(allergenRepository.save(allergen)));
   }
 
   /**
@@ -52,7 +64,7 @@ public class AllergenController {
    * @return 200 OK with the updated allergen if found, or 404 Not Found otherwise
    */
   @PutMapping("/{id}")
-  public ResponseEntity<Allergen> update(@PathVariable Long id,
+  public ResponseEntity<AllergenDTO> update(@PathVariable Long id,
       @RequestBody Allergen updatedAllergen) {
 
     Optional<Allergen> existing = allergenRepository.findById(id);
@@ -62,7 +74,7 @@ public class AllergenController {
 
     Allergen allergen = existing.get();
     allergen.setName(updatedAllergen.getName());
-    return ResponseEntity.ok(allergenRepository.save(allergen));
+    return ResponseEntity.ok(allergenMapper.toDto(allergenRepository.save(allergen)));
   }
 
   /**
