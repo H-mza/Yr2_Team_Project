@@ -16,6 +16,14 @@ function WaiterDashboard() {
         { id: 1025, table: 7, time: '13:00', status: 'new', action: null },
         { id: 1026, table: 2, time: '12:20', status: 'preparing', action: null },
         { id: 1027, table: 1, time: '12:05', status: 'ready', action: 'Mark Delivered' },
+        { id: 1028, table: 3, time: '12:08', status: 'new', action: null },
+        { id: 1029, table: 4, time: '12:12', status: 'preparing', action: null },
+        { id: 1030, table: 6, time: '12:14', status: 'ready', action: 'Mark Delivered' },
+        { id: 1031, table: 8, time: '12:18', status: 'preparing', action: null },
+        { id: 1032, table: 9, time: '12:22', status: 'new', action: null },
+        { id: 1033, table: 10, time: '12:26', status: 'ready', action: 'Mark Delivered' },
+        { id: 1034, table: 11, time: '12:30', status: 'new', action: null },
+        { id: 1035, table: 12, time: '12:34', status: 'preparing', action: null },
     ];
 
     const handleBack = () => {
@@ -106,108 +114,114 @@ function WaiterDashboard() {
             <main className="dashboard-main">
                 <section className="live-orders">
                     <h2>Live Orders</h2>
-                    
-                    <table className="orders-table">
-                        <thead>
-                            <tr>
-                                <th>Table</th>
-                                <th>Order ID</th>
-                                <th>Time</th>
-                                <th>Status</th>
-                                <th>Action</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {orders.map((order) => (
-                                <tr key={order.id}>
-                                    <td>#{order.table}</td>
-                                    <td>[{order.id}]</td>
-                                    <td>{order.time}</td>
-                                    <td>
-                                        <button 
-                                            className="btn-edit" 
-                                            onClick={() => handleEdit(order.id)}
-                                        >
-                                            EDIT
-                                        </button>
-                                        <span className={`status-badge ${getStatusClass(order.status)}`}>
-                                            {getStatusText(order.status)}
-                                        </span>
-                                    </td>
-                                    <td>
-                                        {order.action && (
-                                            <button 
-                                                className="btn-action" 
-                                                onClick={() => handleMarkDelivered(order.id)}
+
+                    <div className="orders-table-container">
+                        <table className="orders-table">
+                            <thead>
+                                <tr>
+                                    <th>Table</th>
+                                    <th>Order ID</th>
+                                    <th>Time</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {orders.map((order) => (
+                                    <tr key={order.id}>
+                                        <td>#{order.table}</td>
+                                        <td>[{order.id}]</td>
+                                        <td>{order.time}</td>
+                                        <td>
+                                            <button
+                                                className="btn-edit"
+                                                onClick={() => handleEdit(order.id)}
                                             >
-                                                {order.action}
+                                                EDIT
                                             </button>
-                                        )}
-                                    </td>
-                                </tr>
-                            ))}
-                            {/* Placeholder rows */}
-                            {[1, 2, 3, 4, 5].map((i) => (
-                                <tr key={`placeholder-${i}`} className="row-faded">
-                                    <td>(Table no.)</td>
-                                    <td>[1027]</td>
-                                    <td>(Time Ordered)</td>
-                                    <td>
-                                        <button className="btn-edit">EDIT</button>
-                                        <span className="status-badge">(Status)</span>
-                                    </td>
-                                    <td>
-                                        <button className="btn-action">(Action Delivered/ Bill Delivered)</button>
-                                    </td>
-                                </tr>
-                            ))}
-                        </tbody>
-                    </table>
+                                            <span className={`status-badge ${getStatusClass(order.status)}`}>
+                                                {getStatusText(order.status)}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            {order.action && (
+                                                <button
+                                                    className="btn-action"
+                                                    onClick={() => handleMarkDelivered(order.id)}
+                                                >
+                                                    {order.action}
+                                                </button>
+                                            )}
+                                        </td>
+                                    </tr>
+                                ))}
+                                {/* Placeholder rows */}
+                                {[1, 2, 3, 4, 5].map((i) => (
+                                    <tr key={`placeholder-${i}`} className="row-faded">
+                                        <td>(Table no.)</td>
+                                        <td>[1027]</td>
+                                        <td>(Time Ordered)</td>
+                                        <td>
+                                            <button className="btn-edit">EDIT</button>
+                                            <span className="status-badge">(Status)</span>
+                                        </td>
+                                        <td>
+                                            <button className="btn-action">(Action Delivered/ Bill Delivered)</button>
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
                 </section>
 
                 <aside className="sidebar">
                     <section className="alerts">
                         <h3>Alerts</h3>
-                        {alerts.map((alert, index) => (
-                            <div key={index} className="alert-item">
-                                <span>{alert.message}</span>
-                                <span className="table-number">Table {alert.table}</span>
-                                <button 
-                                    className="btn-resolve" 
-                                    onClick={() => handleResolveAlert(alert.table)}
-                                >
-                                    Resolve
-                                </button>
+                        <div className="alerts-content">
+                            {alerts.map((alert, index) => (
+                                <div key={index} className="alert-item">
+                                    <span>{alert.message}</span>
+                                    <span className="table-number">Table {alert.table}</span>
+                                    <button
+                                        className="btn-resolve"
+                                        onClick={() => handleResolveAlert(alert.table)}
+                                    >
+                                        Resolve
+                                    </button>
+                                </div>
+                            ))}
+                            {/* Placeholder alert */}
+                            <div className="alert-item">
+                                <span>(Table no.) - (Command)</span>
+                                <span className="table-number">(Table no.)</span>
+                                <button className="btn-resolve">Resolve</button>
                             </div>
-                        ))}
-                        {/* Placeholder alert */}
-                        <div className="alert-item">
-                            <span>(Table no.) - (Command)</span>
-                            <span className="table-number">(Table no.)</span>
-                            <button className="btn-resolve">Resolve</button>
                         </div>
                     </section>
 
                     <section className="quick-actions">
                         <h3>Quick Actions</h3>
-                        <button 
-                            className="action-btn" 
-                            onClick={() => handleQuickAction('Update Menu Availability')}
-                        >
-                            Update Menu Availability
-                        </button>
-                        <button 
-                            className="action-btn" 
-                            onClick={() => handleQuickAction('Send Alert To Team')}
-                        >
-                            Send Alert To Team
-                        </button>
-                        <button 
-                            className="action-btn" 
-                            onClick={() => handleQuickAction('View Completed Orders')}
-                        >
-                            View Completed Orders
-                        </button>
+                        <div className="quick-actions-content">
+                            <button
+                                className="action-btn"
+                                onClick={() => handleQuickAction('Update Menu Availability')}
+                            >
+                                Update Menu Availability
+                            </button>
+                            <button
+                                className="action-btn"
+                                onClick={() => handleQuickAction('Send Alert To Team')}
+                            >
+                                Send Alert To Team
+                            </button>
+                            <button
+                                className="action-btn"
+                                onClick={() => handleQuickAction('View Completed Orders')}
+                            >
+                                View Completed Orders
+                            </button>
+                        </div>
                     </section>
                 </aside>
             </main>
