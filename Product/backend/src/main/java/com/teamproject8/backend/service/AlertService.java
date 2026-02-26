@@ -16,7 +16,10 @@ public class AlertService {
   }
 
   public Alert createAlert(Integer tableNumber) {
-    return null;
+    Alert alert = new Alert();
+    alert.setTableNumber(tableNumber);
+    alert.setStatus(com.teamproject8.backend.models.enums.AlertStatus.OPEN);
+    return alertRepository.save(alert);
   }
 
   public List<Alert> getOpenAlerts() {
