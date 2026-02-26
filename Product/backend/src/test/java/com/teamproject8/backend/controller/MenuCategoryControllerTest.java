@@ -2,6 +2,9 @@ package com.teamproject8.backend.controller;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+
+import com.teamproject8.backend.dto.MenuCategoryDto;
+import com.teamproject8.backend.mapper.MenuCategoryMapper;
 import com.teamproject8.backend.models.MenuCategory;
 import com.teamproject8.backend.repository.MenuCategoryRepository;
 import java.util.ArrayList;
@@ -17,6 +20,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 
+import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.ObjectMapper;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.MOCK)
@@ -32,12 +36,12 @@ public class MenuCategoryControllerTest {
   @Autowired
   private MenuCategoryRepository menuCategoryRepository;
 
-  private List<MenuCategory> storedCategories;
+  @Autowired
+  private MenuCategoryMapper menuCategoryMapper;
 
   @BeforeEach
   void beforeEach() {
     menuCategoryRepository.deleteAll();
-    storedCategories = new ArrayList<>();
   }
 
   @Test
@@ -51,8 +55,8 @@ public class MenuCategoryControllerTest {
             .content(objectMapper.writeValueAsString(category)).accept(MediaType.APPLICATION_JSON))
         .andReturn();
     assertEquals(HttpStatus.OK.value(), action.getResponse().getStatus());
-    MenuCategory savedCategory =
-        objectMapper.readValue(action.getResponse().getContentAsString(), MenuCategory.class);
+    MenuCategory savedCategory = menuCategoryMapper.toMenuCategory(
+        objectMapper.readValue(action.getResponse().getContentAsString(), MenuCategoryDto.class));
     assertEquals(name, savedCategory.getName());
   }
 
@@ -70,7 +74,17 @@ public class MenuCategoryControllerTest {
     assertEquals(HttpStatus.OK.value(), action.getResponse().getStatus());
     List<MenuCategory> categories =
         objectMapper.readValue(action.getResponse().getContentAsString(),
-            new tools.jackson.core.type.TypeReference<List<MenuCategory>>() {});
+            new tools.jackson.core.type.TypeReference<List<MenuCategory>>() {
+            });
+
+    List<MenuCategoryDto> menuCategoryDtos =
+        objectMapper.readValue(action.getResponse().getContentAsString(), new TypeReference<>() {
+        });
+    List<MenuCategory> menuCategories = menuCategoryDtos.
+        stream().
+        map(menuCategoryMapper::toMenuCategory)
+        .toList();
+
     assertEquals(2, categories.size());
     assertEquals(category1.getId(), categories.get(0).getId());
     assertEquals(category1.getName(), categories.get(0).getName());
@@ -90,8 +104,8 @@ public class MenuCategoryControllerTest {
             .content(objectMapper.writeValueAsString(category)).accept(MediaType.APPLICATION_JSON))
         .andReturn();
     assertEquals(HttpStatus.OK.value(), action.getResponse().getStatus());
-    MenuCategory updatedCategory =
-        objectMapper.readValue(action.getResponse().getContentAsString(), MenuCategory.class);
+    MenuCategory updatedCategory = menuCategoryMapper.toMenuCategory(
+        objectMapper.readValue(action.getResponse().getContentAsString(), MenuCategoryDto.class));
     assertEquals(category.getId(), updatedCategory.getId());
     assertEquals("New Name", updatedCategory.getName());
   }

@@ -7,7 +7,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import java.util.ArrayList;
 import java.util.List;
-
+import com.teamproject8.backend.dto.AllergenDto;
+import com.teamproject8.backend.mapper.AllergenMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -16,9 +17,10 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
-
 import com.teamproject8.backend.models.Allergen;
 import com.teamproject8.backend.repository.AllergenRepository;
+import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
+import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.ObjectMapper;
 
 @SpringBootTest
@@ -33,6 +35,9 @@ class AllergenControllerTest {
 
   @Autowired
   private ObjectMapper objectMapper;
+
+  @Autowired
+  private AllergenMapper allergenMapper;
 
   private List<Allergen> storedAllergens;
 
@@ -63,10 +68,34 @@ class AllergenControllerTest {
         .andExpect(status().isOk())
         .andReturn();
 
-    Allergen response =
-        objectMapper.readValue(action.getResponse().getContentAsString(), Allergen.class);
+    Allergen response = allergenMapper.toAllergen(
+        objectMapper.readValue(action.getResponse().getContentAsString(), AllergenDto.class));
 
     assertEquals("Dairy", response.getName());
+  }
+
+  @Test
+  void getAllergensTest() throws Exception {
+
+    MvcResult action = mockMvc.perform(
+        MockMvcRequestBuilders.get("/allergen").contentType(MediaType.APPLICATION_JSON)
+            .accept(MediaType.APPLICATION_JSON)).andReturn();
+
+    List<AllergenDto> allergenDtos =
+        objectMapper.readValue(action.getResponse().getContentAsString(), new TypeReference<>() {
+        });
+    List<Allergen> allergens = allergenDtos.
+        stream().
+        map(allergenMapper::toAllergen)
+        .toList();
+
+    assertEquals(storedAllergens.size(), allergens.size());
+
+    for (int i = 0; i < allergens.size(); i++) {
+      assertEquals(storedAllergens.get(i).getId(), allergens.get(i).getId());
+      assertEquals(storedAllergens.get(i).getName(),
+          allergens.get(i).getName());
+    }
   }
 
   @Test
@@ -80,8 +109,8 @@ class AllergenControllerTest {
         .andExpect(status().isOk())
         .andReturn();
 
-    Allergen response =
-        objectMapper.readValue(action.getResponse().getContentAsString(), Allergen.class);
+    Allergen response = allergenMapper.toAllergen(
+        objectMapper.readValue(action.getResponse().getContentAsString(), AllergenDto.class));
 
     assertEquals("UpdatedAllergen", response.getName());
   }
