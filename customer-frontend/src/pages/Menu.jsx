@@ -19,6 +19,10 @@ function Menu() {
     const [isOrderOpen, setIsOrderOpen] = useState(false);
     const [tableNumber, setTableNumber] = useState('1');
 
+    // NEW: dropdown image state
+    const [expandedItemId, setExpandedItemId] = useState(null);
+    const [missingImageIds, setMissingImageIds] = useState(new Set());
+
     // Dynamic refs for each category section (keyed by category ID)
     const sectionRefs = useRef({});
 
@@ -50,7 +54,6 @@ function Menu() {
 
         fetchData();
     }, []);
-
 
     const scrollToSection = (categoryId) => {
         const ref = sectionRefs.current[categoryId];
@@ -94,32 +97,20 @@ function Menu() {
 
     // Check if item matches selected dietary restrictions
     const itemMatchesDietaryFilter = (item) => {
-        // If no filters selected, show all items
         if (selectedDietaryRestrictions.length === 0) return true;
-        
-        // If item has no dietary restrictions, don't show it when filters are active
         if (!item.dietaryRestrictions || item.dietaryRestrictions.length === 0) return false;
-        
-        // Check if item has ALL of the selected dietary restrictions (AND logic)
+
         const itemDietaryIds = item.dietaryRestrictions.map(restriction => restriction.id);
-        return selectedDietaryRestrictions.every(selectedId => 
-            itemDietaryIds.includes(selectedId)
-        );
+        return selectedDietaryRestrictions.every(selectedId => itemDietaryIds.includes(selectedId));
     };
 
     // Check if item should be excluded based on allergen filters
     const itemMatchesAllergenFilter = (item) => {
-        // If no allergen filters selected, show all items
         if (selectedAllergens.length === 0) return true;
-        
-        // If item has no allergens, it's safe to show
         if (!item.allergens || item.allergens.length === 0) return true;
-        
-        // Exclude item if it contains ANY of the selected allergens (exclude logic)
+
         const itemAllergenIds = item.allergens.map(allergen => allergen.id);
-        return !selectedAllergens.some(selectedId => 
-            itemAllergenIds.includes(selectedId)
-        );
+        return !selectedAllergens.some(selectedId => itemAllergenIds.includes(selectedId));
     };
 
     // Emoji mapping for dietary restrictions
@@ -132,7 +123,7 @@ function Menu() {
     // Helper function to get dietary emoji
     const getDietaryEmoji = (dietaryRestrictions) => {
         if (!dietaryRestrictions || dietaryRestrictions.length === 0) {
-            return null; // No emoji if no dietary restriction
+            return null;
         }
 
         const restrictionNames = dietaryRestrictions.map(r => r.name.toLowerCase());
@@ -168,14 +159,12 @@ function Menu() {
         setOrderItems(prev => {
             const existing = prev.find(orderItem => orderItem.id === item.id);
             if (existing) {
-                // Item already in order - increment quantity
                 return prev.map(orderItem =>
                     orderItem.id === item.id
                         ? { ...orderItem, quantity: orderItem.quantity + 1 }
                         : orderItem
                 );
             }
-            // New item - add to order with quantity 1
             return [
                 ...prev,
                 {
@@ -194,7 +183,7 @@ function Menu() {
         setOrderItems(prev => prev.flatMap(orderItem => {
             if (orderItem.id !== itemId) return orderItem;
             const nextQuantity = orderItem.quantity + delta;
-            if (nextQuantity <= 0) return []; // Remove item if quantity reaches 0
+            if (nextQuantity <= 0) return [];
             return { ...orderItem, quantity: nextQuantity };
         }));
     };
@@ -210,7 +199,7 @@ function Menu() {
     const orderTotalPrice = orderItems.reduce((sum, item) => sum + item.price * item.quantity, 0);
     const orderTotalCalories = orderItems.reduce((sum, item) => sum + item.calories * item.quantity, 0);
 
-    // Filter items by category ID, dietary restrictions, and search term
+    // Filter items by category ID, dietary restrictions, allergens, and search term
     const getItemsByCategory = (categoryId) => {
         return menuItems.filter(item => {
             const matchesCategory = item.menuCategory && item.menuCategory.id === categoryId;
@@ -221,9 +210,37 @@ function Menu() {
         });
     };
 
+    // NEW: map item name -> image file in /public/menu-images
+    const getMenuImageUrl = (item) => {
+        const map = {
+            'Margherita': 'margherita.png',
+            'Pepperoni': 'pepperoni.png',
+            'BBQ Chicken': 'bbqchicken.png',
+            'Loaded Fries': 'loadedfries.png',
+            'Sweet Potato Fries': 'sweetpotatofries.png',
+            'Lemonade': 'lemonade.png',
+            'Sparkling water': 'sparklingwater.png',
+        };
+
+        const filename = map[item.name];
+        if (!filename) return null;
+
+        // Vite serves /public at site root
+        return `/menu-images/${filename}`;
+    };
+
     // Render a menu item
     const renderMenuItem = (item) => {
         const description = item.description ? item.description.trim() : '';
+
+        const imageUrl = getMenuImageUrl(item);
+        const isExpanded = expandedItemId === item.id;
+        const isMissing = missingImageIds.has(item.id);
+
+        const toggleImage = () => {
+            if (!imageUrl || isMissing) return;
+            setExpandedItemId(prev => (prev === item.id ? null : item.id));
+        };
 
         return (
             <div key={item.id} className="menu-item">
@@ -236,17 +253,46 @@ function Menu() {
                     </span>
                     <span className="item-price">{formatPrice(item.price)}</span>
                 </div>
+
                 {description && (
                     <div className="item-description">{description}</div>
                 )}
+
                 <div className="item-info-row">
                     <div className="item-allergens">{formatAllergens(item.allergens)}</div>
                     <div className="item-calories">{formatCalories(item.calories)}</div>
                 </div>
 
-                <button className="add-to-order-btn" onClick={() => addToOrder(item)}>
-                    Add to Order
-                </button>
+                <div className="item-actions">
+                    {imageUrl && !isMissing && (
+                        <button
+                            className="item-image-toggle-btn"
+                            onClick={toggleImage}
+                            aria-expanded={isExpanded}
+                            aria-controls={`menu-image-${item.id}`}
+                        >
+                            {isExpanded ? 'Hide Image' : 'View Image'}
+                        </button>
+                    )}
+
+                    <button className="add-to-order-btn" onClick={() => addToOrder(item)}>
+                        Add to Order
+                    </button>
+                </div>
+
+                {isExpanded && imageUrl && !isMissing && (
+                    <div className="item-image-dropdown" id={`menu-image-${item.id}`}>
+                        <img
+                            src={imageUrl}
+                            alt={item.name}
+                            onError={() => {
+                                setMissingImageIds(prev => new Set(prev).add(item.id));
+                                setExpandedItemId(null);
+                            }}
+                        />
+                        <div className="item-image-caption">{item.name}</div>
+                    </div>
+                )}
             </div>
         );
     };
@@ -309,18 +355,14 @@ function Menu() {
     }
 
     return (
-        // Full-page menu container with background color
         <div className={`menu-container ${orderItemCount > 0 ? 'has-order-bar' : ''}`}>
-            {/* Centered content wrapper with bordered container */}
             <div className="menu-content">
-                {/* Menu header section with title and navigation */}
                 <div className="menu-header">
-                    {/* Menu title with decorative lines */}
                     <div className="menu-title">
                         <div className="the-text">THE</div>
                         <div className="menu-text">MENU</div>
                     </div>
-                    {/* Category navigation tabs */}
+
                     <div className="category-tabs">
                         {categories.map(category => {
                             const items = getItemsByCategory(category.id);
@@ -331,7 +373,7 @@ function Menu() {
                             ) : null;
                         })}
                     </div>
-                    {/* Dietary information icons */}
+
                     <div className="dietary-info">
                         {dietary.map(diet => (
                             <div key={diet.id} className="dietary-item">
@@ -353,8 +395,8 @@ function Menu() {
                             aria-label='Search menu items'
                         />
                         {searchTerm && (
-                            <button 
-                                className='search-clear-btn' 
+                            <button
+                                className='search-clear-btn'
                                 onClick={() => setSearchTerm('')}
                                 aria-label='Clear search'
                             >
@@ -362,11 +404,11 @@ function Menu() {
                             </button>
                         )}
                     </div>
-                    
+
                     <button className='filter-toggle-btn' onClick={toggleFilterDropdown}>
                         Filter {(selectedDietaryRestrictions.length + selectedAllergens.length) > 0 && `(${selectedDietaryRestrictions.length + selectedAllergens.length})`}
                     </button>
-                    
+
                     {showFilterDropdown && (
                         <div className='filter-dropdown'>
                             <div className='filter-dropdown-header'>
@@ -377,7 +419,7 @@ function Menu() {
                                     </button>
                                 )}
                             </div>
-                            
+
                             <div className='filter-options'>
                                 {dietary.length === 0 ? (
                                     <div className='no-options'>No dietary restrictions available</div>
@@ -396,10 +438,10 @@ function Menu() {
                                 )}
                             </div>
 
-                            <div className='filter-dropdown-header' style={{marginTop: '15px'}}>
+                            <div className='filter-dropdown-header' style={{ marginTop: '15px' }}>
                                 <h3>Exclude Allergens</h3>
                             </div>
-                            
+
                             <div className='filter-options'>
                                 {allergens.length === 0 ? (
                                     <div className='no-options'>No allergens available</div>
@@ -417,13 +459,13 @@ function Menu() {
                                     ))
                                 )}
                             </div>
-                            
+
                             <button className='apply-filter-btn' onClick={toggleFilterDropdown}>
                                 Apply Filters
                             </button>
                         </div>
                     )}
-                    
+
                     {(selectedDietaryRestrictions.length > 0 || selectedAllergens.length > 0) && (
                         <div className='active-filters'>
                             {selectedDietaryRestrictions.length > 0 && (
@@ -462,7 +504,6 @@ function Menu() {
                     )}
                 </div>
 
-                {/* Dynamic category sections */}
                 {categories.map(category => {
                     const items = getItemsByCategory(category.id);
                     return items.length > 0 ? (
@@ -475,9 +516,9 @@ function Menu() {
                     ) : null;
                 })}
             </div>
+
             <p>*The recommended calorie intake per day for adults is 2000Kcals ♀️ and 2500Kcals ♂️</p>
 
-            {/* Bottom order bar */}
             {orderItemCount > 0 && (
                 <button className="order-bar" onClick={() => setIsOrderOpen(true)}>
                     <div className="order-bar-left">
@@ -489,13 +530,12 @@ function Menu() {
                         <span className="order-bar-calories">{orderTotalCalories} kcal</span>
                     </div>
                 </button>
-                
             )}
-            {/* Backdrop overlay */}
+
             {isOrderOpen && (
                 <div className="order-backdrop" onClick={() => setIsOrderOpen(false)} aria-hidden="true" />
             )}
-            {/* Order drawer */}
+
             <div className={`order-drawer ${isOrderOpen ? 'open' : ''}`}>
                 <div className="order-drawer-header">
                     <h3>Your Order</h3>
@@ -503,6 +543,7 @@ function Menu() {
                         ×
                     </button>
                 </div>
+
                 <div className="order-drawer-body">
                     {orderItems.length === 0 ? (
                         <div className="order-empty">Your order is empty.</div>
@@ -531,6 +572,7 @@ function Menu() {
                         ))
                     )}
                 </div>
+
                 <div className="order-drawer-footer">
                     <div className="order-summary-row">
                         <span>Total:</span>
@@ -540,8 +582,8 @@ function Menu() {
                         <span>Calories:</span>
                         <span>{orderTotalCalories} kcal</span>
                     </div>
+
                     <div className="order-footer-actions">
-                        {/* Table number selector */}
                         <div className="table-selector">
                             <label htmlFor="table-number">Select Table</label>
                             <input
@@ -552,18 +594,15 @@ function Menu() {
                                 value={tableNumber}
                                 onChange={(e) => {
                                     const value = e.target.value;
-                                    // Allow empty string or valid numbers
                                     if (value === '' || (!isNaN(value) && parseInt(value) >= 0)) {
                                         setTableNumber(value);
                                     }
                                 }}
                                 onBlur={(e) => {
-                                    // Validate and fix table number when user leaves input
                                     const value = e.target.value;
                                     if (value === '' || isNaN(value) || parseInt(value) < 1) {
-                                        setTableNumber('1'); // Default to table 1
+                                        setTableNumber('1');
                                     } else {
-                                        // Clamp to max 20
                                         const num = Math.min(20, parseInt(value));
                                         setTableNumber(String(num));
                                     }
@@ -571,11 +610,15 @@ function Menu() {
                                 placeholder="1-20"
                             />
                         </div>
+
                         <button className="order-clear-btn" onClick={clearOrder} disabled={orderItems.length === 0}>
                             Clear
                         </button>
-                        {/* Place Order button */}
-                        <button className="order-checkout-btn" disabled={orderItems.length === 0 || !tableNumber || isNaN(tableNumber) || parseInt(tableNumber) < 1}>
+
+                        <button
+                            className="order-checkout-btn"
+                            disabled={orderItems.length === 0 || !tableNumber || isNaN(tableNumber) || parseInt(tableNumber) < 1}
+                        >
                             Place Order
                         </button>
                     </div>
