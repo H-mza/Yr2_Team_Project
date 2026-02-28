@@ -1,9 +1,10 @@
 package com.teamproject8.backend.service;
 
 import com.teamproject8.backend.models.Alert;
+import com.teamproject8.backend.models.enums.AlertStatus;
 import com.teamproject8.backend.repository.AlertRepository;
 import org.springframework.stereotype.Service;
-
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
@@ -18,12 +19,13 @@ public class AlertService {
   public Alert createAlert(Integer tableNumber) {
     Alert alert = new Alert();
     alert.setTableNumber(tableNumber);
-    alert.setStatus(com.teamproject8.backend.models.enums.AlertStatus.OPEN);
+    alert.setStatus(AlertStatus.OPEN);
+    alert.setCreatedAt(LocalDateTime.now());
     return alertRepository.save(alert);
   }
 
   public List<Alert> getOpenAlerts() {
-    return alertRepository.findByStatus(com.teamproject8.backend.models.enums.AlertStatus.OPEN);
+    return alertRepository.findByStatus(AlertStatus.OPEN);
   }
 
   public Alert resolveAlert(Long id) {
