@@ -1,5 +1,9 @@
 package com.teamproject8.backend.controller;
 
+import static java.util.stream.Collectors.toList;
+
+import com.teamproject8.backend.dto.DietaryRestrictionDto;
+import com.teamproject8.backend.mapper.DietaryRestrictionMapper;
 import com.teamproject8.backend.models.DietaryRestriction;
 import com.teamproject8.backend.repository.DietaryRestrictionRepository;
 import java.util.List;
@@ -20,15 +24,21 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/dietary-restriction")
 public class DietaryRestrictionController {
 
-  private DietaryRestrictionRepository dietaryRestrictionRepository;
+  private final DietaryRestrictionRepository dietaryRestrictionRepository;
+
+  private final DietaryRestrictionMapper dietaryRestrictionMapper;
 
   /**
    * Construct controller with injected dependency.
    *
    * @param dietaryRestrictionRepository DietaryRestrictionRepository dependency.
+   * @param dietaryRestrictionMapper     DietaryRestrictionMapper dependency.
    */
-  public DietaryRestrictionController(DietaryRestrictionRepository dietaryRestrictionRepository) {
+  public DietaryRestrictionController(
+      DietaryRestrictionRepository dietaryRestrictionRepository,
+      DietaryRestrictionMapper dietaryRestrictionMapper) {
     this.dietaryRestrictionRepository = dietaryRestrictionRepository;
+    this.dietaryRestrictionMapper = dietaryRestrictionMapper;
   }
 
   /**
@@ -38,9 +48,10 @@ public class DietaryRestrictionController {
    * @return Response status.
    */
   @PostMapping
-  public ResponseEntity<DietaryRestriction> create(
+  public ResponseEntity<DietaryRestrictionDto> create(
       @RequestBody DietaryRestriction dietaryRestriction) {
-    return ResponseEntity.ok(dietaryRestrictionRepository.save(dietaryRestriction));
+    return ResponseEntity.ok(dietaryRestrictionMapper.toDto(
+        dietaryRestrictionRepository.save(dietaryRestriction)));
   }
 
   /**
@@ -49,8 +60,13 @@ public class DietaryRestrictionController {
    * @return Response status.
    */
   @GetMapping
-  public ResponseEntity<List<DietaryRestriction>> getAll() {
-    return ResponseEntity.ok((List<DietaryRestriction>) dietaryRestrictionRepository.findAll());
+  public ResponseEntity<List<DietaryRestrictionDto>> getAll() {
+    return ResponseEntity.ok(
+        dietaryRestrictionRepository.findAll()
+            .stream()
+            .map(dietaryRestrictionMapper::toDto)
+            .toList()
+    );
   }
 
   /**
@@ -60,11 +76,13 @@ public class DietaryRestrictionController {
    * @return Response status.
    */
   @PutMapping("/{id}")
-  public ResponseEntity<DietaryRestriction> update(@PathVariable Long id,
+  public ResponseEntity<DietaryRestrictionDto> update(
+      @PathVariable Long id,
       @RequestBody DietaryRestriction dietaryRestriction) {
     DietaryRestriction existing = dietaryRestrictionRepository.findById(id).orElseThrow();
     existing.setName(dietaryRestriction.getName());
-    return ResponseEntity.ok(dietaryRestrictionRepository.save(existing));
+    return ResponseEntity.ok(
+        dietaryRestrictionMapper.toDto(dietaryRestrictionRepository.save(existing)));
   }
 
   /**

@@ -1,5 +1,7 @@
 package com.teamproject8.backend.controller;
 
+import com.teamproject8.backend.dto.MenuItemDto;
+import com.teamproject8.backend.mapper.MenuItemMapper;
 import com.teamproject8.backend.models.Allergen;
 import com.teamproject8.backend.models.DietaryRestriction;
 import com.teamproject8.backend.models.MenuItem;
@@ -8,7 +10,10 @@ import com.teamproject8.backend.repository.DietaryRestrictionRepository;
 import com.teamproject8.backend.repository.MenuItemRepository;
 import com.teamproject8.backend.models.MenuCategory;
 import com.teamproject8.backend.repository.MenuCategoryRepository;
+
+import static java.util.stream.Collectors.toList;
 import static org.junit.jupiter.api.Assertions.assertNull;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -50,6 +55,9 @@ public class MenuItemControllerTest {
   @Autowired
   private MenuCategoryRepository menuCategoryRepository;
 
+  @Autowired
+  private MenuItemMapper menuItemMapper;
+
   private List<MenuItem> storedMenuItems;
   private DietaryRestriction dietaryRestriction;
   private Allergen allergen;
@@ -71,6 +79,7 @@ public class MenuItemControllerTest {
     menuItem1.setStock(3L);
     menuItem1.setDietaryRestrictions(new ArrayList<>());
     menuItem1.setAllergens(new ArrayList<>());
+    menuItem1.setMenuCategory(null);
     menuItem1 = menuItemRepository.save(menuItem1);
     storedMenuItems.add(menuItem1);
 
@@ -82,6 +91,7 @@ public class MenuItemControllerTest {
     menuItem2.setStock(6L);
     menuItem2.setDietaryRestrictions(new ArrayList<>());
     menuItem2.setAllergens(new ArrayList<>());
+    menuItem2.setMenuCategory(null);
     menuItem2 = menuItemRepository.save(menuItem2);
     storedMenuItems.add(menuItem2);
 
@@ -93,6 +103,7 @@ public class MenuItemControllerTest {
     menuItem3.setStock(25L);
     menuItem3.setDietaryRestrictions(new ArrayList<>());
     menuItem3.setAllergens(new ArrayList<>());
+    menuItem3.setMenuCategory(null);
     menuItem3 = menuItemRepository.save(menuItem3);
     storedMenuItems.add(menuItem3);
 
@@ -128,7 +139,8 @@ public class MenuItemControllerTest {
 
     assertEquals(HttpStatus.OK.value(), action.getResponse().getStatus());
 
-    menuItem = objectMapper.readValue(action.getResponse().getContentAsString(), MenuItem.class);
+    menuItem = menuItemMapper.toMenuItem(
+        objectMapper.readValue(action.getResponse().getContentAsString(), MenuItemDto.class));
 
     assertEquals(name, menuItem.getName());
     assertEquals(description, menuItem.getDescription());
@@ -147,9 +159,13 @@ public class MenuItemControllerTest {
                 .content(objectMapper.writeValueAsString(params)).accept(MediaType.APPLICATION_JSON))
         .andReturn();
 
-    List<MenuItem> menuItems =
+    List<MenuItemDto> menuItemDtos =
         objectMapper.readValue(action.getResponse().getContentAsString(), new TypeReference<>() {
         });
+    List<MenuItem> menuItems = menuItemDtos.
+        stream().
+        map(menuItemMapper::toMenuItem)
+        .toList();
 
     assertEquals(storedMenuItems.size(), menuItems.size());
 
@@ -179,8 +195,8 @@ public class MenuItemControllerTest {
 
     assertEquals(HttpStatus.OK.value(), action.getResponse().getStatus());
 
-    MenuItem menuItem =
-        objectMapper.readValue(action.getResponse().getContentAsString(), MenuItem.class);
+    MenuItem menuItem = menuItemMapper.toMenuItem(
+        objectMapper.readValue(action.getResponse().getContentAsString(), MenuItemDto.class));
 
     assertEquals(existingMenuItem.getId(), menuItem.getId());
     assertEquals(existingMenuItem.getName(), menuItem.getName());
@@ -208,8 +224,8 @@ public class MenuItemControllerTest {
 
     assertEquals(HttpStatus.OK.value(), action.getResponse().getStatus());
 
-    MenuItem menuItem =
-        objectMapper.readValue(action.getResponse().getContentAsString(), MenuItem.class);
+    MenuItem menuItem = menuItemMapper.toMenuItem(
+        objectMapper.readValue(action.getResponse().getContentAsString(), MenuItemDto.class));
 
     assertEquals(existingMenuItem.getId(), menuItem.getId());
     assertEquals(existingMenuItem.getName(), menuItem.getName());
@@ -241,8 +257,8 @@ public class MenuItemControllerTest {
             "/menu-item/" + menuItemId + "/dietary-restriction/" + dietaryRestrictionId)
         .accept(MediaType.APPLICATION_JSON)).andReturn();
 
-    MenuItem menuItem =
-        objectMapper.readValue(action.getResponse().getContentAsString(), MenuItem.class);
+    MenuItem menuItem = menuItemMapper.toMenuItem(
+        objectMapper.readValue(action.getResponse().getContentAsString(), MenuItemDto.class));
 
     assertEquals(existingMenuItem.getDietaryRestrictions().size() + 1,
         menuItem.getDietaryRestrictions().size());
@@ -272,8 +288,8 @@ public class MenuItemControllerTest {
             "/menu-item/" + menuItemId + "/dietary-restriction/" + dietaryRestrictionId)
         .accept(MediaType.APPLICATION_JSON)).andReturn();
 
-    MenuItem menuItem =
-        objectMapper.readValue(action.getResponse().getContentAsString(), MenuItem.class);
+    MenuItem menuItem = menuItemMapper.toMenuItem(
+        objectMapper.readValue(action.getResponse().getContentAsString(), MenuItemDto.class));
 
     assertEquals(existingMenuItem.getDietaryRestrictions().size() - 1,
         menuItem.getDietaryRestrictions().size());
@@ -297,8 +313,8 @@ public class MenuItemControllerTest {
             "/menu-item/" + menuItemId + "/allergen/" + allergenId)
         .accept(MediaType.APPLICATION_JSON)).andReturn();
 
-    MenuItem menuItem =
-        objectMapper.readValue(action.getResponse().getContentAsString(), MenuItem.class);
+    MenuItem menuItem = menuItemMapper.toMenuItem(
+        objectMapper.readValue(action.getResponse().getContentAsString(), MenuItemDto.class));
 
     assertEquals(existingMenuItem.getAllergens().size() + 1,
         menuItem.getAllergens().size());
@@ -328,8 +344,8 @@ public class MenuItemControllerTest {
             "/menu-item/" + menuItemId + "/allergen/" + allergenId)
         .accept(MediaType.APPLICATION_JSON)).andReturn();
 
-    MenuItem menuItem =
-        objectMapper.readValue(action.getResponse().getContentAsString(), MenuItem.class);
+    MenuItem menuItem = menuItemMapper.toMenuItem(
+        objectMapper.readValue(action.getResponse().getContentAsString(), MenuItemDto.class));
 
     assertEquals(existingMenuItem.getAllergens().size() - 1,
         menuItem.getAllergens().size());
@@ -348,13 +364,17 @@ public class MenuItemControllerTest {
     category.setName("Entrees");
     category = menuCategoryRepository.save(category);
     MenuItem menuItem = storedMenuItems.getFirst();
-    assertEquals(HttpStatus.OK.value(),
-        mockMvc
-            .perform(MockMvcRequestBuilders
-                .post("/menu-item/" + menuItem.getId() + "/menu-category/" + category.getId()))
-            .andReturn().getResponse().getStatus());
+    MvcResult action =
+        mockMvc.perform(
+                MockMvcRequestBuilders
+                    .post("/menu-item/" + menuItem.getId() + "/menu-category/" + category.getId()))
+            .andReturn();
+    assertEquals(HttpStatus.OK.value(), action.getResponse().getStatus());
     assertEquals(category.getId(),
         menuItemRepository.findById(menuItem.getId()).orElseThrow().getMenuCategory().getId());
+    MenuItem updated = menuItemMapper.toMenuItem(
+        objectMapper.readValue(action.getResponse().getContentAsString(), MenuItemDto.class));
+    assertEquals(category.getId(), updated.getMenuCategory().getId());
   }
 
   @Test
@@ -371,9 +391,8 @@ public class MenuItemControllerTest {
                     .delete("/menu-item/" + menuItem.getId() + "/menu-category/" + category.getId()))
             .andReturn();
     assertEquals(HttpStatus.OK.value(), action.getResponse().getStatus());
-    MenuItem updated =
-        objectMapper.readValue(
-            action.getResponse().getContentAsString(), MenuItem.class);
+    MenuItem updated = menuItemMapper.toMenuItem(
+        objectMapper.readValue(action.getResponse().getContentAsString(), MenuItemDto.class));
     assertNull(updated.getMenuCategory());
   }
 }

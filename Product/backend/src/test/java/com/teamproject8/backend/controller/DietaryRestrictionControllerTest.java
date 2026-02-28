@@ -1,7 +1,8 @@
 package com.teamproject8.backend.controller;
 
+import com.teamproject8.backend.dto.DietaryRestrictionDto;
+import com.teamproject8.backend.mapper.DietaryRestrictionMapper;
 import com.teamproject8.backend.models.DietaryRestriction;
-import com.teamproject8.backend.models.MenuItem;
 import com.teamproject8.backend.repository.DietaryRestrictionRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -36,6 +37,9 @@ public class DietaryRestrictionControllerTest {
 
   @Autowired
   private DietaryRestrictionRepository dietaryRestrictionRepository;
+
+  @Autowired
+  private DietaryRestrictionMapper dietaryRestrictionMapper;
 
   private List<DietaryRestriction> storedDietaryRestrictions;
 
@@ -76,8 +80,8 @@ public class DietaryRestrictionControllerTest {
 
     assertEquals(HttpStatus.OK.value(), action.getResponse().getStatus());
 
-    dietaryRestriction =
-        objectMapper.readValue(action.getResponse().getContentAsString(), DietaryRestriction.class);
+    dietaryRestriction = dietaryRestrictionMapper.toDietaryRestriction(
+        objectMapper.readValue(action.getResponse().getContentAsString(), DietaryRestrictionDto.class));
 
     assertEquals(name, dietaryRestriction.getName());
   }
@@ -89,9 +93,13 @@ public class DietaryRestrictionControllerTest {
         MockMvcRequestBuilders.get("/dietary-restriction").contentType(MediaType.APPLICATION_JSON)
             .accept(MediaType.APPLICATION_JSON)).andReturn();
 
-    List<DietaryRestriction> dietaryRestrictions =
+    List<DietaryRestrictionDto> dietaryRestrictionDtos =
         objectMapper.readValue(action.getResponse().getContentAsString(), new TypeReference<>() {
         });
+    List<DietaryRestriction> dietaryRestrictions = dietaryRestrictionDtos.
+        stream().
+        map(dietaryRestrictionMapper::toDietaryRestriction)
+        .toList();
 
     assertEquals(storedDietaryRestrictions.size(), dietaryRestrictions.size());
 
@@ -118,8 +126,8 @@ public class DietaryRestrictionControllerTest {
 
     assertEquals(HttpStatus.OK.value(), action.getResponse().getStatus());
 
-    DietaryRestriction dietaryRestriction =
-        objectMapper.readValue(action.getResponse().getContentAsString(), DietaryRestriction.class);
+    DietaryRestriction dietaryRestriction = dietaryRestrictionMapper.toDietaryRestriction(
+        objectMapper.readValue(action.getResponse().getContentAsString(), DietaryRestrictionDto.class));
 
     assertEquals(existingDietaryRestriction.getId(), dietaryRestriction.getId());
     assertEquals(newName, dietaryRestriction.getName());
