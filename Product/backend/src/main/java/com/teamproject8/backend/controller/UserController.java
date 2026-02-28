@@ -2,11 +2,14 @@ package com.teamproject8.backend.controller;
 
 import com.teamproject8.backend.dto.CustomerDto;
 import com.teamproject8.backend.dto.LoginResponseDto;
+import com.teamproject8.backend.dto.StaffDto;
 import com.teamproject8.backend.dto.UserInfoDto;
 import com.teamproject8.backend.factory.UserFactory;
 import com.teamproject8.backend.mapper.UserInfoMapper;
 import com.teamproject8.backend.models.AuthRequest;
 import com.teamproject8.backend.models.Customer;
+import com.teamproject8.backend.models.KitchenStaff;
+import com.teamproject8.backend.models.WaiterStaff;
 import com.teamproject8.backend.repository.UserInfoRepository;
 import com.teamproject8.backend.service.JwtService;
 import com.teamproject8.backend.service.UserInfoService;
@@ -77,6 +80,46 @@ public class UserController {
     );
     customer = userInfoService.addUser(customer);
     return ResponseEntity.ok(userInfoMapper.toDto(customer));
+  }
+
+  /**
+   * Add new waiter staff to database.
+   *
+   * @param waiter WaiterStaff details.
+   * @return Response status.
+   */
+  @PostMapping("/register/waiter")
+  public ResponseEntity<StaffDto> registerWaiterStaff(
+      @RequestBody WaiterStaff waiter) {
+    waiter = userFactory.waiter(
+        waiter.getId(),
+        waiter.getName(),
+        waiter.getEmail(),
+        waiter.getPassword(),
+        waiter.isOnShift()
+    );
+    waiter = userInfoService.addUser(waiter);
+    return ResponseEntity.ok(userInfoMapper.toDto(waiter));
+  }
+
+  /**
+   * Add new kitchen staff to database.
+   *
+   * @param kitchen KitchenStaff details.
+   * @return Response status.
+   */
+  @PostMapping("/register/kitchen")
+  public ResponseEntity<StaffDto> registerKitchenStaff(
+      @RequestBody KitchenStaff kitchen) {
+    kitchen = userFactory.kitchen(
+        kitchen.getId(),
+        kitchen.getName(),
+        kitchen.getEmail(),
+        kitchen.getPassword(),
+        kitchen.isOnShift()
+    );
+    kitchen = userInfoService.addUser(kitchen);
+    return ResponseEntity.ok(userInfoMapper.toDto(kitchen));
   }
 
   /**
