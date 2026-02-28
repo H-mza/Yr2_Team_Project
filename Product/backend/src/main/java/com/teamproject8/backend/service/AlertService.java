@@ -17,11 +17,12 @@ public class AlertService {
     this.alertRepository = alertRepository;
   }
 
-  public Alert createAlert(Integer tableNumber) {
+  public Alert createAlert(Integer tableNumber, String description) {
     Alert alert = new Alert();
     alert.setTableNumber(tableNumber);
     alert.setStatus(AlertStatus.OPEN);
     alert.setCreatedAt(LocalDateTime.now());
+    alert.setDescription(description);
     return alertRepository.save(alert);
   }
 
