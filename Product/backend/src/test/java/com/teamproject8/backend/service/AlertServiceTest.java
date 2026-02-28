@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
@@ -125,5 +126,13 @@ class AlertServiceTest {
     Alert result = alertService.resolveAlert(1L);
 
     assertNotNull(result.getResolvedAt());
+  }
+
+  // checks resolveAlert throws exception when id not found
+  @Test
+  void resolveAlert_throwsException_whenIdNotFound() {
+    when(alertRepository.findById(99L)).thenReturn(Optional.empty());
+
+    assertThrows(RuntimeException.class, () -> alertService.resolveAlert(99L));
   }
 }
