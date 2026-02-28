@@ -20,6 +20,9 @@ public class Alert {
 
   private LocalDateTime resolvedAt;
 
+  @Column(length = 200)
+  private String description;
+
   public Alert() {}
 
   public Long getId() {
@@ -56,5 +59,13 @@ public class Alert {
 
   public void setResolvedAt(LocalDateTime resolvedAt) {
     this.resolvedAt = resolvedAt;
+  }
+
+  public String getDescription() {
+    return description;
+  }
+
+  public void setDescription(String description) {
+    this.description = description;
   }
 }
