@@ -9,6 +9,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import java.util.List;
+import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -96,5 +97,33 @@ class AlertServiceTest {
     Alert created = alertService.createAlert(3);
 
     assertNull(created.getResolvedAt());
+  }
+
+  // checks resolveAlert changes status from OPEN to RESOLVED
+  @Test
+  void resolveAlert_setsStatusToResolved() {
+    Alert existingAlert = new Alert();
+    existingAlert.setStatus(AlertStatus.OPEN);
+
+    when(alertRepository.findById(1L)).thenReturn(Optional.of(existingAlert));
+    when(alertRepository.save(existingAlert)).thenReturn(existingAlert);
+
+    Alert result = alertService.resolveAlert(1L);
+
+    assertEquals(AlertStatus.RESOLVED, result.getStatus());
+  }
+
+  // checks resolveAlert sets the resolvedAt timestamp
+  @Test
+  void resolveAlert_setsResolvedAtTimestamp() {
+    Alert existingAlert = new Alert();
+    existingAlert.setStatus(AlertStatus.OPEN);
+
+    when(alertRepository.findById(1L)).thenReturn(Optional.of(existingAlert));
+    when(alertRepository.save(existingAlert)).thenReturn(existingAlert);
+
+    Alert result = alertService.resolveAlert(1L);
+
+    assertNotNull(result.getResolvedAt());
   }
 }
