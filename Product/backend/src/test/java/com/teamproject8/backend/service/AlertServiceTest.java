@@ -1,6 +1,8 @@
 package com.teamproject8.backend.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
@@ -84,5 +86,15 @@ class AlertServiceTest {
     Alert created = alertService.createAlert(3);
 
     assertNotNull(created.getCreatedAt());
+  }
+
+  // checks createAlert leaves resolvedAt null
+  @Test
+  void createAlert_resolvedAtIsNull() {
+    when(alertRepository.save(any(Alert.class))).thenAnswer(inv -> inv.getArgument(0));
+
+    Alert created = alertService.createAlert(3);
+
+    assertNull(created.getResolvedAt());
   }
 }
