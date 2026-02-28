@@ -88,7 +88,7 @@ public class UserController {
    * @param waiter WaiterStaff details.
    * @return Response status.
    */
-  @PostMapping("/register/waiter")
+  @PostMapping("/register/staff/waiter")
   public ResponseEntity<StaffDto> registerWaiterStaff(
       @RequestBody WaiterStaff waiter) {
     waiter = userFactory.waiter(
@@ -108,7 +108,7 @@ public class UserController {
    * @param kitchen KitchenStaff details.
    * @return Response status.
    */
-  @PostMapping("/register/kitchen")
+  @PostMapping("/register/staff/kitchen")
   public ResponseEntity<StaffDto> registerKitchenStaff(
       @RequestBody KitchenStaff kitchen) {
     kitchen = userFactory.kitchen(

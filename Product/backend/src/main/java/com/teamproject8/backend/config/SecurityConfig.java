@@ -59,40 +59,81 @@ public class SecurityConfig {
         .csrf(csrf -> csrf.disable())
         .authorizeHttpRequests(auth -> auth
 
-            // Public: Authentication endpoints
-            .requestMatchers("/auth/**").permitAll()
-
             // Public: Menu browsing (GET only)
-            .requestMatchers(HttpMethod.GET, "/menu-item/**").permitAll()
-            .requestMatchers(HttpMethod.GET, "/menu-category/**").permitAll()
-            .requestMatchers(HttpMethod.GET, "/dietary-restriction/**").permitAll()
-            .requestMatchers(HttpMethod.GET, "/allergen/**").permitAll()
+            .requestMatchers(
+                HttpMethod.GET,
+                "/menu-item/**").permitAll()
+            .requestMatchers(
+                HttpMethod.GET,
+                "/menu-category/**").permitAll()
+            .requestMatchers(
+                HttpMethod.GET,
+                "/dietary-restriction/**").permitAll()
+            .requestMatchers(
+                HttpMethod.GET,
+                "/allergen/**").permitAll()
 
-            // Protected: User-specific
-            .requestMatchers("/auth/user/**").hasAuthority("ROLE_USER")
-            // Protected: Waiter-specific
-            .requestMatchers("/auth/waiter/**").hasAuthority("ROLE_WAITER")
+            // Protected: Create staff account
+            .requestMatchers(
+                HttpMethod.POST,
+                "/auth/register/staff/**"
+            ).hasAuthority("ROLE_ADMIN")
+
+            // Public: Create customer account
+            .requestMatchers(
+                HttpMethod.POST,
+                "/auth/register/customer").permitAll()
+            // Public: Log in
+            .requestMatchers(
+                HttpMethod.POST,
+                "/auth/login").permitAll()
 
             // Protected: Write operations (menu-item)
-            .requestMatchers(HttpMethod.POST, "/menu-item/**").authenticated()
-            .requestMatchers(HttpMethod.PUT, "/menu-item/**").authenticated()
-            .requestMatchers(HttpMethod.PATCH, "/menu-item/**").authenticated()
-            .requestMatchers(HttpMethod.DELETE, "/menu-item/**").authenticated()
+            .requestMatchers(
+                HttpMethod.POST,
+                "/menu-item/**").hasAuthority("ROLE_WAITER")
+            .requestMatchers(
+                HttpMethod.PUT,
+                "/menu-item/**").hasAuthority("ROLE_WAITER")
+            .requestMatchers(
+                HttpMethod.PATCH,
+                "/menu-item/**").hasAuthority("ROLE_WAITER")
+            .requestMatchers(
+                HttpMethod.DELETE,
+                "/menu-item/**").hasAuthority("ROLE_WAITER")
 
             // Protected: Write operations (menu-category)
-            .requestMatchers(HttpMethod.POST, "/menu-category/**").authenticated()
-            .requestMatchers(HttpMethod.PUT, "/menu-category/**").authenticated()
-            .requestMatchers(HttpMethod.DELETE, "/menu-category/**").authenticated()
+            .requestMatchers(
+                HttpMethod.POST,
+                "/menu-category/**").hasAuthority("ROLE_WAITER")
+            .requestMatchers(
+                HttpMethod.PUT,
+                "/menu-category/**").hasAuthority("ROLE_WAITER")
+            .requestMatchers(
+                HttpMethod.DELETE,
+                "/menu-category/**").hasAuthority("ROLE_WAITER")
 
             // Protected: Write operations (dietary-restriction)
-            .requestMatchers(HttpMethod.POST, "/dietary-restriction/**").authenticated()
-            .requestMatchers(HttpMethod.PUT, "/dietary-restriction/**").authenticated()
-            .requestMatchers(HttpMethod.DELETE, "/dietary-restriction/**").authenticated()
+            .requestMatchers(
+                HttpMethod.POST,
+                "/dietary-restriction/**").hasAuthority("ROLE_WAITER")
+            .requestMatchers(
+                HttpMethod.PUT,
+                "/dietary-restriction/**").hasAuthority("ROLE_WAITER")
+            .requestMatchers(
+                HttpMethod.DELETE,
+                "/dietary-restriction/**").hasAuthority("ROLE_WAITER")
 
             // Protected: Write operations (allergen)
-            .requestMatchers(HttpMethod.POST, "/allergen/**").authenticated()
-            .requestMatchers(HttpMethod.PUT, "/allergen/**").authenticated()
-            .requestMatchers(HttpMethod.DELETE, "/allergen/**").authenticated()
+            .requestMatchers(
+                HttpMethod.POST,
+                "/allergen/**").hasAuthority("ROLE_WAITER")
+            .requestMatchers(
+                HttpMethod.PUT,
+                "/allergen/**").hasAuthority("ROLE_WAITER")
+            .requestMatchers(
+                HttpMethod.DELETE,
+                "/allergen/**").hasAuthority("ROLE_WAITER")
 
             // All other endpoints require authentication
             .anyRequest().authenticated()

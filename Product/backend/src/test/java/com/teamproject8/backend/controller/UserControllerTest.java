@@ -87,7 +87,7 @@ public class UserControllerTest {
 
     MvcResult action = mockMvc.perform(
             MockMvcRequestBuilders
-                .post("/auth/register/waiter")
+                .post("/auth/register/staff/waiter")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(waiter))
                 .accept(MediaType.APPLICATION_JSON))
@@ -114,7 +114,7 @@ public class UserControllerTest {
 
     MvcResult action = mockMvc.perform(
             MockMvcRequestBuilders
-                .post("/auth/register/kitchen")
+                .post("/auth/register/staff/kitchen")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(kitchen))
                 .accept(MediaType.APPLICATION_JSON))
