@@ -4,6 +4,7 @@ import com.teamproject8.backend.dto.CustomerDto;
 import com.teamproject8.backend.dto.LoginResponseDto;
 import com.teamproject8.backend.dto.StaffDto;
 import com.teamproject8.backend.dto.UserInfoDto;
+import com.teamproject8.backend.mapper.UserInfoMapper;
 import com.teamproject8.backend.models.AuthRequest;
 import com.teamproject8.backend.models.Customer;
 import com.teamproject8.backend.models.KitchenStaff;
@@ -135,13 +136,13 @@ public class UserControllerTest {
   void loginUserTest() throws Exception {
 
     // Register customer before logging in.
-    Customer customer = new Customer();
+    UserInfo customer = new UserInfo();
     customer.setName("Kevin");
     customer.setEmail("kevin@example.com");
     customer.setPassword("password123");
 
     mockMvc.perform(
-        MockMvcRequestBuilders.post("/auth/register")
+        MockMvcRequestBuilders.post("/auth/register/customer")
             .contentType(MediaType.APPLICATION_JSON)
             .content(objectMapper.writeValueAsString(customer))
     );
