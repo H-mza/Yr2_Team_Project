@@ -34,7 +34,7 @@ class AlertServiceTest {
   void createAlert_setsTableNumber() {
     when(alertRepository.save(any(Alert.class))).thenAnswer(inv -> inv.getArgument(0));
 
-    Alert created = alertService.createAlert(5);
+    Alert created = alertService.createAlert(5, null);
 
     assertEquals(5, created.getTableNumber());
     verify(alertRepository).save(any(Alert.class));
@@ -45,7 +45,7 @@ class AlertServiceTest {
   void createAlert_setsStatusOpen() {
     when(alertRepository.save(any(Alert.class))).thenAnswer(inv -> inv.getArgument(0));
 
-    Alert created = alertService.createAlert(7);
+    Alert created = alertService.createAlert(7, null);
 
     assertEquals(AlertStatus.OPEN, created.getStatus());
     verify(alertRepository).save(any(Alert.class));
@@ -85,7 +85,7 @@ class AlertServiceTest {
   void createAlert_setsCreatedAt() {
     when(alertRepository.save(any(Alert.class))).thenAnswer(inv -> inv.getArgument(0));
 
-    Alert created = alertService.createAlert(3);
+    Alert created = alertService.createAlert(3, null);
 
     assertNotNull(created.getCreatedAt());
   }
@@ -95,7 +95,7 @@ class AlertServiceTest {
   void createAlert_resolvedAtIsNull() {
     when(alertRepository.save(any(Alert.class))).thenAnswer(inv -> inv.getArgument(0));
 
-    Alert created = alertService.createAlert(3);
+    Alert created = alertService.createAlert(3, null);
 
     assertNull(created.getResolvedAt());
   }
