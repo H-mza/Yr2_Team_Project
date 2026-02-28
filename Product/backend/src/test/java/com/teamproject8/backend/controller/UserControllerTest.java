@@ -55,7 +55,7 @@ public class UserControllerTest {
     customer.setPassword("password123");
 
     MvcResult action = mockMvc.perform(
-            MockMvcRequestBuilders.post("/auth/register").contentType(MediaType.APPLICATION_JSON)
+            MockMvcRequestBuilders.post("/auth/register/customer").contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(customer)).accept(MediaType.APPLICATION_JSON))
         .andReturn();
 

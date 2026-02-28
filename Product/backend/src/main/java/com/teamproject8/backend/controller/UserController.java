@@ -66,7 +66,7 @@ public class UserController {
    * @param customer Customer details.
    * @return Response status.
    */
-  @PostMapping("/register")
+  @PostMapping("/register/customer")
   public ResponseEntity<CustomerDto> registerCustomer(
       @RequestBody Customer customer) {
     customer = userFactory.customer(
