@@ -3,28 +3,28 @@ package com.teamproject8.backend.dto;
 import java.util.List;
 
 /**
- * DTO for Waiter.
+ * DTO for Staff.
  * Extends UserInfoDto, adding onShift field.
  */
-public class WaiterDto extends UserInfoDto {
+public class StaffDto extends UserInfoDto {
 
   private Boolean onShift;
 
   /**
    * Empty constructor.
    */
-  public WaiterDto() {}
+  public StaffDto() {}
 
   /**
    * All args constructor.
    *
-   * @param id ID of waiter.
-   * @param name Name of waiter.
-   * @param email Email of waiter.
-   * @param roles List of waiter roles.
-   * @param onShift OnShift status of waiter.
+   * @param id ID of staff.
+   * @param name Name of staff.
+   * @param email Email of staff.
+   * @param roles List of staff roles.
+   * @param onShift OnShift status of staff.
    */
-  public WaiterDto(
+  public StaffDto(
       Long id,
       String name,
       String email,

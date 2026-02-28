@@ -3,6 +3,7 @@ package com.teamproject8.backend.controller;
 import com.teamproject8.backend.dto.CustomerDto;
 import com.teamproject8.backend.dto.LoginResponseDto;
 import com.teamproject8.backend.dto.UserInfoDto;
+import com.teamproject8.backend.factory.UserFactory;
 import com.teamproject8.backend.mapper.UserInfoMapper;
 import com.teamproject8.backend.models.AuthRequest;
 import com.teamproject8.backend.models.Customer;
@@ -31,6 +32,7 @@ public class UserController {
   private final AuthenticationManager authenticationManager;
   private final UserInfoRepository userInfoRepository;
   private final UserInfoMapper userInfoMapper;
+  private final UserFactory userFactory;
 
   /**
    * Construct controller with injected dependencies.
@@ -40,19 +42,22 @@ public class UserController {
    * @param authenticationManager AuthenticationManager dependency.
    * @param userInfoRepository UserInfoRepository dependency.
    * @param userInfoMapper UserInfoMapper dependency.
+   * @param userFactory UserFactory dependency.
    */
   public UserController(
       UserInfoService userInfoService,
       JwtService jwtService,
       AuthenticationManager authenticationManager,
       UserInfoRepository userInfoRepository,
-      UserInfoMapper userInfoMapper
+      UserInfoMapper userInfoMapper,
+      UserFactory userFactory
   ) {
     this.userInfoService = userInfoService;
     this.jwtService = jwtService;
     this.authenticationManager = authenticationManager;
     this.userInfoRepository = userInfoRepository;
     this.userInfoMapper = userInfoMapper;
+    this.userFactory = userFactory;
   }
 
   /**
@@ -64,9 +69,14 @@ public class UserController {
   @PostMapping("/register")
   public ResponseEntity<CustomerDto> registerCustomer(
       @RequestBody Customer customer) {
-    customer.setRoles("ROLE_CUSTOMER");
-    customer = (Customer) userInfoService.addUser(customer);
-    return ResponseEntity.ok((CustomerDto) userInfoMapper.toDto(customer));
+    customer = userFactory.customer(
+      customer.getId(),
+      customer.getName(),
+      customer.getEmail(),
+      customer.getPassword()
+    );
+    customer = userInfoService.addUser(customer);
+    return ResponseEntity.ok(userInfoMapper.toDto(customer));
   }
 
   /**
@@ -83,7 +93,6 @@ public class UserController {
             authRequest.getUsername(), authRequest.getPassword())
     );
     if (authentication.isAuthenticated()) {
-
       UserInfoDto userInfoDto = userInfoMapper.toDto(
           userInfoRepository.findByEmail(authRequest.getUsername()).get());
       String token = jwtService.generateToken(authRequest.getUsername());

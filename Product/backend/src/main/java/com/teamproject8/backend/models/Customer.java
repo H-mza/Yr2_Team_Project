@@ -7,4 +7,5 @@ import jakarta.persistence.Entity;
  */
 @Entity
 public class Customer extends UserInfo {
+  private String roles = "ROLE_CUSTOMER";
 }
