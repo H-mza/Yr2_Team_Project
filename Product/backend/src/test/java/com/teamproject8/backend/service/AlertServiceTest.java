@@ -135,4 +135,14 @@ class AlertServiceTest {
 
     assertThrows(RuntimeException.class, () -> alertService.resolveAlert(99L));
   }
+
+  // checks createAlert sets description correctly
+  @Test
+  void createAlert_setsDescription() {
+    when(alertRepository.save(any(Alert.class))).thenAnswer(inv -> inv.getArgument(0));
+
+    Alert created = alertService.createAlert(5, "Need water");
+
+    assertEquals("Need water", created.getDescription());
+  }
 }
