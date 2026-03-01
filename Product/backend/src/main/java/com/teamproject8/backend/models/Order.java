@@ -43,8 +43,8 @@ public class Order {
   @JoinColumn(name = "customer_id")
   private Customer customer;
 
-  @OneToMany(mappedBy = "order", cascade = CascadeType.ALL)
-  @JsonManagedReference
+  @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
+  @JsonManagedReference("order-omi")
   private List<OrderMenuItem> orderMenuItems = new ArrayList<>();
 
 
@@ -173,7 +173,7 @@ public class Order {
     }
     OrderMenuItem newOrderMenuItem = new OrderMenuItem(this, item, 1L);
     orderMenuItems.add(newOrderMenuItem);
-    item.getOrderMenuItems().add(newOrderMenuItem);
+    item.addOrderMenuItem(newOrderMenuItem);
   }
 
   /**
