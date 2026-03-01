@@ -5,29 +5,60 @@ import com.teamproject8.backend.service.AlertService;
 import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
+/**
+ * API endpoint controller for Alert operations.
+ */
 @RestController
 @RequestMapping("/alerts")
 public class AlertController {
 
   private final AlertService alertService;
 
+  /**
+   * Construct controller with injected dependency.
+   *
+   * @param alertService AlertService dependency.
+   */
   public AlertController(AlertService alertService) {
     this.alertService = alertService;
   }
 
+  /**
+   * API endpoint to create a new alert.
+   *
+   * @param alert Alert details from request body.
+   * @return Created alert with status 201.
+   */
   @PostMapping
   public ResponseEntity<Alert> create(@RequestBody Alert alert) {
     Alert created = alertService.createAlert(alert.getTableNumber(), alert.getDescription());
     return ResponseEntity.status(HttpStatus.CREATED).body(created);
   }
 
+  /**
+   * API endpoint to retrieve all open alerts.
+   *
+   * @return List of alerts with OPEN status.
+   */
   @GetMapping("/open")
   public ResponseEntity<List<Alert>> getOpenAlerts() {
     return ResponseEntity.ok(alertService.getOpenAlerts());
   }
 
+  /**
+   * API endpoint to resolve an alert by ID.
+   *
+   * @param id ID of the alert to resolve.
+   * @return Updated alert with RESOLVED status.
+   */
   @PutMapping("/{id}/resolve")
   public ResponseEntity<Alert> resolveAlert(@PathVariable Long id) {
     Alert resolved = alertService.resolveAlert(id);

@@ -1,9 +1,18 @@
 package com.teamproject8.backend.models;
 
 import com.teamproject8.backend.models.enums.AlertStatus;
-import jakarta.persistence.*;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
 import java.time.LocalDateTime;
 
+/**
+ * Entity representing a table assistance alert created by a customer.
+ */
 @Entity
 public class Alert {
 
@@ -23,6 +32,9 @@ public class Alert {
   @Column(length = 200)
   private String description;
 
+  /**
+   * constructor.
+   */
   public Alert() {}
 
   public Long getId() {
