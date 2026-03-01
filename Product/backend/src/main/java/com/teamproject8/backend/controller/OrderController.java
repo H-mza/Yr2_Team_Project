@@ -108,8 +108,8 @@ public class OrderController {
       if (quantity == 0L) {
         order.getOrderMenuItems().remove(omi);
         menuItem.getOrderMenuItems().remove(omi);
-        omi.setOrder(null);
-        omi.setMenuItem(null);
+        order.getOrderMenuItems().remove(omi);
+        menuItem.getOrderMenuItems().remove(omi);
         omiRepository.delete(omi);
       } else {
         omi.setQuantity(quantity);
@@ -117,7 +117,10 @@ public class OrderController {
       }
     } else {
       if (quantity > 0L) {
-        order.addItem(menuItem);
+        OrderMenuItem omi = new OrderMenuItem(order, menuItem, quantity);
+        order.getOrderMenuItems().add(omi);
+        menuItem.getOrderMenuItems().add(omi);
+        omiRepository.save(omi);
       }
     }
     Order saved = orderRepository.findById(order.getId()).orElse(order);
