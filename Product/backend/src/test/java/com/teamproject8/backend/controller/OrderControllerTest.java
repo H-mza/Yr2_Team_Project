@@ -10,7 +10,7 @@ import com.teamproject8.backend.models.enums.OrderStatus;
 import com.teamproject8.backend.repository.MenuItemRepository;
 import com.teamproject8.backend.repository.OrderMenuItemRepository;
 import com.teamproject8.backend.repository.OrderRepository;
-import com.teamproject8.backend.repository.UserRepository;
+import com.teamproject8.backend.repository.UserInfoRepository;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -50,7 +50,7 @@ public class OrderControllerTest {
   @Autowired
   private OrderMenuItemRepository omiRepository;
   @Autowired
-  private UserRepository customerRepository;
+  private UserInfoRepository customerRepository;
 
   private List<Order> storedOrders;
   private List<MenuItem> storedMenuItems;
