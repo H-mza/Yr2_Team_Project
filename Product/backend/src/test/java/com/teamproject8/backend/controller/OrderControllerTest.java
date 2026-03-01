@@ -12,6 +12,7 @@ import com.teamproject8.backend.repository.OrderMenuItemRepository;
 import com.teamproject8.backend.repository.OrderRepository;
 import com.teamproject8.backend.repository.UserRepository;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -215,5 +216,81 @@ public class OrderControllerTest {
     assertEquals(newStatus, order.getStatus());
 
   }
+  
+  @Test
+  void updateExistingItemQuantityTest() throws Exception {
 
+    Order existingOrder = storedOrders.get(1);
+    MenuItem burger = storedMenuItems.get(0);
+
+    Map<String, Long> body = Map.of("itemId", burger.getId(), "quantity", 5L);
+
+    MvcResult action =
+        mockMvc
+            .perform(MockMvcRequestBuilders.post("/order/" + existingOrder.getId() + "/item")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(body)).accept(MediaType.APPLICATION_JSON))
+            .andReturn();
+
+    assertEquals(HttpStatus.OK.value(), action.getResponse().getStatus());
+
+    Order updated = objectMapper.readValue(action.getResponse().getContentAsString(), Order.class);
+
+    System.out.println(action.getResponse().getContentAsString());
+
+    OrderMenuItem omi = updated.getOrderMenuItems().stream()
+        .filter(o -> o.getMenuItem().getId().equals(burger.getId())).findFirst().orElseThrow();
+
+    assertEquals(5L, omi.getQuantity());
+  }
+
+  @Test
+  void deleteExistingItemWhenQuantityZeroTest() throws Exception {
+
+    Order existingOrder = storedOrders.get(2);
+    MenuItem burger = storedMenuItems.get(0);
+
+    Map<String, Long> body = Map.of("itemId", burger.getId(), "quantity", 0L);
+
+    MvcResult action =
+        mockMvc
+            .perform(MockMvcRequestBuilders.post("/order/" + existingOrder.getId() + "/item")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(body)).accept(MediaType.APPLICATION_JSON))
+            .andReturn();
+
+    assertEquals(HttpStatus.OK.value(), action.getResponse().getStatus());
+
+    Order updated = objectMapper.readValue(action.getResponse().getContentAsString(), Order.class);
+
+    boolean burgerStillPresent = updated.getOrderMenuItems().stream()
+        .anyMatch(o -> o.getMenuItem().getId().equals(burger.getId()));
+
+    assertFalse(burgerStillPresent);
+  }
+
+  @Test
+  void addNewItemAndSetQuantityTest() throws Exception {
+
+    Order existingOrder = storedOrders.get(0); // order1
+    MenuItem chips = storedMenuItems.get(1); // menuItem2
+
+    Map<String, Long> body = Map.of("itemId", chips.getId(), "quantity", 4L);
+
+    MvcResult action =
+        mockMvc
+            .perform(MockMvcRequestBuilders.post("/order/" + existingOrder.getId() + "/item")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(body)).accept(MediaType.APPLICATION_JSON))
+            .andReturn();
+
+    assertEquals(HttpStatus.OK.value(), action.getResponse().getStatus());
+
+    Order updated = objectMapper.readValue(action.getResponse().getContentAsString(), Order.class);
+
+    OrderMenuItem omi = updated.getOrderMenuItems().stream()
+        .filter(o -> o.getMenuItem().getId().equals(chips.getId())).findFirst().orElseThrow();
+
+    assertEquals(4L, omi.getQuantity());
+  }
 }
