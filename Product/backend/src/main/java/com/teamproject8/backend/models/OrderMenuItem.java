@@ -1,7 +1,7 @@
 package com.teamproject8.backend.models;
 
 import com.fasterxml.jackson.annotation.JsonBackReference;
-import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonManagedReference;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
@@ -24,12 +24,12 @@ public class OrderMenuItem {
 
   @ManyToOne(fetch = FetchType.LAZY, optional = false)
   @JoinColumn(name = "order_id")
-  @JsonBackReference
+  @JsonBackReference("order-omi")
   private Order order;
 
   @ManyToOne(fetch = FetchType.LAZY, optional = false)
   @JoinColumn(name = "menuitem_id")
-  @JsonIgnore
+  @JsonManagedReference("menuitem-omi")
   private MenuItem menuItem;
 
   private Long quantity;
