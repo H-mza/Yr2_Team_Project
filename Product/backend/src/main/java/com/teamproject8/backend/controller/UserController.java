@@ -6,6 +6,7 @@ import com.teamproject8.backend.dto.StaffDto;
 import com.teamproject8.backend.dto.UserInfoDto;
 import com.teamproject8.backend.factory.UserFactory;
 import com.teamproject8.backend.mapper.UserInfoMapper;
+import com.teamproject8.backend.models.AdminStaff;
 import com.teamproject8.backend.models.AuthRequest;
 import com.teamproject8.backend.models.Customer;
 import com.teamproject8.backend.models.KitchenStaff;
@@ -120,6 +121,26 @@ public class UserController {
     );
     kitchen = userInfoService.addUser(kitchen);
     return ResponseEntity.ok(userInfoMapper.toDto(kitchen));
+  }
+
+  /**
+   * Add new admin to database.
+   *
+   * @param admin AdminStaff details.
+   * @return Response status.
+   */
+  @PostMapping("/register/staff/admin")
+  public ResponseEntity<StaffDto> registerAdminStaff(
+      @RequestBody AdminStaff admin) {
+    admin = userFactory.admin(
+        admin.getId(),
+        admin.getName(),
+        admin.getEmail(),
+        admin.getPassword(),
+        admin.isOnShift()
+    );
+    admin = userInfoService.addUser(admin);
+    return ResponseEntity.ok(userInfoMapper.toDto(admin));
   }
 
   /**
