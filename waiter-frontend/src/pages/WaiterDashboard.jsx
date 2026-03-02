@@ -2,12 +2,14 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import './WaiterDashboard.css';
 import EditOrderModal from './EditOrderModal';
+import NotificationsModal from './NotificationsModal';
 
 // Waiter dashboard page component
 function WaiterDashboard() {
     const navigate = useNavigate();
     const [waiterName] = useState('Waiter Name'); // TODO: Get from auth context
     const [isModalOpen, setIsModalOpen] = useState(false);
+    const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
     const [selectedOrder, setSelectedOrder] = useState(null);
 
     // Sample orders data - TODO: Replace with API call
@@ -106,7 +108,7 @@ function WaiterDashboard() {
                     <h1 className="page-title">Waiter Dashboard</h1>
                 </div>
                 <div className="header-right">
-                    <button className="notification-btn">🔔</button>
+                    <button className="notification-btn" onClick={() => setIsNotificationsOpen(true)} aria-label="Notifications">🔔</button>
                     <button className="profile-btn">👤</button>
                 </div>
             </header>
@@ -230,6 +232,10 @@ function WaiterDashboard() {
                 isOpen={isModalOpen}
                 onClose={handleCloseModal}
                 order={selectedOrder}
+            />
+            <NotificationsModal
+                isOpen={isNotificationsOpen}
+                onClose={() => setIsNotificationsOpen(false)}
             />
         </div>
     );
