@@ -41,21 +41,24 @@
 
 .notification-icon {
     font-size: 1.2rem;
+    flex-shrink: 0;
 }
 
 .modal-header h2 {
     font-size: 1.5rem;
     letter-spacing: 2px;
     flex: 1;
+    min-width: 0;
     text-align: center;
     font-family: 'Bakbak One', sans-serif;
     margin: 0;
 }
 
-.modal-header-actions {
+/* Toolbar above notifications list – avoids header overlap */
+.notifications-toolbar {
     display: flex;
-    align-items: center;
-    gap: 10px;
+    justify-content: flex-end;
+    margin-bottom: 15px;
 }
 
 .mark-all-btn {
@@ -69,6 +72,7 @@
     cursor: pointer;
     transition: all 0.3s ease;
     white-space: nowrap;
+    flex-shrink: 0;
 }
 
 .mark-all-btn:hover {

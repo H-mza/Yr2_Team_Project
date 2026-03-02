@@ -54,17 +54,18 @@ function NotificationsModal({ isOpen, onClose, notifications: initialNotificatio
                 <header className="modal-header">
                     <span className="notification-icon">🔔</span>
                     <h2>Notifications</h2>
-                    <div className="modal-header-actions">
-                        <button className="mark-all-btn" onClick={handleMarkAllRead}>
-                            Mark All as Read
-                        </button>
-                        <button className="close-btn" onClick={onClose}>×</button>
-                    </div>
+                    <button className="close-btn" onClick={onClose}>×</button>
                 </header>
 
                 <div className="modal-body">
                     {notifications.length > 0 ? (
-                        <div className="notifications-list">
+                        <>
+                            <div className="notifications-toolbar">
+                                <button className="mark-all-btn" onClick={handleMarkAllRead}>
+                                    Mark All as Read
+                                </button>
+                            </div>
+                            <div className="notifications-list">
                             {notifications.map((notification) => (
                                 <div
                                     key={notification.id}
@@ -87,7 +88,8 @@ function NotificationsModal({ isOpen, onClose, notifications: initialNotificatio
                                     </span>
                                 </div>
                             ))}
-                        </div>
+                            </div>
+                        </>
                     ) : (
                         <div className="notifications-empty">
                             No notifications to display.
