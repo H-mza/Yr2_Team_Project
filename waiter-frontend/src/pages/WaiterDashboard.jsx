@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import './WaiterDashboard.css';
 import EditOrderModal from './EditOrderModal';
 import NotificationsModal from './NotificationsModal';
+import ProfileModal from './ProfileModal';
 
 // Waiter dashboard page component
 function WaiterDashboard() {
@@ -10,6 +11,7 @@ function WaiterDashboard() {
     const [waiterName] = useState('Waiter Name'); // TODO: Get from auth context
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
+    const [isProfileOpen, setIsProfileOpen] = useState(false);
     const [selectedOrder, setSelectedOrder] = useState(null);
 
     // Sample orders data - TODO: Replace with API call
@@ -109,7 +111,7 @@ function WaiterDashboard() {
                 </div>
                 <div className="header-right">
                     <button className="notification-btn" onClick={() => setIsNotificationsOpen(true)} aria-label="Notifications">🔔</button>
-                    <button className="profile-btn">👤</button>
+                    <button className="profile-btn" onClick={() => setIsProfileOpen(true)} aria-label="Profile">👤</button>
                 </div>
             </header>
 
@@ -236,6 +238,11 @@ function WaiterDashboard() {
             <NotificationsModal
                 isOpen={isNotificationsOpen}
                 onClose={() => setIsNotificationsOpen(false)}
+            />
+            <ProfileModal
+                isOpen={isProfileOpen}
+                onClose={() => setIsProfileOpen(false)}
+                user={{ name: waiterName, role: 'Waiter Account' }}
             />
         </div>
     );
