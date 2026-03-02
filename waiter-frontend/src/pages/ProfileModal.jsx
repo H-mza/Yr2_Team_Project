@@ -30,10 +30,11 @@ function ProfileModal({ isOpen, onClose, user, onProfileSettings, onChangePasswo
     const avatarUrl = user?.avatarUrl || null;
 
     return (
-        <div className="modal-overlay" onClick={onClose}>
-            <div className="modal-container" onClick={(e) => e.stopPropagation()}>
+        <div className="modal-overlay profile-modal-overlay" onClick={onClose}>
+            <div className="modal-container profile-modal-container" onClick={(e) => e.stopPropagation()}>
 
-                <header className="modal-header">
+                <header className="modal-header profile-modal-header">
+                    <h2 className="modal-title">Profile</h2>
                     <button className="close-btn" onClick={onClose}>×</button>
                 </header>
 

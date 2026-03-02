@@ -38,6 +38,20 @@
     z-index: 10;
 }
 
+.profile-modal-header {
+    min-height: 60px;
+    box-sizing: border-box;
+}
+
+.profile-modal-header .modal-title {
+    font-size: 1.5rem;
+    letter-spacing: 2px;
+    flex: 1;
+    text-align: center;
+    font-family: 'Bakbak One', sans-serif;
+    margin: 0;
+}
+
 .close-btn {
     background-color: transparent;
     color: #FFF9E5;
