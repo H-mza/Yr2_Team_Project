@@ -4,6 +4,7 @@ import './WaiterDashboard.css';
 import EditOrderModal from './EditOrderModal';
 import NotificationsModal from './NotificationsModal';
 import ProfileModal from './ProfileModal';
+import MenuAvailabilityModal from './MenuAvailabilityModal';
 
 // Waiter dashboard page component
 function WaiterDashboard() {
@@ -12,6 +13,7 @@ function WaiterDashboard() {
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
     const [isProfileOpen, setIsProfileOpen] = useState(false);
+    const [isMenuAvailabilityOpen, setIsMenuAvailabilityOpen] = useState(false);
     const [selectedOrder, setSelectedOrder] = useState(null);
 
     // Sample orders data - TODO: Replace with API call
@@ -209,7 +211,7 @@ function WaiterDashboard() {
                         <div className="quick-actions-content">
                             <button
                                 className="action-btn"
-                                onClick={() => handleQuickAction('Update Menu Availability')}
+                                onClick={() => setIsMenuAvailabilityOpen(true)}
                             >
                                 Update Menu Availability
                             </button>
@@ -243,6 +245,10 @@ function WaiterDashboard() {
                 isOpen={isProfileOpen}
                 onClose={() => setIsProfileOpen(false)}
                 user={{ name: waiterName, role: 'Waiter Account' }}
+            />
+            <MenuAvailabilityModal
+                isOpen={isMenuAvailabilityOpen}
+                onClose={() => setIsMenuAvailabilityOpen(false)}
             />
         </div>
     );
