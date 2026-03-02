@@ -5,6 +5,7 @@ import EditOrderModal from './EditOrderModal';
 import NotificationsModal from './NotificationsModal';
 import ProfileModal from './ProfileModal';
 import MenuAvailabilityModal from './MenuAvailabilityModal';
+import CompletedOrdersModal from './CompletedOrdersModal';
 
 // Waiter dashboard page component
 function WaiterDashboard() {
@@ -14,6 +15,7 @@ function WaiterDashboard() {
     const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
     const [isProfileOpen, setIsProfileOpen] = useState(false);
     const [isMenuAvailabilityOpen, setIsMenuAvailabilityOpen] = useState(false);
+    const [isCompletedOrdersOpen, setIsCompletedOrdersOpen] = useState(false);
     const [selectedOrder, setSelectedOrder] = useState(null);
 
     // Sample orders data - TODO: Replace with API call
@@ -223,7 +225,7 @@ function WaiterDashboard() {
                             </button>
                             <button
                                 className="action-btn"
-                                onClick={() => handleQuickAction('View Completed Orders')}
+                                onClick={() => setIsCompletedOrdersOpen(true)}
                             >
                                 View Completed Orders
                             </button>
@@ -249,6 +251,11 @@ function WaiterDashboard() {
             <MenuAvailabilityModal
                 isOpen={isMenuAvailabilityOpen}
                 onClose={() => setIsMenuAvailabilityOpen(false)}
+            />
+            <CompletedOrdersModal
+                isOpen={isCompletedOrdersOpen}
+                onClose={() => setIsCompletedOrdersOpen(false)}
+                waiterName={waiterName}
             />
         </div>
     );
