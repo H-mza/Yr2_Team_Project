@@ -1,5 +1,6 @@
 package com.teamproject8.backend.models;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -13,6 +14,7 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import java.util.ArrayList;
 import java.util.List;
+
 
 /**
  * Represents an item on the restaurant menu.
@@ -44,6 +46,7 @@ public class MenuItem {
   private List<Allergen> allergens;
 
   @OneToMany(mappedBy = "menuItem", cascade = CascadeType.ALL)
+  @JsonBackReference("menuitem-omi")
   private List<OrderMenuItem> orderMenuItems = new ArrayList<>();
 
   /**
@@ -172,6 +175,16 @@ public class MenuItem {
 
   public void setOrderMenuItems(List<OrderMenuItem> orderMenuItems) {
     this.orderMenuItems = orderMenuItems;
+  }
+
+  /**
+   * This helper method is called to keep MenuItem's OMIs up to date.
+   *
+   * @param omi the OrderMenuItem to be added to orderMenuItems.
+   */
+  public void addOrderMenuItem(OrderMenuItem omi) {
+    orderMenuItems.add(omi);
+    omi.setMenuItem(this);
   }
 
 }
