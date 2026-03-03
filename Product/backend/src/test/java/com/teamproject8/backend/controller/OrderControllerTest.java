@@ -1,0 +1,296 @@
+package com.teamproject8.backend.controller;
+
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.ObjectMapper;
+import com.teamproject8.backend.models.Customer;
+import com.teamproject8.backend.models.MenuItem;
+import com.teamproject8.backend.models.Order;
+import com.teamproject8.backend.models.OrderMenuItem;
+import com.teamproject8.backend.models.enums.OrderStatus;
+import com.teamproject8.backend.repository.MenuItemRepository;
+import com.teamproject8.backend.repository.OrderMenuItemRepository;
+import com.teamproject8.backend.repository.OrderRepository;
+import com.teamproject8.backend.repository.UserInfoRepository;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
+import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
+
+
+/**
+ * Unit tests for OrderController.
+ */
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.MOCK)
+@AutoConfigureMockMvc(addFilters = false)
+public class OrderControllerTest {
+
+  @Autowired
+  private MockMvc mockMvc;
+  @Autowired
+  private ObjectMapper objectMapper;
+
+  @Autowired
+  private OrderRepository orderRepository;
+  @Autowired
+  private MenuItemRepository menuItemRepository;
+  @Autowired
+  private OrderMenuItemRepository omiRepository;
+  @Autowired
+  private UserInfoRepository customerRepository;
+
+  private List<Order> storedOrders;
+  private List<MenuItem> storedMenuItems;
+  private List<OrderMenuItem> storedOmis;
+  private List<Customer> storedCustomers;
+
+  @BeforeEach
+  void beforeEach() {
+    orderRepository.deleteAll();
+    menuItemRepository.deleteAll();
+    omiRepository.deleteAll();
+    customerRepository.deleteAll();
+
+    storedOrders = new ArrayList<>();
+    storedMenuItems = new ArrayList<>();
+    storedOmis = new ArrayList<>();
+    storedCustomers = new ArrayList<>();
+
+    MenuItem menuItem1 = new MenuItem();
+    menuItem1.setName("Burger");
+    menuItem1.setDescription("It's a burger.");
+    menuItem1.setPrice(7.35);
+    menuItem1.setCalories(1231L);
+    menuItem1.setStock(3L);
+    menuItem1.setDietaryRestrictions(new ArrayList<>());
+    menuItem1 = menuItemRepository.save(menuItem1);
+    storedMenuItems.add(menuItem1);
+
+    MenuItem menuItem2 = new MenuItem();
+    menuItem2.setName("Chips");
+    menuItem2.setDescription("Chips.");
+    menuItem2.setPrice(3.00);
+    menuItem2.setCalories(100L);
+    menuItem2.setStock(6L);
+    menuItem2.setDietaryRestrictions(new ArrayList<>());
+    menuItem2 = menuItemRepository.save(menuItem2);
+    storedMenuItems.add(menuItem2);
+
+    MenuItem menuItem3 = new MenuItem();
+    menuItem3.setName("Steak");
+    menuItem3.setDescription("It's a steak.");
+    menuItem3.setPrice(15.99);
+    menuItem3.setCalories(800L);
+    menuItem3.setStock(25L);
+    menuItem3.setDietaryRestrictions(new ArrayList<>());
+    menuItem3 = menuItemRepository.save(menuItem3);
+    storedMenuItems.add(menuItem3);
+
+    Customer customer1 = new Customer();
+    customer1.setEmail("FakeEmail@place.com");
+    customer1 = customerRepository.save(customer1);
+    storedCustomers.add(customer1);
+
+    Customer customer2 = new Customer();
+    customer2.setEmail("FakeEmail2@place.com");
+    customer2 = customerRepository.save(customer2);
+    storedCustomers.add(customer2);
+
+    Customer customer3 = new Customer();
+    customer3.setEmail("FakeEmail3@place.com");
+    customer3 = customerRepository.save(customer3);
+    storedCustomers.add(customer3);
+
+    Order order1 = new Order();
+    order1.setTableNumber(1L);
+    order1.addItem(menuItem1);
+    order1.setStatus(OrderStatus.ORDERED);
+    order1.setCustomer(customer1);
+    order1 = orderRepository.save(order1);
+    storedOrders.add(order1);
+
+    Order order2 = new Order();
+    order2.setTableNumber(2L);
+    order2.addItem(menuItem1);
+    order2.addItem(menuItem1);
+    order2.setStatus(OrderStatus.ORDERED);
+    order2.setCustomer(customer2);
+    order2 = orderRepository.save(order2);
+    storedOrders.add(order2);
+
+    Order order3 = new Order();
+    order3.setTableNumber(3L);
+    order3.addItem(menuItem1);
+    order3.addItem(menuItem3);
+    order3.setStatus(OrderStatus.ORDERED);
+    order3.setCustomer(customer3);
+    order3 = orderRepository.save(order3);
+    storedOrders.add(order3);
+
+  }
+
+  @Test
+  void addOrderTest() throws Exception {
+
+    LocalDateTime early = LocalDateTime.now();
+    Long tableNumber = 1L;
+    OrderStatus status = OrderStatus.ORDERED;
+
+    Order order = new Order();
+    order.setTableNumber(tableNumber);
+    order.setStatus(status);
+
+    MvcResult action = mockMvc
+        .perform(MockMvcRequestBuilders.post("/order").contentType(MediaType.APPLICATION_JSON)
+            .content(objectMapper.writeValueAsString(order)).accept(MediaType.APPLICATION_JSON))
+        .andReturn();
+
+    assertEquals(HttpStatus.OK.value(), action.getResponse().getStatus());
+
+    order = objectMapper.readValue(action.getResponse().getContentAsString(), Order.class);
+
+    assertTrue(early.isBefore(order.getCreationTime()));
+    assertEquals(tableNumber, order.getTableNumber());
+    assertEquals(status, order.getStatus());
+
+  }
+
+  @Test
+  void getOrdersTest() throws Exception {
+
+    Map<String, String> params = new HashMap<>();
+
+    MvcResult action = mockMvc
+        .perform(MockMvcRequestBuilders.get("/order").contentType(MediaType.APPLICATION_JSON)
+            .content(objectMapper.writeValueAsString(params)).accept(MediaType.APPLICATION_JSON))
+        .andReturn();
+
+    List<Order> orders =
+        objectMapper.readValue(action.getResponse().getContentAsString(), new TypeReference<>() {});
+
+    assertEquals(storedOrders.size(), orders.size());
+    for (int i = 0; i < orders.size(); i++) {
+      assertEquals(storedOrders.get(i).getId(), orders.get(i).getId());
+      assertEquals(storedOrders.get(i).getCreationTime(), orders.get(i).getCreationTime());
+      assertEquals(storedOrders.get(i).getTableNumber(), orders.get(i).getTableNumber());
+      assertEquals(storedOrders.get(i).getStatus(), orders.get(i).getStatus());
+    }
+  }
+
+  @Test
+  void updateStatusTest() throws Exception {
+
+    OrderStatus newStatus = OrderStatus.PREPARING;
+    Order existingOrder = storedOrders.getFirst();
+    existingOrder.setStatus(newStatus);
+
+    Map<String, String> body = Map.of("status", newStatus.name());
+
+
+    MvcResult action = mockMvc.perform(MockMvcRequestBuilders
+        .patch("/order/" + existingOrder.getId() + "/status")
+        .contentType(MediaType.APPLICATION_JSON)
+        .content(objectMapper.writeValueAsString(body)).accept(MediaType.APPLICATION_JSON))
+        .andReturn();
+
+    assertEquals(HttpStatus.OK.value(), action.getResponse().getStatus());
+
+    Order order = objectMapper.readValue(action.getResponse().getContentAsString(), Order.class);
+
+    assertEquals(existingOrder.getId(), order.getId());
+    assertEquals(existingOrder.getCreationTime(), order.getCreationTime());
+    assertEquals(existingOrder.getTableNumber(), order.getTableNumber());
+    assertEquals(newStatus, order.getStatus());
+
+  }
+  
+  @Test
+  void updateExistingItemQuantityTest() throws Exception {
+
+    Order existingOrder = storedOrders.get(1);
+    MenuItem burger = storedMenuItems.get(0);
+
+    Map<String, Long> body = Map.of("itemId", burger.getId(), "quantity", 5L);
+
+    MvcResult action =
+        mockMvc
+            .perform(MockMvcRequestBuilders.post("/order/" + existingOrder.getId() + "/item")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(body)).accept(MediaType.APPLICATION_JSON))
+            .andReturn();
+
+    assertEquals(HttpStatus.OK.value(), action.getResponse().getStatus());
+
+    Order updated = objectMapper.readValue(action.getResponse().getContentAsString(), Order.class);
+
+    System.out.println(action.getResponse().getContentAsString());
+
+    OrderMenuItem omi = updated.getOrderMenuItems().stream()
+        .filter(o -> o.getMenuItem().getId().equals(burger.getId())).findFirst().orElseThrow();
+
+    assertEquals(5L, omi.getQuantity());
+  }
+
+  @Test
+  void deleteExistingItemWhenQuantityZeroTest() throws Exception {
+
+    Order existingOrder = storedOrders.get(2);
+    MenuItem burger = storedMenuItems.get(0);
+
+    Map<String, Long> body = Map.of("itemId", burger.getId(), "quantity", 0L);
+
+    MvcResult action =
+        mockMvc
+            .perform(MockMvcRequestBuilders.post("/order/" + existingOrder.getId() + "/item")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(body)).accept(MediaType.APPLICATION_JSON))
+            .andReturn();
+
+    assertEquals(HttpStatus.OK.value(), action.getResponse().getStatus());
+
+    Order updated = objectMapper.readValue(action.getResponse().getContentAsString(), Order.class);
+
+    boolean burgerStillPresent = updated.getOrderMenuItems().stream()
+        .anyMatch(o -> o.getMenuItem().getId().equals(burger.getId()));
+
+    assertFalse(burgerStillPresent);
+  }
+
+  @Test
+  void addNewItemAndSetQuantityTest() throws Exception {
+
+    Order existingOrder = storedOrders.get(0); // order1
+    MenuItem chips = storedMenuItems.get(1); // menuItem2
+
+    Map<String, Long> body = Map.of("itemId", chips.getId(), "quantity", 4L);
+
+    MvcResult action =
+        mockMvc
+            .perform(MockMvcRequestBuilders.post("/order/" + existingOrder.getId() + "/item")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(body)).accept(MediaType.APPLICATION_JSON))
+            .andReturn();
+
+    assertEquals(HttpStatus.OK.value(), action.getResponse().getStatus());
+
+    Order updated = objectMapper.readValue(action.getResponse().getContentAsString(), Order.class);
+
+    OrderMenuItem omi = updated.getOrderMenuItems().stream()
+        .filter(o -> o.getMenuItem().getId().equals(chips.getId())).findFirst().orElseThrow();
+
+    assertEquals(4L, omi.getQuantity());
+  }
+}

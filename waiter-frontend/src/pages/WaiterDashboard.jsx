@@ -2,12 +2,20 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import './WaiterDashboard.css';
 import EditOrderModal from './EditOrderModal';
+import NotificationsModal from './NotificationsModal';
+import ProfileModal from './ProfileModal';
+import MenuAvailabilityModal from './MenuAvailabilityModal';
+import CompletedOrdersModal from './CompletedOrdersModal';
 
 // Waiter dashboard page component
 function WaiterDashboard() {
     const navigate = useNavigate();
     const [waiterName] = useState('Waiter Name'); // TODO: Get from auth context
     const [isModalOpen, setIsModalOpen] = useState(false);
+    const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
+    const [isProfileOpen, setIsProfileOpen] = useState(false);
+    const [isMenuAvailabilityOpen, setIsMenuAvailabilityOpen] = useState(false);
+    const [isCompletedOrdersOpen, setIsCompletedOrdersOpen] = useState(false);
     const [selectedOrder, setSelectedOrder] = useState(null);
 
     // Sample orders data - TODO: Replace with API call
@@ -106,8 +114,8 @@ function WaiterDashboard() {
                     <h1 className="page-title">Waiter Dashboard</h1>
                 </div>
                 <div className="header-right">
-                    <button className="notification-btn">🔔</button>
-                    <button className="profile-btn">👤</button>
+                    <button className="notification-btn" onClick={() => setIsNotificationsOpen(true)} aria-label="Notifications">🔔</button>
+                    <button className="profile-btn" onClick={() => setIsProfileOpen(true)} aria-label="Profile">👤</button>
                 </div>
             </header>
 
@@ -205,7 +213,7 @@ function WaiterDashboard() {
                         <div className="quick-actions-content">
                             <button
                                 className="action-btn"
-                                onClick={() => handleQuickAction('Update Menu Availability')}
+                                onClick={() => setIsMenuAvailabilityOpen(true)}
                             >
                                 Update Menu Availability
                             </button>
@@ -217,7 +225,7 @@ function WaiterDashboard() {
                             </button>
                             <button
                                 className="action-btn"
-                                onClick={() => handleQuickAction('View Completed Orders')}
+                                onClick={() => setIsCompletedOrdersOpen(true)}
                             >
                                 View Completed Orders
                             </button>
@@ -230,6 +238,24 @@ function WaiterDashboard() {
                 isOpen={isModalOpen}
                 onClose={handleCloseModal}
                 order={selectedOrder}
+            />
+            <NotificationsModal
+                isOpen={isNotificationsOpen}
+                onClose={() => setIsNotificationsOpen(false)}
+            />
+            <ProfileModal
+                isOpen={isProfileOpen}
+                onClose={() => setIsProfileOpen(false)}
+                user={{ name: waiterName, role: 'Waiter Account' }}
+            />
+            <MenuAvailabilityModal
+                isOpen={isMenuAvailabilityOpen}
+                onClose={() => setIsMenuAvailabilityOpen(false)}
+            />
+            <CompletedOrdersModal
+                isOpen={isCompletedOrdersOpen}
+                onClose={() => setIsCompletedOrdersOpen(false)}
+                waiterName={waiterName}
             />
         </div>
     );
