@@ -1,5 +1,7 @@
 package com.teamproject8.backend.controller;
 
+import com.teamproject8.backend.dto.OrderDto;
+import com.teamproject8.backend.dto.OrderMenuItemDto;
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.ObjectMapper;
 import com.teamproject8.backend.models.Customer;
@@ -160,11 +162,12 @@ public class OrderControllerTest {
 
     assertEquals(HttpStatus.OK.value(), action.getResponse().getStatus());
 
-    order = objectMapper.readValue(action.getResponse().getContentAsString(), Order.class);
+    OrderDto orderDto = objectMapper.readValue(
+        action.getResponse().getContentAsString(), OrderDto.class);
 
-    assertTrue(early.isBefore(order.getCreationTime()));
-    assertEquals(tableNumber, order.getTableNumber());
-    assertEquals(status, order.getStatus());
+    assertTrue(early.isBefore(orderDto.creationTime()));
+    assertEquals(tableNumber, orderDto.tableNumber());
+    assertEquals(status, orderDto.status());
 
   }
 
@@ -178,15 +181,15 @@ public class OrderControllerTest {
             .content(objectMapper.writeValueAsString(params)).accept(MediaType.APPLICATION_JSON))
         .andReturn();
 
-    List<Order> orders =
-        objectMapper.readValue(action.getResponse().getContentAsString(), new TypeReference<>() {});
+    List<OrderDto> orders = objectMapper.readValue(
+        action.getResponse().getContentAsString(), new TypeReference<>() {});
 
     assertEquals(storedOrders.size(), orders.size());
     for (int i = 0; i < orders.size(); i++) {
-      assertEquals(storedOrders.get(i).getId(), orders.get(i).getId());
-      assertEquals(storedOrders.get(i).getCreationTime(), orders.get(i).getCreationTime());
-      assertEquals(storedOrders.get(i).getTableNumber(), orders.get(i).getTableNumber());
-      assertEquals(storedOrders.get(i).getStatus(), orders.get(i).getStatus());
+      assertEquals(storedOrders.get(i).getId(), orders.get(i).id());
+      assertEquals(storedOrders.get(i).getCreationTime(), orders.get(i).creationTime());
+      assertEquals(storedOrders.get(i).getTableNumber(), orders.get(i).tableNumber());
+      assertEquals(storedOrders.get(i).getStatus(), orders.get(i).status());
     }
   }
 
@@ -199,7 +202,6 @@ public class OrderControllerTest {
 
     Map<String, String> body = Map.of("status", newStatus.name());
 
-
     MvcResult action = mockMvc.perform(MockMvcRequestBuilders
         .patch("/order/" + existingOrder.getId() + "/status")
         .contentType(MediaType.APPLICATION_JSON)
@@ -208,13 +210,13 @@ public class OrderControllerTest {
 
     assertEquals(HttpStatus.OK.value(), action.getResponse().getStatus());
 
-    Order order = objectMapper.readValue(action.getResponse().getContentAsString(), Order.class);
+    OrderDto orderDto = objectMapper.readValue(
+        action.getResponse().getContentAsString(), OrderDto.class);
 
-    assertEquals(existingOrder.getId(), order.getId());
-    assertEquals(existingOrder.getCreationTime(), order.getCreationTime());
-    assertEquals(existingOrder.getTableNumber(), order.getTableNumber());
-    assertEquals(newStatus, order.getStatus());
-
+    assertEquals(existingOrder.getId(), orderDto.id());
+    assertEquals(existingOrder.getCreationTime(), orderDto.creationTime());
+    assertEquals(existingOrder.getTableNumber(), orderDto.tableNumber());
+    assertEquals(newStatus, orderDto.status());
   }
   
   @Test
@@ -234,14 +236,16 @@ public class OrderControllerTest {
 
     assertEquals(HttpStatus.OK.value(), action.getResponse().getStatus());
 
-    Order updated = objectMapper.readValue(action.getResponse().getContentAsString(), Order.class);
+    OrderDto orderDto = objectMapper.readValue(
+        action.getResponse().getContentAsString(), OrderDto.class);
 
-    System.out.println(action.getResponse().getContentAsString());
+    OrderMenuItemDto omi = orderDto.items()
+        .stream()
+        .filter(o -> o.menuItem().id().equals(burger.getId()))
+        .findFirst()
+        .orElseThrow();
 
-    OrderMenuItem omi = updated.getOrderMenuItems().stream()
-        .filter(o -> o.getMenuItem().getId().equals(burger.getId())).findFirst().orElseThrow();
-
-    assertEquals(5L, omi.getQuantity());
+    assertEquals(5L, omi.quanity());
   }
 
   @Test
@@ -261,10 +265,11 @@ public class OrderControllerTest {
 
     assertEquals(HttpStatus.OK.value(), action.getResponse().getStatus());
 
-    Order updated = objectMapper.readValue(action.getResponse().getContentAsString(), Order.class);
+    OrderDto orderDto = objectMapper.readValue(
+        action.getResponse().getContentAsString(), OrderDto.class);
 
-    boolean burgerStillPresent = updated.getOrderMenuItems().stream()
-        .anyMatch(o -> o.getMenuItem().getId().equals(burger.getId()));
+    boolean burgerStillPresent = orderDto.items().stream()
+        .anyMatch(o -> o.menuItem().id().equals(burger.getId()));
 
     assertFalse(burgerStillPresent);
   }
@@ -286,11 +291,12 @@ public class OrderControllerTest {
 
     assertEquals(HttpStatus.OK.value(), action.getResponse().getStatus());
 
-    Order updated = objectMapper.readValue(action.getResponse().getContentAsString(), Order.class);
+    OrderDto orderDto = objectMapper.readValue(
+        action.getResponse().getContentAsString(), OrderDto.class);
 
-    OrderMenuItem omi = updated.getOrderMenuItems().stream()
-        .filter(o -> o.getMenuItem().getId().equals(chips.getId())).findFirst().orElseThrow();
+    OrderMenuItemDto omi = orderDto.items().stream()
+        .filter(o -> o.menuItem().id().equals(chips.getId())).findFirst().orElseThrow();
 
-    assertEquals(4L, omi.getQuantity());
+    assertEquals(4L, omi.quanity());
   }
 }
