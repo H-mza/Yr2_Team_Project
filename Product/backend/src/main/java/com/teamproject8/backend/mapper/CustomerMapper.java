@@ -19,10 +19,10 @@ public class CustomerMapper {
    */
   public CustomerDto toDto(Customer customer) {
     return new CustomerDto(
-      customer.getId(),
-      customer.getName(),
-      customer.getEmail(),
-      List.of(customer.getRoles().split(","))
+        customer.getId(),
+        customer.getName(),
+        customer.getEmail(),
+        List.of(customer.getRoles().split(","))
     );
   }
 

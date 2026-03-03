@@ -1,13 +1,11 @@
 package com.teamproject8.backend.mapper;
 
-import com.teamproject8.backend.dto.CustomerDto;
 import com.teamproject8.backend.dto.OrderDto;
 import com.teamproject8.backend.dto.OrderMenuItemDto;
-import com.teamproject8.backend.models.Customer;
 import com.teamproject8.backend.models.Order;
 import com.teamproject8.backend.models.OrderMenuItem;
-import org.springframework.stereotype.Component;
 import java.util.List;
+import org.springframework.stereotype.Component;
 
 /**
  * Mapper for Order, OrderDto.
@@ -62,24 +60,8 @@ public class OrderMapper {
         order.getCreationTime(),
         order.getTableNumber(),
         order.getStatus(),
-        customerMapper.toDto(order.getCustomer()),
+        order.getCustomer() != null ? customerMapper.toDto(order.getCustomer()) : null,
         items
     );
-  }
-
-  /**
-   * Map OrderDto to Order.
-   *
-   * @param customerDto OrderDto to map.
-   * @return Order.
-   */
-  public Customer toOrder(CustomerDto customerDto) {
-    Customer customer = new Customer();
-    customer.setId(customerDto.getId());
-    customer.setName(customerDto.getName());
-    customer.setEmail(customerDto.getEmail());
-    customer.setPassword(null);
-    customer.setRoles(String.join(",", customerDto.getRoles()));
-    return customer;
   }
 }
