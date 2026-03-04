@@ -1,11 +1,16 @@
 package com.teamproject8.backend.models;
 
+import jakarta.validation.constraints.NotBlank;
+
 /**
  * Contains user information for authentication.
  */
 public class AuthRequest {
 
+  @NotBlank(message = "Username is required")
   private String username;
+
+  @NotBlank(message = "Password is required")
   private String password;
 
   /**
