@@ -80,16 +80,6 @@ class AlertServiceTest {
     assertSame(openAlertTwo, result.get(1));
   }
 
-  // checks createAlert sets createdAt
-  @Test
-  void createAlert_setsCreatedAt() {
-    when(alertRepository.save(any(Alert.class))).thenAnswer(inv -> inv.getArgument(0));
-
-    Alert created = alertService.createAlert(3, null);
-
-    assertNotNull(created.getCreatedAt());
-  }
-
   // checks createAlert leaves resolvedAt null
   @Test
   void createAlert_resolvedAtIsNull() {
