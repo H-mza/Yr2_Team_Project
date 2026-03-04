@@ -17,4 +17,6 @@ public interface AlertRepository extends JpaRepository<Alert, Long> {
    * @return List of alerts matching the given status.
    */
   List<Alert> findByStatus(AlertStatus status);
+
+  List<Alert> findByTableNumber(Integer tableNumber);
 }
