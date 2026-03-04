@@ -23,7 +23,7 @@ function KitchenLogin() {
                 <div className="kitchen-logo-container">
                     <img src="/yumlogo.png" alt="YUM Logo" className="kitchen-restaurant-logo" />
                 </div>
-                <h2 className="kitchen-page-title">Kitchen Login</h2>
+                <h2 className="kitchen-login-page-title">Kitchen Login</h2>
 
                 <form className="kitchen-login-form" onSubmit={handleSubmit}>
                     <div className="kitchen-form-group">

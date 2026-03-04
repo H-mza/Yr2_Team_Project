@@ -64,7 +64,7 @@
     display: block;
 }
 
-.kitchen-page-title {
+.kitchen-login-page-title {
     font-size: 1.5rem;
     letter-spacing: 2px;
     margin-bottom: 30px;
@@ -161,7 +161,7 @@
         width: min(500px, 90vw);
     }
 
-    .kitchen-page-title {
+    .kitchen-login-page-title {
         font-size: 1.2rem;
     }
 
