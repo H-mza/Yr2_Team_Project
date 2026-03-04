@@ -43,6 +43,10 @@ public class Order {
   @JoinColumn(name = "customer_id")
   private Customer customer;
 
+  @ManyToOne(fetch = FetchType.LAZY)
+  @JoinColumn(name = "waiter_id")
+  private WaiterStaff waiter;
+
   @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
   @JsonManagedReference("order-omi")
   private List<OrderMenuItem> orderMenuItems = new ArrayList<>();
@@ -136,6 +140,14 @@ public class Order {
 
   public void setOrderMenuItems(List<OrderMenuItem> orderMenuItems) {
     this.orderMenuItems = orderMenuItems;
+  }
+
+  public WaiterStaff getWaiter() {
+    return waiter;
+  }
+
+  public void setWaiter(WaiterStaff waiter) {
+    this.waiter = waiter;
   }
 
   /**

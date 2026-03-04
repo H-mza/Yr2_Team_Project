@@ -1,6 +1,10 @@
 package com.teamproject8.backend.models;
 
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
+import jakarta.persistence.OneToMany;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Represents a Waiter.
@@ -9,4 +13,8 @@ import jakarta.persistence.Entity;
 @Entity
 public class WaiterStaff extends Staff {
   private String roles = "ROLE_WAITER";
+
+  @OneToMany(mappedBy = "waiter", cascade = CascadeType.ALL, orphanRemoval = true)
+  private List<Order> orders = new ArrayList<>();
+
 }
