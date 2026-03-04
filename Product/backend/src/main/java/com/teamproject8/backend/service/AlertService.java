@@ -36,7 +36,6 @@ public class AlertService {
     Alert alert = new Alert();
     alert.setTableNumber(tableNumber);
     alert.setStatus(AlertStatus.OPEN);
-    alert.setCreatedAt(LocalDateTime.now());
     alert.setDescription(description);
     return alertRepository.save(alert);
   }

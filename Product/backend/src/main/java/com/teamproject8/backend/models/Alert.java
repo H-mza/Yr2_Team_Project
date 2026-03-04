@@ -9,6 +9,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import java.time.LocalDateTime;
+import org.hibernate.annotations.CreationTimestamp;
 
 /**
  * Entity representing a table assistance alert created by a customer.
@@ -25,6 +26,7 @@ public class Alert {
   @Enumerated(EnumType.STRING)
   private AlertStatus status;
 
+  @CreationTimestamp
   private LocalDateTime createdAt;
 
   private LocalDateTime resolvedAt;
