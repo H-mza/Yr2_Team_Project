@@ -47,7 +47,6 @@ public class Order {
   @JsonManagedReference("order-omi")
   private List<OrderMenuItem> orderMenuItems = new ArrayList<>();
 
-
   /**
    * Constructs an order with null attributes.
    */

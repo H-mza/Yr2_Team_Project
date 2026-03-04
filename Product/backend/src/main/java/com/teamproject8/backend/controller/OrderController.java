@@ -1,5 +1,7 @@
 package com.teamproject8.backend.controller;
 
+import com.teamproject8.backend.dto.OrderDto;
+import com.teamproject8.backend.mapper.OrderMapper;
 import com.teamproject8.backend.models.MenuItem;
 import com.teamproject8.backend.models.Order;
 import com.teamproject8.backend.models.OrderMenuItem;
@@ -19,7 +21,6 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-
 /**
  * API endpoint controller for Order.
  */
@@ -31,18 +32,26 @@ public class OrderController {
   private MenuItemRepository menuItemRepository;
   private OrderMenuItemRepository omiRepository;
 
+  private OrderMapper orderMapper;
+
   /**
    * Construct controller with injected dependencies.
    *
    * @param orderRepository OrderRepository dependency.
    * @param menuItemRepository MenuItemRepository dependency.
    * @param omiRepository OrderMenuItemRepository dependency.
+   * @param orderMapper OrderMapper dependency.
    */
-  public OrderController(OrderRepository orderRepository, MenuItemRepository menuItemRepository,
-      OrderMenuItemRepository omiRepository) {
+  public OrderController(
+      OrderRepository orderRepository,
+      MenuItemRepository menuItemRepository,
+      OrderMenuItemRepository omiRepository,
+      OrderMapper orderMapper
+  ) {
     this.orderRepository = orderRepository;
     this.menuItemRepository = menuItemRepository;
     this.omiRepository = omiRepository;
+    this.orderMapper = orderMapper;
   }
 
   /**
@@ -52,9 +61,10 @@ public class OrderController {
    * @return Response status.
    */
   @PostMapping
-  public ResponseEntity<Order> create(@RequestBody Order order) {
+  public ResponseEntity<OrderDto> create(@RequestBody Order order) {
     order.setStatus(OrderStatus.ORDERED);
-    return ResponseEntity.ok(orderRepository.save(order));
+    return ResponseEntity.ok(
+        orderMapper.toDto(orderRepository.save(order)));
   }
 
   /**
@@ -63,8 +73,12 @@ public class OrderController {
    * @return Response status.
    */
   @GetMapping
-  public ResponseEntity<List<Order>> getAll() {
-    return ResponseEntity.ok((List<Order>) orderRepository.findAll());
+  public ResponseEntity<List<OrderDto>> getAll() {
+    return ResponseEntity.ok(orderRepository.findAll()
+        .stream()
+        .map(orderMapper::toDto)
+        .toList()
+    );
   }
 
   /**
@@ -75,14 +89,15 @@ public class OrderController {
    * @return Response status.
    */
   @PatchMapping("/{id}/status")
-  public ResponseEntity<Order> updateStatus(@PathVariable Long id,
+  public ResponseEntity<OrderDto> updateStatus(@PathVariable Long id,
       @RequestBody Map<String, String> params) {
     Order order = orderRepository.findById(id).orElseThrow();
     String statusString = params.get("status");
     try {
       OrderStatus status = OrderStatus.valueOf(statusString);
       order.setStatus(status);
-      return ResponseEntity.ok(orderRepository.save(order));
+      return ResponseEntity.ok(
+          orderMapper.toDto(orderRepository.save(order)));
     } catch (IllegalArgumentException e) {
       return ResponseEntity.badRequest().build();
     }
@@ -96,7 +111,7 @@ public class OrderController {
    * @return Response status.
    */
   @PostMapping("/{id}/item")
-  public ResponseEntity<Order> setItem(@PathVariable Long id,
+  public ResponseEntity<OrderDto> setItem(@PathVariable Long id,
       @RequestBody Map<String, Long> params) {
     Order order = orderRepository.findById(id).orElseThrow();
     MenuItem menuItem = menuItemRepository.findById(params.get("itemId")).orElseThrow();
@@ -123,8 +138,8 @@ public class OrderController {
         omiRepository.save(omi);
       }
     }
-    Order saved = orderRepository.findById(order.getId()).orElse(order);
-    return ResponseEntity.ok(orderRepository.save(saved));
+    return ResponseEntity.ok(
+        orderMapper.toDto(orderRepository.save(order)));
   }
 
 }
