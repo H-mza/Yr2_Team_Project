@@ -3,6 +3,89 @@
     height: 100vh;
     display: flex;
     flex-direction: column;
+    background-color: #4A9782;
+    color: #FFF9E5;
+    font-family: 'Bakbak One', sans-serif;
+}
+
+.kitchen-dashboard-header {
+    border-bottom: 3px solid #FFF9E5;
+}
+
+.kitchen-header-top-row {
+    background-color: #2D1810;
+    color: #FFF9E5;
+    padding: 8px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    border-bottom: 2px solid #FFF9E5;
+}
+
+.kitchen-restaurant-brand-logo {
+    display: block;
+    width: 170px;
+    max-width: 35vw;
+    height: auto;
+}
+
+.kitchen-welcome-text {
+    flex: 1;
+    text-align: center;
+    font-family: Arial, sans-serif;
+    font-size: 1rem;
+}
+
+.kitchen-profile-btn {
+    width: 36px;
+    height: 36px;
+    border: 2px solid #FFF9E5;
+    background-color: transparent;
+    color: #FFF9E5;
+    cursor: pointer;
+    font-size: 1rem;
+    border-radius: 50%;
+}
+
+.kitchen-header-title-row {
+    background-color: #FFF9E5;
+    color: #2D1810;
+    padding: 6px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.kitchen-back-btn {
+    background-color: transparent;
+    color: #2D1810;
+    border: none;
+    width: 44px;
+    height: 44px;
+    font-size: 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+.kitchen-page-title {
+    margin: 0;
+    flex: 1;
+    text-align: center;
+    font-family: 'Bakbak One', sans-serif;
+    font-size: 1.8rem;
+    font-weight: 400;
+}
+
+.kitchen-live-time {
+    min-width: 90px;
+    text-align: right;
+    font-family: Arial, sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
 }
 
 .kitchen-board {
