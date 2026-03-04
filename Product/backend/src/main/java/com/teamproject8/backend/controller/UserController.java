@@ -14,6 +14,7 @@ import com.teamproject8.backend.models.WaiterStaff;
 import com.teamproject8.backend.repository.UserInfoRepository;
 import com.teamproject8.backend.service.JwtService;
 import com.teamproject8.backend.service.UserInfoService;
+import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -24,7 +25,6 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-
 /**
  * API endpoints controller for authentication.
  */
@@ -73,7 +73,7 @@ public class UserController {
    */
   @PostMapping("/register/customer")
   public ResponseEntity<CustomerDto> registerCustomer(
-      @RequestBody Customer customer) {
+      @Valid @RequestBody Customer customer) {
     customer = userFactory.customer(
       customer.getId(),
       customer.getName(),
@@ -92,7 +92,7 @@ public class UserController {
    */
   @PostMapping("/register/staff/waiter")
   public ResponseEntity<StaffDto> registerWaiterStaff(
-      @RequestBody WaiterStaff waiter) {
+      @Valid @RequestBody WaiterStaff waiter) {
     waiter = userFactory.waiter(
         waiter.getId(),
         waiter.getName(),
@@ -112,7 +112,7 @@ public class UserController {
    */
   @PostMapping("/register/staff/kitchen")
   public ResponseEntity<StaffDto> registerKitchenStaff(
-      @RequestBody KitchenStaff kitchen) {
+      @Valid @RequestBody KitchenStaff kitchen) {
     kitchen = userFactory.kitchen(
         kitchen.getId(),
         kitchen.getName(),
@@ -132,7 +132,7 @@ public class UserController {
    */
   @PostMapping("/register/staff/admin")
   public ResponseEntity<StaffDto> registerAdminStaff(
-      @RequestBody AdminStaff admin) {
+      @Valid @RequestBody AdminStaff admin) {
     admin = userFactory.admin(
         admin.getId(),
         admin.getName(),
@@ -152,7 +152,7 @@ public class UserController {
    */
   @PostMapping("/login")
   public ResponseEntity<LoginResponseDto> loginUser(
-      @RequestBody AuthRequest authRequest) {
+      @Valid @RequestBody AuthRequest authRequest) {
     Authentication authentication = authenticationManager.authenticate(
         new UsernamePasswordAuthenticationToken(
             authRequest.getUsername(), authRequest.getPassword())
