@@ -80,6 +80,23 @@ public class UserValidationTest {
     assertEquals(HttpStatus.BAD_REQUEST.value(), result.getResponse().getStatus());
   }
 
+  @Test
+  void rejectDuplicateEmail() throws Exception {
+    Customer first = new Customer();
+    first.setName("Kevin");
+    first.setEmail("duplicate@example.com");
+    first.setPassword("Password123");
+    performRegister(first);
+
+    Customer second = new Customer();
+    second.setName("Other");
+    second.setEmail("duplicate@example.com");
+    second.setPassword("Password456");
+
+    MvcResult result = performRegister(second);
+    assertEquals(HttpStatus.CONFLICT.value(), result.getResponse().getStatus());
+  }
+
   private MvcResult performRegister(Customer customer) throws Exception {
     return mockMvc.perform(
         MockMvcRequestBuilders.post("/auth/register/customer")
