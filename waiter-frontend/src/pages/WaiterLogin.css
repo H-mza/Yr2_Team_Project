@@ -11,13 +11,13 @@
     box-sizing: border-box;
 }
 
-.login-wrapper {
+.waiter-login-wrapper {
     width: 100%;
     max-width: 500px;
     position: relative;
 }
 
-.close-btn {
+.waiter-close-btn {
     position: absolute;
     top: 10px;
     right: 10px;
@@ -37,12 +37,12 @@
     padding: 0;
 }
 
-.close-btn:hover {
+.waiter-close-btn:hover {
     background-color: #FFF9E5;
     color: #2D1810;
 }
 
-.login-box {
+.waiter-login-box {
     border: 3px solid #FFF9E5;
     padding: 40px 30px;
     text-align: center;
@@ -50,21 +50,21 @@
     box-sizing: border-box;
 }
 
-.logo-container {
+.waiter-logo-container {
     margin-bottom: 20px;
     display: flex;
     justify-content: center;
     align-items: center;
 }
 
-.restaurant-logo {
+.waiter-restaurant-logo {
     max-width: 100%;
     width: min(650px, 95vw);
     height: auto;
     display: block;
 }
 
-.page-title {
+.waiter-page-title {
     font-size: 1.5rem;
     letter-spacing: 2px;
     margin-bottom: 30px;
@@ -72,17 +72,17 @@
     font-family: 'Bakbak One', sans-serif;
 }
 
-.login-form {
+.waiter-login-form {
     display: flex;
     flex-direction: column;
     gap: 20px;
 }
 
-.form-group {
+.waiter-form-group {
     text-align: left;
 }
 
-.form-group label {
+.waiter-form-group label {
     display: block;
     font-size: 1.1rem;
     letter-spacing: 1px;
@@ -91,7 +91,7 @@
     font-family: 'Bakbak One', sans-serif;
 }
 
-.form-group input {
+.waiter-form-group input {
     width: 100%;
     padding: 12px 15px;
     font-size: 0.9rem;
@@ -103,18 +103,18 @@
     box-sizing: border-box;
 }
 
-.form-group input::placeholder {
+.waiter-form-group input::placeholder {
     color: rgba(255, 249, 229, 0.5);
     font-style: italic;
 }
 
-.form-group input:focus {
+.waiter-form-group input:focus {
     outline: none;
     background-color: rgba(255, 249, 229, 0.1);
     border-color: #FFF9E5;
 }
 
-.login-btn {
+.waiter-login-btn {
     background-color: #FFF9E5;
     color: #2D1810;
     padding: 12px 40px;
@@ -127,7 +127,7 @@
     transition: all 0.3s ease;
 }
 
-.login-btn:hover {
+.waiter-login-btn:hover {
     background-color: #2D1810;
     color: #FFF9E5;
     border: 2px solid #2D1810;
@@ -139,11 +139,11 @@
         padding: 15px;
     }
 
-    .login-box {
+    .waiter-login-box {
         padding: 30px 20px;
     }
 
-    .restaurant-logo {
+    .waiter-restaurant-logo {
         width: min(500px, 85vw);
     }
 }
@@ -153,27 +153,27 @@
         padding: 15px;
     }
 
-    .login-box {
+    .waiter-login-box {
         padding: 30px 20px;
     }
 
-    .restaurant-logo {
+    .waiter-restaurant-logo {
         width: min(500px, 90vw);
     }
 
-    .page-title {
+    .waiter-page-title {
         font-size: 1.2rem;
     }
 
-    .form-group label {
+    .waiter-form-group label {
         font-size: 1rem;
     }
 
-    .form-group input {
+    .waiter-form-group input {
         padding: 10px 12px;
     }
 
-    .login-btn {
+    .waiter-login-btn {
         padding: 10px 30px;
         font-size: 0.9rem;
     }

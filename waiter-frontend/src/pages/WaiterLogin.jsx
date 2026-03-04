@@ -18,15 +18,15 @@ function WaiterLogin() {
 
     return (
         <div className="waiter-login-container">
-            <div className="login-wrapper">
-                <div className="login-box">
-                <div className="logo-container">
-                    <img src="/yumlogo.png" alt="YUM Logo" className="restaurant-logo" />
+            <div className="waiter-login-wrapper">
+                <div className="waiter-login-box">
+                <div className="waiter-logo-container">
+                    <img src="/yumlogo.png" alt="YUM Logo" className="waiter-restaurant-logo" />
                 </div>
-                <h2 className="page-title">Waiter Login</h2>
+                <h2 className="waiter-page-title">Waiter Login</h2>
                 
-                <form className="login-form" onSubmit={handleSubmit}>
-                    <div className="form-group">
+                <form className="waiter-login-form" onSubmit={handleSubmit}>
+                    <div className="waiter-form-group">
                         <label htmlFor="username">Username:</label>
                         <input 
                             type="text" 
@@ -38,7 +38,7 @@ function WaiterLogin() {
                         />
                     </div>
                     
-                    <div className="form-group">
+                    <div className="waiter-form-group">
                         <label htmlFor="password">Password:</label>
                         <input 
                             type="password" 
@@ -50,7 +50,7 @@ function WaiterLogin() {
                         />
                     </div>
                     
-                    <button type="submit" className="login-btn">LOG IN</button>
+                    <button type="submit" className="waiter-login-btn">LOG IN</button>
                 </form>
                 </div>
             </div>
