@@ -52,10 +52,8 @@ public class CustomerControllerTest {
   @Autowired
   private UserInfoRepository customerRepository;
 
-  private List<Order> storedOrders;
-  private List<MenuItem> storedMenuItems;
-  private List<OrderMenuItem> storedOmis;
-  private List<Customer> storedCustomers;
+  private Customer storedCustomer;
+  private List<Order> storedCustomerOrders;
 
   @BeforeEach
   void beforeEach() {
@@ -64,8 +62,34 @@ public class CustomerControllerTest {
     omiRepository.deleteAll();
     customerRepository.deleteAll();
 
+    storedCustomer = new Customer(
+        null,
+        "Name",
+        "name@example.com",
+        "1234",
+        null
+    );
+    storedCustomer = customerRepository.save(storedCustomer);
 
+    storedCustomerOrders = List.of(
+      new Order(
+          null,
+          storedCustomer,
+          null,
+          1L,
+          OrderStatus.ORDERED
+      ),
+      new Order(
+          null,
+          storedCustomer,
+          null,
+          2L,
+          OrderStatus.ORDERED
+      )
+    );
 
+    storedCustomer.setOrders(storedCustomerOrders);
+    storedCustomer = customerRepository.save(storedCustomer);
   }
 
   @Test
@@ -78,5 +102,22 @@ public class CustomerControllerTest {
         .andReturn();
 
     assertEquals(HttpStatus.NOT_FOUND.value(), action.getResponse().getStatus());
+  }
+
+  @Test
+  void getOrders_ExistingUser_ReturnsOrders() throws Exception {
+
+    MvcResult action = mockMvc
+        .perform(MockMvcRequestBuilders.get("/customer/" + storedCustomer.getId() + "/orders")
+            .contentType(MediaType.APPLICATION_JSON)
+            .accept(MediaType.APPLICATION_JSON))
+        .andReturn();
+
+    assertEquals(HttpStatus.OK.value(), action.getResponse().getStatus());
+
+    List<OrderDto> orders = objectMapper.readValue(
+        action.getResponse().getContentAsString(), new TypeReference<>() {});
+
+    assertEquals(storedCustomerOrders.size(), orders.size());
   }
 }
