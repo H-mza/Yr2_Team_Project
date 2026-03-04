@@ -47,6 +47,39 @@ public class UserValidationTest {
     assertEquals(HttpStatus.BAD_REQUEST.value(), result.getResponse().getStatus());
   }
 
+  @Test
+  void rejectInvalidEmail() throws Exception {
+    Customer customer = new Customer();
+    customer.setName("Kevin");
+    customer.setEmail("not-an-email");
+    customer.setPassword("Password123");
+
+    MvcResult result = performRegister(customer);
+    assertEquals(HttpStatus.BAD_REQUEST.value(), result.getResponse().getStatus());
+  }
+
+  @Test
+  void rejectWeakPassword() throws Exception {
+    Customer customer = new Customer();
+    customer.setName("Kevin");
+    customer.setEmail("test@example.com");
+    customer.setPassword("weak");
+
+    MvcResult result = performRegister(customer);
+    assertEquals(HttpStatus.BAD_REQUEST.value(), result.getResponse().getStatus());
+  }
+
+  @Test
+  void rejectPasswordWithoutUppercase() throws Exception {
+    Customer customer = new Customer();
+    customer.setName("Kevin");
+    customer.setEmail("test@example.com");
+    customer.setPassword("password123");
+
+    MvcResult result = performRegister(customer);
+    assertEquals(HttpStatus.BAD_REQUEST.value(), result.getResponse().getStatus());
+  }
+
   private MvcResult performRegister(Customer customer) throws Exception {
     return mockMvc.perform(
         MockMvcRequestBuilders.post("/auth/register/customer")
