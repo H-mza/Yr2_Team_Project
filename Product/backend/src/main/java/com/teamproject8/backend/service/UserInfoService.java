@@ -1,15 +1,18 @@
 package com.teamproject8.backend.service;
 
-import com.teamproject8.backend.models.UserInfo;
-import com.teamproject8.backend.repository.UserInfoRepository;
 import java.util.Optional;
+
 import org.springframework.context.annotation.Lazy;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+
+import com.teamproject8.backend.models.UserInfo;
+import com.teamproject8.backend.repository.UserInfoRepository;
 
 /**
  * Service for performing operations on UserInfo repository.
@@ -27,10 +30,15 @@ public class UserInfoService implements UserDetailsService {
 
   /**
    * Adds a new user to the database with hashed password.
+   * Checks for duplicate email before saving.
    *
    * @param user The user to add.
+   * @throws DataIntegrityViolationException if the email is already registered.
    */
   public <T extends UserInfo> T addUser(T user) {
+    if (repository.findByEmail(user.getEmail()).isPresent()) {
+      throw new DataIntegrityViolationException("Email already registered: " + user.getEmail());
+    }
     user.setPassword(passwordEncoder.encode(user.getPassword()));
     return repository.save(user);
   }
