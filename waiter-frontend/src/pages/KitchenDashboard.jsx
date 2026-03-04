@@ -39,7 +39,22 @@ function KitchenDashboard() {
         },
     ]);
 
+    const handleConfirmNewOrder = (orderId) => {
+        setOrders((previous) => previous.map((order) => (
+            order.id === orderId ? { ...order, status: 'preparing' } : order
+        )));
+    };
+
+    const handleOpenMarkReady = (orderId) => {
+        setOrders((previous) => previous.map((order) => (
+            order.id === orderId ? { ...order, status: 'ready' } : order
+        )));
+    };
+
     const renderOrderCard = (order) => {
+        const isNew = order.status === 'new';
+        const isPreparing = order.status === 'preparing';
+
         return (
             <article key={order.id} className="kitchen-order-card">
                 <div className="kitchen-order-card-meta">
@@ -58,6 +73,10 @@ function KitchenDashboard() {
                 </div>
 
                 {order.notes ? <p className="kitchen-order-free-notes">{order.notes}</p> : null}
+
+                {isNew && <button className="kitchen-order-action-btn" onClick={() => handleConfirmNewOrder(order.id)}>Confirm &gt;</button>}
+                {isPreparing && <button className="kitchen-order-action-btn" onClick={() => handleOpenMarkReady(order.id)}>Mark Ready</button>}
+                {order.status === 'ready' && <button className="kitchen-order-action-btn kitchen-order-action-disabled" disabled>Ready for Collection</button>}
             </article>
         );
     };

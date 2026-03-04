@@ -172,3 +172,30 @@
     opacity: 0.8;
     font-family: Arial, sans-serif;
 }
+
+.kitchen-order-action-btn {
+    margin-top: 10px;
+    align-self: flex-end;
+    border: 2px solid #2D1810;
+    background-color: #2D1810;
+    color: #FFF9E5;
+    padding: 6px 12px;
+    cursor: pointer;
+    font-family: 'Bakbak One', sans-serif;
+    font-size: 0.8rem;
+    letter-spacing: 1px;
+    transition: all 0.2s ease;
+}
+
+.kitchen-order-action-btn:hover {
+    background-color: transparent;
+    color: #2D1810;
+}
+
+.kitchen-order-action-disabled,
+.kitchen-order-action-disabled:hover {
+    cursor: default;
+    opacity: 0.65;
+    background-color: #2D1810;
+    color: #FFF9E5;
+}
