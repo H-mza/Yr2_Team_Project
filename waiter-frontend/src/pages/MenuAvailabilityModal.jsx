@@ -59,29 +59,29 @@ function MenuAvailabilityModal({ isOpen, onClose, menu: initialMenu, onSave }) {
     };
 
     const getStatusClass = (status) => {
-        if (status === 'available') return 'available';
-        if (status === 'unavailable') return 'unavailable';
-        return 'unknown';
+        if (status === 'available') return 'menu-availability-status-available';
+        if (status === 'unavailable') return 'menu-availability-status-unavailable';
+        return 'menu-availability-status-unknown';
     };
 
     return (
-        <div className="modal-overlay" onClick={onClose}>
-            <div className="modal-container" onClick={(e) => e.stopPropagation()}>
+        <div className="menu-availability-overlay" onClick={onClose}>
+            <div className="menu-availability-container" onClick={(e) => e.stopPropagation()}>
 
-                <header className="modal-header">
+                <header className="menu-availability-header">
                     <h2>Update Menu Availability</h2>
-                    <div className="modal-header-actions">
-                        <button className="btn-primary" onClick={handleSave}>
+                    <div className="menu-availability-header-actions">
+                        <button className="menu-availability-btn-primary" onClick={handleSave}>
                             Save Changes
                         </button>
-                        <button className="btn-secondary" onClick={onClose}>
+                        <button className="menu-availability-btn-secondary" onClick={onClose}>
                             Close
                         </button>
                     </div>
                 </header>
 
-                <div className="modal-body">
-                    <table className="availability-table">
+                <div className="menu-availability-body">
+                    <table className="menu-availability-table">
                         <thead>
                             <tr>
                                 <th>Item</th>
@@ -92,25 +92,25 @@ function MenuAvailabilityModal({ isOpen, onClose, menu: initialMenu, onSave }) {
                         <tbody>
                             {menuData.map((category) => (
                                 <React.Fragment key={category.category}>
-                                    <tr className="category-row">
+                                    <tr className="menu-availability-category-row">
                                         <td colSpan={3}>{category.category}</td>
                                     </tr>
                                     {category.items.map((item) => (
-                                        <tr key={item.id} className="item-row">
-                                            <td className="item-name">{item.name}</td>
-                                            <td className={`item-status ${getStatusClass(item.status)}`}>
+                                        <tr key={item.id} className="menu-availability-item-row">
+                                            <td className="menu-availability-item-name">{item.name}</td>
+                                            <td className={`menu-availability-item-status ${getStatusClass(item.status)}`}>
                                                 {getStatusLabel(item.status)}
                                             </td>
-                                            <td className="update-cell">
-                                                <div className="update-buttons">
+                                            <td className="menu-availability-update-cell">
+                                                <div className="menu-availability-update-buttons">
                                                     <button
-                                                        className={`btn-available${item.status === 'available' ? ' active' : ''}`}
+                                                        className={`menu-availability-btn-available${item.status === 'available' ? ' menu-availability-btn-active' : ''}`}
                                                         onClick={() => handleStatusChange(item.id, 'available')}
                                                     >
                                                         Available
                                                     </button>
                                                     <button
-                                                        className={`btn-unavailable${item.status === 'unavailable' ? ' active' : ''}`}
+                                                        className={`menu-availability-btn-unavailable${item.status === 'unavailable' ? ' menu-availability-btn-active' : ''}`}
                                                         onClick={() => handleStatusChange(item.id, 'unavailable')}
                                                     >
                                                         Unavailable
