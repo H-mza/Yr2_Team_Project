@@ -35,7 +35,7 @@ public class AlertController {
   /**
    * API endpoint to create a new alert.
    *
-   * @param alert Alert details from request body.
+   * @param request Alert request containing table number and description.
    * @return Created alert with status 201.
    */
   @PostMapping
