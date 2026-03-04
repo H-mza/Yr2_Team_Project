@@ -1,12 +1,16 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import './KitchenDashboard.css';
 import ConfirmOrderModal from './ConfirmOrderModal';
+import ProfileModal from './ProfileModal';
 
 function KitchenDashboard() {
+    const navigate = useNavigate();
     const [kitchenName] = useState('Kitchen Staff Name');
     const [liveTime, setLiveTime] = useState('00:00');
     const [selectedOrderId, setSelectedOrderId] = useState(null);
     const [isReadyModalOpen, setIsReadyModalOpen] = useState(false);
+    const [isProfileOpen, setIsProfileOpen] = useState(false);
     const [orders, setOrders] = useState([
         {
             id: 1026,
@@ -83,6 +87,10 @@ function KitchenDashboard() {
         [orders, selectedOrderId]
     );
 
+    const handleBack = () => {
+        navigate(-1);
+    };
+
     const renderOrderCard = (order) => {
         const isNew = order.status === 'new';
         const isPreparing = order.status === 'preparing';
@@ -119,11 +127,11 @@ function KitchenDashboard() {
                 <div className="kitchen-header-top-row">
                     <img src="/yumlogo.png" alt="YUM Logo" className="kitchen-restaurant-brand-logo" />
                     <span className="kitchen-welcome-text">Welcome, ({kitchenName})</span>
-                    <button className="kitchen-profile-btn" aria-label="Open profile">👤</button>
+                    <button className="kitchen-profile-btn" aria-label="Open profile" onClick={() => setIsProfileOpen(true)}>👤</button>
                 </div>
 
                 <div className="kitchen-header-title-row">
-                    <button className="kitchen-back-btn" aria-label="Go back">←</button>
+                    <button className="kitchen-back-btn" aria-label="Go back" onClick={handleBack}>←</button>
                     <h1 className="kitchen-page-title">Kitchen Dashboard</h1>
                     <span className="kitchen-live-time">[{liveTime}]</span>
                 </div>
@@ -160,6 +168,16 @@ function KitchenDashboard() {
                 }}
                 onConfirm={handleConfirmReady}
                 order={selectedOrder}
+            />
+
+            <ProfileModal
+                isOpen={isProfileOpen}
+                onClose={() => setIsProfileOpen(false)}
+                user={{ name: kitchenName, role: 'Kitchen Staff Account' }}
+                onLogout={() => {
+                    setIsProfileOpen(false);
+                    navigate('/kitchen-login');
+                }}
             />
         </div>
     );
