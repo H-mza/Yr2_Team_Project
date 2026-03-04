@@ -38,6 +38,12 @@ public class CustomerController {
     this.orderMapper = orderMapper;
   }
 
+  /**
+   * Get all orders for a customer by ID.
+   *
+   * @param id ID of customer.
+   * @return List of customer's orders.
+   */
   @GetMapping("/{id}/orders")
   public ResponseEntity<List<OrderDto>> getOrders(
       @PathVariable Long id
