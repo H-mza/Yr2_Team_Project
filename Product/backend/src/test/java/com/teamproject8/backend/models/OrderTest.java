@@ -15,17 +15,20 @@ public class OrderTest {
     Order order = new Order();
     OrderStatus status = OrderStatus.ORDERED;
     Customer customer = new Customer();
+    WaiterStaff staff = new WaiterStaff();
     order.setId(1L);
     order.setCustomer(customer);
     order.setTableNumber(1L);
     LocalDateTime created = LocalDateTime.now();
     order.setCreationTime(created);
     order.setStatus(status);
+    order.setWaiter(staff);
     assertEquals(1L, order.getId());
     assertEquals(customer, order.getCustomer());
     assertEquals(1L, order.getTableNumber());
     assertEquals(created, order.getCreationTime());
     assertEquals(status, order.getStatus());
+    assertEquals(staff, order.getWaiter());
   }
 
   @Test

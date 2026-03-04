@@ -8,6 +8,8 @@ import com.teamproject8.backend.models.Customer;
 import com.teamproject8.backend.models.MenuItem;
 import com.teamproject8.backend.models.Order;
 import com.teamproject8.backend.models.OrderMenuItem;
+import com.teamproject8.backend.models.UserInfo;
+import com.teamproject8.backend.models.WaiterStaff;
 import com.teamproject8.backend.models.enums.OrderStatus;
 import com.teamproject8.backend.repository.MenuItemRepository;
 import com.teamproject8.backend.repository.OrderMenuItemRepository;
@@ -52,24 +54,25 @@ public class OrderControllerTest {
   @Autowired
   private OrderMenuItemRepository omiRepository;
   @Autowired
-  private UserInfoRepository customerRepository;
+  private UserInfoRepository userRepository;
+
 
   private List<Order> storedOrders;
   private List<MenuItem> storedMenuItems;
   private List<OrderMenuItem> storedOmis;
-  private List<Customer> storedCustomers;
+  private List<UserInfo> storedUsers;
 
   @BeforeEach
   void beforeEach() {
     orderRepository.deleteAll();
     menuItemRepository.deleteAll();
     omiRepository.deleteAll();
-    customerRepository.deleteAll();
+    userRepository.deleteAll();
 
     storedOrders = new ArrayList<>();
     storedMenuItems = new ArrayList<>();
     storedOmis = new ArrayList<>();
-    storedCustomers = new ArrayList<>();
+    storedUsers = new ArrayList<>();
 
     MenuItem menuItem1 = new MenuItem();
     menuItem1.setName("Burger");
@@ -103,18 +106,23 @@ public class OrderControllerTest {
 
     Customer customer1 = new Customer();
     customer1.setEmail("FakeEmail@place.com");
-    customer1 = customerRepository.save(customer1);
-    storedCustomers.add(customer1);
+    customer1 = userRepository.save(customer1);
+    storedUsers.add(customer1);
 
     Customer customer2 = new Customer();
     customer2.setEmail("FakeEmail2@place.com");
-    customer2 = customerRepository.save(customer2);
-    storedCustomers.add(customer2);
+    customer2 = userRepository.save(customer2);
+    storedUsers.add(customer2);
 
     Customer customer3 = new Customer();
     customer3.setEmail("FakeEmail3@place.com");
-    customer3 = customerRepository.save(customer3);
-    storedCustomers.add(customer3);
+    customer3 = userRepository.save(customer3);
+    storedUsers.add(customer3);
+
+    WaiterStaff waiter = new WaiterStaff();
+    waiter.setEmail("FakeEmail4@place.com");
+    waiter = userRepository.save(waiter);
+    storedUsers.add(waiter);
 
     Order order1 = new Order();
     order1.setTableNumber(1L);
@@ -190,6 +198,7 @@ public class OrderControllerTest {
       assertEquals(storedOrders.get(i).getCreationTime(), orders.get(i).creationTime());
       assertEquals(storedOrders.get(i).getTableNumber(), orders.get(i).tableNumber());
       assertEquals(storedOrders.get(i).getStatus(), orders.get(i).status());
+      assertEquals(storedOrders.get(i).getWaiter(), orders.get(i).waiter());
     }
   }
 
