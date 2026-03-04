@@ -1,5 +1,5 @@
 /* Aligned with EditOrderModal.css – same overlay, container, header, footer */
-.modal-overlay {
+.notifications-overlay {
     position: fixed;
     top: 0;
     left: 0;
@@ -14,7 +14,7 @@
     box-sizing: border-box;
 }
 
-.modal-container {
+.notifications-container {
     background-color: #4A9782;
     border: 3px solid #FFF9E5;
     max-width: 800px;
@@ -26,7 +26,7 @@
     font-family: 'Bakbak One', sans-serif;
 }
 
-.modal-header {
+.notifications-header {
     background-color: #2D1810;
     color: #FFF9E5;
     padding: 15px 20px;
@@ -39,12 +39,12 @@
     z-index: 10;
 }
 
-.notification-icon {
+.notifications-header-icon {
     font-size: 1.2rem;
     flex-shrink: 0;
 }
 
-.modal-header h2 {
+.notifications-header h2 {
     font-size: 1.5rem;
     letter-spacing: 2px;
     flex: 1;
@@ -61,7 +61,7 @@
     margin-bottom: 15px;
 }
 
-.mark-all-btn {
+.notifications-mark-all-btn {
     background-color: transparent;
     color: #FFF9E5;
     border: 2px solid #FFF9E5;
@@ -75,12 +75,12 @@
     flex-shrink: 0;
 }
 
-.mark-all-btn:hover {
+.notifications-mark-all-btn:hover {
     background-color: #FFF9E5;
     color: #2D1810;
 }
 
-.close-btn {
+.notifications-close-btn {
     background-color: transparent;
     color: #FFF9E5;
     border: 2px solid #FFF9E5;
@@ -97,12 +97,12 @@
     flex-shrink: 0;
 }
 
-.close-btn:hover {
+.notifications-close-btn:hover {
     background-color: #FFF9E5;
     color: #2D1810;
 }
 
-.modal-body {
+.notifications-body {
     padding: 20px;
     flex: 1;
 }
@@ -114,7 +114,7 @@
     gap: 0;
 }
 
-.notification-item {
+.notifications-item {
     display: flex;
     align-items: flex-start;
     gap: 15px;
@@ -126,30 +126,30 @@
     cursor: pointer;
 }
 
-.notification-item:last-child {
+.notifications-item:last-child {
     border-bottom: 2px solid #FFF9E5;
 }
 
-.notification-item:hover {
+.notifications-item:hover {
     background-color: rgba(255, 249, 229, 0.12);
 }
 
-.notification-item.unread {
+.notifications-item.unread {
     background-color: rgba(255, 249, 229, 0.1);
 }
 
-.notification-item-icon {
+.notifications-item-icon {
     font-size: 1.3rem;
     flex-shrink: 0;
     margin-top: 2px;
 }
 
-.notification-item-content {
+.notifications-item-content {
     flex: 1;
     min-width: 0;
 }
 
-.notification-item-title {
+.notifications-item-title {
     font-family: 'Bakbak One', sans-serif;
     font-size: 1rem;
     letter-spacing: 1px;
@@ -157,14 +157,14 @@
     margin: 0 0 5px 0;
 }
 
-.notification-item-description {
+.notifications-item-description {
     font-family: Arial, sans-serif;
     font-size: 0.85rem;
     color: rgba(255, 249, 229, 0.75);
     margin: 0;
 }
 
-.notification-item-time {
+.notifications-item-time {
     font-family: Arial, sans-serif;
     font-size: 0.8rem;
     color: rgba(255, 249, 229, 0.7);
@@ -183,7 +183,7 @@
 }
 
 /* Footer – matches EditOrderModal */
-.modal-footer {
+.notifications-footer {
     padding: 20px;
     border-top: 2px solid #FFF9E5;
     display: flex;
@@ -195,7 +195,7 @@
     bottom: 0;
 }
 
-.btn-secondary {
+.notifications-btn-secondary {
     background-color: transparent;
     color: #FFF9E5;
     padding: 10px 20px;
@@ -207,50 +207,50 @@
     transition: all 0.3s ease;
 }
 
-.btn-secondary:hover {
+.notifications-btn-secondary:hover {
     background-color: #FFF9E5;
     color: #2D1810;
 }
 
 @media (max-width: 768px) {
-    .modal-overlay {
+    .notifications-overlay {
         padding: 15px;
     }
 
-    .modal-body {
+    .notifications-body {
         padding: 15px;
     }
 }
 
 @media (max-width: 600px) {
-    .modal-overlay {
+    .notifications-overlay {
         padding: 10px;
     }
 
-    .modal-body {
+    .notifications-body {
         padding: 15px;
     }
 
-    .modal-header {
+    .notifications-header {
         flex-wrap: wrap;
         gap: 8px;
     }
 
-    .notification-item {
+    .notifications-item {
         flex-wrap: wrap;
     }
 
-    .notification-item-time {
+    .notifications-item-time {
         width: 100%;
         text-align: left;
         margin-top: 5px;
     }
 
-    .modal-footer {
+    .notifications-footer {
         flex-direction: column;
     }
 
-    .modal-footer button {
+    .notifications-footer button {
         width: 100%;
     }
 }
