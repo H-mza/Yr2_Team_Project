@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
 import com.teamproject8.backend.models.Alert;
+import com.teamproject8.backend.models.AlertRequest;
 import com.teamproject8.backend.repository.AlertRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -31,26 +32,33 @@ public class AlertControllerTest {
   @Autowired
   private AlertRepository alertRepository;
 
+  private Alert alert;
+
   @BeforeEach
   void beforeEach() {
     alertRepository.deleteAll();
+    alert = new Alert();
+    alert.setTableNumber(1);
+    alert.setDescription("Test alert");
+    alert = alertRepository.save(alert);
   }
 
   // checks POST /alerts returns CREATED and correct table number
   @Test
   void createAlertTest() throws Exception {
 
-    Alert alert = new Alert();
-    alert.setTableNumber(5);
-    alert.setDescription("Need water");
+    AlertRequest request = new AlertRequest();;
+    request.setTableNumber(5);
+    request.setDescription("Need water");
 
     MvcResult action = mockMvc.perform(post("/alerts").contentType(MediaType.APPLICATION_JSON)
-        .content(objectMapper.writeValueAsString(alert))).andReturn();
+        .content(objectMapper.writeValueAsString(request))).andReturn();
     assertEquals(HttpStatus.CREATED.value(), action.getResponse().getStatus());
 
     Alert response = objectMapper.readValue(action.getResponse().getContentAsString(), Alert.class);
 
     assertEquals(5, response.getTableNumber());
+    assertEquals("Need water", response.getDescription());
   }
 
   // checks GET /alerts/open returns stored alerts
