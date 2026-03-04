@@ -21,6 +21,26 @@ function KitchenDashboard() {
             </header>
 
             <main className="kitchen-board">
+                <section className="kitchen-status-column">
+                    <h2>New Orders</h2>
+                    <article className="kitchen-order-card">
+                        <p>Placeholder New Order Card</p>
+                    </article>
+                </section>
+
+                <section className="kitchen-status-column">
+                    <h2>Preparing</h2>
+                    <article className="kitchen-order-card">
+                        <p>Placeholder Preparing Card</p>
+                    </article>
+                </section>
+
+                <section className="kitchen-status-column">
+                    <h2>Ready</h2>
+                    <article className="kitchen-order-card">
+                        <p>Placeholder Ready Card</p>
+                    </article>
+                </section>
             </main>
         </div>
     );

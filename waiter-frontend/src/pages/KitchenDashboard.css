@@ -90,4 +90,26 @@
 
 .kitchen-board {
     flex: 1;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    padding: 12px;
+}
+
+.kitchen-status-column {
+    border: 2px solid #FFF9E5;
+    background-color: rgba(255, 249, 229, 0.08);
+    padding: 10px;
+}
+
+.kitchen-status-column h2 {
+    margin: 0 0 10px;
+    font-size: 1.4rem;
+}
+
+.kitchen-order-card {
+    background-color: #FFF9E5;
+    color: #2D1810;
+    border: 2px solid rgba(45, 24, 16, 0.25);
+    padding: 10px;
 }
