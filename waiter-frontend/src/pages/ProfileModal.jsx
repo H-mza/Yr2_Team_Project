@@ -30,12 +30,12 @@ function ProfileModal({ isOpen, onClose, user, onProfileSettings, onChangePasswo
     const avatarUrl = user?.avatarUrl || null;
 
     return (
-        <div className="modal-overlay profile-modal-overlay" onClick={onClose}>
-            <div className="modal-container profile-modal-container" onClick={(e) => e.stopPropagation()}>
+        <div className="profile-modal-overlay" onClick={onClose}>
+            <div className="profile-modal-container" onClick={(e) => e.stopPropagation()}>
 
-                <header className="modal-header profile-modal-header">
-                    <h2 className="modal-title">Profile</h2>
-                    <button className="close-btn" onClick={onClose}>×</button>
+                <header className="profile-modal-header">
+                    <h2 className="profile-modal-title">Profile</h2>
+                    <button className="profile-modal-close-btn" onClick={onClose}>×</button>
                 </header>
 
                 <div className="profile-section">
@@ -52,20 +52,20 @@ function ProfileModal({ isOpen, onClose, user, onProfileSettings, onChangePasswo
 
                 <nav className="profile-menu">
                     <button className="profile-menu-item" onClick={handleProfileSettings}>
-                        <span className="menu-item-icon">⚙️</span>
-                        <span className="menu-item-label">Profile Settings</span>
-                        <span className="menu-item-arrow">›</span>
+                        <span className="profile-menu-item-icon">⚙️</span>
+                        <span className="profile-menu-item-label">Profile Settings</span>
+                        <span className="profile-menu-item-arrow">›</span>
                     </button>
 
                     <button className="profile-menu-item" onClick={handleChangePassword}>
-                        <span className="menu-item-icon">🔑</span>
-                        <span className="menu-item-label">Change Password</span>
-                        <span className="menu-item-arrow">›</span>
+                        <span className="profile-menu-item-icon">🔑</span>
+                        <span className="profile-menu-item-label">Change Password</span>
+                        <span className="profile-menu-item-arrow">›</span>
                     </button>
 
                     <button className="profile-menu-item logout-item" onClick={handleLogout}>
-                        <span className="menu-item-icon">🚪</span>
-                        <span className="menu-item-label">Logout</span>
+                        <span className="profile-menu-item-icon">🚪</span>
+                        <span className="profile-menu-item-label">Logout</span>
                     </button>
                 </nav>
 
