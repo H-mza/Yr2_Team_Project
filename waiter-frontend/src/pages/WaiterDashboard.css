@@ -9,7 +9,7 @@
     overflow: hidden;
 }
 
-.dashboard-header {
+.waiter-dashboard-header {
     background-color: #2D1810;
     color: #FFF9E5;
     padding: 15px 20px;
@@ -19,19 +19,19 @@
     border-bottom: 3px solid #FFF9E5;
 }
 
-.header-left {
+.waiter-header-left {
     display: flex;
     align-items: center;
     gap: 15px;
 }
 
-.restaurant-logo {
+.waiter-restaurant-logo {
     height: 70px;
     width: auto;
     display: block;
 }
 
-.back-btn {
+.waiter-back-btn {
     background-color: transparent;
     color: #FFF9E5;
     border: 2px solid #FFF9E5;
@@ -47,17 +47,17 @@
     padding: 0;
 }
 
-.back-btn:hover {
+.waiter-back-btn:hover {
     background-color: #FFF9E5;
     color: #2D1810;
 }
 
-.header-center {
+.waiter-header-center {
     text-align: center;
     flex: 1;
 }
 
-.welcome-text {
+.waiter-welcome-text {
     font-size: 0.8rem;
     letter-spacing: 1px;
     display: block;
@@ -66,21 +66,21 @@
     font-family: 'Bakbak One', sans-serif;
 }
 
-.page-title {
+.waiter-page-title {
     font-size: 1.8rem;
     letter-spacing: 2px;
     font-family: 'Bakbak One', sans-serif;
     margin: 0;
 }
 
-.header-right {
+.waiter-header-right {
     display: flex;
     align-items: center;
     gap: 10px;
 }
 
-.notification-btn,
-.profile-btn {
+.waiter-notification-btn,
+.waiter-profile-btn {
     background-color: transparent;
     color: #FFF9E5;
     border: 2px solid #FFF9E5;
@@ -95,13 +95,13 @@
     padding: 0;
 }
 
-.notification-btn:hover,
-.profile-btn:hover {
+.waiter-notification-btn:hover,
+.waiter-profile-btn:hover {
     background-color: #FFF9E5;
     color: #2D1810;
 }
 
-.close-btn {
+.waiter-close-btn {
     background-color: transparent;
     color: #FFF9E5;
     border: 2px solid #FFF9E5;
@@ -117,12 +117,12 @@
     padding: 0;
 }
 
-.close-btn:hover {
+.waiter-close-btn:hover {
     background-color: #FFF9E5;
     color: #2D1810;
 }
 
-.dashboard-main {
+.waiter-dashboard-main {
     display: flex;
     padding: 20px;
     gap: 20px;
@@ -131,7 +131,7 @@
     overflow: hidden;
 }
 
-.live-orders {
+.waiter-live-orders {
     flex: 1;
     min-width: 0;
     min-height: 0;
@@ -139,7 +139,7 @@
     flex-direction: column;
 }
 
-.live-orders h2 {
+.waiter-live-orders h2 {
     font-size: 1.5rem;
     letter-spacing: 2px;
     margin-bottom: 15px;
@@ -150,24 +150,24 @@
     font-family: 'Bakbak One', sans-serif;
 }
 
-.orders-table-container {
+.waiter-orders-table-container {
     flex: 1;
     min-height: 0;
     overflow-y: auto;
 }
 
-.orders-table {
+.waiter-orders-table {
     width: 100%;
     border-collapse: collapse;
     background-color: rgba(255, 249, 229, 0.05);
     border: 2px solid #FFF9E5;
 }
 
-.orders-table thead {
+.waiter-orders-table thead {
     background-color: #2D1810;
 }
 
-.orders-table th {
+.waiter-orders-table th {
     position: sticky;
     top: 0;
     z-index: 1;
@@ -180,26 +180,26 @@
     font-family: 'Bakbak One', sans-serif;
 }
 
-.orders-table td {
+.waiter-orders-table td {
     padding: 12px 10px;
     border: 1px solid rgba(255, 249, 229, 0.3);
     font-size: 0.85rem;
     font-family: Arial, sans-serif;
 }
 
-.orders-table tbody tr {
+.waiter-orders-table tbody tr {
     transition: background-color 0.3s ease;
 }
 
-.orders-table tbody tr:hover {
+.waiter-orders-table tbody tr:hover {
     background-color: rgba(255, 249, 229, 0.1);
 }
 
-.row-faded {
+.waiter-row-faded {
     opacity: 0.4;
 }
 
-.btn-edit {
+.waiter-btn-edit {
     background-color: #FFF9E5;
     color: #2D1810;
     padding: 6px 12px;
@@ -212,12 +212,12 @@
     transition: all 0.3s ease;
 }
 
-.btn-edit:hover {
+.waiter-btn-edit:hover {
     background-color: #2D1810;
     color: #FFF9E5;
 }
 
-.status-badge {
+.waiter-status-badge {
     display: inline-block;
     padding: 6px 12px;
     border: 2px solid #FFF9E5;
@@ -226,25 +226,25 @@
     font-family: 'Bakbak One', sans-serif;
 }
 
-.status-ready {
+.waiter-status-ready {
     background-color: #4CAF50;
     color: #FFF9E5;
     border-color: #4CAF50;
 }
 
-.status-new {
+.waiter-status-new {
     background-color: #2196F3;
     color: #FFF9E5;
     border-color: #2196F3;
 }
 
-.status-preparing {
+.waiter-status-preparing {
     background-color: #FF9800;
     color: #FFF9E5;
     border-color: #FF9800;
 }
 
-.btn-action {
+.waiter-btn-action {
     background-color: transparent;
     color: #FFF9E5;
     padding: 6px 12px;
@@ -256,12 +256,12 @@
     transition: all 0.3s ease;
 }
 
-.btn-action:hover {
+.waiter-btn-action:hover {
     background-color: #FFF9E5;
     color: #2D1810;
 }
 
-.sidebar {
+.waiter-sidebar {
     width: 280px;
     display: flex;
     flex-direction: column;
@@ -269,28 +269,28 @@
     min-height: 0;
 }
 
-.alerts,
-.quick-actions {
+.waiter-alerts,
+.waiter-quick-actions {
     border: 2px solid #FFF9E5;
     padding: 15px;
 }
 
-.alerts {
+.waiter-alerts {
     flex: 2;
     min-height: 0;
     display: flex;
     flex-direction: column;
 }
 
-.quick-actions {
+.waiter-quick-actions {
     flex: 1;
     min-height: 0;
     display: flex;
     flex-direction: column;
 }
 
-.alerts h3,
-.quick-actions h3 {
+.waiter-alerts h3,
+.waiter-quick-actions h3 {
     font-size: 1.2rem;
     letter-spacing: 2px;
     margin-bottom: 15px;
@@ -302,19 +302,19 @@
     font-family: 'Bakbak One', sans-serif;
 }
 
-.alerts-content {
+.waiter-alerts-content {
     flex: 1;
     min-height: 0;
     overflow-y: auto;
 }
 
-.quick-actions-content {
+.waiter-quick-actions-content {
     flex: 1;
     min-height: 0;
     overflow-y: auto;
 }
 
-.alert-item {
+.waiter-alert-item {
     padding: 10px;
     margin-bottom: 10px;
     background-color: rgba(255, 249, 229, 0.05);
@@ -326,16 +326,16 @@
     font-size: 0.85rem;
 }
 
-.alert-item:last-child {
+.waiter-alert-item:last-child {
     margin-bottom: 0;
 }
 
-.table-number {
+.waiter-table-number {
     font-family: 'Bakbak One', sans-serif;
     font-size: 0.9rem;
 }
 
-.btn-resolve {
+.waiter-btn-resolve {
     background-color: transparent;
     color: #FFF9E5;
     padding: 6px 12px;
@@ -348,12 +348,12 @@
     width: 100%;
 }
 
-.btn-resolve:hover {
+.waiter-btn-resolve:hover {
     background-color: #FFF9E5;
     color: #2D1810;
 }
 
-.action-btn {
+.waiter-action-btn {
     background-color: #FFF9E5;
     color: #2D1810;
     padding: 10px 15px;
@@ -368,74 +368,74 @@
     text-align: center;
 }
 
-.action-btn:last-child {
+.waiter-action-btn:last-child {
     margin-bottom: 0;
 }
 
-.action-btn:hover {
+.waiter-action-btn:hover {
     background-color: #2D1810;
     color: #FFF9E5;
 }
 
 @media (max-width: 1024px) {
-    .dashboard-main {
+    .waiter-dashboard-main {
         flex-direction: column;
         overflow-y: auto;
     }
 
-    .sidebar {
+    .waiter-sidebar {
         width: 100%;
     }
 
-    .live-orders,
-    .alerts,
-    .quick-actions {
+    .waiter-live-orders,
+    .waiter-alerts,
+    .waiter-quick-actions {
         min-height: 240px;
     }
 }
 
 /* Responsive adjustments for tablets and below */
 @media (max-width: 768px) {
-    .dashboard-main {
+    .waiter-dashboard-main {
         padding: 15px;
     }
 
-    .restaurant-logo {
+    .waiter-restaurant-logo {
         height: 60px;
     }
 }
 
 @media (max-width: 600px) {
-    .dashboard-header {
+    .waiter-dashboard-header {
         flex-direction: column;
         gap: 10px;
         padding: 10px;
     }
 
-    .header-left,
-    .header-right {
+    .waiter-header-left,
+    .waiter-header-right {
         width: 100%;
         justify-content: center;
     }
 
-    .restaurant-logo {
+    .waiter-restaurant-logo {
         height: 50px;
     }
 
-    .page-title {
+    .waiter-page-title {
         font-size: 1.4rem;
     }
 
-    .dashboard-main {
+    .waiter-dashboard-main {
         padding: 10px;
     }
 
-    .orders-table {
+    .waiter-orders-table {
         font-size: 0.75rem;
     }
 
-    .orders-table th,
-    .orders-table td {
+    .waiter-orders-table th,
+    .waiter-orders-table td {
         padding: 8px 5px;
     }
 }
