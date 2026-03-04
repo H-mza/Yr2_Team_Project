@@ -7,7 +7,10 @@ import com.teamproject8.backend.models.UserInfo;
 import com.teamproject8.backend.repository.UserInfoRepository;
 import java.util.List;
 import java.util.Optional;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -42,17 +45,35 @@ public class CustomerController {
    * Get all orders for a customer by ID.
    *
    * @param id ID of customer.
+   * @param authentication Authentication information.
    * @return List of customer's orders.
    */
   @GetMapping("/{id}/orders")
   public ResponseEntity<List<OrderDto>> getOrders(
-      @PathVariable Long id
+      @PathVariable Long id,
+      Authentication authentication
   ) {
     Optional<UserInfo> user = userInfoRepository.findById(id);
     if (user.isEmpty()) {
       return ResponseEntity.notFound().build();
     }
     Customer customer = (Customer) user.get();
+
+    // Restrict customer access to only their own orders.
+    boolean isStaff = authentication.getAuthorities().stream()
+        .anyMatch(a -> List.of("ROLE_WAITER", "ROLE_KITCHEN", "ROLE_ADMIN")
+            .contains(a.getAuthority()));
+
+    if (!isStaff) {
+      UserDetails userDetails = (UserDetails) authentication.getPrincipal();
+      Customer requester = (Customer) userInfoRepository.findByEmail(
+          userDetails.getUsername()).get();
+
+      if (!requester.getId().equals(customer.getId())) {
+        return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+      }
+    }
+
     return ResponseEntity.ok(customer.getOrders()
         .stream()
         .map(orderMapper::toDto)
