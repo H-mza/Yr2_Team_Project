@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import './KitchenDashboard.css';
 
 function KitchenDashboard() {
     const [kitchenName] = useState('Kitchen Staff Name');
-    const [liveTime] = useState('00:00');
+    const [liveTime, setLiveTime] = useState('00:00');
     const [orders, setOrders] = useState([
         {
             id: 1026,
@@ -38,6 +39,17 @@ function KitchenDashboard() {
             notes: ''
         },
     ]);
+
+    useEffect(() => {
+        const updateLiveTime = () => {
+            const now = new Date();
+            setLiveTime(now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
+        };
+
+        updateLiveTime();
+        const timer = setInterval(updateLiveTime, 1000);
+        return () => clearInterval(timer);
+    }, []);
 
     const handleConfirmNewOrder = (orderId) => {
         setOrders((previous) => previous.map((order) => (
