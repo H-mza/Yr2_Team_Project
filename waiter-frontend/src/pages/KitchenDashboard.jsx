@@ -3,6 +3,64 @@ import React, { useState } from 'react';
 function KitchenDashboard() {
     const [kitchenName] = useState('Kitchen Staff Name');
     const [liveTime] = useState('00:00');
+    const [orders, setOrders] = useState([
+        {
+            id: 1026,
+            table: 7,
+            time: '13:00',
+            status: 'new',
+            items: [
+                { name: 'Margherita Pizza', note: '(no) Cheese' },
+                { name: 'Loaded Fries', note: '(extra) Cheese' },
+            ],
+            notes: 'No onion on pizza'
+        },
+        {
+            id: 1024,
+            table: 5,
+            time: '12:45',
+            status: 'preparing',
+            items: [
+                { name: 'Pepperoni Pizza', note: '(extra) Cheese' },
+                { name: 'Sweet Potato Fries', note: '' },
+            ],
+            notes: 'Serve fries first'
+        },
+        {
+            id: 1021,
+            table: 1,
+            time: '12:00',
+            status: 'ready',
+            items: [
+                { name: 'Pepperoni Pizza', note: '(extra) Cheese' },
+                { name: 'Fries', note: '' },
+            ],
+            notes: ''
+        },
+    ]);
+
+    const renderOrderCard = (order) => {
+        return (
+            <article key={order.id} className="kitchen-order-card">
+                <div className="kitchen-order-card-meta">
+                    <span>#{order.table}</span>
+                    <span>[{order.id}]</span>
+                    <span>{order.time}</span>
+                </div>
+
+                <div className="kitchen-order-card-items">
+                    {order.items.map((item, index) => (
+                        <div key={`${order.id}-${index}`} className="kitchen-order-item-row">
+                            <p className="kitchen-order-item-name">{item.name}</p>
+                            {item.note ? <p className="kitchen-order-item-note">{item.note}</p> : null}
+                        </div>
+                    ))}
+                </div>
+
+                {order.notes ? <p className="kitchen-order-free-notes">{order.notes}</p> : null}
+            </article>
+        );
+    };
 
     return (
         <div className="kitchen-dashboard-container">
@@ -23,23 +81,23 @@ function KitchenDashboard() {
             <main className="kitchen-board">
                 <section className="kitchen-status-column">
                     <h2>New Orders</h2>
-                    <article className="kitchen-order-card">
-                        <p>Placeholder New Order Card</p>
-                    </article>
+                    <div className="kitchen-status-column-body">
+                        {orders.filter((o) => o.status === 'new').map(renderOrderCard)}
+                    </div>
                 </section>
 
                 <section className="kitchen-status-column">
                     <h2>Preparing</h2>
-                    <article className="kitchen-order-card">
-                        <p>Placeholder Preparing Card</p>
-                    </article>
+                    <div className="kitchen-status-column-body">
+                        {orders.filter((o) => o.status === 'preparing').map(renderOrderCard)}
+                    </div>
                 </section>
 
                 <section className="kitchen-status-column">
                     <h2>Ready</h2>
-                    <article className="kitchen-order-card">
-                        <p>Placeholder Ready Card</p>
-                    </article>
+                    <div className="kitchen-status-column-body">
+                        {orders.filter((o) => o.status === 'ready').map(renderOrderCard)}
+                    </div>
                 </section>
             </main>
         </div>
