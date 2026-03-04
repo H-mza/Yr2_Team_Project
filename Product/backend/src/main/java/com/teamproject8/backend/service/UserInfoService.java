@@ -1,7 +1,8 @@
 package com.teamproject8.backend.service;
 
+import com.teamproject8.backend.models.UserInfo;
+import com.teamproject8.backend.repository.UserInfoRepository;
 import java.util.Optional;
-
 import org.springframework.context.annotation.Lazy;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.core.userdetails.User;
@@ -10,9 +11,6 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-
-import com.teamproject8.backend.models.UserInfo;
-import com.teamproject8.backend.repository.UserInfoRepository;
 
 /**
  * Service for performing operations on UserInfo repository.

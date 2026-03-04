@@ -107,17 +107,30 @@ public class OrderControllerTest {
     Customer customer1 = new Customer();
     customer1.setName("Customer One");
     customer1.setEmail("FakeEmail@place.com");
-    customer1.setPassword("Password123");\n    customer1 = userRepository.save(customer1);\n    storedUsers.add(customer1);
+    customer1.setPassword("Password123");
+    customer1 = userRepository.save(customer1);
+    storedUsers.add(customer1);
 
     Customer customer2 = new Customer();
     customer2.setName("Customer Two");
     customer2.setEmail("FakeEmail2@place.com");
-    customer2.setPassword("Password123");\n    customer2 = userRepository.save(customer2);\n    storedUsers.add(customer2);
+    customer2.setPassword("Password123");
+    customer2 = userRepository.save(customer2);
+    storedUsers.add(customer2);
 
     Customer customer3 = new Customer();
     customer3.setName("Customer Three");
     customer3.setEmail("FakeEmail3@place.com");
-    customer3.setPassword("Password123");\n    customer3 = userRepository.save(customer3);\n    storedUsers.add(customer3);\n\n    WaiterStaff waiter = new WaiterStaff();\n    waiter.setName("Waiter One");\n    waiter.setEmail("FakeEmail4@place.com");\n    waiter.setPassword("Password123");\n    waiter = userRepository.save(waiter);\n    storedUsers.add(waiter);
+    customer3.setPassword("Password123");
+    customer3 = userRepository.save(customer3);
+    storedUsers.add(customer3);
+
+    WaiterStaff waiter = new WaiterStaff();
+    waiter.setName("Waiter One");
+    waiter.setEmail("FakeEmail4@place.com");
+    waiter.setPassword("Password123");
+    waiter = userRepository.save(waiter);
+    storedUsers.add(waiter);
 
     Order order1 = new Order();
     order1.setTableNumber(1L);

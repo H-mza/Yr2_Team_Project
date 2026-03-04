@@ -2,7 +2,6 @@ package com.teamproject8.backend.config;
 
 import java.util.HashMap;
 import java.util.Map;
-
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
