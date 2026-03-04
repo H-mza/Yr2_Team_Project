@@ -1,9 +1,12 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import './KitchenDashboard.css';
+import ConfirmOrderModal from './ConfirmOrderModal';
 
 function KitchenDashboard() {
     const [kitchenName] = useState('Kitchen Staff Name');
     const [liveTime, setLiveTime] = useState('00:00');
+    const [selectedOrderId, setSelectedOrderId] = useState(null);
+    const [isReadyModalOpen, setIsReadyModalOpen] = useState(false);
     const [orders, setOrders] = useState([
         {
             id: 1026,
@@ -58,10 +61,27 @@ function KitchenDashboard() {
     };
 
     const handleOpenMarkReady = (orderId) => {
-        setOrders((previous) => previous.map((order) => (
-            order.id === orderId ? { ...order, status: 'ready' } : order
-        )));
+        setSelectedOrderId(orderId);
+        setIsReadyModalOpen(true);
     };
+
+    const handleConfirmReady = () => {
+        if (!selectedOrderId) {
+            setIsReadyModalOpen(false);
+            return;
+        }
+
+        setOrders((previous) => previous.map((order) => (
+            order.id === selectedOrderId ? { ...order, status: 'ready' } : order
+        )));
+        setIsReadyModalOpen(false);
+        setSelectedOrderId(null);
+    };
+
+    const selectedOrder = useMemo(
+        () => orders.find((order) => order.id === selectedOrderId) || null,
+        [orders, selectedOrderId]
+    );
 
     const renderOrderCard = (order) => {
         const isNew = order.status === 'new';
@@ -131,6 +151,16 @@ function KitchenDashboard() {
                     </div>
                 </section>
             </main>
+
+            <ConfirmOrderModal
+                isOpen={isReadyModalOpen}
+                onClose={() => {
+                    setIsReadyModalOpen(false);
+                    setSelectedOrderId(null);
+                }}
+                onConfirm={handleConfirmReady}
+                order={selectedOrder}
+            />
         </div>
     );
 }
