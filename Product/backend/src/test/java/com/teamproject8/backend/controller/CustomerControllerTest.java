@@ -58,7 +58,7 @@ public class CustomerControllerTest {
 
   private Customer storedCustomer;
   private List<Order> storedCustomerOrders;
-
+  private Customer unallowedCustomer;
   private WaiterStaff storedWaiter;
 
   @BeforeEach
@@ -96,6 +96,15 @@ public class CustomerControllerTest {
     storedCustomer.setOrders(storedCustomerOrders);
     storedCustomer = userInfoRepository.save(storedCustomer);
 
+    unallowedCustomer = userInfoRepository.save(
+        userFactory.customer(
+            null,
+            "Name2",
+            "name2@example.com",
+            "12345"
+        )
+    );
+
     storedWaiter = userFactory.waiter(
         null,
         "StaffName",
@@ -107,7 +116,7 @@ public class CustomerControllerTest {
   }
 
   @Test
-  void getOrders_NonexistentUser_Returns404() throws Exception {
+  void getOrders_NonexistentUser_ReturnsNotFound() throws Exception {
 
     String token = jwtService.generateToken(storedWaiter.getEmail());
 
@@ -140,5 +149,20 @@ public class CustomerControllerTest {
         action.getResponse().getContentAsString(), new TypeReference<>() {});
 
     assertEquals(storedCustomerOrders.size(), orders.size());
+  }
+
+  @Test
+  void getOrders_DifferentCustomer_ReturnsForbidden() throws Exception {
+
+    String token = jwtService.generateToken(unallowedCustomer.getEmail());
+
+    MvcResult action = mockMvc
+        .perform(MockMvcRequestBuilders.get("/customer/" + storedCustomer.getId() + "/orders")
+            .header("Authorization", "Bearer " + token)
+            .contentType(MediaType.APPLICATION_JSON)
+            .accept(MediaType.APPLICATION_JSON))
+        .andReturn();
+
+    assertEquals(HttpStatus.FORBIDDEN.value(), action.getResponse().getStatus());
   }
 }
