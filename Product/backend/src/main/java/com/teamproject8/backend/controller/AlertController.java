@@ -62,7 +62,11 @@ public class AlertController {
    */
   @PutMapping("/{id}/resolve")
   public ResponseEntity<Alert> resolveAlert(@PathVariable Long id) {
-    Alert resolved = alertService.resolveAlert(id);
-    return ResponseEntity.ok(resolved);
+    try {
+      Alert resolved = alertService.resolveAlert(id);
+      return ResponseEntity.ok(resolved);
+    } catch (RuntimeException e) {
+      return ResponseEntity.notFound().build();
+    }
   }
 }

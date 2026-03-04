@@ -90,10 +90,12 @@ public class AlertControllerTest {
 
   // checks resolving non existing alert throws exception
   @Test
-  void resolveInvalidAlertTest() {
+  void resolveInvalidAlertTest() throws Exception {
 
-    assertThrows(Exception.class, () -> {
-      mockMvc.perform(MockMvcRequestBuilders.put("/alerts/999/resolve")).andReturn();
-    });
+    MvcResult action = mockMvc.perform(
+        MockMvcRequestBuilders.put("/alerts/999/resolve")
+    ).andReturn();
+
+    assertEquals(HttpStatus.NOT_FOUND.value(), action.getResponse().getStatus());
   }
 }
