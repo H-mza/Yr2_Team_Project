@@ -44,7 +44,7 @@
 
 .kitchen-login-box {
     border: 3px solid #FFF9E5;
-    padding: 40px 30px;
+    padding: 48px 56px;
     text-align: center;
     width: 100%;
     box-sizing: border-box;
@@ -58,9 +58,9 @@
 }
 
 .kitchen-restaurant-logo {
+    height: min(200px, 90vw);
+    width: auto;
     max-width: 100%;
-    width: min(650px, 95vw);
-    height: auto;
     display: block;
 }
 
@@ -137,6 +137,10 @@
 @media (max-width: 768px) {
     .kitchen-login-container {
         padding: 15px;
+    }
+
+    .kitchen-login-wrapper {
+        max-width: 560px;
     }
 
     .kitchen-login-box {
