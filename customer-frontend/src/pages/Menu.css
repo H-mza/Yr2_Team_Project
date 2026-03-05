@@ -237,7 +237,6 @@
     font-family: 'Bakbak One', sans-serif;
     font-size: 0.7rem;
     cursor: pointer;
-    margin-top: 8px;
     transition: all 0.3s ease;
     letter-spacing: 0.5px;
     display: block;
@@ -330,7 +329,7 @@
     .menu-container {
         padding: 15px;
     }
-    
+
     .menu-content {
         padding: 15px;
     }
@@ -403,17 +402,6 @@
     padding: 15px;
     margin-top: 10px;
     animation: slideDown 0.3s ease;
-}
-
-@keyframes slideDown {
-    from {
-        opacity: 0;
-        transform: translateY(-10px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
 }
 
 /* Filter dropdown header */
@@ -523,8 +511,7 @@
     align-items: center;
     gap: 8px;
     margin-top: 15px;
-    padding: 10p
-/* // COMMIT 46 -----------------// */x;
+    padding: 10px;
     background-color: rgba(45, 24, 16, 0.3);
     border: 1px solid rgba(255, 249, 229, 0.3);
     font-size: 0.8rem;
@@ -561,30 +548,6 @@
 
 .filter-tag button:hover {
     transform: scale(1.3);
-}
-
-/* Responsive adjustments for filter */
-@media (max-width: 600px) {
-    .filter-toggle-btn {
-        font-size: 0.8rem;
-        padding: 8px 15px;
-    }
-
-    .filter-dropdown {
-        padding: 12px;
-    }
-
-    .filter-dropdown-header h3 {
-        font-size: 0.9rem;
-    }
-
-    .filter-option span {
-        font-size: 0.85rem;
-    }
-
-    .filter-tag {
-        font-size: 0.7rem;
-    }
 }
 
 /* Search container wrapper */
@@ -649,21 +612,6 @@
 .search-bar::placeholder {
     color: rgba(45, 24, 16, 0.5);
     opacity: 0.7;
-}
-
-/* Responsive adjustments for search bar */
-@media (max-width: 600px) {
-    .search-bar {
-        font-size: 0.85rem;
-        padding: 10px 36px 10px 14px;
-    }
-    
-    .search-clear-btn {
-        font-size: 1.6rem;
-        width: 26px;
-        height: 26px;
-        right: 6px;
-    }
 }
 
 /* Order bar and drawer */
@@ -921,4 +869,56 @@
         justify-content: center;
         padding: 4px 0;
     }
+}
+
+/* --- Menu item image dropdown --- */
+.item-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 10px;
+    flex-wrap: wrap;
+}
+
+.item-image-toggle-btn {
+    background-color: transparent;
+    color: #FFF9E5;
+    border: 1px solid #FFF9E5;
+    padding: 4px 12px;
+    font-family: 'Bakbak One', sans-serif;
+    font-size: 0.7rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    letter-spacing: 0.5px;
+    opacity: 0.85;
+}
+
+.item-image-toggle-btn:hover {
+    background-color: #FFF9E5;
+    color: #2D1810;
+    opacity: 1;
+}
+
+.item-image-dropdown {
+    margin-top: 10px;
+    padding: 10px;
+    border: 1px solid rgba(255, 249, 229, 0.4);
+    background-color: rgba(45, 24, 16, 0.22);
+    border-radius: 6px;
+    animation: slideDown 0.25s ease-in-out;
+}
+
+.item-image-dropdown img {
+    width: 100%;
+    max-height: 220px;
+    object-fit: contain;
+    display: block;
+    border-radius: 6px;
+}
+
+.item-image-caption {
+    margin-top: 8px;
+    font-family: Arial, sans-serif;
+    font-size: 0.75rem;
+    opacity: 0.9;
 }
