@@ -2,8 +2,6 @@ package com.teamproject8.backend.controller;
 
 import com.teamproject8.backend.dto.OrderDto;
 import com.teamproject8.backend.dto.OrderMenuItemDto;
-import tools.jackson.core.type.TypeReference;
-import tools.jackson.databind.ObjectMapper;
 import com.teamproject8.backend.models.Customer;
 import com.teamproject8.backend.models.MenuItem;
 import com.teamproject8.backend.models.Order;
@@ -15,14 +13,14 @@ import com.teamproject8.backend.repository.MenuItemRepository;
 import com.teamproject8.backend.repository.OrderMenuItemRepository;
 import com.teamproject8.backend.repository.OrderRepository;
 import com.teamproject8.backend.repository.UserInfoRepository;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -33,6 +31,8 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.ObjectMapper;
 
 
 /**
@@ -105,22 +105,30 @@ public class OrderControllerTest {
     storedMenuItems.add(menuItem3);
 
     Customer customer1 = new Customer();
+    customer1.setName("Customer One");
     customer1.setEmail("FakeEmail@place.com");
+    customer1.setPassword("Password123");
     customer1 = userRepository.save(customer1);
     storedUsers.add(customer1);
 
     Customer customer2 = new Customer();
+    customer2.setName("Customer Two");
     customer2.setEmail("FakeEmail2@place.com");
+    customer2.setPassword("Password123");
     customer2 = userRepository.save(customer2);
     storedUsers.add(customer2);
 
     Customer customer3 = new Customer();
+    customer3.setName("Customer Three");
     customer3.setEmail("FakeEmail3@place.com");
+    customer3.setPassword("Password123");
     customer3 = userRepository.save(customer3);
     storedUsers.add(customer3);
 
     WaiterStaff waiter = new WaiterStaff();
+    waiter.setName("Waiter One");
     waiter.setEmail("FakeEmail4@place.com");
+    waiter.setPassword("Password123");
     waiter = userRepository.save(waiter);
     storedUsers.add(waiter);
 

@@ -1,17 +1,11 @@
 package com.teamproject8.backend.controller;
 
-import com.teamproject8.backend.dto.CustomerDto;
-import com.teamproject8.backend.dto.LoginResponseDto;
-import com.teamproject8.backend.dto.StaffDto;
-import com.teamproject8.backend.dto.UserInfoDto;
-import com.teamproject8.backend.mapper.UserInfoMapper;
-import com.teamproject8.backend.models.AdminStaff;
-import com.teamproject8.backend.models.AuthRequest;
-import com.teamproject8.backend.models.Customer;
-import com.teamproject8.backend.models.KitchenStaff;
-import com.teamproject8.backend.models.UserInfo;
-import com.teamproject8.backend.models.WaiterStaff;
-import com.teamproject8.backend.repository.UserInfoRepository;
+import java.util.Optional;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -23,11 +17,20 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
+
+import com.teamproject8.backend.dto.CustomerDto;
+import com.teamproject8.backend.dto.LoginResponseDto;
+import com.teamproject8.backend.dto.StaffDto;
+import com.teamproject8.backend.dto.UserInfoDto;
+import com.teamproject8.backend.models.AdminStaff;
+import com.teamproject8.backend.models.AuthRequest;
+import com.teamproject8.backend.models.Customer;
+import com.teamproject8.backend.models.KitchenStaff;
+import com.teamproject8.backend.models.UserInfo;
+import com.teamproject8.backend.models.WaiterStaff;
+import com.teamproject8.backend.repository.UserInfoRepository;
+
 import tools.jackson.databind.ObjectMapper;
-
-import java.util.Optional;
-
-import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Unit tests for UserController.
@@ -57,7 +60,7 @@ public class UserControllerTest {
     Customer customer = new Customer();
     customer.setName("Kevin");
     customer.setEmail("kevin@example.com");
-    customer.setPassword("password123");
+    customer.setPassword("Password123");
 
     MvcResult action = mockMvc.perform(
             MockMvcRequestBuilders
@@ -79,7 +82,7 @@ public class UserControllerTest {
 
     UserInfo user = saved.get();
     assertEquals("ROLE_CUSTOMER", user.getRoles());
-    assertTrue(passwordEncoder.matches("password123", user.getPassword()));
+    assertTrue(passwordEncoder.matches("Password123", user.getPassword()));
   }
 
   @Test
@@ -87,7 +90,7 @@ public class UserControllerTest {
     WaiterStaff waiter = new WaiterStaff();
     waiter.setName("Kevin");
     waiter.setEmail("waiter@example.com");
-    waiter.setPassword("password123");
+    waiter.setPassword("Password123");
 
     MvcResult action = mockMvc.perform(
             MockMvcRequestBuilders
@@ -109,7 +112,7 @@ public class UserControllerTest {
 
     UserInfo user = saved.get();
     assertEquals("ROLE_WAITER", user.getRoles());
-    assertTrue(passwordEncoder.matches("password123", user.getPassword()));
+    assertTrue(passwordEncoder.matches("Password123", user.getPassword()));
   }
 
   @Test
@@ -117,7 +120,7 @@ public class UserControllerTest {
     KitchenStaff kitchen = new KitchenStaff();
     kitchen.setName("Kevin");
     kitchen.setEmail("kitchen@example.com");
-    kitchen.setPassword("password123");
+    kitchen.setPassword("Password123");
 
     MvcResult action = mockMvc.perform(
             MockMvcRequestBuilders
@@ -139,7 +142,7 @@ public class UserControllerTest {
 
     UserInfo user = saved.get();
     assertEquals("ROLE_KITCHEN", user.getRoles());
-    assertTrue(passwordEncoder.matches("password123", user.getPassword()));
+    assertTrue(passwordEncoder.matches("Password123", user.getPassword()));
   }
 
   @Test
@@ -147,7 +150,7 @@ public class UserControllerTest {
     AdminStaff admin = new AdminStaff();
     admin.setName("Kevin");
     admin.setEmail("admin@example.com");
-    admin.setPassword("password123");
+    admin.setPassword("Password123");
 
     MvcResult action = mockMvc.perform(
             MockMvcRequestBuilders
@@ -169,7 +172,7 @@ public class UserControllerTest {
 
     UserInfo user = saved.get();
     assertEquals("ROLE_ADMIN", user.getRoles());
-    assertTrue(passwordEncoder.matches("password123", user.getPassword()));
+    assertTrue(passwordEncoder.matches("Password123", user.getPassword()));
   }
 
   @Test
@@ -179,7 +182,7 @@ public class UserControllerTest {
     UserInfo customer = new UserInfo();
     customer.setName("Kevin");
     customer.setEmail("kevin@example.com");
-    customer.setPassword("password123");
+    customer.setPassword("Password123");
 
     mockMvc.perform(
         MockMvcRequestBuilders.post("/auth/register/customer")
@@ -189,7 +192,7 @@ public class UserControllerTest {
 
     AuthRequest authRequest = new AuthRequest();
     authRequest.setUsername("kevin@example.com");
-    authRequest.setPassword("password123");
+    authRequest.setPassword("Password123");
 
     MvcResult action = mockMvc.perform(
             MockMvcRequestBuilders.post("/auth/login").contentType(MediaType.APPLICATION_JSON)
