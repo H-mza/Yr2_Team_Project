@@ -25,10 +25,9 @@
 }
 
 .kitchen-restaurant-brand-logo {
-    display: block;
-    width: 170px;
-    max-width: 35vw;
+    width: 100px;
     height: auto;
+    display: block;
 }
 
 .kitchen-welcome-text {
