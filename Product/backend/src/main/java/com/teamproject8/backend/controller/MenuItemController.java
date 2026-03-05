@@ -23,6 +23,9 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
+import java.io.File;
+import java.io.IOException;
 
 /**
  * API endpoint controller for MenuItem.
@@ -270,5 +273,32 @@ public class MenuItemController {
     menuItem.getDietaryRestrictions().remove(dietaryRestriction);
     return ResponseEntity.ok(menuItemMapper.toDto(
         menuItemRepository.save(menuItem)));
+  }
+
+  @PostMapping("/{id}/image")
+  public ResponseEntity<MenuItemDto> uploadImage(@PathVariable Long id,
+      @RequestParam("image") MultipartFile file) {
+
+    try {
+
+      MenuItem menuItem = menuItemRepository.findById(id).orElseThrow();
+
+      String uploadDir = "uploads/";
+      File directory = new File(uploadDir);
+      if (!directory.exists()) {
+        directory.mkdirs();
+      }
+
+      String filePath = uploadDir + file.getOriginalFilename();
+      File destination = new File(filePath);
+      file.transferTo(destination);
+
+      menuItem.setImageUrl("/" + filePath);
+
+      return ResponseEntity.ok(menuItemMapper.toDto(menuItemRepository.save(menuItem)));
+
+    } catch (IOException e) {
+      throw new RuntimeException("Image upload failed");
+    }
   }
 }
