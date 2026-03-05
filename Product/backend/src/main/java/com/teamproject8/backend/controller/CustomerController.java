@@ -31,7 +31,7 @@ public class CustomerController {
    * Construct controller with injected dependencies.
    *
    * @param userInfoRepository UserInfoRepository dependency.
-   * @param orderMapper OrderMapper dependency.
+   * @param orderMapper        OrderMapper dependency.
    */
   public CustomerController(
       UserInfoRepository userInfoRepository,
@@ -44,7 +44,7 @@ public class CustomerController {
   /**
    * Get all orders for a customer by ID.
    *
-   * @param id ID of customer.
+   * @param id             ID of customer.
    * @param authentication Authentication information.
    * @return List of customer's orders.
    */
@@ -54,10 +54,15 @@ public class CustomerController {
       Authentication authentication
   ) {
     Optional<UserInfo> user = userInfoRepository.findById(id);
+
+    // User doesn't exist.
     if (user.isEmpty()) {
       return ResponseEntity.notFound().build();
     }
-    Customer customer = (Customer) user.get();
+    // User is not a customer.
+    if (!(user.get() instanceof Customer customer)) {
+      return ResponseEntity.badRequest().build();
+    }
 
     // Restrict customer access to only their own orders.
     boolean isStaff = authentication.getAuthorities().stream()
@@ -66,10 +71,7 @@ public class CustomerController {
 
     if (!isStaff) {
       UserDetails userDetails = (UserDetails) authentication.getPrincipal();
-      Customer requester = (Customer) userInfoRepository.findByEmail(
-          userDetails.getUsername()).get();
-
-      if (!requester.getId().equals(customer.getId())) {
+      if (!customer.getEmail().equals(userDetails.getUsername())) {
         return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
       }
     }
