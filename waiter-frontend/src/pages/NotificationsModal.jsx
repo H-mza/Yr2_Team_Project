@@ -49,19 +49,19 @@ function NotificationsModal({ isOpen, onClose, notifications: initialNotificatio
     };
 
     return (
-        <div className="modal-overlay" onClick={onClose}>
-            <div className="modal-container" onClick={(e) => e.stopPropagation()}>
-                <header className="modal-header">
-                    <span className="notification-icon">🔔</span>
+        <div className="notifications-overlay" onClick={onClose}>
+            <div className="notifications-container" onClick={(e) => e.stopPropagation()}>
+                <header className="notifications-header">
+                    <span className="notifications-header-icon">🔔</span>
                     <h2>Notifications</h2>
-                    <button className="close-btn" onClick={onClose}>×</button>
+                    <button className="notifications-close-btn" onClick={onClose}>×</button>
                 </header>
 
-                <div className="modal-body">
+                <div className="notifications-body">
                     {notifications.length > 0 ? (
                         <>
                             <div className="notifications-toolbar">
-                                <button className="mark-all-btn" onClick={handleMarkAllRead}>
+                                <button className="notifications-mark-all-btn" onClick={handleMarkAllRead}>
                                     Mark All as Read
                                 </button>
                             </div>
@@ -69,21 +69,21 @@ function NotificationsModal({ isOpen, onClose, notifications: initialNotificatio
                             {notifications.map((notification) => (
                                 <div
                                     key={notification.id}
-                                    className={`notification-item${notification.unread ? ' unread' : ''}`}
+                                    className={`notifications-item${notification.unread ? ' unread' : ''}`}
                                     onClick={() => handleMarkRead(notification.id)}
                                 >
-                                    <span className="notification-item-icon">
+                                    <span className="notifications-item-icon">
                                         {notification.icon}
                                     </span>
-                                    <div className="notification-item-content">
-                                        <p className="notification-item-title">
+                                    <div className="notifications-item-content">
+                                        <p className="notifications-item-title">
                                             {notification.title}
                                         </p>
-                                        <p className="notification-item-description">
+                                        <p className="notifications-item-description">
                                             {notification.description}
                                         </p>
                                     </div>
-                                    <span className="notification-item-time">
+                                    <span className="notifications-item-time">
                                         {notification.time}
                                     </span>
                                 </div>
@@ -97,8 +97,8 @@ function NotificationsModal({ isOpen, onClose, notifications: initialNotificatio
                     )}
                 </div>
 
-                <footer className="modal-footer">
-                    <button className="btn-secondary" onClick={onClose}>
+                <footer className="notifications-footer">
+                    <button className="notifications-btn-secondary" onClick={onClose}>
                         Back to Dashboard
                     </button>
                 </footer>

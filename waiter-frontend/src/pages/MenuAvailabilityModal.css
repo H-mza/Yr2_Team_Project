@@ -1,4 +1,4 @@
-.modal-overlay {
+.menu-availability-overlay {
     position: fixed;
     top: 0;
     left: 0;
@@ -13,7 +13,7 @@
     box-sizing: border-box;
 }
 
-.modal-container {
+.menu-availability-container {
     background-color: #4A9782;
     border: 3px solid #FFF9E5;
     max-width: 800px;
@@ -25,7 +25,7 @@
     font-family: 'Bakbak One', sans-serif;
 }
 
-.modal-header {
+.menu-availability-header {
     background-color: #2D1810;
     color: #FFF9E5;
     padding: 15px 20px;
@@ -39,7 +39,7 @@
     gap: 15px;
 }
 
-.modal-header h2 {
+.menu-availability-header h2 {
     font-size: 1.5rem;
     letter-spacing: 2px;
     flex: 1;
@@ -48,14 +48,14 @@
     color: #FFF9E5;
 }
 
-.modal-header-actions {
+.menu-availability-header-actions {
     display: flex;
     align-items: center;
     gap: 10px;
     flex-shrink: 0;
 }
 
-.btn-primary {
+.menu-availability-btn-primary {
     background-color: #FFF9E5;
     color: #2D1810;
     padding: 8px 18px;
@@ -67,12 +67,12 @@
     transition: all 0.3s ease;
 }
 
-.btn-primary:hover {
+.menu-availability-btn-primary:hover {
     background-color: #2D1810;
     color: #FFF9E5;
 }
 
-.btn-secondary {
+.menu-availability-btn-secondary {
     background-color: transparent;
     color: #FFF9E5;
     padding: 8px 18px;
@@ -84,28 +84,28 @@
     transition: all 0.3s ease;
 }
 
-.btn-secondary:hover {
+.menu-availability-btn-secondary:hover {
     background-color: #FFF9E5;
     color: #2D1810;
 }
 
 /* Table */
-.modal-body {
+.menu-availability-body {
     padding: 0;
     flex: 1;
 }
 
-.availability-table {
+.menu-availability-table {
     width: 100%;
     border-collapse: collapse;
 }
 
-.availability-table thead tr {
+.menu-availability-table thead tr {
     background-color: rgba(255, 249, 229, 0.15);
     border-bottom: 2px solid #FFF9E5;
 }
 
-.availability-table th {
+.menu-availability-table th {
     padding: 14px 18px;
     text-align: left;
     font-family: 'Bakbak One', sans-serif;
@@ -115,17 +115,17 @@
     border-right: 1px solid rgba(255, 249, 229, 0.2);
 }
 
-.availability-table th:last-child {
+.menu-availability-table th:last-child {
     border-right: none;
     text-align: center;
 }
 
-.availability-table th:nth-child(2) {
+.menu-availability-table th:nth-child(2) {
     text-align: center;
 }
 
 /* Category header row */
-.category-row td {
+.menu-availability-category-row td {
     background-color: #2D1810;
     color: #FFF9E5;
     font-family: 'Bakbak One', sans-serif;
@@ -137,16 +137,16 @@
 }
 
 /* Item rows */
-.item-row {
+.menu-availability-item-row {
     border-bottom: 1px solid rgba(255, 249, 229, 0.25);
     transition: background-color 0.2s ease;
 }
 
-.item-row:hover {
+.menu-availability-item-row:hover {
     background-color: rgba(255, 249, 229, 0.08);
 }
 
-.item-row td {
+.menu-availability-item-row td {
     padding: 13px 18px;
     font-family: Arial, sans-serif;
     font-size: 0.9rem;
@@ -154,45 +154,45 @@
     border-right: 1px solid rgba(255, 249, 229, 0.15);
 }
 
-.item-row td:last-child {
+.menu-availability-item-row td:last-child {
     border-right: none;
 }
 
-.item-name {
+.menu-availability-item-name {
     font-family: Arial, sans-serif;
 }
 
-.item-status {
+.menu-availability-item-status {
     text-align: center;
     font-style: italic;
     font-size: 0.9rem;
 }
 
-.item-status.available {
+.menu-availability-item-status.menu-availability-status-available {
     color: rgba(255, 249, 229, 0.9);
 }
 
-.item-status.unavailable {
+.menu-availability-item-status.menu-availability-status-unavailable {
     color: rgba(255, 249, 229, 0.5);
 }
 
-.item-status.unknown {
+.menu-availability-item-status.menu-availability-status-unknown {
     color: rgba(255, 249, 229, 0.4);
 }
 
 /* Update buttons cell */
-.update-cell {
+.menu-availability-update-cell {
     text-align: center;
 }
 
-.update-buttons {
+.menu-availability-update-buttons {
     display: flex;
     gap: 8px;
     justify-content: center;
     align-items: center;
 }
 
-.btn-available {
+.menu-availability-btn-available {
     background-color: #FFF9E5;
     color: #2D1810;
     border: 2px solid #FFF9E5;
@@ -205,14 +205,14 @@
     transition: all 0.3s ease;
 }
 
-.btn-available:hover,
-.btn-available.active {
+.menu-availability-btn-available:hover,
+.menu-availability-btn-available.menu-availability-btn-active {
     background-color: #2D7A5F;
     border-color: #2D7A5F;
     color: #FFF9E5;
 }
 
-.btn-unavailable {
+.menu-availability-btn-unavailable {
     background-color: rgba(255, 249, 229, 0.15);
     color: #FFF9E5;
     border: 2px solid rgba(255, 249, 229, 0.4);
@@ -225,47 +225,47 @@
     transition: all 0.3s ease;
 }
 
-.btn-unavailable:hover,
-.btn-unavailable.active {
+.menu-availability-btn-unavailable:hover,
+.menu-availability-btn-unavailable.menu-availability-btn-active {
     background-color: #D32F2F;
     border-color: #D32F2F;
     color: #FFF9E5;
 }
 
 @media (max-width: 600px) {
-    .modal-overlay {
+    .menu-availability-overlay {
         padding: 10px;
     }
 
-    .modal-header {
+    .menu-availability-header {
         flex-wrap: wrap;
         gap: 10px;
     }
 
-    .modal-header h2 {
+    .menu-availability-header h2 {
         font-size: 1.1rem;
         width: 100%;
     }
 
-    .modal-header-actions {
+    .menu-availability-header-actions {
         width: 100%;
         justify-content: flex-end;
     }
 
-    .availability-table th,
-    .item-row td,
-    .category-row td {
+    .menu-availability-table th,
+    .menu-availability-item-row td,
+    .menu-availability-category-row td {
         padding: 10px 10px;
         font-size: 0.8rem;
     }
 
-    .update-buttons {
+    .menu-availability-update-buttons {
         flex-direction: column;
         gap: 5px;
     }
 
-    .btn-available,
-    .btn-unavailable {
+    .menu-availability-btn-available,
+    .menu-availability-btn-unavailable {
         padding: 5px 8px;
         font-size: 0.7rem;
     }

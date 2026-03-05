@@ -1,0 +1,97 @@
+.ready-modal-overlay {
+    position: fixed;
+    inset: 0;
+    background-color: rgba(0, 0, 0, 0.55);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1200;
+    padding: 20px;
+    box-sizing: border-box;
+}
+
+.ready-modal {
+    width: min(520px, 100%);
+    background-color: #4A9782;
+    color: #FFF9E5;
+    border: 3px solid #FFF9E5;
+    padding: 24px 22px;
+    text-align: center;
+    font-family: 'Bakbak One', sans-serif;
+}
+
+.ready-modal h2 {
+    margin: 0 0 14px;
+    font-size: 1.9rem;
+    letter-spacing: 1px;
+}
+
+.ready-modal p {
+    margin: 0;
+    font-size: 1rem;
+    font-family: Arial, sans-serif;
+    line-height: 1.45;
+}
+
+.ready-modal-order-meta {
+    margin-top: 10px !important;
+    font-size: 0.9rem !important;
+    opacity: 0.85;
+}
+
+.ready-modal-actions {
+    margin-top: 24px;
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+}
+
+.ready-modal-btn {
+    min-width: 140px;
+    border: 2px solid #FFF9E5;
+    cursor: pointer;
+    padding: 8px 14px;
+    font-family: 'Bakbak One', sans-serif;
+    font-size: 0.9rem;
+    transition: all 0.2s ease;
+}
+
+.ready-modal-btn.secondary {
+    background-color: transparent;
+    color: #FFF9E5;
+}
+
+.ready-modal-btn.secondary:hover {
+    background-color: #FFF9E5;
+    color: #2D1810;
+}
+
+.ready-modal-btn.primary {
+    background-color: #FFF9E5;
+    color: #2D1810;
+}
+
+.ready-modal-btn.primary:hover {
+    background-color: #2D1810;
+    border-color: #2D1810;
+    color: #FFF9E5;
+}
+
+@media (max-width: 600px) {
+    .ready-modal {
+        padding: 20px 16px;
+    }
+
+    .ready-modal h2 {
+        font-size: 1.55rem;
+    }
+
+    .ready-modal-actions {
+        flex-direction: column;
+    }
+
+    .ready-modal-btn {
+        width: 100%;
+    }
+}
+

@@ -1,0 +1,185 @@
+.kitchen-login-container {
+    width: 100%;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #4A9782;
+    color: #FFF9E5;
+    font-family: 'Bakbak One', sans-serif;
+    padding: 20px;
+    box-sizing: border-box;
+}
+
+.kitchen-login-wrapper {
+    width: 100%;
+    max-width: 500px;
+    position: relative;
+}
+
+.kitchen-close-btn {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    z-index: 10;
+    background-color: transparent;
+    color: #FFF9E5;
+    border: 2px solid #FFF9E5;
+    font-size: 1.5rem;
+    width: 35px;
+    height: 35px;
+    cursor: pointer;
+    font-family: Arial, sans-serif;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+}
+
+.kitchen-close-btn:hover {
+    background-color: #FFF9E5;
+    color: #2D1810;
+}
+
+.kitchen-login-box {
+    border: 3px solid #FFF9E5;
+    padding: 48px 56px;
+    text-align: center;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.kitchen-logo-container {
+    margin-bottom: 20px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.kitchen-restaurant-logo {
+    height: min(200px, 90vw);
+    width: auto;
+    max-width: 100%;
+    display: block;
+}
+
+.kitchen-login-page-title {
+    font-size: 1.5rem;
+    letter-spacing: 2px;
+    margin-bottom: 30px;
+    color: #FFF9E5;
+    font-family: 'Bakbak One', sans-serif;
+}
+
+.kitchen-login-form {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.kitchen-form-group {
+    text-align: left;
+}
+
+.kitchen-form-group label {
+    display: block;
+    font-size: 1.1rem;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+    color: #FFF9E5;
+    font-family: 'Bakbak One', sans-serif;
+}
+
+.kitchen-form-group input {
+    width: 100%;
+    padding: 12px 15px;
+    font-size: 0.9rem;
+    background-color: transparent;
+    border: 2px solid #FFF9E5;
+    color: #FFF9E5;
+    font-family: Arial, sans-serif;
+    transition: all 0.3s ease;
+    box-sizing: border-box;
+}
+
+.kitchen-form-group input::placeholder {
+    color: rgba(255, 249, 229, 0.5);
+    font-style: italic;
+}
+
+.kitchen-form-group input:focus {
+    outline: none;
+    background-color: rgba(255, 249, 229, 0.1);
+    border-color: #FFF9E5;
+}
+
+.kitchen-login-btn {
+    background-color: #FFF9E5;
+    color: #2D1810;
+    padding: 12px 40px;
+    border: 2px solid #FFF9E5;
+    cursor: pointer;
+    font-size: 1rem;
+    font-family: 'Bakbak One', sans-serif;
+    letter-spacing: 2px;
+    margin-top: 10px;
+    transition: all 0.3s ease;
+}
+
+.kitchen-login-btn:hover {
+    background-color: #2D1810;
+    color: #FFF9E5;
+    border: 2px solid #2D1810;
+}
+
+/* Responsive adjustments for tablets and below */
+@media (max-width: 768px) {
+    .kitchen-login-container {
+        padding: 15px;
+    }
+
+    .kitchen-login-wrapper {
+        max-width: 560px;
+    }
+
+    .kitchen-login-box {
+        padding: 30px 20px;
+    }
+
+    .kitchen-restaurant-logo {
+        width: min(500px, 85vw);
+    }
+}
+
+@media (max-width: 600px) {
+    .kitchen-login-container {
+        padding: 15px;
+    }
+
+    .kitchen-login-box {
+        padding: 30px 20px;
+    }
+
+    .kitchen-restaurant-logo {
+        width: min(500px, 90vw);
+    }
+
+    .kitchen-login-page-title {
+        font-size: 1.2rem;
+    }
+
+    .kitchen-form-group label {
+        font-size: 1rem;
+    }
+
+    .kitchen-form-group input {
+        padding: 10px 12px;
+    }
+
+    .kitchen-login-btn {
+        padding: 10px 30px;
+        font-size: 0.9rem;
+    }
+}
+

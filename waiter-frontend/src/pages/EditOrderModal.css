@@ -1,4 +1,4 @@
-.modal-overlay {
+.edit-order-overlay {
     position: fixed;
     top: 0;
     left: 0;
@@ -13,7 +13,7 @@
     box-sizing: border-box;
 }
 
-.modal-container {
+.edit-order-container {
     background-color: #4A9782;
     border: 3px solid #FFF9E5;
     max-width: 800px;
@@ -25,7 +25,7 @@
     font-family: 'Bakbak One', sans-serif;
 }
 
-.modal-header {
+.edit-order-header {
     background-color: #2D1810;
     color: #FFF9E5;
     padding: 15px 20px;
@@ -38,11 +38,11 @@
     z-index: 10;
 }
 
-.notification-icon {
+.edit-order-header-icon {
     font-size: 1.2rem;
 }
 
-.modal-header h2 {
+.edit-order-header h2 {
     font-size: 1.5rem;
     letter-spacing: 2px;
     flex: 1;
@@ -51,7 +51,7 @@
     margin: 0;
 }
 
-.close-btn {
+.edit-order-close-btn {
     background-color: transparent;
     color: #FFF9E5;
     border: 2px solid #FFF9E5;
@@ -67,17 +67,17 @@
     padding: 0;
 }
 
-.close-btn:hover {
+.edit-order-close-btn:hover {
     background-color: #FFF9E5;
     color: #2D1810;
 }
 
-.modal-body {
+.edit-order-body {
     padding: 20px;
     flex: 1;
 }
 
-.order-info {
+.edit-order-info {
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -87,38 +87,38 @@
     font-family: Arial, sans-serif;
 }
 
-.order-table {
+.edit-order-table {
     font-size: 1.1rem;
     font-family: 'Bakbak One', sans-serif;
     letter-spacing: 1px;
 }
 
-.order-info-right {
+.edit-order-info-right {
     text-align: right;
     display: flex;
     flex-direction: column;
     gap: 5px;
 }
 
-.order-time {
+.edit-order-time {
     font-size: 0.85rem;
     opacity: 0.8;
 }
 
-.order-timestamp {
+.edit-order-timestamp {
     font-size: 0.85rem;
     opacity: 0.8;
 }
 
-.form-section {
+.edit-order-form-section {
     margin-bottom: 25px;
 }
 
-.form-group {
+.edit-order-form-group {
     margin-bottom: 15px;
 }
 
-.form-group label {
+.edit-order-form-group label {
     display: block;
     font-size: 1rem;
     letter-spacing: 1px;
@@ -127,8 +127,8 @@
     font-family: 'Bakbak One', sans-serif;
 }
 
-.form-group select,
-.form-group textarea {
+.edit-order-form-group select,
+.edit-order-form-group textarea {
     width: 100%;
     padding: 10px 12px;
     font-size: 0.9rem;
@@ -139,27 +139,27 @@
     transition: all 0.3s ease;
 }
 
-.form-group select {
+.edit-order-form-group select {
     cursor: pointer;
 }
 
-.form-group select option {
+.edit-order-form-group select option {
     background-color: #4A9782;
     color: #FFF9E5;
 }
 
-.form-group textarea {
+.edit-order-form-group textarea {
     resize: vertical;
     min-height: 80px;
 }
 
-.form-group select:focus,
-.form-group textarea:focus {
+.edit-order-form-group select:focus,
+.edit-order-form-group textarea:focus {
     outline: none;
     background-color: rgba(255, 249, 229, 0.1);
 }
 
-.order-items-section h3 {
+.edit-order-items-section h3 {
     font-size: 1.3rem;
     letter-spacing: 2px;
     margin-bottom: 15px;
@@ -170,7 +170,7 @@
     font-family: 'Bakbak One', sans-serif;
 }
 
-.items-table {
+.edit-order-items-table {
     width: 100%;
     border-collapse: collapse;
     background-color: rgba(255, 249, 229, 0.05);
@@ -178,11 +178,11 @@
     margin-bottom: 15px;
 }
 
-.items-table thead {
+.edit-order-items-table thead {
     background-color: #2D1810;
 }
 
-.items-table th {
+.edit-order-items-table th {
     padding: 12px 10px;
     text-align: left;
     font-size: 0.85rem;
@@ -191,20 +191,20 @@
     font-family: 'Bakbak One', sans-serif;
 }
 
-.items-table td {
+.edit-order-items-table td {
     padding: 12px 10px;
     border: 1px solid rgba(255, 249, 229, 0.3);
     font-size: 0.85rem;
     font-family: Arial, sans-serif;
 }
 
-.quantity-control {
+.edit-order-quantity-control {
     display: flex;
     align-items: center;
     gap: 8px;
 }
 
-.qty-btn {
+.edit-order-qty-btn {
     background-color: transparent;
     color: #FFF9E5;
     border: 2px solid #FFF9E5;
@@ -220,18 +220,18 @@
     padding: 0;
 }
 
-.qty-btn:hover {
+.edit-order-qty-btn:hover {
     background-color: #FFF9E5;
     color: #2D1810;
 }
 
-.qty-display {
+.edit-order-qty-display {
     min-width: 40px;
     text-align: center;
     font-family: 'Bakbak One', sans-serif;
 }
 
-.btn-remove {
+.edit-order-btn-remove {
     background-color: transparent;
     color: #FFF9E5;
     padding: 6px 12px;
@@ -244,12 +244,12 @@
     transition: all 0.3s ease;
 }
 
-.btn-remove:hover {
+.edit-order-btn-remove:hover {
     background-color: #FFF9E5;
     color: #2D1810;
 }
 
-.btn-delete {
+.edit-order-btn-delete {
     background-color: #D32F2F;
     color: #FFF9E5;
     border: 2px solid #D32F2F;
@@ -265,12 +265,12 @@
     padding: 0;
 }
 
-.btn-delete:hover {
+.edit-order-btn-delete:hover {
     background-color: #B71C1C;
     border-color: #B71C1C;
 }
 
-.btn-add-items {
+.edit-order-btn-add-items {
     background-color: transparent;
     color: #FFF9E5;
     padding: 10px 20px;
@@ -283,12 +283,12 @@
     transition: all 0.3s ease;
 }
 
-.btn-add-items:hover {
+.edit-order-btn-add-items:hover {
     background-color: #FFF9E5;
     color: #2D1810;
 }
 
-.modal-footer {
+.edit-order-footer {
     padding: 20px;
     border-top: 2px solid #FFF9E5;
     display: flex;
@@ -300,7 +300,7 @@
     bottom: 0;
 }
 
-.btn-primary {
+.edit-order-btn-primary {
     background-color: #FFF9E5;
     color: #2D1810;
     padding: 10px 20px;
@@ -312,12 +312,12 @@
     transition: all 0.3s ease;
 }
 
-.btn-primary:hover {
+.edit-order-btn-primary:hover {
     background-color: #2D1810;
     color: #FFF9E5;
 }
 
-.btn-secondary {
+.edit-order-btn-secondary {
     background-color: transparent;
     color: #FFF9E5;
     padding: 10px 20px;
@@ -329,12 +329,12 @@
     transition: all 0.3s ease;
 }
 
-.btn-secondary:hover {
+.edit-order-btn-secondary:hover {
     background-color: #FFF9E5;
     color: #2D1810;
 }
 
-.btn-danger {
+.edit-order-btn-danger {
     background-color: #D32F2F;
     color: #FFF9E5;
     padding: 10px 20px;
@@ -346,54 +346,54 @@
     transition: all 0.3s ease;
 }
 
-.btn-danger:hover {
+.edit-order-btn-danger:hover {
     background-color: #B71C1C;
     border-color: #B71C1C;
 }
 
 @media (max-width: 768px) {
-    .modal-overlay {
+    .edit-order-overlay {
         padding: 15px;
     }
 
-    .modal-body {
+    .edit-order-body {
         padding: 15px;
     }
 }
 
 @media (max-width: 600px) {
-    .modal-overlay {
+    .edit-order-overlay {
         padding: 10px;
     }
 
-    .modal-body {
+    .edit-order-body {
         padding: 15px;
     }
 
-    .order-info {
+    .edit-order-info {
         flex-direction: column;
         align-items: flex-start;
         gap: 10px;
     }
 
-    .order-info-right {
+    .edit-order-info-right {
         text-align: left;
     }
 
-    .items-table {
+    .edit-order-items-table {
         font-size: 0.75rem;
     }
 
-    .items-table th,
-    .items-table td {
+    .edit-order-items-table th,
+    .edit-order-items-table td {
         padding: 8px 5px;
     }
 
-    .modal-footer {
+    .edit-order-footer {
         flex-direction: column;
     }
 
-    .modal-footer button {
+    .edit-order-footer button {
         width: 100%;
     }
 }

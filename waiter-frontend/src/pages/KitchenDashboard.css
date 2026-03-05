@@ -1,0 +1,298 @@
+.kitchen-dashboard-container {
+    width: 100%;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background-color: #4A9782;
+    color: #FFF9E5;
+    font-family: 'Bakbak One', sans-serif;
+    overflow: hidden;
+}
+
+.kitchen-dashboard-header {
+    border-bottom: 3px solid #FFF9E5;
+}
+
+.kitchen-header-top-row {
+    background-color: #2D1810;
+    color: #FFF9E5;
+    padding: 8px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    border-bottom: 2px solid #FFF9E5;
+}
+
+.kitchen-restaurant-brand-logo {
+    width: 100px;
+    height: auto;
+    display: block;
+}
+
+.kitchen-welcome-text {
+    flex: 1;
+    text-align: center;
+    font-family: 'Bakbak One', sans-serif;
+    font-size: 1.15rem;
+    letter-spacing: 0.5px;
+}
+
+.kitchen-profile-btn {
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 2px solid #FFF9E5;
+    background-color: transparent;
+    color: #FFF9E5;
+    cursor: pointer;
+    font-size: 1rem;
+    line-height: 1;
+    font-family: 'Segoe UI Emoji', 'Apple Color Emoji', 'Noto Color Emoji', sans-serif;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    transition: all 0.2s ease;
+}
+
+.kitchen-profile-btn:hover {
+    background-color: #FFF9E5;
+    color: #2D1810;
+}
+
+.kitchen-header-title-row {
+    background-color: #FFF9E5;
+    color: #2D1810;
+    padding: 6px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.kitchen-back-btn {
+    background-color: transparent;
+    color: #2D1810;
+    border: none;
+    width: 44px;
+    height: 44px;
+    font-size: 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.kitchen-back-btn:hover {
+    background-color: rgba(45, 24, 16, 0.08);
+}
+
+.kitchen-page-title {
+    margin: 0;
+    flex: 1;
+    text-align: center;
+    font-family: 'Bakbak One', sans-serif;
+    font-size: 1.8rem;
+    font-weight: 400;
+}
+
+.kitchen-live-time {
+    min-width: 90px;
+    text-align: right;
+    font-family: Arial, sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+.kitchen-board {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    padding: 12px;
+}
+
+.kitchen-status-column {
+    border: 2px solid #FFF9E5;
+    background-color: rgba(255, 249, 229, 0.08);
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+}
+
+.kitchen-status-column h2 {
+    margin: 0 0 10px;
+    font-size: 1.4rem;
+    background-color: #2D1810;
+    color: #FFF9E5;
+    border: 2px solid #FFF9E5;
+    padding: 8px 10px;
+    text-align: center;
+    letter-spacing: 1px;
+}
+
+.kitchen-status-column-body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 2px;
+}
+
+.kitchen-order-card {
+    background-color: #FFF9E5;
+    color: #2D1810;
+    border: 2px solid rgba(45, 24, 16, 0.25);
+    padding: 10px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.kitchen-order-card:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 10px rgba(45, 24, 16, 0.18);
+}
+
+.kitchen-order-card-faded {
+    opacity: 0.4;
+}
+
+.kitchen-order-card-meta {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 6px;
+    font-size: 0.95rem;
+    font-family: Arial, sans-serif;
+    font-weight: 700;
+    border-bottom: 1px solid rgba(45, 24, 16, 0.3);
+    padding-bottom: 6px;
+}
+
+.kitchen-order-card-meta span:nth-child(2) {
+    text-align: center;
+}
+
+.kitchen-order-card-meta span:nth-child(3) {
+    text-align: right;
+}
+
+.kitchen-order-card-items {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.kitchen-order-item-row {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.kitchen-order-item-name {
+    margin: 0;
+    font-size: 1rem;
+}
+
+.kitchen-order-item-note {
+    margin: 0;
+    font-size: 0.8rem;
+    opacity: 0.75;
+    font-family: Arial, sans-serif;
+}
+
+.kitchen-order-free-notes {
+    margin: 8px 0 0;
+    font-size: 0.8rem;
+    opacity: 0.8;
+    font-family: Arial, sans-serif;
+}
+
+.kitchen-order-action-btn {
+    margin-top: 10px;
+    align-self: flex-end;
+    border: 2px solid #2D1810;
+    background-color: #2D1810;
+    color: #FFF9E5;
+    padding: 6px 12px;
+    cursor: pointer;
+    font-family: 'Bakbak One', sans-serif;
+    font-size: 0.8rem;
+    letter-spacing: 1px;
+    transition: all 0.2s ease;
+}
+
+.kitchen-order-action-btn:hover {
+    background-color: transparent;
+    color: #2D1810;
+}
+
+.kitchen-order-action-disabled,
+.kitchen-order-action-disabled:hover {
+    cursor: default;
+    opacity: 0.65;
+    background-color: #2D1810;
+    color: #FFF9E5;
+}
+
+@media (max-width: 1200px) {
+    .kitchen-page-title {
+        font-size: 1.55rem;
+    }
+
+    .kitchen-board {
+        grid-template-columns: 1fr;
+        overflow-y: auto;
+    }
+
+    .kitchen-status-column {
+        min-height: 280px;
+    }
+
+    .kitchen-status-column-body {
+        overflow: visible;
+    }
+}
+
+@media (max-width: 760px) {
+    .kitchen-header-top-row,
+    .kitchen-header-title-row {
+        padding: 8px 10px;
+        gap: 8px;
+    }
+
+    .kitchen-restaurant-brand-logo {
+        width: 120px;
+        max-width: 30vw;
+    }
+
+    .kitchen-welcome-text {
+        font-size: 0.95rem;
+    }
+
+    .kitchen-page-title {
+        font-size: 1.25rem;
+    }
+
+    .kitchen-live-time {
+        min-width: 70px;
+        font-size: 0.8rem;
+    }
+
+    .kitchen-profile-btn {
+        width: 32px;
+        height: 32px;
+        font-size: 0.9rem;
+    }
+
+    .kitchen-back-btn {
+        width: 36px;
+        height: 36px;
+        font-size: 1.6rem;
+    }
+}

@@ -69,52 +69,52 @@ function CompletedOrdersModal({ isOpen, onClose, orders: initialOrders, waiterNa
     const uniqueTables = [...new Set(orders.map((o) => o.table))].sort();
 
     return (
-        <div className="completed-orders-overlay modal-overlay" onClick={onClose}>
-            <div className="completed-orders-container modal-container" onClick={(e) => e.stopPropagation()}>
+        <div className="completed-orders-overlay" onClick={onClose}>
+            <div className="completed-orders-container" onClick={(e) => e.stopPropagation()}>
 
-                <header className="modal-header">
-                    <div className="modal-header-left">
-                        <span className="notification-icon">🔔</span>
+                <header className="completed-orders-header">
+                    <div className="completed-orders-header-left">
+                        <span className="completed-orders-notification-icon">🔔</span>
                         <h2>Welcome, ({waiterName || 'Waiter Name'})</h2>
                     </div>
-                    <button className="btn-secondary" onClick={onClose}>
+                    <button className="completed-orders-btn-secondary" onClick={onClose}>
                         Back to Dashboard
                     </button>
                 </header>
 
-                <div className="modal-body">
-                    <h1 className="page-title">View Completed Orders</h1>
+                <div className="completed-orders-body">
+                    <h1 className="completed-orders-page-title">View Completed Orders</h1>
 
                     {/* Date + Search row */}
-                    <div className="filters-row">
-                        <div className="date-filters">
+                    <div className="completed-orders-filters-row">
+                        <div className="completed-orders-date-filters">
                             {['today', 'yesterday', 'last7days'].map((val, i) => (
                                 <button
                                     key={val}
-                                    className={`date-btn${dateFilter === val ? ' active' : ''}`}
+                                    className={`completed-orders-date-btn${dateFilter === val ? ' active' : ''}`}
                                     onClick={() => handleDateFilter(val)}
                                 >
                                     {['Today', 'Yesterday', 'Last 7 Days'][i]}
                                 </button>
                             ))}
                         </div>
-                        <div className="search-box">
+                        <div className="completed-orders-search-box">
                             <input
                                 type="text"
-                                className="search-input"
+                                className="completed-orders-search-input"
                                 placeholder="Search Orders..."
                                 value={pendingSearch}
                                 onChange={(e) => setPendingSearch(e.target.value)}
                                 onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
                             />
-                            <button className="search-btn" onClick={handleSearch}>🔍</button>
+                            <button className="completed-orders-search-btn" onClick={handleSearch}>🔍</button>
                         </div>
                     </div>
 
                     {/* Dropdown filters row */}
-                    <div className="dropdown-row">
+                    <div className="completed-orders-dropdown-row">
                         <select
-                            className="filter-select"
+                            className="completed-orders-filter-select"
                             value={tableFilter}
                             onChange={(e) => setTableFilter(e.target.value)}
                         >
@@ -125,7 +125,7 @@ function CompletedOrdersModal({ isOpen, onClose, orders: initialOrders, waiterNa
                         </select>
 
                         <select
-                            className="filter-select"
+                            className="completed-orders-filter-select"
                             value={statusFilter}
                             onChange={(e) => setStatusFilter(e.target.value)}
                         >
@@ -135,7 +135,7 @@ function CompletedOrdersModal({ isOpen, onClose, orders: initialOrders, waiterNa
                         </select>
 
                         <select
-                            className="filter-select"
+                            className="completed-orders-filter-select"
                             value={paymentFilter}
                             onChange={(e) => setPaymentFilter(e.target.value)}
                         >
@@ -144,20 +144,20 @@ function CompletedOrdersModal({ isOpen, onClose, orders: initialOrders, waiterNa
                             <option value="unpaid">Unpaid</option>
                         </select>
 
-                        <button className="btn-filter" onClick={handleFilter}>Filter</button>
+                        <button className="completed-orders-btn-filter" onClick={handleFilter}>Filter</button>
                     </div>
 
                     {/* Stats bar */}
-                    <div className="stats-bar">
-                        <span className="stat-item">Orders Completed: <strong>{filtered.length}</strong></span>
-                        <span className="stat-divider">|</span>
-                        <span className="stat-item">Avg Service Time: <strong>26 mins</strong></span>
-                        <span className="stat-divider">|</span>
-                        <span className="stat-item">Revenue: <strong>{formatPrice(totalRevenue)}</strong></span>
+                    <div className="completed-orders-stats-bar">
+                        <span className="completed-orders-stat-item">Orders Completed: <strong>{filtered.length}</strong></span>
+                        <span className="completed-orders-stat-divider">|</span>
+                        <span className="completed-orders-stat-item">Avg Service Time: <strong>26 mins</strong></span>
+                        <span className="completed-orders-stat-divider">|</span>
+                        <span className="completed-orders-stat-item">Revenue: <strong>{formatPrice(totalRevenue)}</strong></span>
                     </div>
 
                     {/* Table */}
-                    <table className="orders-table">
+                    <table className="completed-orders-table">
                         <thead>
                             <tr>
                                 <th>Order ID</th>
@@ -179,13 +179,13 @@ function CompletedOrdersModal({ isOpen, onClose, orders: initialOrders, waiterNa
                                         <td>{order.timeDelivered}</td>
                                         <td>{formatPrice(order.total)}</td>
                                         <td>
-                                            <span className={`status-badge ${order.status}`}>
+                                            <span className={`completed-orders-status-badge ${order.status}`}>
                                                 {order.status.charAt(0).toUpperCase() + order.status.slice(1)}
                                             </span>
                                         </td>
                                         <td>
                                             <button
-                                                className="btn-view"
+                                                className="completed-orders-btn-view"
                                                 onClick={() => onViewOrder && onViewOrder(order)}
                                             >
                                                 View
@@ -205,9 +205,9 @@ function CompletedOrdersModal({ isOpen, onClose, orders: initialOrders, waiterNa
 
                     {/* Pagination */}
                     {totalPages > 1 && (
-                        <div className="pagination">
+                        <div className="completed-orders-pagination">
                             <button
-                                className="page-btn"
+                                className="completed-orders-page-btn"
                                 onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
                                 disabled={currentPage === 1}
                             >
@@ -216,14 +216,14 @@ function CompletedOrdersModal({ isOpen, onClose, orders: initialOrders, waiterNa
                             {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
                                 <button
                                     key={page}
-                                    className={`page-btn${currentPage === page ? ' active' : ''}`}
+                                    className={`completed-orders-page-btn${currentPage === page ? ' active' : ''}`}
                                     onClick={() => setCurrentPage(page)}
                                 >
                                     {page}
                                 </button>
                             ))}
                             <button
-                                className="page-btn"
+                                className="completed-orders-page-btn"
                                 onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
                                 disabled={currentPage === totalPages}
                             >
