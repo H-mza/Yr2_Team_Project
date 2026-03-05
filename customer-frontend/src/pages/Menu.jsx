@@ -1,9 +1,13 @@
 import React, { useRef, useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import './Menu.css';
 import { getAllMenuItems, getAllCategories, getAllDietaryRestrictions, getAllAllergens } from '../services/menuService';
+import { verifyToken } from '../services/loginService';
 
 // Menu page component displaying menu items with category navigation
 function Menu() {
+    const navigate = useNavigate();
+    
     // State for menu items, categories, and UI
     const [menuItems, setMenuItems] = useState([]);
     const [categories, setCategories] = useState([]);
@@ -155,7 +159,17 @@ function Menu() {
     };
 
     // Add item to order or increment quantity if already in order
-    const addToOrder = (item) => {
+    const addToOrder = async (item) => {
+        // Check if user is authenticated by verifying token with backend
+        const isValid = await verifyToken();
+        
+        if (!isValid) {
+            // Redirect to customer login page if token is invalid/expired
+            navigate('/customer-login');
+            return;
+        }
+
+        // User is authenticated - add item to order
         setOrderItems(prev => {
             const existing = prev.find(orderItem => orderItem.id === item.id);
             if (existing) {

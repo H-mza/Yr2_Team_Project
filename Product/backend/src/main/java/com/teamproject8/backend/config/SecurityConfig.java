@@ -61,6 +61,12 @@ public class SecurityConfig {
         .csrf(csrf -> csrf.disable())
         .authorizeHttpRequests(auth -> auth
 
+            // Public: Authentication endpoints (specific first)
+            .requestMatchers("/auth/login", "/auth/register").permitAll()
+            
+            // Protected: Token verification (any authenticated user)
+            .requestMatchers("/auth/verify").authenticated()
+
             // Public: Menu browsing (GET only)
             .requestMatchers(
                 HttpMethod.GET,

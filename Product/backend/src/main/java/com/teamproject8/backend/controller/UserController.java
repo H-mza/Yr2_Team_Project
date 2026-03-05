@@ -19,6 +19,7 @@ import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -164,5 +165,17 @@ public class UserController {
     } else {
       throw new UsernameNotFoundException("Invalid user request");
     }
+  }
+
+  /**
+   * Verify if user's token is valid.
+   * This endpoint is protected, so if the request reaches here, the token is valid.
+   *
+   * @return Response status indicating token is valid.
+   */
+  @GetMapping("/verify")
+  public ResponseEntity<String> verifyToken() {
+    // If the JWT filter allowed this request through, the token is valid
+    return ResponseEntity.ok("Token is valid");
   }
 }
