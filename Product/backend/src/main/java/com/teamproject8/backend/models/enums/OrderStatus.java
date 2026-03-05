@@ -5,5 +5,5 @@ package com.teamproject8.backend.models.enums;
  * order is in.
  */
 public enum OrderStatus {
-  ORDERED, PREPARING, READY, DELIVERED, CANCELLED
+  ORDERED, PREPARING, READY, DELIVERED, CANCELLED, COMPLETE
 }

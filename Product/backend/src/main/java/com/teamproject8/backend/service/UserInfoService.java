@@ -30,7 +30,7 @@ public class UserInfoService implements UserDetailsService {
    *
    * @param user The user to add.
    */
-  public UserInfo addUser(UserInfo user) {
+  public <T extends UserInfo> T addUser(T user) {
     user.setPassword(passwordEncoder.encode(user.getPassword()));
     return repository.save(user);
   }

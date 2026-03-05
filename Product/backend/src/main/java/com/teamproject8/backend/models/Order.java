@@ -1,5 +1,6 @@
 package com.teamproject8.backend.models;
 
+import com.fasterxml.jackson.annotation.JsonManagedReference;
 import com.teamproject8.backend.models.enums.OrderStatus;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
@@ -16,7 +17,7 @@ import jakarta.persistence.Table;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
+import org.hibernate.annotations.CreationTimestamp;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -29,7 +30,10 @@ public class Order {
   @Id
   @GeneratedValue(strategy = GenerationType.IDENTITY)
   private Long id;
+
+  @CreationTimestamp
   private LocalDateTime creationTime;
+
   private Long tableNumber;
 
   @Enumerated(EnumType.STRING)
@@ -39,9 +43,9 @@ public class Order {
   @JoinColumn(name = "customer_id")
   private Customer customer;
 
-  @OneToMany(mappedBy = "order", cascade = CascadeType.ALL)
+  @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
+  @JsonManagedReference("order-omi")
   private List<OrderMenuItem> orderMenuItems = new ArrayList<>();
-
 
   /**
    * Constructs an order with null attributes.
@@ -168,7 +172,7 @@ public class Order {
     }
     OrderMenuItem newOrderMenuItem = new OrderMenuItem(this, item, 1L);
     orderMenuItems.add(newOrderMenuItem);
-    item.getOrderMenuItems().add(newOrderMenuItem);
+    item.addOrderMenuItem(newOrderMenuItem);
   }
 
   /**

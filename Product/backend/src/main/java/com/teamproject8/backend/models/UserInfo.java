@@ -7,11 +7,13 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Inheritance;
 import jakarta.persistence.InheritanceType;
+import jakarta.persistence.Table;
 
 /**
  * A base class representing a user, which will be inherited by concrete users.
  */
 @Entity
+@Table(name = "users")
 @Inheritance(strategy = InheritanceType.JOINED)
 public class UserInfo {
 
@@ -22,7 +24,8 @@ public class UserInfo {
   @Column(unique = true, nullable = false)
   private String email;
   private String password;
-  private String roles;
+
+  private String roles = "";
 
   /**
    * Construct a User with null attributes.
