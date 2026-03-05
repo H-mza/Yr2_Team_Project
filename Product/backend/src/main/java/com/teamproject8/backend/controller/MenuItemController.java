@@ -274,9 +274,10 @@ public class MenuItemController {
     return ResponseEntity.ok(menuItemMapper.toDto(
         menuItemRepository.save(menuItem)));
   }
-
+  
   @PostMapping("/{id}/image")
-  public ResponseEntity<MenuItemDto> uploadImage(@PathVariable Long id,
+  public ResponseEntity<MenuItemDto> uploadImage(
+      @PathVariable Long id,
       @RequestParam("image") MultipartFile file) {
 
     try {
@@ -293,9 +294,10 @@ public class MenuItemController {
       File destination = new File(filePath);
       file.transferTo(destination);
 
-      menuItem.setImageUrl("/" + filePath);
+      menuItem.setImageUrl("/menu-images/" + file.getOriginalFilename());
 
-      return ResponseEntity.ok(menuItemMapper.toDto(menuItemRepository.save(menuItem)));
+      return ResponseEntity.ok(
+          menuItemMapper.toDto(menuItemRepository.save(menuItem)));
 
     } catch (IOException e) {
       throw new RuntimeException("Image upload failed");

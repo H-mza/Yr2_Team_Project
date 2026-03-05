@@ -68,9 +68,8 @@ public class MenuItemMapper {
         menuItem.getPrice(),
         menuItem.getCalories(),
         menuItem.getStock(),
-        menuCategoryDto,
-        allergenDtos,
-        dietaryRestrictionDtos
+        menuItem.getImageUrl(), // <- NEW
+        menuCategoryDto, allergenDtos, dietaryRestrictionDtos
     );
   }
 
