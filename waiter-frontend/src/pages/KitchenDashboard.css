@@ -158,6 +158,10 @@
     box-shadow: 0 4px 10px rgba(45, 24, 16, 0.18);
 }
 
+.kitchen-order-card-faded {
+    opacity: 0.4;
+}
+
 .kitchen-order-card-meta {
     display: grid;
     grid-template-columns: 1fr 1fr 1fr;

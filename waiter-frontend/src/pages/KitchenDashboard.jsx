@@ -24,6 +24,17 @@ function KitchenDashboard() {
             notes: 'No onion on pizza'
         },
         {
+            id: 'OrderID1',
+            table: '[tableno.]',
+            time: 'Time ordered',
+            status: 'new',
+            items: [
+                { name: 'Order Item', note: 'Order Notes' },
+                { name: 'XXXXXXXXXX', note: 'xxxxxxxxxx' },
+            ],
+            notes: 'Extra Notes'
+        },
+        {
             id: 1024,
             table: 5,
             time: '12:45',
@@ -33,6 +44,17 @@ function KitchenDashboard() {
                 { name: 'Sweet Potato Fries', note: '' },
             ],
             notes: 'Serve fries first'
+        },
+        {
+            id: 'OrderID2',
+            table: '[tableno.]',
+            time: 'Time ordered',
+            status: 'preparing',
+            items: [
+                { name: 'Order Item', note: 'Order Notes' },
+                { name: 'XXXXXXXXXX', note: 'xxxxxxxxxx' },
+            ],
+            notes: 'Extra Notes'
         },
         {
             id: 1021,
@@ -94,9 +116,10 @@ function KitchenDashboard() {
     const renderOrderCard = (order) => {
         const isNew = order.status === 'new';
         const isPreparing = order.status === 'preparing';
+        const isPlaceholderOrder = order.id === 'OrderID1' || order.id === 'OrderID2';
 
         return (
-            <article key={order.id} className="kitchen-order-card">
+            <article key={order.id} className={`kitchen-order-card${isPlaceholderOrder ? ' kitchen-order-card-faded' : ''}`}>
                 <div className="kitchen-order-card-meta">
                     <span>#{order.table}</span>
                     <span>[{order.id}]</span>
