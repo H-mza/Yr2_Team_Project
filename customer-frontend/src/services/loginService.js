@@ -43,7 +43,7 @@ export async function loginUser(email, password) {
  */
 export async function registerUser(name, email, password, roles = 'ROLE_USER') {
   try {
-    const response = await fetch(`${API_BASE_URL}/auth/register`, {
+    const response = await fetch(`${API_BASE_URL}/auth/register/customer`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ name, email, password, roles })
