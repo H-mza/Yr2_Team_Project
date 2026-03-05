@@ -20,6 +20,7 @@ public record OrderDto(
     Long tableNumber,
     OrderStatus status,
     CustomerDto customer,
+    StaffDto waiter,
     List<OrderMenuItemDto> items
 ) {
 }
