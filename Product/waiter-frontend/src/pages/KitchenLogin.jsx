@@ -21,7 +21,7 @@ function KitchenLogin() {
             <div className="kitchen-login-wrapper">
                 <div className="kitchen-login-box">
                 <div className="kitchen-logo-container">
-                    <img src="/yumlogo.png" alt="YUM Logo" className="kitchen-restaurant-logo" />
+                    <img src="yumlogo.png" alt="YUM Logo" className="kitchen-restaurant-logo" />
                 </div>
                 <h2 className="kitchen-login-page-title">Kitchen Login</h2>
 

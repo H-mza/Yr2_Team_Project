@@ -21,7 +21,7 @@ function WaiterLogin() {
             <div className="waiter-login-wrapper">
                 <div className="waiter-login-box">
                 <div className="waiter-logo-container">
-                    <img src="/yumlogo.png" alt="YUM Logo" className="waiter-restaurant-logo" />
+                    <img src="yumlogo.png" alt="YUM Logo" className="waiter-restaurant-logo" />
                 </div>
                 <h2 className="waiter-page-title">Waiter Login</h2>
                 

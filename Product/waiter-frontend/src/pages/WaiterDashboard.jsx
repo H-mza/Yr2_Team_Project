@@ -106,7 +106,7 @@ function WaiterDashboard() {
         <div className="waiter-dashboard-container">
             <header className="waiter-dashboard-header">
                 <div className="waiter-header-left">
-                    <img src="/yumlogo.png" alt="YUM Logo" className="waiter-restaurant-logo" />
+                    <img src="yumlogo.png" alt="YUM Logo" className="waiter-restaurant-logo" />
                     <button className="waiter-back-btn" onClick={handleBack}>←</button>
                 </div>
                 <div className="waiter-header-center">

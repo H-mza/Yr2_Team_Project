@@ -2,6 +2,7 @@ package com.teamproject8.backend.config;
 
 import java.util.HashMap;
 import java.util.Map;
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -24,7 +25,11 @@ public class GlobalExceptionHandler {
    */
   @ExceptionHandler(MethodArgumentNotValidException.class)
   public ResponseEntity<Map<String, Object>> handleValidationErrors(
-      MethodArgumentNotValidException ex) {
+      MethodArgumentNotValidException ex, HttpServletRequest request) {
+    if (!request.getHeader("Accept").contains("application/json")) {
+      // Ignore incorrect content type e.g. forward HTML
+      return null;
+    }
     Map<String, String> fieldErrors = new HashMap<>();
     ex.getBindingResult().getFieldErrors()
         .forEach(error -> fieldErrors.put(error.getField(), error.getDefaultMessage()));
