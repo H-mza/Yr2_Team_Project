@@ -2,7 +2,8 @@ import React, { useRef, useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import './Menu.css';
 import { getAllMenuItems, getAllCategories, getAllDietaryRestrictions, getAllAllergens } from '../services/menuService';
-import { verifyToken } from '../services/loginService';
+import { verifyToken, getAuthToken } from '../services/loginService';
+import { createOrder, setOrderItem } from '../services/orderService';
 
 // Menu page component displaying menu items with category navigation
 function Menu() {
@@ -206,6 +207,31 @@ function Menu() {
     const clearOrder = () => {
         setOrderItems([]);
         setIsOrderOpen(false);
+    };
+
+    // Place order by creating it on the backend and adding items
+    const [orderLoading, setOrderLoading] = useState(false);
+    const placeOrder = async () => {
+        const token = getAuthToken();
+        if (!token) {
+            navigate('/customer-login');
+            return;
+        }
+        try {
+            setOrderLoading(true);
+            const order = await createOrder(parseInt(tableNumber), token);
+            for (const item of orderItems) {
+                await setOrderItem(order.id, item.id, item.quantity, token);
+            }
+            setOrderItems([]);
+            setIsOrderOpen(false);
+            alert('Order placed successfully!');
+        } catch (err) {
+            console.error('Error placing order:', err);
+            alert('Failed to place order. Please try again.');
+        } finally {
+            setOrderLoading(false);
+        }
     };
 
     // Calculate order totals
@@ -631,9 +657,10 @@ function Menu() {
 
                         <button
                             className="order-checkout-btn"
-                            disabled={orderItems.length === 0 || !tableNumber || isNaN(tableNumber) || parseInt(tableNumber) < 1}
+                            disabled={orderItems.length === 0 || !tableNumber || isNaN(tableNumber) || parseInt(tableNumber) < 1 || orderLoading}
+                            onClick={placeOrder}
                         >
-                            Place Order
+                            {orderLoading ? 'Placing...' : 'Place Order'}
                         </button>
                     </div>
                 </div>
