@@ -11,8 +11,11 @@ import com.teamproject8.backend.repository.MenuItemRepository;
 import com.teamproject8.backend.models.MenuCategory;
 import com.teamproject8.backend.repository.MenuCategoryRepository;
 
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static java.util.stream.Collectors.toList;
 import static org.junit.jupiter.api.Assertions.assertNull;
+
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -21,6 +24,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
@@ -395,4 +399,14 @@ public class MenuItemControllerTest {
         objectMapper.readValue(action.getResponse().getContentAsString(), MenuItemDto.class));
     assertNull(updated.getMenuCategory());
   }
+
+  @Test
+  void uploadImage_returnsOk() throws Exception {
+
+    MockMultipartFile file =
+        new MockMultipartFile("image", "test.png", "image/png", "test image".getBytes());
+
+    mockMvc.perform(multipart("/menu-item/1/image").file(file)).andExpect(status().isOk());
+  }
+
 }
