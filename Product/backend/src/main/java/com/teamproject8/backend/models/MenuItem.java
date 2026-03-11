@@ -31,6 +31,7 @@ public class MenuItem {
   private Long calories;
   private Long stock;
   private String imageUrl;
+  private Double costToCreate;
 
   @ManyToOne(fetch = FetchType.LAZY)
   @JoinColumn(name = "menucategory_id")
