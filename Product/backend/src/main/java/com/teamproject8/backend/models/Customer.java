@@ -11,41 +11,6 @@ import java.util.List;
  */
 @Entity
 public class Customer extends UserInfo {
-
   @OneToMany(mappedBy = "customer", cascade = CascadeType.ALL, orphanRemoval = true)
   private List<Order> orders = new ArrayList<>();
-
-  /**
-   * No args contructor.
-   */
-  public Customer() {
-  }
-
-  /**
-   * All args constructor.
-   *
-   * @param id       ID of user
-   * @param name     name of user
-   * @param email    email of user
-   * @param password password of user
-   * @param orders   list of user's orders
-   */
-  public Customer(
-      Long id,
-      String name,
-      String email,
-      String password,
-      List<Order> orders
-  ) {
-    super(id, name, email, password);
-    this.orders = orders;
-  }
-
-  public List<Order> getOrders() {
-    return orders;
-  }
-
-  public void setOrders(List<Order> orders) {
-    this.orders = orders;
-  }
 }

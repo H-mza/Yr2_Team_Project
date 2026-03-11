@@ -143,11 +143,6 @@ public class SecurityConfig {
                 HttpMethod.DELETE,
                 "/allergen/**").hasAuthority("ROLE_WAITER")
 
-            // Protected: GET orders
-            .requestMatchers(
-                HttpMethod.GET,
-                "/customer/**").authenticated()
-
             // All other endpoints require authentication
             .anyRequest().authenticated()
         )
