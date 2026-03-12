@@ -5,5 +5,5 @@ package com.teamproject8.backend.models.enums;
  * Currently only accepts GBP.
  */
 public enum Currency {
-  GBP;
+  gbp;
 }

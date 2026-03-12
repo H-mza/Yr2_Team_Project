@@ -1,6 +1,5 @@
 package com.teamproject8.backend.controller;
 
-import com.teamproject8.backend.models.Customer;
 import com.teamproject8.backend.models.Order;
 import com.teamproject8.backend.models.enums.Currency;
 import com.teamproject8.backend.models.enums.OrderStatus;
@@ -73,7 +72,7 @@ public class CheckoutController {
 
     model.addAttribute("stripePublicKey", stripePublicKey);
     model.addAttribute("amount", price);
-    model.addAttribute("currency", Currency.GBP);
+    model.addAttribute("currency", Currency.gbp);
 
     return "checkout";
   }
