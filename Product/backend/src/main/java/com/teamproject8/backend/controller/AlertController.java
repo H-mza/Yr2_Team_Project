@@ -69,4 +69,9 @@ public class AlertController {
       return ResponseEntity.notFound().build();
     }
   }
+
+  @PutMapping("/{id}/notifyOthers")
+  public ResponseEntity<Alert> notifyOthers(@PathVariable Long id) {
+    return ResponseEntity.status(HttpStatus.NOT_IMPLEMENTED).build();
+  }
 }
