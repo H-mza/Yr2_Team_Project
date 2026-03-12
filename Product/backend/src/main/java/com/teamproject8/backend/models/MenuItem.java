@@ -206,7 +206,7 @@ public class MenuItem {
   }
 
   public double getRecommendedPrice() {
-    return Math.round(100 * this.costToCreate / 0.4) / 100;
+    return Math.ceil(100 * (this.costToCreate / 0.4)) / 100;
   }
 
 }
