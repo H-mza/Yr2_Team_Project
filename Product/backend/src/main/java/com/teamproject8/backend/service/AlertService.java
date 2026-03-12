@@ -69,4 +69,9 @@ public class AlertService {
 
     return alertRepository.save(alert);
   }
+
+  // TODO: Implement notifyOthers functionality for alert
+  public Alert notifyOthers(Long id) {
+    throw new UnsupportedOperationException("Not implemented yet");
+  }
 }
