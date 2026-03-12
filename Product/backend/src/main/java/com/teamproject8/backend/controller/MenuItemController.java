@@ -92,6 +92,19 @@ public class MenuItemController {
   }
 
   /**
+   * API endpoint to return the guide price for a specified MenuItem.
+   *
+   * @param id the id of the specified MenuItem.
+   * @return a response entity containing the price of the MenuItem.
+   */
+  @GetMapping("/{id}/recommended-price")
+  public ResponseEntity<Double> getRecommendedPrice(@PathVariable Long id) {
+    return menuItemRepository.findById(id)
+        .map(item -> ResponseEntity.ok(item.getRecommendedPrice()))
+        .orElse(ResponseEntity.notFound().build());
+  }
+
+  /**
    * Updates an existing MenuItem with new details.
    *
    * @param id       the ID of the MenuItem to update
