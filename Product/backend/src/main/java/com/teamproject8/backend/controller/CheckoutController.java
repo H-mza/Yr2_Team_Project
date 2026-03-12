@@ -12,14 +12,14 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.server.ResponseStatusException;
-import java.util.Objects;
-import java.util.Optional;
 
 /**
  * Controller to get a Stripe checkout form for an order.
  */
 @Controller
+@RequestMapping("/checkout")
 public class CheckoutController {
 
   @Value("${stripe.public-key}")
@@ -44,28 +44,29 @@ public class CheckoutController {
    * @param authentication Authentication information.
    * @return "checkout" form template.
    */
-  @GetMapping("/checkout/{id}")
-  public String checkout(@PathVariable Long id, Model model, Authentication authentication) {
-
+  @GetMapping("/{id}")
+  public String checkout(
+      @PathVariable Long id,
+      Model model,
+      Authentication authentication
+  ) {
     Order order = orderRepository.findById(id)
-        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Order not found"));
+        .orElseThrow(() -> new ResponseStatusException(
+            HttpStatus.NOT_FOUND, "Order not found"));
 
     if (order.getStatus().equals(OrderStatus.CANCELLED)) {
-      throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Order is cancelled");
+      throw new ResponseStatusException(
+          HttpStatus.NOT_FOUND, "Order is cancelled");
     }
     if (order.getStatus().equals(OrderStatus.COMPLETE)) {
-      throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Order is complete");
+      throw new ResponseStatusException(
+          HttpStatus.NOT_FOUND, "Order is complete");
     }
 
-    boolean isCustomer = authentication.getAuthorities().stream()
-        .anyMatch(a -> a.getAuthority().equals("ROLE_CUSTOMER"));
-    if (!isCustomer) {
-      throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Not a customer");
-    }
-
-    Customer customer = (Customer) authentication.getPrincipal();
-    if (!customer.getEmail().equals(order.getCustomer().getEmail())) {
-      throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Customer mismatch");
+    String email = authentication.getName();
+    if (!order.getCustomer().getEmail().equals(email)) {
+      throw new ResponseStatusException(
+          HttpStatus.FORBIDDEN, "Customer mismatch");
     }
 
     Double price = order.getPrice();

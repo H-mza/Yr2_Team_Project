@@ -148,6 +148,11 @@ public class SecurityConfig {
                 HttpMethod.GET,
                 "/customer/**").authenticated()
 
+            // Protected: GET checkout
+            .requestMatchers(
+                HttpMethod.GET,
+                "/checkout/**").hasAuthority("ROLE_CUSTOMER")
+
             // All other endpoints require authentication
             .anyRequest().authenticated()
         )
