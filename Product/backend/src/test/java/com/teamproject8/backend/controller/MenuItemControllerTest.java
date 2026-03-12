@@ -79,6 +79,7 @@ public class MenuItemControllerTest {
     menuItem1.setName("Burger");
     menuItem1.setDescription("It's a burger.");
     menuItem1.setPrice(7.35);
+    menuItem1.setCostToCreate(5.0);
     menuItem1.setCalories(1231L);
     menuItem1.setStock(3L);
     menuItem1.setDietaryRestrictions(new ArrayList<>());
@@ -91,6 +92,7 @@ public class MenuItemControllerTest {
     menuItem2.setName("Chips");
     menuItem2.setDescription("Chips.");
     menuItem2.setPrice(3.00);
+    menuItem2.setCostToCreate(1.0);
     menuItem2.setCalories(100L);
     menuItem2.setStock(6L);
     menuItem2.setDietaryRestrictions(new ArrayList<>());
@@ -103,6 +105,7 @@ public class MenuItemControllerTest {
     menuItem3.setName("Steak");
     menuItem3.setDescription("It's a steak.");
     menuItem3.setPrice(15.99);
+    menuItem3.setCostToCreate(8.0);
     menuItem3.setCalories(800L);
     menuItem3.setStock(25L);
     menuItem3.setDietaryRestrictions(new ArrayList<>());
@@ -126,6 +129,7 @@ public class MenuItemControllerTest {
     String name = "Pizza";
     String description = "It's a pizza.";
     Double price = 10.34;
+    Double ctc = 5.0;
     Long calories = 345L;
     Long stock = 10L;
 
@@ -133,6 +137,7 @@ public class MenuItemControllerTest {
     menuItem.setName(name);
     menuItem.setDescription(description);
     menuItem.setPrice(price);
+    menuItem.setCostToCreate(ctc);
     menuItem.setCalories(calories);
     menuItem.setStock(stock);
 
@@ -149,6 +154,7 @@ public class MenuItemControllerTest {
     assertEquals(name, menuItem.getName());
     assertEquals(description, menuItem.getDescription());
     assertEquals(price, menuItem.getPrice());
+    assertEquals(ctc, menuItem.getCostToCreate());
     assertEquals(calories, menuItem.getCalories());
     assertEquals(stock, menuItem.getStock());
   }
@@ -178,6 +184,7 @@ public class MenuItemControllerTest {
       assertEquals(storedMenuItems.get(i).getName(), menuItems.get(i).getName());
       assertEquals(storedMenuItems.get(i).getDescription(), menuItems.get(i).getDescription());
       assertEquals(storedMenuItems.get(i).getPrice(), menuItems.get(i).getPrice());
+      assertEquals(storedMenuItems.get(i).getCostToCreate(), menuItems.get(i).getCostToCreate());
       assertEquals(storedMenuItems.get(i).getCalories(), menuItems.get(i).getCalories());
       assertEquals(storedMenuItems.get(i).getStock(), menuItems.get(i).getStock());
     }
@@ -206,6 +213,7 @@ public class MenuItemControllerTest {
     assertEquals(existingMenuItem.getName(), menuItem.getName());
     assertEquals(newDescription, menuItem.getDescription());
     assertEquals(existingMenuItem.getPrice(), menuItem.getPrice());
+    assertEquals(existingMenuItem.getCostToCreate(), menuItem.getCostToCreate());
     assertEquals(existingMenuItem.getCalories(), menuItem.getCalories());
     assertEquals(existingMenuItem.getStock(), menuItem.getStock());
   }
@@ -235,6 +243,7 @@ public class MenuItemControllerTest {
     assertEquals(existingMenuItem.getName(), menuItem.getName());
     assertEquals(existingMenuItem.getDescription(), menuItem.getDescription());
     assertEquals(existingMenuItem.getPrice(), menuItem.getPrice());
+    assertEquals(existingMenuItem.getCostToCreate(), menuItem.getCostToCreate());
     assertEquals(existingMenuItem.getCalories(), menuItem.getCalories());
     assertEquals(newStock, menuItem.getStock());
   }
@@ -419,4 +428,33 @@ public class MenuItemControllerTest {
         .andExpect(status().isOk());
   }
 
+  @Test
+  void getRecommendedPriceTest() throws Exception {
+    MenuItem burger = storedMenuItems.get(0);
+    Double expectedPrice = burger.getRecommendedPrice();
+
+    MvcResult action = mockMvc
+        .perform(MockMvcRequestBuilders.get("/menu-item/" + burger.getId() + "/recommended-price")
+            .contentType(MediaType.APPLICATION_JSON).accept(MediaType.APPLICATION_JSON))
+        .andReturn();
+
+    assertEquals(HttpStatus.OK.value(), action.getResponse().getStatus());
+
+    double returnedPrice =
+        objectMapper.readValue(action.getResponse().getContentAsString(), Double.class);
+    assertEquals(expectedPrice, returnedPrice);
+  }
+
+  @Test
+  void getRecommendedPriceNotFoundTest() throws Exception {
+
+    long id = 999999L;
+
+    MvcResult action = mockMvc
+        .perform(MockMvcRequestBuilders.get("/menu-item/" + id + "/recommended-price")
+            .contentType(MediaType.APPLICATION_JSON).accept(MediaType.APPLICATION_JSON))
+        .andReturn();
+
+    assertEquals(HttpStatus.NOT_FOUND.value(), action.getResponse().getStatus());
+  }
 }
