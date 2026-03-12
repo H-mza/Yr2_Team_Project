@@ -403,10 +403,20 @@ public class MenuItemControllerTest {
   @Test
   void uploadImage_returnsOk() throws Exception {
 
+    MenuItem menuItem = new MenuItem();
+    menuItem.setName("Burger");
+    menuItem.setDescription("Test");
+    menuItem.setPrice(5.0);
+    menuItem.setCalories(500L);
+    menuItem.setStock(10L);
+
+    menuItem = menuItemRepository.save(menuItem);
+
     MockMultipartFile file =
         new MockMultipartFile("image", "test.png", "image/png", "test image".getBytes());
 
-    mockMvc.perform(multipart("/menu-item/1/image").file(file)).andExpect(status().isOk());
+    mockMvc.perform(multipart("/menu-item/" + menuItem.getId() + "/image").file(file))
+        .andExpect(status().isOk());
   }
 
 }
