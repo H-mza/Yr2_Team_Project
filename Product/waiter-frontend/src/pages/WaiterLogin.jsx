@@ -21,11 +21,7 @@ function WaiterLogin() {
             <div className="waiter-login-wrapper">
                 <div className="waiter-login-box">
                 <div className="waiter-logo-container">
-<<<<<<< HEAD:Product/waiter-frontend/src/pages/WaiterLogin.jsx
-                    <img src="yumlogo.png" alt="YUM Logo" className="waiter-restaurant-logo" />
-=======
                     <img src="/yumlogo.png" alt="YUM Logo" className="waiter-login-restaurant-logo" />
->>>>>>> main:waiter-frontend/src/pages/WaiterLogin.jsx
                 </div>
                 <h2 className="waiter-login-page-title">Waiter Login</h2>
                 

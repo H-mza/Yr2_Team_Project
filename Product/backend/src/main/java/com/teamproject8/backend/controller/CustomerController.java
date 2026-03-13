@@ -20,7 +20,7 @@ import org.springframework.web.bind.annotation.RestController;
  * API endpoint controller for customer.
  */
 @RestController
-@RequestMapping("/customer")
+@RequestMapping("/api/customer")
 public class CustomerController {
 
   private final UserInfoRepository userInfoRepository;

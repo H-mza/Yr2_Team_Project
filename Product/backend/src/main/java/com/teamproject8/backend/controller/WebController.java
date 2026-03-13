@@ -28,7 +28,7 @@ public class WebController {
    *
    * @return path to waiter frontend.
    */
-  @RequestMapping("/waiter")
+  @RequestMapping({"/waiter", "/waiter/{path:[^\\.]*}"})
   public String waiter() {
     return "forward:/waiter/index.html";
   }

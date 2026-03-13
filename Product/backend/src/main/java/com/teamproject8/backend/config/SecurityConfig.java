@@ -143,17 +143,17 @@ public class SecurityConfig {
             .requestMatchers(
                 HttpMethod.DELETE,
                 "/allergen/**").hasAuthority("ROLE_WAITER")
-
-            // Public: Frontend
-            .requestMatchers(
-                "/customer-frontend/**").permitAll()
-            .requestMatchers(
-                "/waiter-frontend/**").permitAll()
                 
             // Protected: GET orders
             .requestMatchers(
                 HttpMethod.GET,
-                "/customer/**").authenticated()
+                "/api/customer/**").authenticated()
+
+            // Public: Frontend
+            .requestMatchers(
+                "/customer/**").permitAll()
+            .requestMatchers(
+                "/waiter/**").permitAll()
 
             // All other endpoints require authentication
             .anyRequest().authenticated()
