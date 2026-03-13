@@ -1,4 +1,4 @@
-.modal-overlay {
+.profile-modal-overlay {
     position: fixed;
     top: 0;
     left: 0;
@@ -13,7 +13,7 @@
     box-sizing: border-box;
 }
 
-.modal-container {
+.profile-modal-container {
     background-color: #4A9782;
     border: 3px solid #FFF9E5;
     max-width: 800px;
@@ -25,7 +25,7 @@
     font-family: 'Bakbak One', sans-serif;
 }
 
-.modal-header {
+.profile-modal-header {
     background-color: #2D1810;
     color: #FFF9E5;
     padding: 15px 20px;
@@ -38,12 +38,7 @@
     z-index: 10;
 }
 
-.profile-modal-header {
-    min-height: 60px;
-    box-sizing: border-box;
-}
-
-.profile-modal-header .modal-title {
+.profile-modal-title {
     font-size: 1.5rem;
     letter-spacing: 2px;
     flex: 1;
@@ -52,7 +47,7 @@
     margin: 0;
 }
 
-.close-btn {
+.profile-modal-close-btn {
     background-color: transparent;
     color: #FFF9E5;
     border: 2px solid #FFF9E5;
@@ -68,7 +63,7 @@
     padding: 0;
 }
 
-.close-btn:hover {
+.profile-modal-close-btn:hover {
     background-color: #FFF9E5;
     color: #2D1810;
 }
@@ -160,14 +155,14 @@
     border-bottom: none;
 }
 
-.menu-item-icon {
+.profile-menu-item-icon {
     font-size: 1.2rem;
     flex-shrink: 0;
     width: 24px;
     text-align: center;
 }
 
-.menu-item-label {
+.profile-menu-item-label {
     font-family: 'Bakbak One', sans-serif;
     font-size: 1rem;
     letter-spacing: 1px;
@@ -175,7 +170,7 @@
     flex: 1;
 }
 
-.menu-item-arrow {
+.profile-menu-item-arrow {
     font-family: Arial, sans-serif;
     font-size: 1.1rem;
     color: rgba(255, 249, 229, 0.7);
@@ -186,12 +181,12 @@
     border-top: 2px solid #FFF9E5;
 }
 
-.profile-menu-item.logout-item .menu-item-label {
+.profile-menu-item.logout-item .profile-menu-item-label {
     color: #FFF9E5;
 }
 
 @media (max-width: 600px) {
-    .modal-overlay {
+    .profile-modal-overlay {
         padding: 10px;
     }
 

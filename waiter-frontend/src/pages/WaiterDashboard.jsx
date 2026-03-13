@@ -86,9 +86,9 @@ function WaiterDashboard() {
 
     const getStatusClass = (status) => {
         switch (status) {
-            case 'ready': return 'status-ready';
-            case 'new': return 'status-new';
-            case 'preparing': return 'status-preparing';
+            case 'ready': return 'waiter-status-ready';
+            case 'new': return 'waiter-status-new';
+            case 'preparing': return 'waiter-status-preparing';
             default: return '';
         }
     };
@@ -104,27 +104,27 @@ function WaiterDashboard() {
 
     return (
         <div className="waiter-dashboard-container">
-            <header className="dashboard-header">
-                <div className="header-left">
-                    <img src="/yumlogo.png" alt="YUM Logo" className="restaurant-logo" />
-                    <button className="back-btn" onClick={handleBack}>←</button>
+            <header className="waiter-dashboard-header">
+                <div className="waiter-header-left">
+                    <img src="/yumlogo.png" alt="YUM Logo" className="waiter-dashboard-restaurant-logo" />
+                    <button className="waiter-back-btn" onClick={handleBack}>←</button>
                 </div>
-                <div className="header-center">
-                    <span className="welcome-text">Welcome, {waiterName}</span>
-                    <h1 className="page-title">Waiter Dashboard</h1>
+                <div className="waiter-header-center">
+                    <span className="waiter-welcome-text">Welcome, {waiterName}</span>
+                    <h1 className="waiter-dashboard-page-title">Waiter Dashboard</h1>
                 </div>
-                <div className="header-right">
-                    <button className="notification-btn" onClick={() => setIsNotificationsOpen(true)} aria-label="Notifications">🔔</button>
-                    <button className="profile-btn" onClick={() => setIsProfileOpen(true)} aria-label="Profile">👤</button>
+                <div className="waiter-header-right">
+                    <button className="waiter-notification-btn" onClick={() => setIsNotificationsOpen(true)} aria-label="Notifications">🔔</button>
+                    <button className="waiter-profile-btn" onClick={() => setIsProfileOpen(true)} aria-label="Profile">👤</button>
                 </div>
             </header>
 
-            <main className="dashboard-main">
-                <section className="live-orders">
+            <main className="waiter-dashboard-main">
+                <section className="waiter-live-orders">
                     <h2>Live Orders</h2>
 
-                    <div className="orders-table-container">
-                        <table className="orders-table">
+                    <div className="waiter-orders-table-container">
+                        <table className="waiter-orders-table">
                             <thead>
                                 <tr>
                                     <th>Table</th>
@@ -142,19 +142,19 @@ function WaiterDashboard() {
                                         <td>{order.time}</td>
                                         <td>
                                             <button
-                                                className="btn-edit"
+                                                className="waiter-btn-edit"
                                                 onClick={() => handleEdit(order.id)}
                                             >
                                                 EDIT
                                             </button>
-                                            <span className={`status-badge ${getStatusClass(order.status)}`}>
+                                            <span className={`waiter-status-badge ${getStatusClass(order.status)}`}>
                                                 {getStatusText(order.status)}
                                             </span>
                                         </td>
                                         <td>
                                             {order.action && (
                                                 <button
-                                                    className="btn-action"
+                                                    className="waiter-btn-action"
                                                     onClick={() => handleMarkDelivered(order.id)}
                                                 >
                                                     {order.action}
@@ -165,16 +165,16 @@ function WaiterDashboard() {
                                 ))}
                                 {/* Placeholder rows */}
                                 {[1, 2, 3, 4, 5].map((i) => (
-                                    <tr key={`placeholder-${i}`} className="row-faded">
+                                    <tr key={`placeholder-${i}`} className="waiter-row-faded">
                                         <td>(Table no.)</td>
                                         <td>[1027]</td>
                                         <td>(Time Ordered)</td>
                                         <td>
-                                            <button className="btn-edit">EDIT</button>
-                                            <span className="status-badge">(Status)</span>
+                                            <button className="waiter-btn-edit">EDIT</button>
+                                            <span className="waiter-status-badge">(Status)</span>
                                         </td>
                                         <td>
-                                            <button className="btn-action">(Action Delivered/ Bill Delivered)</button>
+                                            <button className="waiter-btn-action">(Action Delivered/ Bill Delivered)</button>
                                         </td>
                                     </tr>
                                 ))}
@@ -183,16 +183,16 @@ function WaiterDashboard() {
                     </div>
                 </section>
 
-                <aside className="sidebar">
-                    <section className="alerts">
+                <aside className="waiter-sidebar">
+                    <section className="waiter-alerts">
                         <h3>Alerts</h3>
-                        <div className="alerts-content">
+                        <div className="waiter-alerts-content">
                             {alerts.map((alert, index) => (
-                                <div key={index} className="alert-item">
+                                <div key={index} className="waiter-alert-item">
                                     <span>{alert.message}</span>
-                                    <span className="table-number">Table {alert.table}</span>
+                                    <span className="waiter-table-number">Table {alert.table}</span>
                                     <button
-                                        className="btn-resolve"
+                                        className="waiter-btn-resolve"
                                         onClick={() => handleResolveAlert(alert.table)}
                                     >
                                         Resolve
@@ -200,31 +200,31 @@ function WaiterDashboard() {
                                 </div>
                             ))}
                             {/* Placeholder alert */}
-                            <div className="alert-item">
+                            <div className="waiter-alert-item">
                                 <span>(Table no.) - (Command)</span>
-                                <span className="table-number">(Table no.)</span>
-                                <button className="btn-resolve">Resolve</button>
+                                <span className="waiter-table-number">(Table no.)</span>
+                                <button className="waiter-btn-resolve">Resolve</button>
                             </div>
                         </div>
                     </section>
 
-                    <section className="quick-actions">
+                    <section className="waiter-quick-actions">
                         <h3>Quick Actions</h3>
-                        <div className="quick-actions-content">
+                        <div className="waiter-quick-actions-content">
                             <button
-                                className="action-btn"
+                                className="waiter-action-btn"
                                 onClick={() => setIsMenuAvailabilityOpen(true)}
                             >
                                 Update Menu Availability
                             </button>
                             <button
-                                className="action-btn"
+                                className="waiter-action-btn"
                                 onClick={() => handleQuickAction('Send Alert To Team')}
                             >
                                 Send Alert To Team
                             </button>
                             <button
-                                className="action-btn"
+                                className="waiter-action-btn"
                                 onClick={() => setIsCompletedOrdersOpen(true)}
                             >
                                 View Completed Orders

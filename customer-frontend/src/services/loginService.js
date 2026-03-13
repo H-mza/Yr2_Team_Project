@@ -12,7 +12,7 @@ export async function loginUser(email, password) {
     const response = await fetch(`${API_BASE_URL}/auth/login`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, password })
+      body: JSON.stringify({ username: email, password })
     });
 
     if (!response.ok) {
@@ -43,7 +43,7 @@ export async function loginUser(email, password) {
  */
 export async function registerUser(name, email, password, roles = 'ROLE_USER') {
   try {
-    const response = await fetch(`${API_BASE_URL}/auth/register`, {
+    const response = await fetch(`${API_BASE_URL}/auth/register/customer`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ name, email, password, roles })
@@ -118,4 +118,64 @@ export async function handleRegister(e, name, email, password, confirmPassword, 
   } catch (err) {
     setError(err.message);
   }
+}
+
+/**
+ * Check if user is authenticated
+ * @returns {boolean} True if user has valid token
+ */
+export function isAuthenticated() {
+  const token = localStorage.getItem('token');
+  return token !== null && token !== undefined && token !== '';
+}
+
+/**
+ * Verify token with backend
+ * @returns {Promise<boolean>} True if token is valid
+ */
+export async function verifyToken() {
+  const token = getAuthToken();
+  
+  if (!token) {
+    return false;
+  }
+
+  try {
+    // Try to access a protected endpoint to verify token
+    const response = await fetch(`${API_BASE_URL}/auth/verify`, {
+      method: 'GET',
+      headers: {
+        'Authorization': `Bearer ${token}`,
+        'Content-Type': 'application/json'
+      }
+    });
+
+    if (response.ok) {
+      return true;
+    }
+    
+    // Token is invalid or expired - clear it
+    logout();
+    return false;
+  } catch (error) {
+    // Network error or server down - assume token is valid for now
+    // This prevents breaking the app if backend is temporarily unavailable
+    return true;
+  }
+}
+
+/**
+ * Get authentication token
+ * @returns {string|null} Token if exists, null otherwise
+ */
+export function getAuthToken() {
+  return localStorage.getItem('token');
+}
+
+/**
+ * Logout user by removing token and user data
+ */
+export function logout() {
+  localStorage.removeItem('token');
+  localStorage.removeItem('userEmail');
 }

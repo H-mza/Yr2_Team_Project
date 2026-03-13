@@ -15,6 +15,7 @@ public class OrderMapper {
 
   private CustomerMapper customerMapper;
   private MenuItemMapper menuItemMapper;
+  private StaffMapper staffMapper;
 
   /**
    * Construct with mapper dependencies.
@@ -24,10 +25,11 @@ public class OrderMapper {
    */
   public OrderMapper(
       CustomerMapper customerMapper,
-      MenuItemMapper menuItemMapper
+      MenuItemMapper menuItemMapper, StaffMapper staffMapper
   ) {
     this.customerMapper = customerMapper;
     this.menuItemMapper = menuItemMapper;
+    this.staffMapper = staffMapper;
   }
 
   /**
@@ -61,6 +63,7 @@ public class OrderMapper {
         order.getTableNumber(),
         order.getStatus(),
         order.getCustomer() != null ? customerMapper.toDto(order.getCustomer()) : null,
+        order.getWaiter() != null ? staffMapper.toDto(order.getWaiter()) : null,
         items
     );
   }

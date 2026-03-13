@@ -58,31 +58,31 @@ function EditOrderModal({ isOpen, onClose, order }) {
     };
 
     return (
-        <div className="modal-overlay" onClick={onClose}>
-            <div className="modal-container" onClick={(e) => e.stopPropagation()}>
-                <header className="modal-header">
-                    <span className="notification-icon">🔔</span>
+        <div className="edit-order-overlay" onClick={onClose}>
+            <div className="edit-order-container" onClick={(e) => e.stopPropagation()}>
+                <header className="edit-order-header">
+                    <span className="edit-order-header-icon">🔔</span>
                     <h2>Edit Order</h2>
-                    <button className="close-btn" onClick={onClose}>×</button>
+                    <button className="edit-order-close-btn" onClick={onClose}>×</button>
                 </header>
 
-                <div className="modal-body">
-                    <div className="order-info">
-                        <div className="order-info-left">
-                            <span className="order-table">
+                <div className="edit-order-body">
+                    <div className="edit-order-info">
+                        <div className="edit-order-info-left">
+                            <span className="edit-order-table">
                                 Table #{order?.table || '(no.)'} - Order ID: [{order?.id || 'xxxx'}]
                             </span>
                         </div>
-                        <div className="order-info-right">
-                            <span className="order-time">{formatTime(new Date())}</span>
-                            <span className="order-timestamp">
+                        <div className="edit-order-info-right">
+                            <span className="edit-order-time">{formatTime(new Date())}</span>
+                            <span className="edit-order-timestamp">
                                 Time Ordered: {formatTime(order?.timeOrdered)}
                             </span>
                         </div>
                     </div>
 
-                    <div className="form-section">
-                        <div className="form-group">
+                    <div className="edit-order-form-section">
+                        <div className="edit-order-form-group">
                             <label htmlFor="order-status">Status:</label>
                             <select 
                                 id="order-status" 
@@ -97,7 +97,7 @@ function EditOrderModal({ isOpen, onClose, order }) {
                             </select>
                         </div>
 
-                        <div className="form-group">
+                        <div className="edit-order-form-group">
                             <label htmlFor="customer-notes">Customer Notes:</label>
                             <textarea 
                                 id="customer-notes" 
@@ -110,10 +110,10 @@ function EditOrderModal({ isOpen, onClose, order }) {
                         </div>
                     </div>
 
-                    <div className="order-items-section">
+                    <div className="edit-order-items-section">
                         <h3>Order Items</h3>
                         
-                        <table className="items-table">
+                        <table className="edit-order-items-table">
                             <thead>
                                 <tr>
                                     <th>ITEM</th>
@@ -129,16 +129,16 @@ function EditOrderModal({ isOpen, onClose, order }) {
                                             <td>{item.name || '(Item)'}</td>
                                             <td>{formatPrice(item.price || 0)}</td>
                                             <td>
-                                                <div className="quantity-control">
+                                                <div className="edit-order-quantity-control">
                                                     <button 
-                                                        className="qty-btn qty-minus"
+                                                        className="edit-order-qty-btn edit-order-qty-minus"
                                                         onClick={() => handleQuantityChange(item.id, -1)}
                                                     >
                                                         -
                                                     </button>
-                                                    <span className="qty-display">x{item.quantity || 0}</span>
+                                                    <span className="edit-order-qty-display">x{item.quantity || 0}</span>
                                                     <button 
-                                                        className="qty-btn qty-plus"
+                                                        className="edit-order-qty-btn edit-order-qty-plus"
                                                         onClick={() => handleQuantityChange(item.id, 1)}
                                                     >
                                                         +
@@ -147,13 +147,13 @@ function EditOrderModal({ isOpen, onClose, order }) {
                                             </td>
                                             <td>
                                                 <button 
-                                                    className="btn-remove"
+                                                    className="edit-order-btn-remove"
                                                     onClick={() => handleRemoveItem(item.id)}
                                                 >
                                                     Remove
                                                 </button>
                                                 <button 
-                                                    className="btn-delete"
+                                                    className="edit-order-btn-delete"
                                                     onClick={() => handleRemoveItem(item.id)}
                                                 >
                                                     X
@@ -171,23 +171,23 @@ function EditOrderModal({ isOpen, onClose, order }) {
                             </tbody>
                         </table>
 
-                        <button className="btn-add-items">
+                        <button className="edit-order-btn-add-items">
                             + ADD ITEMS
                         </button>
                     </div>
                 </div>
 
-                <footer className="modal-footer">
-                    <button className="btn-secondary" onClick={handleSaveChanges}>
+                <footer className="edit-order-footer">
+                    <button className="edit-order-btn-secondary" onClick={handleSaveChanges}>
                         Save Changes
                     </button>
-                    <button className="btn-danger" onClick={handleCancelOrder}>
+                    <button className="edit-order-btn-danger" onClick={handleCancelOrder}>
                         Cancel Order
                     </button>
-                    <button className="btn-primary" onClick={handleMarkDelivered}>
+                    <button className="edit-order-btn-primary" onClick={handleMarkDelivered}>
                         Mark as Delivered
                     </button>
-                    <button className="btn-secondary" onClick={onClose}>
+                    <button className="edit-order-btn-secondary" onClick={onClose}>
                         Back to Dashboard
                     </button>
                 </footer>
