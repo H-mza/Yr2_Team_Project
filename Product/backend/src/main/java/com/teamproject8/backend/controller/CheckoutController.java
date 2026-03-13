@@ -4,6 +4,7 @@ import com.teamproject8.backend.models.Order;
 import com.teamproject8.backend.models.enums.Currency;
 import com.teamproject8.backend.models.enums.OrderStatus;
 import com.teamproject8.backend.repository.OrderRepository;
+import com.teamproject8.backend.service.OrderService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
@@ -24,15 +25,20 @@ public class CheckoutController {
   @Value("${stripe.public-key}")
   private String stripePublicKey;
 
+  private final OrderService orderService;
   private final OrderRepository orderRepository;
 
   /**
    * Construct with dependencies.
    *
+   * @param orderService OrderService dependency.
    * @param orderRepository OrderRepository dependency.
    */
-  public CheckoutController(OrderRepository orderRepository) {
+  public CheckoutController(
+      OrderRepository orderRepository,
+      OrderService orderService) {
     this.orderRepository = orderRepository;
+    this.orderService = orderService;
   }
 
   /**
@@ -53,13 +59,9 @@ public class CheckoutController {
         .orElseThrow(() -> new ResponseStatusException(
             HttpStatus.NOT_FOUND, "Order not found"));
 
-    if (order.getStatus().equals(OrderStatus.CANCELLED)) {
+    if (!orderService.canOrderBePaid(order)) {
       throw new ResponseStatusException(
-          HttpStatus.NOT_FOUND, "Order is cancelled");
-    }
-    if (order.getStatus().equals(OrderStatus.COMPLETE)) {
-      throw new ResponseStatusException(
-          HttpStatus.NOT_FOUND, "Order is complete");
+          HttpStatus.NOT_FOUND, "Order cannot be paid for");
     }
 
     String email = authentication.getName();
@@ -68,7 +70,7 @@ public class CheckoutController {
           HttpStatus.FORBIDDEN, "Customer mismatch");
     }
 
-    Double price = order.getPrice();
+    Double price = order.getPrice() * 100; // Convert to smallest unit.
 
     model.addAttribute("stripePublicKey", stripePublicKey);
     model.addAttribute("amount", price);

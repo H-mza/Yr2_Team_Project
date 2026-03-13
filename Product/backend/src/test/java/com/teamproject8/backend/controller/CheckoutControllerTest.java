@@ -2,6 +2,7 @@ package com.teamproject8.backend.controller;
 
 import com.teamproject8.backend.factory.UserFactory;
 import com.teamproject8.backend.models.Customer;
+import com.teamproject8.backend.models.MenuItem;
 import com.teamproject8.backend.models.Order;
 import com.teamproject8.backend.models.WaiterStaff;
 import com.teamproject8.backend.models.enums.OrderStatus;
@@ -77,6 +78,8 @@ public class CheckoutControllerTest {
         1L,
         OrderStatus.ORDERED
     );
+    storedOrder.addItem(menuItemRepository.save(
+        new MenuItem(null, "Name", "Desc", 12.00, 1000L, 10L)));
     storedOrder = orderRepository.save(storedOrder);
 
     storedCancelledOrder = new Order(

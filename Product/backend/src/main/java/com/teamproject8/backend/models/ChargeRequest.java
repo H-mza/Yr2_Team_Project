@@ -8,7 +8,8 @@ import com.teamproject8.backend.models.enums.Currency;
 public class ChargeRequest {
 
   private String description;
-  private Long amount;
+  private Double amount;
+  private Long orderId;
   private Currency currency;
   private String stripeEmail;
   private String stripeToken;
@@ -27,11 +28,11 @@ public class ChargeRequest {
     this.description = description;
   }
 
-  public Long getAmount() {
+  public Double getAmount() {
     return amount;
   }
 
-  public void setAmount(Long amount) {
+  public void setAmount(Double amount) {
     this.amount = amount;
   }
 
@@ -57,5 +58,13 @@ public class ChargeRequest {
 
   public void setStripeToken(String stripeToken) {
     this.stripeToken = stripeToken;
+  }
+
+  public Long getOrderId() {
+    return orderId;
+  }
+
+  public void setOrderId(Long orderId) {
+    this.orderId = orderId;
   }
 }
