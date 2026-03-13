@@ -1,13 +1,11 @@
 package com.teamproject8.backend.service;
 
+import com.teamproject8.backend.dto.OrderReadyEvent;
 import java.io.IOException;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
-
 import org.springframework.stereotype.Service;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
-
-import com.teamproject8.backend.dto.OrderReadyEvent;
 
 /**
  * Manages SSE connections and broadcasts order-ready notifications to waiter clients.
