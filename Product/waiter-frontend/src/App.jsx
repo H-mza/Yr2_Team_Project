@@ -8,7 +8,7 @@ import KitchenDashboard from './pages/KitchenDashboard'
 function App() {
 
   return (
-    <Router basename="/waiter">
+    <Router basename="/waiter-frontend">
       <Routes>
         <Route path="/" element={<WaiterLogin/>}/>
         <Route path="/waiter-login" element={<WaiterLogin/>}/>

@@ -146,10 +146,14 @@ public class SecurityConfig {
 
             // Public: Frontend
             .requestMatchers(
-                "/customer/**").permitAll()
-
+                "/customer-frontend/**").permitAll()
             .requestMatchers(
-                "/waiter/**").permitAll()
+                "/waiter-frontend/**").permitAll()
+                
+            // Protected: GET orders
+            .requestMatchers(
+                HttpMethod.GET,
+                "/customer/**").authenticated()
 
             // All other endpoints require authentication
             .anyRequest().authenticated()

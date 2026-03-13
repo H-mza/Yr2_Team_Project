@@ -106,12 +106,16 @@ function WaiterDashboard() {
         <div className="waiter-dashboard-container">
             <header className="waiter-dashboard-header">
                 <div className="waiter-header-left">
+<<<<<<< HEAD:Product/waiter-frontend/src/pages/WaiterDashboard.jsx
                     <img src="yumlogo.png" alt="YUM Logo" className="waiter-restaurant-logo" />
+=======
+                    <img src="/yumlogo.png" alt="YUM Logo" className="waiter-dashboard-restaurant-logo" />
+>>>>>>> main:waiter-frontend/src/pages/WaiterDashboard.jsx
                     <button className="waiter-back-btn" onClick={handleBack}>←</button>
                 </div>
                 <div className="waiter-header-center">
                     <span className="waiter-welcome-text">Welcome, {waiterName}</span>
-                    <h1 className="waiter-page-title">Waiter Dashboard</h1>
+                    <h1 className="waiter-dashboard-page-title">Waiter Dashboard</h1>
                 </div>
                 <div className="waiter-header-right">
                     <button className="waiter-notification-btn" onClick={() => setIsNotificationsOpen(true)} aria-label="Notifications">🔔</button>
