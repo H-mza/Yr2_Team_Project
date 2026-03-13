@@ -21,9 +21,9 @@ function WaiterLogin() {
             <div className="waiter-login-wrapper">
                 <div className="waiter-login-box">
                 <div className="waiter-logo-container">
-                    <img src="/yumlogo.png" alt="YUM Logo" className="waiter-restaurant-logo" />
+                    <img src="/yumlogo.png" alt="YUM Logo" className="waiter-login-restaurant-logo" />
                 </div>
-                <h2 className="waiter-page-title">Waiter Login</h2>
+                <h2 className="waiter-login-page-title">Waiter Login</h2>
                 
                 <form className="waiter-login-form" onSubmit={handleSubmit}>
                     <div className="waiter-form-group">
