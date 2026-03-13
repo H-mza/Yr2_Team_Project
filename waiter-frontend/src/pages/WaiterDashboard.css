@@ -25,7 +25,7 @@
     gap: 15px;
 }
 
-.waiter-restaurant-logo {
+.waiter-dashboard-restaurant-logo {
     height: 70px;
     width: auto;
     display: block;
@@ -66,7 +66,7 @@
     font-family: 'Bakbak One', sans-serif;
 }
 
-.waiter-page-title {
+.waiter-dashboard-page-title {
     font-size: 1.8rem;
     letter-spacing: 2px;
     font-family: 'Bakbak One', sans-serif;
@@ -101,7 +101,7 @@
     color: #2D1810;
 }
 
-.waiter-close-btn {
+.waiter-dashboard-close-btn {
     background-color: transparent;
     color: #FFF9E5;
     border: 2px solid #FFF9E5;
@@ -117,7 +117,7 @@
     padding: 0;
 }
 
-.waiter-close-btn:hover {
+.waiter-dashboard-close-btn:hover {
     background-color: #FFF9E5;
     color: #2D1810;
 }
@@ -400,7 +400,7 @@
         padding: 15px;
     }
 
-    .waiter-restaurant-logo {
+    .waiter-dashboard-restaurant-logo {
         height: 60px;
     }
 }
@@ -418,11 +418,11 @@
         justify-content: center;
     }
 
-    .waiter-restaurant-logo {
+    .waiter-dashboard-restaurant-logo {
         height: 50px;
     }
 
-    .waiter-page-title {
+    .waiter-dashboard-page-title {
         font-size: 1.4rem;
     }
 
