@@ -133,6 +133,22 @@
     border: 2px solid #2D1810;
 }
 
+.waiter-login-btn:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+}
+
+.waiter-form-message {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    font-size: 0.9rem;
+    text-align: left;
+}
+
+.waiter-form-error {
+    color: #ffd8d8;
+}
+
 /* Responsive adjustments for tablets and below */
 @media (max-width: 768px) {
     .waiter-login-container {
