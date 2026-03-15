@@ -162,4 +162,12 @@ class AlertServiceTest {
 
     verify(alertRepository).save(alert);
   }
+
+  // Throws if alert missing
+  @Test
+  void notifyOthers_alertNotFound() {
+    when(alertRepository.findById(1L)).thenReturn(Optional.empty());
+
+    assertThrows(RuntimeException.class, () -> alertService.notifyOthers(1L));
+  }
 }
