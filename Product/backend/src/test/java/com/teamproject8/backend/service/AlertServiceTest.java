@@ -149,4 +149,17 @@ class AlertServiceTest {
 
     assertTrue(result.getNotifyOthers());
   }
+
+  // Saves updated alert
+  @Test
+  void notifyOthers_savesAlert() {
+    Alert alert = new Alert();
+
+    when(alertRepository.findById(1L)).thenReturn(Optional.of(alert));
+    when(alertRepository.save(alert)).thenReturn(alert);
+
+    alertService.notifyOthers(1L);
+
+    verify(alertRepository).save(alert);
+  }
 }
