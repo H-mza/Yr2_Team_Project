@@ -70,8 +70,15 @@ public class AlertService {
     return alertRepository.save(alert);
   }
 
-  // TODO: Implement notifyOthers functionality for alert
   public Alert notifyOthers(Long id) {
-    throw new UnsupportedOperationException("Not implemented yet");
+    Optional<Alert> optionalAlert = alertRepository.findById(id);
+
+    if (optionalAlert.isEmpty()) {
+      throw new RuntimeException("Alert not found");
+    }
+
+    Alert alert = optionalAlert.get();
+    alert.setNotifyOthers(true);
+    return alertRepository.save(alert);
   }
 }
