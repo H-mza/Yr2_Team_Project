@@ -135,4 +135,18 @@ class AlertServiceTest {
 
     assertEquals("Need water", created.getDescription());
   }
+
+  // Sets notifyOthers flag
+  @Test
+  void notifyOthers_setsFlag() {
+    Alert alert = new Alert();
+    alert.setNotifyOthers(false);
+
+    when(alertRepository.findById(1L)).thenReturn(Optional.of(alert));
+    when(alertRepository.save(alert)).thenReturn(alert);
+
+    Alert result = alertService.notifyOthers(1L);
+
+    assertTrue(result.getNotifyOthers());
+  }
 }
