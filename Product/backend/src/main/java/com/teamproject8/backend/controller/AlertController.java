@@ -70,6 +70,12 @@ public class AlertController {
     }
   }
 
+  /**
+   * API endpoint to notify other waiters for assistance on a table.
+   *
+   * @param id ID of the alert requesting assistance
+   * @return Updated alert with notifyOthers set to true
+   */
   @PutMapping("/{id}/notifyOthers")
   public ResponseEntity<Alert> notifyOthers(@PathVariable Long id) {
     try {
