@@ -6,6 +6,7 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 
 /**
  * Set up some starter data for staff accounts.
@@ -13,9 +14,9 @@ import org.springframework.dao.DataIntegrityViolationException;
 @Configuration
 public class DataInit {
 
-  private final String ADMIN_EMAIL = "admin@example.com";
-  private final String WAITER_EMAIL = "waiter@example.com";
-  private final String KITCHEN_EMAIL = "kitchen@example.com";
+  private final String adminEmail = "admin@example.com";
+  private final String waiterEmail = "waiter@example.com";
+  private final String kitchenEmail = "kitchen@example.com";
 
   @Bean
   CommandLineRunner insertStaff(
@@ -24,17 +25,25 @@ public class DataInit {
   ) {
     return args -> {
       try {
+        userInfoService.loadUserByUsername(adminEmail);
+      } catch (UsernameNotFoundException e) {
         userInfoService.addUser(
-            userFactory.admin(null, "Admin Name", ADMIN_EMAIL, "Password123", false));
-      } catch (DataIntegrityViolationException e) {}
+            userFactory.admin(null, "Admin Name", adminEmail, "Password123", false));
+      }
+
       try {
+        userInfoService.loadUserByUsername(waiterEmail);
+      } catch (UsernameNotFoundException e) {
         userInfoService.addUser(
-            userFactory.waiter(null, "Waiter Name", WAITER_EMAIL, "Password123", false));
-      } catch (DataIntegrityViolationException e) {}
+            userFactory.waiter(null, "Waiter Name", waiterEmail, "Password123", false));
+      }
+
       try {
+        userInfoService.loadUserByUsername(kitchenEmail);
+      } catch (UsernameNotFoundException e) {
         userInfoService.addUser(
-            userFactory.kitchen(null, "Kitchen Name", KITCHEN_EMAIL, "Password123", false));
-      } catch (DataIntegrityViolationException e) {}
+            userFactory.kitchen(null, "Kitchen Name", kitchenEmail, "Password123", false));
+      }
     };
   }
 }
