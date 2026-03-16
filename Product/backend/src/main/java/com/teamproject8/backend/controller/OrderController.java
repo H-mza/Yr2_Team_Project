@@ -142,4 +142,10 @@ public class OrderController {
         orderMapper.toDto(orderRepository.save(order)));
   }
 
+  @PostMapping("/customer/{customerId}")
+  public ResponseEntity<?> createForCustomer(@PathVariable Long customerId,
+      @RequestBody CreateOrderRequest request,
+      @AuthenticationPrincipal Customer authenticatedCustomer) {
+    return ResponseEntity.status(501).body("...");
+  }
 }
