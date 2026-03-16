@@ -26,10 +26,16 @@ function WaiterLogin() {
         e.preventDefault();
         setError('');
 
+        if (!email.trim() || !password) {
+            setError('Please enter your email and password.');
+            return;
+        }
+
         try {
             setIsLoading(true);
             const data = await loginWaiter(email.trim(), password);
             localStorage.setItem('token', data.token);
+            localStorage.setItem('userName', data.userInfoDto?.name || 'Waiter');
             localStorage.setItem('userEmail', data.userInfoDto?.email || email.trim());
             localStorage.setItem('userRoles', JSON.stringify(data.userInfoDto?.roles || []));
             navigate('/waiter-dashboard');
@@ -45,7 +51,7 @@ function WaiterLogin() {
             <div className="waiter-login-wrapper">
                 <div className="waiter-login-box">
                 <div className="waiter-logo-container">
-                    <img src="/yumlogo.png" alt="YUM Logo" className="waiter-login-restaurant-logo" />
+                    <img src={`${import.meta.env.BASE_URL}yumlogo.png`} alt="YUM Logo" className="waiter-login-restaurant-logo" />
                 </div>
                 <h2 className="waiter-login-page-title">Waiter Login</h2>
                 
