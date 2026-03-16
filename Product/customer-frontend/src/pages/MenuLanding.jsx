@@ -15,7 +15,7 @@ function MenuLanding() {
                 
                 {/* Brand logo */}
                 <div className="logo-container">
-                    <img src="/yumlogo.png" alt="YUM Logo" className="logo-image" />
+                    <img src="yumlogo.png" alt="YUM Logo" className="logo-image" />
                 </div>
                 
                 {/* Welcome message */}
