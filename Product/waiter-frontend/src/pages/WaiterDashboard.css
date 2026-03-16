@@ -195,6 +195,12 @@
     background-color: rgba(255, 249, 229, 0.1);
 }
 
+.waiter-empty-cell {
+    text-align: center;
+    opacity: 0.8;
+    font-style: italic;
+}
+
 .waiter-row-faded {
     opacity: 0.4;
 }
@@ -375,6 +381,15 @@
 .waiter-action-btn:hover {
     background-color: #2D1810;
     color: #FFF9E5;
+}
+
+.waiter-dashboard-banner {
+    margin: 0 20px 15px 20px;
+    border: 2px solid #FFF9E5;
+    padding: 10px 14px;
+    background-color: rgba(45, 24, 16, 0.7);
+    font-family: Arial, sans-serif;
+    font-size: 0.9rem;
 }
 
 @media (max-width: 1024px) {
