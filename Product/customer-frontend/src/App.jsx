@@ -8,7 +8,7 @@ import CustomerLogin from './pages/CustomerLogin'
 function App() {
 
   return (
-    <Router>
+    <Router basename="/customer">
       <Routes>
         <Route path="/" element={<MenuLanding/>}/>
         <Route path="/menu" element={<Menu/>}/>

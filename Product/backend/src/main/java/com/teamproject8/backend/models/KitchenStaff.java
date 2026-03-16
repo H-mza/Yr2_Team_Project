@@ -8,5 +8,4 @@ import jakarta.persistence.Entity;
  */
 @Entity
 public class KitchenStaff extends Staff {
-  private String roles = "ROLE_KITCHEN";
 }

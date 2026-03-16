@@ -13,6 +13,7 @@ import org.springframework.security.authentication.dao.DaoAuthenticationProvider
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.config.annotation.web.configuration.WebSecurityCustomizer;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -142,11 +143,17 @@ public class SecurityConfig {
             .requestMatchers(
                 HttpMethod.DELETE,
                 "/allergen/**").hasAuthority("ROLE_WAITER")
-
+                
             // Protected: GET orders
             .requestMatchers(
                 HttpMethod.GET,
-                "/customer/**").authenticated()
+                "/api/customer/**").authenticated()
+
+            // Public: Frontend
+            .requestMatchers(
+                "/customer/**").permitAll()
+            .requestMatchers(
+                "/waiter/**").permitAll()
 
             // All other endpoints require authentication
             .anyRequest().authenticated()
