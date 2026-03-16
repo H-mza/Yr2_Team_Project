@@ -19,6 +19,7 @@ import {
 
 // Waiter dashboard page component
 function WaiterDashboard() {
+    const DASHBOARD_REFRESH_MS = 5000;
     const navigate = useNavigate();
     const [waiterName] = useState(localStorage.getItem('userName') || localStorage.getItem('userEmail') || 'Waiter');
     const [isModalOpen, setIsModalOpen] = useState(false);
@@ -57,9 +58,26 @@ function WaiterDashboard() {
 
         const refreshTimer = setInterval(() => {
             loadDashboardData();
-        }, 30000);
+        }, DASHBOARD_REFRESH_MS);
 
-        return () => clearInterval(refreshTimer);
+        const handleFocusRefresh = () => {
+            loadDashboardData();
+        };
+
+        const handleVisibilityRefresh = () => {
+            if (document.visibilityState === 'visible') {
+                loadDashboardData();
+            }
+        };
+
+        window.addEventListener('focus', handleFocusRefresh);
+        document.addEventListener('visibilitychange', handleVisibilityRefresh);
+
+        return () => {
+            clearInterval(refreshTimer);
+            window.removeEventListener('focus', handleFocusRefresh);
+            document.removeEventListener('visibilitychange', handleVisibilityRefresh);
+        };
     }, []);
 
     const liveOrders = useMemo(

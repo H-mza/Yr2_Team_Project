@@ -111,7 +111,8 @@ function mapOrder(order) {
 export async function getDashboardOrders() {
   const response = await fetch(`${API_BASE_URL}/order`, {
     method: 'GET',
-    headers: getAuthHeaders()
+    headers: getAuthHeaders(),
+    cache: 'no-store'
   });
 
   if (!response.ok) {
@@ -169,7 +170,8 @@ export async function updateOrderItem(orderId, itemId, quantity) {
 export async function getMenuAvailability() {
   const response = await fetch(`${API_BASE_URL}/menu-item`, {
     method: 'GET',
-    headers: getAuthHeaders()
+    headers: getAuthHeaders(),
+    cache: 'no-store'
   });
 
   if (!response.ok) {
@@ -228,7 +230,8 @@ export async function updateMenuItemAvailability(itemId, status) {
 export async function getOpenAlerts() {
   const response = await fetch(`${API_BASE_URL}/alerts/open`, {
     method: 'GET',
-    headers: getAuthHeaders()
+    headers: getAuthHeaders(),
+    cache: 'no-store'
   });
 
   if (!response.ok) {
