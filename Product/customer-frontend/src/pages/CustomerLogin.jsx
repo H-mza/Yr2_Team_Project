@@ -26,7 +26,7 @@ function CustomerLogin() {
             <div className="customer-login-wrapper">
                 <div className="customer-login-box">
                     <div className="customer-logo-container">
-                        <img src="/yumlogo.png" alt="YUM Logo" className="customer-restaurant-logo" />
+                        <img src="yumlogo.png" alt="YUM Logo" className="customer-restaurant-logo" />
                     </div>
 
                     <h2 className="customer-page-title">
