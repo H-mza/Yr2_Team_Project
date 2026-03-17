@@ -32,8 +32,8 @@ public class ChargeController {
   /**
    * Construct with dependencies.
    *
-   * @param stripeService StripeService dependency.
-   * @param orderService OrderService dependency.
+   * @param stripeService   StripeService dependency.
+   * @param orderService    OrderService dependency.
    * @param orderRepository OrderRepository dependency.
    */
   public ChargeController(
@@ -48,8 +48,8 @@ public class ChargeController {
   /**
    * Endpoint to charge money for an order.
    *
-   * @param chargeRequest Information about the charge.
-   * @param model UI model to display to customer.
+   * @param chargeRequest  Information about the charge.
+   * @param model          UI model to display to customer.
    * @param authentication Authentication information.
    * @return UI model template type.
    */
@@ -75,8 +75,6 @@ public class ChargeController {
           HttpStatus.FORBIDDEN, "Customer mismatch");
     }
 
-    orderService.updateOrderStatus(order, OrderStatus.COMPLETE);
-
     chargeRequest.setDescription("Order ID: " + id);
     chargeRequest.setCurrency(Currency.gbp);
 
@@ -86,6 +84,8 @@ public class ChargeController {
       model.addAttribute("status", charge.getStatus());
       model.addAttribute("chargeId", charge.getId());
       model.addAttribute("balanceTransaction", charge.getBalanceTransaction());
+
+      orderService.updateOrderStatus(order, OrderStatus.COMPLETE);
     } catch (StripeException e) {
       model.addAttribute("error", e.getMessage());
     }

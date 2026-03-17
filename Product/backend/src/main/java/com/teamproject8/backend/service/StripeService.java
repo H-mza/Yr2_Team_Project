@@ -37,8 +37,7 @@ public class StripeService {
   public Charge charge(ChargeRequest chargeRequest) throws StripeException {
 
     Map<String, Object> chargeParams = new HashMap<>();
-    chargeParams.put("amount",
-        (long) (100L * chargeRequest.getAmount())); // Convert to smallest unit
+    chargeParams.put("amount", chargeRequest.getAmount());
     chargeParams.put("currency", chargeRequest.getCurrency());
     chargeParams.put("description", chargeRequest.getDescription());
     chargeParams.put("source", chargeRequest.getStripeToken());

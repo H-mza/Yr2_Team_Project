@@ -86,7 +86,7 @@ public class ChargeControllerTest {
         OrderStatus.ORDERED
     );
     storedOrder.addItem(menuItemRepository.save(
-        new MenuItem(null, "Name", "Desc", 12.00, 1000L, 10L)));
+        new MenuItem(null, "Name", "Desc", 1200L, 1000L, 10L)));
     storedOrder = orderRepository.save(storedOrder);
 
     storedCancelledOrder = new Order(
@@ -135,7 +135,7 @@ public class ChargeControllerTest {
     String token = jwtService.generateToken(storedCustomer.getEmail());
 
     ChargeRequest request = new ChargeRequest();
-    request.setAmount(10.00);
+    request.setAmount(1000L);
     request.setCurrency(Currency.gbp);
     request.setDescription("Valid charge");
     request.setStripeToken("tok_visa");
@@ -157,7 +157,7 @@ public class ChargeControllerTest {
     String token = jwtService.generateToken(storedCustomer.getEmail());
 
     ChargeRequest request = new ChargeRequest();
-    request.setAmount(10.00);
+    request.setAmount(1000L);
     request.setCurrency(Currency.gbp);
     request.setDescription("Valid charge");
     request.setStripeToken("tok_visa");
@@ -179,7 +179,7 @@ public class ChargeControllerTest {
     String token = jwtService.generateToken(storedCustomer.getEmail());
 
     ChargeRequest request = new ChargeRequest();
-    request.setAmount(10.00);
+    request.setAmount(1000L);
     request.setCurrency(Currency.gbp);
     request.setDescription("Valid charge");
     request.setStripeToken("tok_visa");
@@ -201,7 +201,7 @@ public class ChargeControllerTest {
     String token = jwtService.generateToken(storedWaiter.getEmail());
 
     ChargeRequest request = new ChargeRequest();
-    request.setAmount(storedOrder.getPrice()*100);
+    request.setAmount(storedOrder.getPrice());
     request.setCurrency(Currency.gbp);
     request.setDescription("Valid charge");
     request.setStripeToken("tok_visa");
@@ -223,7 +223,7 @@ public class ChargeControllerTest {
     String token = jwtService.generateToken(unallowedCustomer.getEmail());
 
     ChargeRequest request = new ChargeRequest();
-    request.setAmount(storedOrder.getPrice()*100);
+    request.setAmount(storedOrder.getPrice());
     request.setCurrency(Currency.gbp);
     request.setDescription("Valid charge");
     request.setStripeToken("tok_visa");
@@ -245,7 +245,7 @@ public class ChargeControllerTest {
     String token = jwtService.generateToken(storedCustomer.getEmail());
 
     ChargeRequest request = new ChargeRequest();
-    request.setAmount(storedOrder.getPrice()*100);
+    request.setAmount(storedOrder.getPrice());
     request.setCurrency(Currency.gbp);
     request.setDescription("Valid charge");
     request.setStripeToken("tok_visa");
@@ -272,7 +272,7 @@ public class ChargeControllerTest {
     String token = jwtService.generateToken(storedCustomer.getEmail());
 
     ChargeRequest request = new ChargeRequest();
-    request.setAmount(storedOrder.getPrice()*100);
+    request.setAmount(storedOrder.getPrice());
     request.setCurrency(Currency.gbp);
     request.setDescription("Invalid charge");
     request.setStripeToken("tok_chargeDeclined");

@@ -31,7 +31,7 @@ public class CheckoutController {
   /**
    * Construct with dependencies.
    *
-   * @param orderService OrderService dependency.
+   * @param orderService    OrderService dependency.
    * @param orderRepository OrderRepository dependency.
    */
   public CheckoutController(
@@ -44,8 +44,8 @@ public class CheckoutController {
   /**
    * Endpoint to get a Stripe checkout form for an order.
    *
-   * @param id ID of order.
-   * @param model UI model for form.
+   * @param id             ID of order.
+   * @param model          UI model for form.
    * @param authentication Authentication information.
    * @return "checkout" form template.
    */
@@ -70,7 +70,7 @@ public class CheckoutController {
           HttpStatus.FORBIDDEN, "Customer mismatch");
     }
 
-    Double price = order.getPrice() * 100; // Convert to smallest unit.
+    Long price = order.getPrice();
 
     model.addAttribute("stripePublicKey", stripePublicKey);
     model.addAttribute("amount", price);

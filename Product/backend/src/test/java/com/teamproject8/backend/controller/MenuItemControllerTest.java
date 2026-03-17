@@ -74,7 +74,7 @@ public class MenuItemControllerTest {
     MenuItem menuItem1 = new MenuItem();
     menuItem1.setName("Burger");
     menuItem1.setDescription("It's a burger.");
-    menuItem1.setPrice(7.35);
+    menuItem1.setPrice(735L);
     menuItem1.setCalories(1231L);
     menuItem1.setStock(3L);
     menuItem1.setDietaryRestrictions(new ArrayList<>());
@@ -86,7 +86,7 @@ public class MenuItemControllerTest {
     MenuItem menuItem2 = new MenuItem();
     menuItem2.setName("Chips");
     menuItem2.setDescription("Chips.");
-    menuItem2.setPrice(3.00);
+    menuItem2.setPrice(300L);
     menuItem2.setCalories(100L);
     menuItem2.setStock(6L);
     menuItem2.setDietaryRestrictions(new ArrayList<>());
@@ -98,7 +98,7 @@ public class MenuItemControllerTest {
     MenuItem menuItem3 = new MenuItem();
     menuItem3.setName("Steak");
     menuItem3.setDescription("It's a steak.");
-    menuItem3.setPrice(15.99);
+    menuItem3.setPrice(1599L);
     menuItem3.setCalories(800L);
     menuItem3.setStock(25L);
     menuItem3.setDietaryRestrictions(new ArrayList<>());
@@ -121,7 +121,7 @@ public class MenuItemControllerTest {
 
     String name = "Pizza";
     String description = "It's a pizza.";
-    Double price = 10.34;
+    Long price = 1034L;
     Long calories = 345L;
     Long stock = 10L;
 

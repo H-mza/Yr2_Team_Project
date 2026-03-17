@@ -79,7 +79,7 @@ public class CheckoutControllerTest {
         OrderStatus.ORDERED
     );
     storedOrder.addItem(menuItemRepository.save(
-        new MenuItem(null, "Name", "Desc", 12.00, 1000L, 10L)));
+        new MenuItem(null, "Name", "Desc", 1200L, 1000L, 10L)));
     storedOrder = orderRepository.save(storedOrder);
 
     storedCancelledOrder = new Order(

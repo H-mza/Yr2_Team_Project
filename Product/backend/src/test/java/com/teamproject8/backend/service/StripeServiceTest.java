@@ -24,7 +24,7 @@ class StripeServiceTest {
   void charge_ValidCard_ReturnsCharge() throws StripeException {
 
     ChargeRequest request = new ChargeRequest();
-    request.setAmount(1.00);
+    request.setAmount(100L);
     request.setCurrency(Currency.gbp);
     request.setDescription("Valid charge");
     request.setStripeToken("tok_visa");
@@ -43,7 +43,7 @@ class StripeServiceTest {
   void charge_DeclinedCard_ThrowsCardException() throws StripeException {
 
     ChargeRequest request = new ChargeRequest();
-    request.setAmount(10.00);
+    request.setAmount(1000L);
     request.setCurrency(Currency.gbp);
     request.setDescription("Declined charge");
     request.setStripeToken("tok_chargeDeclined");
