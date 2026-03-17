@@ -9,6 +9,7 @@ import com.teamproject8.backend.models.MenuCategory;
 import com.teamproject8.backend.repository.MenuCategoryRepository;
 import com.teamproject8.backend.repository.MenuItemRepository;
 import java.util.List;
+import com.teamproject8.backend.repository.MenuItemRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -33,6 +34,8 @@ public class MenuCategoryControllerTest {
   @Autowired
   private ObjectMapper objectMapper;
 
+  @Autowired
+  private MenuItemRepository menuItemRepository;
   @Autowired
   private MenuCategoryRepository menuCategoryRepository;
   @Autowired
