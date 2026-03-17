@@ -4,6 +4,7 @@ import com.teamproject8.backend.dto.DietaryRestrictionDto;
 import com.teamproject8.backend.mapper.DietaryRestrictionMapper;
 import com.teamproject8.backend.models.DietaryRestriction;
 import com.teamproject8.backend.repository.DietaryRestrictionRepository;
+import com.teamproject8.backend.repository.MenuItemRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -39,12 +40,16 @@ public class DietaryRestrictionControllerTest {
   private DietaryRestrictionRepository dietaryRestrictionRepository;
 
   @Autowired
+  private MenuItemRepository menuItemRepository;
+
+  @Autowired
   private DietaryRestrictionMapper dietaryRestrictionMapper;
 
   private List<DietaryRestriction> storedDietaryRestrictions;
 
   @BeforeEach
   void beforeEach() {
+    menuItemRepository.deleteAll();
     dietaryRestrictionRepository.deleteAll();
 
     storedDietaryRestrictions = new ArrayList<>();

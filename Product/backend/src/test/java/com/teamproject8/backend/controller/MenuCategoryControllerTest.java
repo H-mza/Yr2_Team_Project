@@ -9,6 +9,7 @@ import com.teamproject8.backend.models.MenuCategory;
 import com.teamproject8.backend.repository.MenuCategoryRepository;
 import java.util.ArrayList;
 import java.util.List;
+import com.teamproject8.backend.repository.MenuItemRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -34,6 +35,8 @@ public class MenuCategoryControllerTest {
   private ObjectMapper objectMapper;
 
   @Autowired
+  private MenuItemRepository menuItemRepository;
+  @Autowired
   private MenuCategoryRepository menuCategoryRepository;
 
   @Autowired
@@ -41,6 +44,7 @@ public class MenuCategoryControllerTest {
 
   @BeforeEach
   void beforeEach() {
+    menuItemRepository.deleteAll();
     menuCategoryRepository.deleteAll();
   }
 

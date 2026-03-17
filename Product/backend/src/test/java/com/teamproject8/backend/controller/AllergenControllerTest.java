@@ -9,6 +9,7 @@ import java.util.ArrayList;
 import java.util.List;
 import com.teamproject8.backend.dto.AllergenDto;
 import com.teamproject8.backend.mapper.AllergenMapper;
+import com.teamproject8.backend.repository.MenuItemRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -31,6 +32,8 @@ class AllergenControllerTest {
   private MockMvc mockMvc;
 
   @Autowired
+  private MenuItemRepository menuItemRepository;
+  @Autowired
   private AllergenRepository allergenRepository;
 
   @Autowired
@@ -43,6 +46,7 @@ class AllergenControllerTest {
 
   @BeforeEach
   void setup() {
+    menuItemRepository.deleteAll();
     allergenRepository.deleteAll();
     storedAllergens = new ArrayList<>();
 
