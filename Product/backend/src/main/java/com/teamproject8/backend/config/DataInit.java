@@ -10,15 +10,15 @@ import com.teamproject8.backend.repository.DietaryRestrictionRepository;
 import com.teamproject8.backend.repository.MenuCategoryRepository;
 import com.teamproject8.backend.repository.MenuItemRepository;
 import com.teamproject8.backend.service.UserInfoService;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
-import java.util.List;
-import java.util.Map;
-import java.util.function.Function;
-import java.util.stream.Collectors;
 
 /**
  * Set up some starter data for staff accounts.
@@ -134,7 +134,8 @@ public class DataInit {
         MenuItem menuItem = new MenuItem();
         menuItem.setName("Margherita");
         menuItem.setDescription("Classic tomato sauce mozzarella and fresh basil");
-        menuItem.setPrice(12.00);
+        menuItem.setPrice(1200L);
+        menuItem.setCostToCreate(600L);
         menuItem.setCalories(550L);
         menuItem.setStock(5L);
         menuItem.setMenuCategory(menuCategoryMap.get("PIZZA"));
@@ -147,7 +148,8 @@ public class DataInit {
         MenuItem menuItem = new MenuItem();
         menuItem.setName("Pepperoni");
         menuItem.setDescription("Tomato sauce mozzarella and spicy pepperoni");
-        menuItem.setPrice(12.00);
+        menuItem.setPrice(1200L);
+        menuItem.setCostToCreate(600L);
         menuItem.setCalories(550L);
         menuItem.setStock(5L);
         menuItem.setMenuCategory(menuCategoryMap.get("PIZZA"));
@@ -160,7 +162,8 @@ public class DataInit {
         MenuItem menuItem = new MenuItem();
         menuItem.setName("BBQ Chicken");
         menuItem.setDescription("BBQ sauce topped with grilled chicken and mozzarella");
-        menuItem.setPrice(12.00);
+        menuItem.setPrice(1200L);
+        menuItem.setCostToCreate(600L);
         menuItem.setCalories(550L);
         menuItem.setStock(5L);
         menuItem.setMenuCategory(menuCategoryMap.get("PIZZA"));
@@ -173,7 +176,8 @@ public class DataInit {
         MenuItem menuItem = new MenuItem();
         menuItem.setName("Loaded Fries");
         menuItem.setDescription("Crispy golden fries lightly salted and served hot");
-        menuItem.setPrice(7.00);
+        menuItem.setPrice(700L);
+        menuItem.setCostToCreate(300L);
         menuItem.setCalories(250L);
         menuItem.setStock(5L);
         menuItem.setMenuCategory(menuCategoryMap.get("SIDES"));
@@ -186,7 +190,8 @@ public class DataInit {
         MenuItem menuItem = new MenuItem();
         menuItem.setName("Sweet Potato Fries");
         menuItem.setDescription("Crispy golden fries lightly salted and served hot");
-        menuItem.setPrice(7.00);
+        menuItem.setPrice(700L);
+        menuItem.setCostToCreate(300L);
         menuItem.setCalories(350L);
         menuItem.setStock(5L);
         menuItem.setMenuCategory(menuCategoryMap.get("SIDES"));
@@ -199,7 +204,8 @@ public class DataInit {
         MenuItem menuItem = new MenuItem();
         menuItem.setName("Lemonade");
         menuItem.setDescription("Freshly squeezed lemons to make the classic drink");
-        menuItem.setPrice(3.00);
+        menuItem.setPrice(300L);
+        menuItem.setCostToCreate(50L);
         menuItem.setCalories(10L);
         menuItem.setStock(5L);
         menuItem.setMenuCategory(menuCategoryMap.get("DRINKS"));
@@ -210,7 +216,8 @@ public class DataInit {
         MenuItem menuItem = new MenuItem();
         menuItem.setName("Sparkling Water");
         menuItem.setDescription("Carbonated water");
-        menuItem.setPrice(3.00);
+        menuItem.setPrice(300L);
+        menuItem.setCostToCreate(50L);
         menuItem.setCalories(2L);
         menuItem.setStock(5L);
         menuItem.setMenuCategory(menuCategoryMap.get("DRINKS"));

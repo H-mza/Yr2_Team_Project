@@ -54,19 +54,20 @@ public class Order {
   /**
    * Constructs an order with null attributes.
    */
-  public Order() {}
+  public Order() {
+  }
 
   /**
    * Constructs an order with given attributes.
    *
-   * @param id The unique identifier for an order.
-   * @param customer The customer an order is associated with
+   * @param id           The unique identifier for an order.
+   * @param customer     The customer an order is associated with
    * @param creationTime The time at the creation of the order.
-   * @param tableNumber The table number the order should be delivered to.
-   * @param status The status of the order.
+   * @param tableNumber  The table number the order should be delivered to.
+   * @param status       The status of the order.
    */
   public Order(Long id, Customer customer, LocalDateTime creationTime, Long tableNumber,
-      OrderStatus status) {
+               OrderStatus status) {
     this.id = id;
     this.customer = customer;
     this.creationTime = creationTime;
@@ -155,12 +156,12 @@ public class Order {
    *
    * @return the price of an order.
    */
-  public @Nullable Double getPrice() {
+  public @Nullable Long getPrice() {
     if (orderMenuItems.size() == 0) {
       return null;
     }
 
-    double sum = 0;
+    Long sum = 0L;
     for (OrderMenuItem orderMenuItem : orderMenuItems) {
       if (orderMenuItem.getMenuItem().getPrice() != null) {
         sum += orderMenuItem.getMenuItem().getPrice() * orderMenuItem.getQuantity();

@@ -34,6 +34,8 @@ public class Alert {
   @Column(length = 200)
   private String description;
 
+  private Boolean notifyOthers = false;
+
   /**
    * constructor.
    */
@@ -81,5 +83,13 @@ public class Alert {
 
   public void setDescription(String description) {
     this.description = description;
+  }
+
+  public Boolean getNotifyOthers() {
+    return notifyOthers;
+  }
+
+  public void setNotifyOthers(Boolean notifyOthers) {
+    this.notifyOthers = notifyOthers;
   }
 }

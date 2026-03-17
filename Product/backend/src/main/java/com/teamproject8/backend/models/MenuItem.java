@@ -27,9 +27,11 @@ public class MenuItem {
   private Long id;
   private String name;
   private String description;
-  private Double price;
+  private Long price;
+  private Long costToCreate;
   private Long calories;
   private Long stock;
+  private String imageUrl;
 
   @ManyToOne(fetch = FetchType.LAZY)
   @JoinColumn(name = "menucategory_id")
@@ -66,8 +68,8 @@ public class MenuItem {
    * @param calories    number of calories of item
    * @param stock       amount of item in stock
    */
-  public MenuItem(Long id, String name, String description, Double price, Long calories,
-      Long stock) {
+  public MenuItem(Long id, String name, String description, Long price, Long calories,
+                  Long stock) {
     this.id = id;
     this.name = name;
     this.description = description;
@@ -109,7 +111,7 @@ public class MenuItem {
     return description;
   }
 
-  public Double getPrice() {
+  public Long getPrice() {
     return price;
   }
 
@@ -137,7 +139,7 @@ public class MenuItem {
     this.description = description;
   }
 
-  public void setPrice(Double price) {
+  public void setPrice(Long price) {
     this.price = price;
   }
 
@@ -177,6 +179,14 @@ public class MenuItem {
     this.orderMenuItems = orderMenuItems;
   }
 
+  public Long getCostToCreate() {
+    return costToCreate;
+  }
+
+  public void setCostToCreate(Long costToCreate) {
+    this.costToCreate = costToCreate;
+  }
+
   /**
    * This helper method is called to keep MenuItem's OMIs up to date.
    *
@@ -185,6 +195,18 @@ public class MenuItem {
   public void addOrderMenuItem(OrderMenuItem omi) {
     orderMenuItems.add(omi);
     omi.setMenuItem(this);
+  }
+
+  public String getImageUrl() {
+    return imageUrl;
+  }
+
+  public void setImageUrl(String imageUrl) {
+    this.imageUrl = imageUrl;
+  }
+
+  public Long getRecommendedPrice() {
+    return (long) (this.costToCreate / 0.4);
   }
 
 }

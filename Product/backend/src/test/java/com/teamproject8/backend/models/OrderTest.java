@@ -1,6 +1,7 @@
 package com.teamproject8.backend.models;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import org.junit.jupiter.api.Test;
@@ -51,11 +52,11 @@ public class OrderTest {
     // Test 3 (Updated after test 4)
     // Tests getPrice
     Order order = new Order();
-    MenuItem item1 = new MenuItem(1L, "Pizza", "A pizza", 15.2, 200L, 50L);
-    MenuItem item2 = new MenuItem(1L, "Pizza", "A pizza", 15.2, 200L, 50L);
+    MenuItem item1 = new MenuItem(1L, "Pizza", "A pizza", 1520L, 200L, 50L);
+    MenuItem item2 = new MenuItem(1L, "Pizza", "A pizza", 1520L, 200L, 50L);
     order.addItem(item1);
     order.addItem(item2);
-    assertEquals(30.4, order.getPrice());
+    assertEquals(3040L, order.getPrice());
   }
 
   @Test
