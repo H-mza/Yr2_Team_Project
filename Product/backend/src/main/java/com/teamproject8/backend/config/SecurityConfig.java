@@ -165,6 +165,11 @@ public class SecurityConfig {
                 HttpMethod.POST,
                 "/notifications/order-ready/**").hasAuthority("ROLE_KITCHEN")
 
+            // Protected: Delete user - admin
+            .requestMatchers(
+                HttpMethod.DELETE,
+                "/user/**").hasAuthority("ROLE_ADMIN")
+
             // All other endpoints require authentication
             .anyRequest().authenticated()
         )
