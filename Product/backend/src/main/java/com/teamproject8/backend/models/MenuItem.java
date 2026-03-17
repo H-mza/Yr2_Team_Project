@@ -27,7 +27,7 @@ public class MenuItem {
   private Long id;
   private String name;
   private String description;
-  private Double price;
+  private Long price;
   private Long calories;
   private Long stock;
 
@@ -66,8 +66,8 @@ public class MenuItem {
    * @param calories    number of calories of item
    * @param stock       amount of item in stock
    */
-  public MenuItem(Long id, String name, String description, Double price, Long calories,
-      Long stock) {
+  public MenuItem(Long id, String name, String description, Long price, Long calories,
+                  Long stock) {
     this.id = id;
     this.name = name;
     this.description = description;
@@ -109,7 +109,7 @@ public class MenuItem {
     return description;
   }
 
-  public Double getPrice() {
+  public Long getPrice() {
     return price;
   }
 
@@ -137,7 +137,7 @@ public class MenuItem {
     this.description = description;
   }
 
-  public void setPrice(Double price) {
+  public void setPrice(Long price) {
     this.price = price;
   }
 

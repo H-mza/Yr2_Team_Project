@@ -45,7 +45,7 @@ public class MenuItemSpecificationTest {
   }
 
   private MenuItem createMenuItem(String name) {
-    MenuItem item = new MenuItem(null, name, "Blank", (double) 100, 100L, 1L);
+    MenuItem item = new MenuItem(null, name, "Blank", 1000L, 100L, 1L);
     entityManager.persist(item);
     return item;
   }

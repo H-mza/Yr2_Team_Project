@@ -19,7 +19,7 @@ public record MenuItemDto(
     Long id,
     String name,
     String description,
-    Double price,
+    Long price,
     Long calories,
     Long stock,
     MenuCategoryDto menuCategory,
