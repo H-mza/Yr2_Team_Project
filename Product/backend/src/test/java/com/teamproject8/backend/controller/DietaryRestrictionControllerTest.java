@@ -42,9 +42,6 @@ public class DietaryRestrictionControllerTest {
   private MenuItemRepository menuItemRepository;
 
   @Autowired
-  private MenuItemRepository menuItemRepository;
-
-  @Autowired
   private DietaryRestrictionMapper dietaryRestrictionMapper;
 
   private List<DietaryRestriction> storedDietaryRestrictions;

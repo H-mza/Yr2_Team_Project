@@ -32,8 +32,6 @@ class AllergenControllerTest {
   private MockMvc mockMvc;
 
   @Autowired
-  private MenuItemRepository menuItemRepository;
-  @Autowired
   private AllergenRepository allergenRepository;
   @Autowired
   private MenuItemRepository menuItemRepository;

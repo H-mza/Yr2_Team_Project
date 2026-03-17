@@ -35,8 +35,6 @@ public class MenuCategoryControllerTest {
   private ObjectMapper objectMapper;
 
   @Autowired
-  private MenuItemRepository menuItemRepository;
-  @Autowired
   private MenuCategoryRepository menuCategoryRepository;
   @Autowired
   private MenuItemRepository menuItemRepository;
