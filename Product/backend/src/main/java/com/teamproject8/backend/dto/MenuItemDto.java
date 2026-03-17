@@ -22,6 +22,7 @@ public record MenuItemDto(
     Long price,
     Long calories,
     Long stock,
+    String imageUrl,
     MenuCategoryDto menuCategory,
     List<AllergenDto> allergens,
     List<DietaryRestrictionDto> dietaryRestrictions

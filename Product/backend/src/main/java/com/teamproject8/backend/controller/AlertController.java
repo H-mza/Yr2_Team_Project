@@ -69,4 +69,20 @@ public class AlertController {
       return ResponseEntity.notFound().build();
     }
   }
+
+  /**
+   * API endpoint to notify other waiters for assistance on a table.
+   *
+   * @param id ID of the alert requesting assistance
+   * @return Updated alert with notifyOthers set to true
+   */
+  @PutMapping("/{id}/notifyOthers")
+  public ResponseEntity<Alert> notifyOthers(@PathVariable Long id) {
+    try {
+      Alert updated = alertService.notifyOthers(id);
+      return ResponseEntity.ok(updated);
+    } catch (RuntimeException e) {
+      return ResponseEntity.notFound().build();
+    }
+  }
 }

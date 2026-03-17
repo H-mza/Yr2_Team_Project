@@ -1,7 +1,6 @@
 package com.teamproject8.backend.controller;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
 import com.teamproject8.backend.models.Alert;
@@ -97,5 +96,27 @@ public class AlertControllerTest {
     ).andReturn();
 
     assertEquals(HttpStatus.NOT_FOUND.value(), action.getResponse().getStatus());
+  }
+
+  // Endpoint updates alert
+  @Test
+  void notifyOthers_success() throws Exception {
+    Alert alert = new Alert();
+    alert.setTableNumber(1);
+    alertRepository.save(alert);
+    MvcResult result =
+        mockMvc.perform(MockMvcRequestBuilders.put("/alerts/" + alert.getId() + "/notifyOthers")
+            .contentType(MediaType.APPLICATION_JSON)).andReturn();
+    assertEquals(HttpStatus.OK.value(), result.getResponse().getStatus());
+  }
+
+  // Returns 404 for invalid id
+  @Test
+  void notifyOthers_notFound() throws Exception {
+
+    MvcResult result = mockMvc.perform(MockMvcRequestBuilders.put("/alerts/999/notifyOthers")
+        .contentType(MediaType.APPLICATION_JSON)).andReturn();
+
+    assertEquals(HttpStatus.NOT_FOUND.value(), result.getResponse().getStatus());
   }
 }

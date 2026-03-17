@@ -69,4 +69,22 @@ public class AlertService {
 
     return alertRepository.save(alert);
   }
+
+  /**
+   * Notifies other waiters that assistance is needed for a specific alert.
+   *
+   * @param id ID of the alert
+   * @return Updated alert with notifyOthers flag set to true
+   */
+  public Alert notifyOthers(Long id) {
+    Optional<Alert> optionalAlert = alertRepository.findById(id);
+
+    if (optionalAlert.isEmpty()) {
+      throw new RuntimeException("Alert not found");
+    }
+
+    Alert alert = optionalAlert.get();
+    alert.setNotifyOthers(true);
+    return alertRepository.save(alert);
+  }
 }

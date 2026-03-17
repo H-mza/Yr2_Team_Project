@@ -30,6 +30,7 @@ public class MenuItem {
   private Long price;
   private Long calories;
   private Long stock;
+  private String imageUrl;
 
   @ManyToOne(fetch = FetchType.LAZY)
   @JoinColumn(name = "menucategory_id")
@@ -185,6 +186,14 @@ public class MenuItem {
   public void addOrderMenuItem(OrderMenuItem omi) {
     orderMenuItems.add(omi);
     omi.setMenuItem(this);
+  }
+
+  public String getImageUrl() {
+    return imageUrl;
+  }
+
+  public void setImageUrl(String imageUrl) {
+    this.imageUrl = imageUrl;
   }
 
 }
