@@ -406,7 +406,7 @@ public class MenuItemControllerTest {
     MenuItem menuItem = new MenuItem();
     menuItem.setName("Burger");
     menuItem.setDescription("Test");
-    menuItem.setPrice(5.0);
+    menuItem.setPrice(500L);
     menuItem.setCalories(500L);
     menuItem.setStock(10L);
 
