@@ -28,6 +28,7 @@ public class MenuItem {
   private String name;
   private String description;
   private Double price;
+  private Double costToCreate;
   private Long calories;
   private Long stock;
   private String imageUrl;
@@ -178,6 +179,14 @@ public class MenuItem {
     this.orderMenuItems = orderMenuItems;
   }
 
+  public Double getCostToCreate() {
+    return costToCreate;
+  }
+
+  public void setCostToCreate(Double costToCreate) {
+    this.costToCreate = costToCreate;
+  }
+
   /**
    * This helper method is called to keep MenuItem's OMIs up to date.
    *
@@ -194,6 +203,10 @@ public class MenuItem {
 
   public void setImageUrl(String imageUrl) {
     this.imageUrl = imageUrl;
+  }
+
+  public double getRecommendedPrice() {
+    return Math.ceil(100 * (this.costToCreate / 0.4)) / 100;
   }
 
 }
