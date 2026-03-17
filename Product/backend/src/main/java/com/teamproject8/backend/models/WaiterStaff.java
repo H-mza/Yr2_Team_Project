@@ -12,8 +12,6 @@ import java.util.List;
  */
 @Entity
 public class WaiterStaff extends Staff {
-  private String roles = "ROLE_WAITER";
-
   @OneToMany(mappedBy = "waiter", cascade = CascadeType.ALL, orphanRemoval = true)
   private List<Order> orders = new ArrayList<>();
 
