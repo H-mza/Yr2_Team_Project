@@ -98,7 +98,7 @@ public class MenuItemController {
    * @return a response entity containing the price of the MenuItem.
    */
   @GetMapping("/{id}/recommended-price")
-  public ResponseEntity<Double> getRecommendedPrice(@PathVariable Long id) {
+  public ResponseEntity<Long> getRecommendedPrice(@PathVariable Long id) {
     return menuItemRepository.findById(id)
         .map(item -> ResponseEntity.ok(item.getRecommendedPrice()))
         .orElse(ResponseEntity.notFound().build());

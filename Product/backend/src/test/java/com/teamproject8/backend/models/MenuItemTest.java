@@ -7,7 +7,7 @@ public class MenuItemTest {
   @Test
   void getRecommendedPriceTest() {
     MenuItem menuItem = new MenuItem();
-    menuItem.setCostToCreate(5.0);
-    assertEquals(12.5, menuItem.getRecommendedPrice());
+    menuItem.setCostToCreate(500L);
+    assertEquals(1250L, menuItem.getRecommendedPrice());
   }
 }

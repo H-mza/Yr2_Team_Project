@@ -18,9 +18,11 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -77,7 +79,7 @@ public class OrderControllerTest {
     MenuItem menuItem1 = new MenuItem();
     menuItem1.setName("Burger");
     menuItem1.setDescription("It's a burger.");
-    menuItem1.setPrice(7.35);
+    menuItem1.setPrice(735L);
     menuItem1.setCalories(1231L);
     menuItem1.setStock(3L);
     menuItem1.setDietaryRestrictions(new ArrayList<>());
@@ -87,7 +89,7 @@ public class OrderControllerTest {
     MenuItem menuItem2 = new MenuItem();
     menuItem2.setName("Chips");
     menuItem2.setDescription("Chips.");
-    menuItem2.setPrice(3.00);
+    menuItem2.setPrice(300L);
     menuItem2.setCalories(100L);
     menuItem2.setStock(6L);
     menuItem2.setDietaryRestrictions(new ArrayList<>());
@@ -97,7 +99,7 @@ public class OrderControllerTest {
     MenuItem menuItem3 = new MenuItem();
     menuItem3.setName("Steak");
     menuItem3.setDescription("It's a steak.");
-    menuItem3.setPrice(15.99);
+    menuItem3.setPrice(1599L);
     menuItem3.setCalories(800L);
     menuItem3.setStock(25L);
     menuItem3.setDietaryRestrictions(new ArrayList<>());
@@ -198,7 +200,8 @@ public class OrderControllerTest {
         .andReturn();
 
     List<OrderDto> orders = objectMapper.readValue(
-        action.getResponse().getContentAsString(), new TypeReference<>() {});
+        action.getResponse().getContentAsString(), new TypeReference<>() {
+        });
 
     assertEquals(storedOrders.size(), orders.size());
     for (int i = 0; i < orders.size(); i++) {
@@ -220,9 +223,9 @@ public class OrderControllerTest {
     Map<String, String> body = Map.of("status", newStatus.name());
 
     MvcResult action = mockMvc.perform(MockMvcRequestBuilders
-        .patch("/order/" + existingOrder.getId() + "/status")
-        .contentType(MediaType.APPLICATION_JSON)
-        .content(objectMapper.writeValueAsString(body)).accept(MediaType.APPLICATION_JSON))
+            .patch("/order/" + existingOrder.getId() + "/status")
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(objectMapper.writeValueAsString(body)).accept(MediaType.APPLICATION_JSON))
         .andReturn();
 
     assertEquals(HttpStatus.OK.value(), action.getResponse().getStatus());
@@ -235,7 +238,7 @@ public class OrderControllerTest {
     assertEquals(existingOrder.getTableNumber(), orderDto.tableNumber());
     assertEquals(newStatus, orderDto.status());
   }
-  
+
   @Test
   void updateExistingItemQuantityTest() throws Exception {
 

@@ -78,8 +78,8 @@ public class MenuItemControllerTest {
     MenuItem menuItem1 = new MenuItem();
     menuItem1.setName("Burger");
     menuItem1.setDescription("It's a burger.");
-    menuItem1.setPrice(7.35);
-    menuItem1.setCostToCreate(5.0);
+    menuItem1.setPrice(735L);
+    menuItem1.setCostToCreate(500L);
     menuItem1.setCalories(1231L);
     menuItem1.setStock(3L);
     menuItem1.setDietaryRestrictions(new ArrayList<>());
@@ -91,8 +91,8 @@ public class MenuItemControllerTest {
     MenuItem menuItem2 = new MenuItem();
     menuItem2.setName("Chips");
     menuItem2.setDescription("Chips.");
-    menuItem2.setPrice(3.00);
-    menuItem2.setCostToCreate(1.0);
+    menuItem2.setPrice(300L);
+    menuItem2.setCostToCreate(100L);
     menuItem2.setCalories(100L);
     menuItem2.setStock(6L);
     menuItem2.setDietaryRestrictions(new ArrayList<>());
@@ -104,8 +104,8 @@ public class MenuItemControllerTest {
     MenuItem menuItem3 = new MenuItem();
     menuItem3.setName("Steak");
     menuItem3.setDescription("It's a steak.");
-    menuItem3.setPrice(15.99);
-    menuItem3.setCostToCreate(8.0);
+    menuItem3.setPrice(1599L);
+    menuItem3.setCostToCreate(800L);
     menuItem3.setCalories(800L);
     menuItem3.setStock(25L);
     menuItem3.setDietaryRestrictions(new ArrayList<>());
@@ -128,8 +128,8 @@ public class MenuItemControllerTest {
 
     String name = "Pizza";
     String description = "It's a pizza.";
-    Double price = 10.34;
-    Double ctc = 5.0;
+    Long price = 1034L;
+    Long ctc = 500L;
     Long calories = 345L;
     Long stock = 10L;
 
@@ -415,7 +415,7 @@ public class MenuItemControllerTest {
     MenuItem menuItem = new MenuItem();
     menuItem.setName("Burger");
     menuItem.setDescription("Test");
-    menuItem.setPrice(5.0);
+    menuItem.setPrice(500L);
     menuItem.setCalories(500L);
     menuItem.setStock(10L);
 
@@ -431,7 +431,7 @@ public class MenuItemControllerTest {
   @Test
   void getRecommendedPriceTest() throws Exception {
     MenuItem burger = storedMenuItems.get(0);
-    Double expectedPrice = burger.getRecommendedPrice();
+    Long expectedPrice = burger.getRecommendedPrice();
 
     MvcResult action = mockMvc
         .perform(MockMvcRequestBuilders.get("/menu-item/" + burger.getId() + "/recommended-price")
@@ -440,8 +440,8 @@ public class MenuItemControllerTest {
 
     assertEquals(HttpStatus.OK.value(), action.getResponse().getStatus());
 
-    double returnedPrice =
-        objectMapper.readValue(action.getResponse().getContentAsString(), Double.class);
+    Long returnedPrice =
+        objectMapper.readValue(action.getResponse().getContentAsString(), Long.class);
     assertEquals(expectedPrice, returnedPrice);
   }
 
