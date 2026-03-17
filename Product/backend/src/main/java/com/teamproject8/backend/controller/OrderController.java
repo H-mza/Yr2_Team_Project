@@ -143,9 +143,32 @@ public class OrderController {
   }
 
   @PostMapping("/customer/{customerId}")
-  public ResponseEntity<?> createForCustomer(@PathVariable Long customerId,
+  public ResponseEntity<OrderDto> createForCustomer(@PathVariable Long customerId,
       @RequestBody CreateOrderRequest request,
       @AuthenticationPrincipal Customer authenticatedCustomer) {
-    return ResponseEntity.status(501).body("...");
+    // Authorization: customer can only create their own order
+    if (!authenticatedCustomer.getId().equals(customerId)) {
+      return ResponseEntity.status(403).build();
+    }
+
+    Customer customer = customerRepository.findById(customerId)
+        .orElseThrow(() -> new RuntimeException("Customer not found"));
+
+    Order order = new Order();
+    order.setCustomer(customer);
+    order.setTableNumber(request.getTableNumber());
+    order.setStatus(OrderStatus.ORDERED);
+
+    for (OrderItemRequest itemReq : request.getItems()) {
+      menuItemRepository.findById(itemReq.getMenuItemId()).ifPresent(menuItem -> {
+        OrderMenuItem omi = new OrderMenuItem(order, menuItem, itemReq.getQuantity());
+        order.getOrderMenuItems().add(omi);
+        menuItem.getOrderMenuItems().add(omi);
+      });
+    }
+
+    orderRepository.save(order);
+
+    return ResponseEntity.ok(orderMapper.toDto(order));
   }
 }
