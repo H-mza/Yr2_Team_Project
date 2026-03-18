@@ -6,6 +6,7 @@ import com.teamproject8.backend.models.Customer;
 import com.teamproject8.backend.models.MenuItem;
 import com.teamproject8.backend.models.Order;
 import com.teamproject8.backend.models.OrderMenuItem;
+import com.teamproject8.backend.models.UserInfo;
 import com.teamproject8.backend.models.enums.OrderStatus;
 import com.teamproject8.backend.repository.MenuItemRepository;
 import com.teamproject8.backend.repository.OrderMenuItemRepository;
@@ -16,6 +17,7 @@ import java.util.Map;
 import java.util.Optional;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -66,38 +68,8 @@ public class OrderController {
    */
 
   @PostMapping
-  public ResponseEntity<OrderDto> create(@RequestBody Map<String, Object> params,
-      Authentication authentication) {
-    UserDetails userDetails = (UserDetails) authentication.getPrincipal();
-    String email = userDetails.getUsername();
-
-    Customer customer = (Customer) userInfoRepository.findByEmail(email).orElseThrow();
-
-    Order order = new Order();
-    order.setCustomer(customer);
+  public ResponseEntity<OrderDto> create(@RequestBody Order order) {
     order.setStatus(OrderStatus.ORDERED);
-
-    // tableNumber
-    if (params.containsKey("tableNumber")) {
-      order.setTableNumber(Long.valueOf(params.get("tableNumber").toString()));
-    }
-
-    // items
-    List<Map<String, Object>> items = (List<Map<String, Object>>) params.get("items");
-
-    for (Map<String, Object> item : items) {
-      Long itemId = Long.valueOf(item.get("itemId").toString());
-      Long quantity = Long.valueOf(item.get("quantity").toString());
-
-      MenuItem menuItem = menuItemRepository.findById(itemId).orElseThrow();
-
-      OrderMenuItem omi = new OrderMenuItem(order, menuItem, quantity);
-      order.getOrderMenuItems().add(omi);
-      menuItem.getOrderMenuItems().add(omi);
-
-      omiRepository.save(omi);
-    }
-
     return ResponseEntity.ok(orderMapper.toDto(orderRepository.save(order)));
   }
 
@@ -130,8 +102,7 @@ public class OrderController {
     try {
       OrderStatus status = OrderStatus.valueOf(statusString);
       order.setStatus(status);
-      return ResponseEntity.ok(
-          orderMapper.toDto(orderRepository.save(order)));
+      return ResponseEntity.ok(orderMapper.toDto(orderRepository.save(order)));
     } catch (IllegalArgumentException e) {
       return ResponseEntity.badRequest().build();
     }
@@ -174,5 +145,57 @@ public class OrderController {
     }
     return ResponseEntity.ok(
         orderMapper.toDto(orderRepository.save(order)));
+  }
+
+  /**
+   * API endpoint to create a new order for a specific customer.
+   *
+   * @param customerId ID of the customer
+   * @param body Request body containing items and optional table number
+   * @param authentication Authentication object of the current user
+   * @return Response status containing the created order
+   */
+  @PostMapping("/{customerId}")
+  public ResponseEntity<OrderDto> createForCustomer(@PathVariable Long customerId,
+      @RequestBody Map<String, Object> body, Authentication authentication) {
+    UserDetails userDetails = (UserDetails) authentication.getPrincipal();
+    String email = userDetails.getUsername();
+
+    UserInfo userInfo = userInfoRepository.findById(customerId).orElseThrow();
+    if (!(userInfo instanceof Customer customer)) {
+      return ResponseEntity.badRequest().build();
+    }
+
+    // Restrict access
+    boolean isStaff = authentication.getAuthorities().stream().anyMatch(
+        a -> List.of("ROLE_WAITER", "ROLE_KITCHEN", "ROLE_ADMIN").contains(a.getAuthority()));
+
+    if (!isStaff && !customer.getEmail().equals(email)) {
+      return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+    }
+
+    Order order = new Order();
+    order.setCustomer(customer);
+    order.setStatus(OrderStatus.ORDERED);
+
+    if (body.containsKey("tableNumber")) {
+      order.setTableNumber(Long.valueOf(body.get("tableNumber").toString()));
+    }
+
+    List<Map<String, Object>> items = (List<Map<String, Object>>) body.get("items");
+    for (Map<String, Object> itemMap : items) {
+      Long itemId = Long.valueOf(itemMap.get("itemId").toString());
+      Long quantity = Long.valueOf(itemMap.get("quantity").toString());
+
+      MenuItem menuItem = menuItemRepository.findById(itemId).orElseThrow();
+      OrderMenuItem omi = new OrderMenuItem(order, menuItem, quantity);
+
+      order.getOrderMenuItems().add(omi);
+      menuItem.getOrderMenuItems().add(omi);
+
+      omiRepository.save(omi);
+    }
+
+    return ResponseEntity.ok(orderMapper.toDto(orderRepository.save(order)));
   }
 }
