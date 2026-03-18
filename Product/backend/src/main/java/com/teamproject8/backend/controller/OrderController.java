@@ -2,6 +2,7 @@ package com.teamproject8.backend.controller;
 
 import com.teamproject8.backend.dto.OrderDto;
 import com.teamproject8.backend.mapper.OrderMapper;
+import com.teamproject8.backend.models.Customer;
 import com.teamproject8.backend.models.MenuItem;
 import com.teamproject8.backend.models.Order;
 import com.teamproject8.backend.models.OrderMenuItem;
@@ -9,9 +10,12 @@ import com.teamproject8.backend.models.enums.OrderStatus;
 import com.teamproject8.backend.repository.MenuItemRepository;
 import com.teamproject8.backend.repository.OrderMenuItemRepository;
 import com.teamproject8.backend.repository.OrderRepository;
+import com.teamproject8.backend.repository.UserInfoRepository;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -31,7 +35,7 @@ public class OrderController {
   private OrderRepository orderRepository;
   private MenuItemRepository menuItemRepository;
   private OrderMenuItemRepository omiRepository;
-
+  private UserInfoRepository userInfoRepository;
   private OrderMapper orderMapper;
 
   /**
@@ -46,25 +50,55 @@ public class OrderController {
       OrderRepository orderRepository,
       MenuItemRepository menuItemRepository,
       OrderMenuItemRepository omiRepository,
-      OrderMapper orderMapper
+      OrderMapper orderMapper, UserInfoRepository userInfoRepository
   ) {
     this.orderRepository = orderRepository;
     this.menuItemRepository = menuItemRepository;
     this.omiRepository = omiRepository;
     this.orderMapper = orderMapper;
+    this.userInfoRepository = userInfoRepository;
   }
-
   /**
    * API endpoint to create an Order.
    *
    * @param order The order to be created.
    * @return Response status.
    */
+
   @PostMapping
-  public ResponseEntity<OrderDto> create(@RequestBody Order order) {
+  public ResponseEntity<OrderDto> create(@RequestBody Map<String, Object> params,
+      Authentication authentication) {
+    UserDetails userDetails = (UserDetails) authentication.getPrincipal();
+    String email = userDetails.getUsername();
+
+    Customer customer = (Customer) userInfoRepository.findByEmail(email).orElseThrow();
+
+    Order order = new Order();
+    order.setCustomer(customer);
     order.setStatus(OrderStatus.ORDERED);
-    return ResponseEntity.ok(
-        orderMapper.toDto(orderRepository.save(order)));
+
+    // tableNumber
+    if (params.containsKey("tableNumber")) {
+      order.setTableNumber(Long.valueOf(params.get("tableNumber").toString()));
+    }
+
+    // items
+    List<Map<String, Object>> items = (List<Map<String, Object>>) params.get("items");
+
+    for (Map<String, Object> item : items) {
+      Long itemId = Long.valueOf(item.get("itemId").toString());
+      Long quantity = Long.valueOf(item.get("quantity").toString());
+
+      MenuItem menuItem = menuItemRepository.findById(itemId).orElseThrow();
+
+      OrderMenuItem omi = new OrderMenuItem(order, menuItem, quantity);
+      order.getOrderMenuItems().add(omi);
+      menuItem.getOrderMenuItems().add(omi);
+
+      omiRepository.save(omi);
+    }
+
+    return ResponseEntity.ok(orderMapper.toDto(orderRepository.save(order)));
   }
 
   /**
@@ -140,35 +174,5 @@ public class OrderController {
     }
     return ResponseEntity.ok(
         orderMapper.toDto(orderRepository.save(order)));
-  }
-
-  @PostMapping("/customer/{customerId}")
-  public ResponseEntity<OrderDto> createForCustomer(@PathVariable Long customerId,
-      @RequestBody CreateOrderRequest request,
-      @AuthenticationPrincipal Customer authenticatedCustomer) {
-    // Authorization: customer can only create their own order
-    if (!authenticatedCustomer.getId().equals(customerId)) {
-      return ResponseEntity.status(403).build();
-    }
-
-    Customer customer = customerRepository.findById(customerId)
-        .orElseThrow(() -> new RuntimeException("Customer not found"));
-
-    Order order = new Order();
-    order.setCustomer(customer);
-    order.setTableNumber(request.getTableNumber());
-    order.setStatus(OrderStatus.ORDERED);
-
-    for (OrderItemRequest itemReq : request.getItems()) {
-      menuItemRepository.findById(itemReq.getMenuItemId()).ifPresent(menuItem -> {
-        OrderMenuItem omi = new OrderMenuItem(order, menuItem, itemReq.getQuantity());
-        order.getOrderMenuItems().add(omi);
-        menuItem.getOrderMenuItems().add(omi);
-      });
-    }
-
-    orderRepository.save(order);
-
-    return ResponseEntity.ok(orderMapper.toDto(order));
   }
 }
