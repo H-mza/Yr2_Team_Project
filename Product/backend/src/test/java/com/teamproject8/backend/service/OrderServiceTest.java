@@ -58,4 +58,15 @@ public class OrderServiceTest {
 
     verify(notificationService, times(0)).notifyOrderCreated(any());
   }
+
+  @Test
+  void notifiesOnlyOnce() {
+    // notification triggered only once when status becomes ORDERED
+
+    when(orderRepository.save(any(Order.class))).thenReturn(order);
+
+      orderService.updateOrderStatus(order, OrderStatus.ORDERED);
+
+    verify(notificationService, times(1)).notifyOrderCreated(any());
+  }
 }
