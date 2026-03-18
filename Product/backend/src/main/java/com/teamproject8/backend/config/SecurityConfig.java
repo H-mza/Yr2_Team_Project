@@ -170,6 +170,12 @@ public class SecurityConfig {
                 HttpMethod.POST,
                 "/notifications/order-ready/**").hasAuthority("ROLE_KITCHEN")
 
+            // Public: Menu image resources
+            .requestMatchers(
+                HttpMethod.GET,
+                "/menu-images/**"
+            ).permitAll()
+
             // All other endpoints require authentication
             .anyRequest().authenticated()
         )

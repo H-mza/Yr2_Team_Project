@@ -250,30 +250,11 @@ function Menu() {
         });
     };
 
-    // NEW: map item name -> image file in /public/menu-images
-    const getMenuImageUrl = (item) => {
-        const map = {
-            'Margherita': 'margherita.png',
-            'Pepperoni': 'pepperoni.png',
-            'BBQ Chicken': 'bbqchicken.png',
-            'Loaded Fries': 'loadedfries.png',
-            'Sweet Potato Fries': 'sweetpotatofries.png',
-            'Lemonade': 'lemonade.png',
-            'Sparkling water': 'sparklingwater.png',
-        };
-
-        const filename = map[item.name];
-        if (!filename) return null;
-
-        // Vite serves /public at site root
-        return `/menu-images/${filename}`;
-    };
-
     // Render a menu item
     const renderMenuItem = (item) => {
         const description = item.description ? item.description.trim() : '';
 
-        const imageUrl = getMenuImageUrl(item);
+        const imageUrl = item.imageUrl;
         const isExpanded = expandedItemId === item.id;
         const isMissing = missingImageIds.has(item.id);
 
@@ -291,7 +272,8 @@ function Menu() {
                             <span className="emoji">{getDietaryEmoji(item.dietaryRestrictions)}</span>
                         )}
                     </span>
-                    <span className="item-price">{formatPrice(item.price)}</span>
+                    {/* Div 100 - Pennies to pounds */}
+                    <span className="item-price">{formatPrice(item.price / 100)}</span>
                 </div>
 
                 {description && (

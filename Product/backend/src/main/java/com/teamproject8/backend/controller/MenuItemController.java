@@ -306,17 +306,17 @@ public class MenuItemController {
 
       MenuItem menuItem = menuItemRepository.findById(id).orElseThrow();
 
-      String uploadDir = "uploads/";
+      String uploadDir = "/menu-images/";
       File directory = new File(uploadDir);
       if (!directory.exists()) {
         directory.mkdirs();
       }
 
-      String filePath = uploadDir + file.getOriginalFilename();
+      String filePath = file.getOriginalFilename();
       File destination = new File(filePath);
       file.transferTo(destination);
 
-      menuItem.setImageUrl("/menu-images/" + file.getOriginalFilename());
+      menuItem.setImageUrl(uploadDir + file.getOriginalFilename());
 
       return ResponseEntity.ok(
           menuItemMapper.toDto(menuItemRepository.save(menuItem)));
