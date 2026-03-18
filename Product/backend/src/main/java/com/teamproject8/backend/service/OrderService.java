@@ -1,5 +1,6 @@
 package com.teamproject8.backend.service;
 
+import com.teamproject8.backend.dto.OrderCreatedEvent;
 import com.teamproject8.backend.models.Order;
 import com.teamproject8.backend.models.enums.OrderStatus;
 import com.teamproject8.backend.repository.OrderRepository;
@@ -19,7 +20,7 @@ public class OrderService {
    *
    * @param orderRepository OrderRepository dependency.
    */
-  public OrderService(OrderRepository orderRepository) {
+  public OrderService(OrderRepository orderRepository, NotificationService notificationService) {
     this.orderRepository = orderRepository;
     this.notificationService = notificationService;
   }

@@ -1,5 +1,6 @@
 package com.teamproject8.backend.service;
 
+import com.teamproject8.backend.dto.OrderCreatedEvent;
 import com.teamproject8.backend.dto.OrderReadyEvent;
 import java.io.IOException;
 import java.util.List;
@@ -38,6 +39,15 @@ public class NotificationService {
     for (SseEmitter emitter : emitters) {
       try {
         emitter.send(SseEmitter.event().name("order-ready").data(event));
+      } catch (IOException e) {
+        emitters.remove(emitter);
+      }
+    }
+  }
+  public void notifyOrderCreated(OrderCreatedEvent event) {
+    for (SseEmitter emitter : emitters) {
+      try {
+        emitter.send(SseEmitter.event().name("order-created").data(event));
       } catch (IOException e) {
         emitters.remove(emitter);
       }
