@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
 import com.teamproject8.backend.factory.UserFactory;
+import com.teamproject8.backend.mapper.OrderMapper;
 import com.teamproject8.backend.service.JwtService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -20,7 +21,7 @@ import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
-import com.teamproject8.backend.dto.OrderReadyEvent;
+import com.teamproject8.backend.dto.events.OrderReadyEvent;
 import com.teamproject8.backend.models.Customer;
 import com.teamproject8.backend.models.Order;
 import com.teamproject8.backend.models.enums.OrderStatus;
@@ -52,6 +53,9 @@ public class NotificationControllerTest {
 
   @Autowired
   private JwtService jwtService;
+
+  @Autowired
+  private OrderMapper orderMapper;
 
   private Order storedOrder;
   private Customer storedCustomer;
@@ -131,7 +135,7 @@ public class NotificationControllerTest {
         .andReturn();
 
     notificationService.notifyOrderReady(
-        new OrderReadyEvent(storedOrder.getId(), storedOrder.getTableNumber()));
+        new OrderReadyEvent(orderMapper.toDto(storedOrder)));
 
     assertFalse(storedOrder.getId() == null);
     assertEquals(5L, storedOrder.getTableNumber());

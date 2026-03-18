@@ -1,6 +1,7 @@
 package com.teamproject8.backend.controller;
 
-import com.teamproject8.backend.dto.OrderReadyEvent;
+import com.teamproject8.backend.dto.events.OrderReadyEvent;
+import com.teamproject8.backend.mapper.OrderMapper;
 import com.teamproject8.backend.models.Order;
 import com.teamproject8.backend.repository.OrderRepository;
 import com.teamproject8.backend.service.EndpointAccessService;
@@ -25,6 +26,7 @@ public class NotificationController {
 
   private final NotificationService notificationService;
   private final OrderRepository orderRepository;
+  private final OrderMapper orderMapper;
   private final EndpointAccessService endpointAccessService;
 
   /**
@@ -32,15 +34,18 @@ public class NotificationController {
    *
    * @param notificationService NotificationService dependency.
    * @param orderRepository OrderRepository dependency.
+   * @param orderMapper OrderMapper dependency.
    * @param endpointAccessService EndpointAccessService dependency.
    */
   public NotificationController(
       NotificationService notificationService,
       OrderRepository orderRepository,
+      OrderMapper orderMapper,
       EndpointAccessService endpointAccessService
   ) {
     this.notificationService = notificationService;
     this.orderRepository = orderRepository;
+    this.orderMapper = orderMapper;
     this.endpointAccessService = endpointAccessService;
   }
 
@@ -78,7 +83,7 @@ public class NotificationController {
     }
 
     notificationService.notifyOrderReady(
-        new OrderReadyEvent(order.getId(), order.getTableNumber()));
+        new OrderReadyEvent(orderMapper.toDto(order)));
     return ResponseEntity.ok().build();
   }
 }

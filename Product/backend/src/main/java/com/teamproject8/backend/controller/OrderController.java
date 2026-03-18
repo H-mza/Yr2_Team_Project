@@ -1,7 +1,6 @@
 package com.teamproject8.backend.controller;
 
 import com.teamproject8.backend.dto.OrderDto;
-import com.teamproject8.backend.dto.OrderReadyEvent;
 import com.teamproject8.backend.mapper.OrderMapper;
 import com.teamproject8.backend.models.MenuItem;
 import com.teamproject8.backend.models.Order;
@@ -10,7 +9,7 @@ import com.teamproject8.backend.models.enums.OrderStatus;
 import com.teamproject8.backend.repository.MenuItemRepository;
 import com.teamproject8.backend.repository.OrderMenuItemRepository;
 import com.teamproject8.backend.repository.OrderRepository;
-import com.teamproject8.backend.service.NotificationService;
+import com.teamproject8.backend.service.OrderService;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -34,7 +33,7 @@ public class OrderController {
   private MenuItemRepository menuItemRepository;
   private OrderMenuItemRepository omiRepository;
   private OrderMapper orderMapper;
-  private NotificationService notificationService;
+  private OrderService orderService;
 
   /**
    * Construct controller with injected dependencies.
@@ -43,20 +42,20 @@ public class OrderController {
    * @param menuItemRepository MenuItemRepository dependency.
    * @param omiRepository OrderMenuItemRepository dependency.
    * @param orderMapper OrderMapper dependency.
-   * @param notificationService NotificationService dependency.
+   * @param orderService OrderService dependency.
    */
   public OrderController(
       OrderRepository orderRepository,
       MenuItemRepository menuItemRepository,
       OrderMenuItemRepository omiRepository,
       OrderMapper orderMapper,
-      NotificationService notificationService
+      OrderService orderService
   ) {
     this.orderRepository = orderRepository;
     this.menuItemRepository = menuItemRepository;
     this.omiRepository = omiRepository;
     this.orderMapper = orderMapper;
-    this.notificationService = notificationService;
+    this.orderService = orderService;
   }
 
   /**
@@ -67,7 +66,7 @@ public class OrderController {
    */
   @PostMapping
   public ResponseEntity<OrderDto> create(@RequestBody Order order) {
-    order.setStatus(OrderStatus.ORDERED);
+    orderService.updateOrderStatus(order, OrderStatus.ORDERED);
     return ResponseEntity.ok(
         orderMapper.toDto(orderRepository.save(order)));
   }
@@ -100,12 +99,7 @@ public class OrderController {
     String statusString = params.get("status");
     try {
       OrderStatus status = OrderStatus.valueOf(statusString);
-      order.setStatus(status);
-      Order saved = orderRepository.save(order);
-      if (status == OrderStatus.READY) {
-        notificationService.notifyOrderReady(
-            new OrderReadyEvent(saved.getId(), saved.getTableNumber()));
-      }
+      Order saved = orderService.updateOrderStatus(order, status);
       return ResponseEntity.ok(orderMapper.toDto(saved));
     } catch (IllegalArgumentException e) {
       return ResponseEntity.badRequest().build();
