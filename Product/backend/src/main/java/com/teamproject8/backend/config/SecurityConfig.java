@@ -165,10 +165,10 @@ public class SecurityConfig {
                 HttpMethod.GET,
                 "/notifications/subscribe").authenticated()
 
-            // Protected: Kitchen staff notify waiters of ready orders
+            // Protected: Change OrderStatus to ready
             .requestMatchers(
                 HttpMethod.POST,
-                "/notifications/order-ready/**").hasAuthority("ROLE_KITCHEN")
+                "/notifications/order-ready/**").authenticated()
 
             // All other endpoints require authentication
             .anyRequest().authenticated()
