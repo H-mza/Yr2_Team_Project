@@ -39,11 +39,11 @@ public class Order {
   @Enumerated(EnumType.STRING)
   private OrderStatus status;
 
-  @ManyToOne(fetch = FetchType.LAZY)
+  @ManyToOne(fetch = FetchType.EAGER)
   @JoinColumn(name = "customer_id")
   private Customer customer;
 
-  @ManyToOne(fetch = FetchType.LAZY)
+  @ManyToOne(fetch = FetchType.EAGER)
   @JoinColumn(name = "waiter_id")
   private WaiterStaff waiter;
 

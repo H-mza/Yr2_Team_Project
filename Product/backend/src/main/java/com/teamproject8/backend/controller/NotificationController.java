@@ -1,18 +1,14 @@
 package com.teamproject8.backend.controller;
 
-import com.teamproject8.backend.dto.events.OrderReadyEvent;
-import com.teamproject8.backend.mapper.OrderMapper;
-import com.teamproject8.backend.models.Order;
-import com.teamproject8.backend.repository.OrderRepository;
+import com.teamproject8.backend.models.AdminStaff;
+import com.teamproject8.backend.models.Customer;
+import com.teamproject8.backend.models.KitchenStaff;
+import com.teamproject8.backend.models.WaiterStaff;
 import com.teamproject8.backend.service.EndpointAccessService;
 import com.teamproject8.backend.service.NotificationService;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
-import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
@@ -25,65 +21,75 @@ import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 public class NotificationController {
 
   private final NotificationService notificationService;
-  private final OrderRepository orderRepository;
-  private final OrderMapper orderMapper;
   private final EndpointAccessService endpointAccessService;
 
   /**
    * Construct controller with injected dependencies.
    *
    * @param notificationService NotificationService dependency.
-   * @param orderRepository OrderRepository dependency.
-   * @param orderMapper OrderMapper dependency.
    * @param endpointAccessService EndpointAccessService dependency.
    */
   public NotificationController(
       NotificationService notificationService,
-      OrderRepository orderRepository,
-      OrderMapper orderMapper,
       EndpointAccessService endpointAccessService
   ) {
     this.notificationService = notificationService;
-    this.orderRepository = orderRepository;
-    this.orderMapper = orderMapper;
     this.endpointAccessService = endpointAccessService;
   }
 
   /**
-   * SSE endpoint that waiter clients subscribe to for real-time notifications.
+   * SSE endpoint for a customer to subscribe and receive real-time notifications.
    *
+   * @param authentication Authentication instance.
    * @return SseEmitter stream.
    */
-  @GetMapping(path = "/subscribe", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
-  public SseEmitter subscribe() {
-    return notificationService.subscribe();
+  @GetMapping(path = "/subscribe/customer", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
+  public SseEmitter subscibeCustomer(
+      Authentication authentication
+  ) {
+    Customer customer = endpointAccessService.getCustomer(authentication);
+    return notificationService.getCustomerChannel().subscribe(customer);
   }
 
   /**
-   * Endpoint for kitchen staff to notify waiters that an order is ready for delivery.
+   * SSE endpoint for a waiter to subscribe and receive real-time notifications.
    *
-   * @param orderId ID of the order that is ready.
-   * @return 200 OK on success, 404 if order not found.
+   * @param authentication Authentication instance.
+   * @return SseEmitter stream.
    */
-  @PostMapping("/order-ready/{orderId}")
-  public ResponseEntity<Void> notifyOrderReady(
-      @PathVariable Long orderId,
+  @GetMapping(path = "/subscribe/waiter", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
+  public SseEmitter subscribeWaiter(
       Authentication authentication
   ) {
-    Order order = orderRepository.findById(orderId).orElse(null);
-    if (order == null) {
-      return ResponseEntity.notFound().build();
-    }
+    WaiterStaff waiter = endpointAccessService.getWaiter(authentication);
+    return notificationService.getWaiterChannel().subscribe(waiter);
+  }
 
-    if (
-        !endpointAccessService.isStaff(authentication)
-            && !endpointAccessService.isMatchingCustomer(authentication, order.getCustomer())
-    ) {
-      return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
-    }
+  /**
+   * SSE endpoint for a kitchen staff to subscribe and receive real-time notifications.
+   *
+   * @param authentication Authentication instance.
+   * @return SseEmitter stream.
+   */
+  @GetMapping(path = "/subscribe/kitchen", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
+  public SseEmitter subscribeKitchen(
+      Authentication authentication
+  ) {
+    KitchenStaff kitchen = endpointAccessService.getKitchen(authentication);
+    return notificationService.getKitchenChannel().subscribe(kitchen);
+  }
 
-    notificationService.notifyOrderReady(
-        new OrderReadyEvent(orderMapper.toDto(order)));
-    return ResponseEntity.ok().build();
+  /**
+   * SSE endpoint for an admin to subscribe and receive real-time notifications.
+   *
+   * @param authentication Authentication instance.
+   * @return SseEmitter stream.
+   */
+  @GetMapping(path = "/subscribe/admin", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
+  public SseEmitter subscribeAdmin(
+      Authentication authentication
+  ) {
+    AdminStaff admin = endpointAccessService.getAdmin(authentication);
+    return notificationService.getAdminChannel().subscribe(admin);
   }
 }

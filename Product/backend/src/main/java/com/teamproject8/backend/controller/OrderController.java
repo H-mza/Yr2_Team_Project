@@ -29,11 +29,11 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/order")
 public class OrderController {
 
-  private OrderRepository orderRepository;
-  private MenuItemRepository menuItemRepository;
-  private OrderMenuItemRepository omiRepository;
-  private OrderMapper orderMapper;
-  private OrderService orderService;
+  private final OrderRepository orderRepository;
+  private final MenuItemRepository menuItemRepository;
+  private final OrderMenuItemRepository omiRepository;
+  private final OrderMapper orderMapper;
+  private final OrderService orderService;
 
   /**
    * Construct controller with injected dependencies.

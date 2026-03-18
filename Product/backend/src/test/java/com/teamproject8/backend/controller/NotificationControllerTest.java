@@ -3,12 +3,19 @@ package com.teamproject8.backend.controller;
 import java.util.ArrayList;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-
 import com.teamproject8.backend.factory.UserFactory;
 import com.teamproject8.backend.mapper.OrderMapper;
+import com.teamproject8.backend.models.WaiterStaff;
 import com.teamproject8.backend.service.JwtService;
+import com.teamproject8.backend.service.OrderService;
+import com.teamproject8.backend.dto.events.OrderReadyEvent;
+import com.teamproject8.backend.models.Customer;
+import com.teamproject8.backend.models.Order;
+import com.teamproject8.backend.models.enums.OrderStatus;
+import com.teamproject8.backend.repository.OrderRepository;
+import com.teamproject8.backend.repository.UserInfoRepository;
+import com.teamproject8.backend.service.NotificationService;
+import com.teamproject8.backend.service.UserInfoService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -21,13 +28,7 @@ import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
-import com.teamproject8.backend.dto.events.OrderReadyEvent;
-import com.teamproject8.backend.models.Customer;
-import com.teamproject8.backend.models.Order;
-import com.teamproject8.backend.models.enums.OrderStatus;
-import com.teamproject8.backend.repository.OrderRepository;
-import com.teamproject8.backend.repository.UserInfoRepository;
-import com.teamproject8.backend.service.NotificationService;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Tests for NotificationController SSE endpoints.
@@ -46,7 +47,13 @@ public class NotificationControllerTest {
   private UserInfoRepository userInfoRepository;
 
   @Autowired
+  private UserInfoService userInfoService;
+
+  @Autowired
   private NotificationService notificationService;
+
+  @Autowired
+  private OrderService orderService;
 
   @Autowired
   private UserFactory userFactory;
@@ -59,6 +66,7 @@ public class NotificationControllerTest {
 
   private Order storedOrder;
   private Customer storedCustomer;
+  private WaiterStaff storedWaiter;
 
   @BeforeEach
   void beforeEach() {
@@ -69,12 +77,19 @@ public class NotificationControllerTest {
     customer.setName("Test Customer");
     customer.setEmail("testcustomer@example.com");
     customer.setPassword("Password123");
-    storedCustomer = userInfoRepository.save(customer);
+    storedCustomer = userInfoService.addUser(customer);
+
+    WaiterStaff waiter = userFactory.waiter();
+    waiter.setName("Test Waiter");
+    waiter.setEmail("testwaiter@example.com");
+    waiter.setPassword("Password123");
+    storedWaiter = userInfoService.addUser(waiter);
 
     Order order = new Order();
     order.setTableNumber(5L);
     order.setStatus(OrderStatus.PREPARING);
-    order.setCustomer(customer);
+    order.setCustomer(storedCustomer);
+    order.setWaiter(storedWaiter);
     storedOrder = orderRepository.save(order);
   }
 
@@ -84,7 +99,7 @@ public class NotificationControllerTest {
     String token = jwtService.generateToken(storedCustomer.getEmail());
 
     MvcResult result = mockMvc.perform(
-        MockMvcRequestBuilders.get("/notifications/subscribe")
+        MockMvcRequestBuilders.get("/notifications/subscribe/customer")
             .header("Authorization", "Bearer " + token)
             .contentType(MediaType.APPLICATION_JSON)
             .accept(MediaType.TEXT_EVENT_STREAM_VALUE))
@@ -93,51 +108,39 @@ public class NotificationControllerTest {
   }
 
   @Test
-  void notifyOrderReadyReturns200ForExistingOrder() throws Exception {
+  void subscribeWrongUserReturnsForbidden() throws Exception {
 
-    String token = jwtService.generateToken(storedCustomer.getEmail());
+    String token = jwtService.generateToken(storedWaiter.getEmail());
 
     MvcResult result = mockMvc.perform(
-        MockMvcRequestBuilders.post("/notifications/order-ready/" + storedOrder.getId())
-            .header("Authorization", "Bearer " + token)
-            .contentType(MediaType.APPLICATION_JSON))
+            MockMvcRequestBuilders.get("/notifications/subscribe/customer")
+                .header("Authorization", "Bearer " + token)
+                .contentType(MediaType.APPLICATION_JSON)
+                .accept(MediaType.TEXT_EVENT_STREAM_VALUE))
         .andReturn();
-    assertEquals(HttpStatus.OK.value(), result.getResponse().getStatus());
+    assertEquals(HttpStatus.FORBIDDEN.value(), result.getResponse().getStatus());
   }
 
   @Test
-  void notifyOrderReadyReturns404ForMissingOrder() throws Exception {
+  void updateOrderReadyBroadcastsEventToSubscribers() throws Exception {
 
     String token = jwtService.generateToken(storedCustomer.getEmail());
 
-    MvcResult result = mockMvc.perform(
-        MockMvcRequestBuilders.post("/notifications/order-ready/99999")
-            .header("Authorization", "Bearer " + token)
-            .contentType(MediaType.APPLICATION_JSON))
-        .andReturn();
-    assertEquals(HttpStatus.NOT_FOUND.value(), result.getResponse().getStatus());
-  }
+    List<OrderReadyEvent> receivedEvents = new ArrayList<>();
 
-  @Test
-  void notifyOrderReadyBroadcastsEventToSubscribers() throws Exception {
-
-    String token = jwtService.generateToken(storedCustomer.getEmail());
-
-    List<OrderReadyEvent> received = new ArrayList<>();
-    SseEmitter emitter = notificationService.subscribe();
+    SseEmitter emitter = notificationService.getCustomerChannel().subscribe(storedCustomer);
     emitter.onCompletion(() -> {});
     emitter.onError(e -> {});
 
     mockMvc.perform(
-        MockMvcRequestBuilders.post("/notifications/order-ready/" + storedOrder.getId())
+        MockMvcRequestBuilders.post("/notifications/customer" + storedOrder.getId())
             .header("Authorization", "Bearer " + token)
             .contentType(MediaType.APPLICATION_JSON))
         .andReturn();
 
-    notificationService.notifyOrderReady(
-        new OrderReadyEvent(orderMapper.toDto(storedOrder)));
+    orderService.updateOrderStatus(storedOrder, OrderStatus.READY);
 
-    assertFalse(storedOrder.getId() == null);
+    assertNotNull(storedOrder.getId());
     assertEquals(5L, storedOrder.getTableNumber());
   }
 }
