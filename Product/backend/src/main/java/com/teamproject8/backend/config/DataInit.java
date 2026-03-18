@@ -141,7 +141,7 @@ public class DataInit {
         menuItem.setMenuCategory(menuCategoryMap.get("PIZZA"));
         menuItem.setAllergens(List.of(allergenMap.get("Dairy"), allergenMap.get("Gluten")));
         menuItem.setDietaryRestrictions(List.of(dietaryRestrictionMap.get("Vegetarian")));
-        menuItem.setImageUrl("/menu-images/margherita.png");
+        menuItem.setImageUrl("/images/menu-item/margherita.png");
         menuItemRepository.save(menuItem);
       }
 
@@ -156,7 +156,7 @@ public class DataInit {
         menuItem.setMenuCategory(menuCategoryMap.get("PIZZA"));
         menuItem.setAllergens(List.of(allergenMap.get("Dairy"), allergenMap.get("Gluten")));
         menuItem.setDietaryRestrictions(List.of(dietaryRestrictionMap.get("Non-Veg")));
-        menuItem.setImageUrl("/menu-images/pepperoni.png");
+        menuItem.setImageUrl("/images/menu-item/pepperoni.png");
         menuItemRepository.save(menuItem);
       }
 
@@ -171,7 +171,7 @@ public class DataInit {
         menuItem.setMenuCategory(menuCategoryMap.get("PIZZA"));
         menuItem.setAllergens(List.of(allergenMap.get("Dairy"), allergenMap.get("Gluten")));
         menuItem.setDietaryRestrictions(List.of(dietaryRestrictionMap.get("Non-Veg")));
-        menuItem.setImageUrl("/menu-images/bbqchicken.png");
+        menuItem.setImageUrl("/images/menu-item/bbqchicken.png");
         menuItemRepository.save(menuItem);
       }
 
@@ -186,7 +186,7 @@ public class DataInit {
         menuItem.setMenuCategory(menuCategoryMap.get("SIDES"));
         menuItem.setAllergens(List.of(allergenMap.get("Dairy"), allergenMap.get("Gluten")));
         menuItem.setDietaryRestrictions(List.of(dietaryRestrictionMap.get("Vegetarian")));
-        menuItem.setImageUrl("/menu-images/loadedfries.png");
+        menuItem.setImageUrl("/images/menu-item/loadedfries.png");
         menuItemRepository.save(menuItem);
       }
 
@@ -201,7 +201,7 @@ public class DataInit {
         menuItem.setMenuCategory(menuCategoryMap.get("SIDES"));
         menuItem.setAllergens(List.of(allergenMap.get("Gluten")));
         menuItem.setDietaryRestrictions(List.of(dietaryRestrictionMap.get("Vegan")));
-        menuItem.setImageUrl("/menu-images/sweetpotatofries.png");
+        menuItem.setImageUrl("/images/menu-item/sweetpotatofries.png");
         menuItemRepository.save(menuItem);
       }
 
@@ -214,7 +214,7 @@ public class DataInit {
         menuItem.setCalories(10L);
         menuItem.setStock(5L);
         menuItem.setMenuCategory(menuCategoryMap.get("DRINKS"));
-        menuItem.setImageUrl("/menu-images/lemonade.png");
+        menuItem.setImageUrl("/images/menu-item/lemonade.png");
         menuItemRepository.save(menuItem);
       }
 
@@ -227,7 +227,7 @@ public class DataInit {
         menuItem.setCalories(2L);
         menuItem.setStock(5L);
         menuItem.setMenuCategory(menuCategoryMap.get("DRINKS"));
-        menuItem.setImageUrl("/menu-images/sparklingwater.png");
+        menuItem.setImageUrl("/images/menu-item/sparklingwater.png");
         menuItemRepository.save(menuItem);
       }
     };

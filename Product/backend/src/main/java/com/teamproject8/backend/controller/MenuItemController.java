@@ -270,7 +270,7 @@ public class MenuItemController {
   /**
    * Removes a DietaryRestriction from a MenuItem.
    *
-   * @param menuItemId the ID of the MenuItem.
+   * @param menuItemId           the ID of the MenuItem.
    * @param dietaryRestrictionId the ID of the DietaryRestriction to remove.
    * @return the updated MenuItem.
    */
@@ -288,11 +288,11 @@ public class MenuItemController {
     return ResponseEntity.ok(menuItemMapper.toDto(
         menuItemRepository.save(menuItem)));
   }
-  
+
   /**
    * Uploads an image for a MenuItem and updates its image URL.
    *
-   * @param id the ID of the MenuItem
+   * @param id   the ID of the MenuItem
    * @param file the image file to upload
    * @return the updated MenuItem with the new image URL
    * @throws RuntimeException if the upload fails or MenuItem not found
@@ -306,7 +306,7 @@ public class MenuItemController {
 
       MenuItem menuItem = menuItemRepository.findById(id).orElseThrow();
 
-      String uploadDir = "/menu-images/";
+      String uploadDir = "/images/menu-item/";
       File directory = new File(uploadDir);
       if (!directory.exists()) {
         directory.mkdirs();
