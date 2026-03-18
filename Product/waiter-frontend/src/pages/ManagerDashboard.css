@@ -1,0 +1,298 @@
+.manager-dashboard-container {
+    width: 100%;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background-color: #4A9782;
+    color: #FFF9E5;
+    font-family: 'Bakbak One', sans-serif;
+    overflow: hidden;
+}
+
+.manager-dashboard-header {
+    background-color: #2D1810;
+    color: #FFF9E5;
+    padding: 15px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 3px solid #FFF9E5;
+}
+
+.manager-header-left {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.manager-dashboard-restaurant-logo {
+    height: 70px;
+    width: auto;
+    display: block;
+}
+
+.manager-back-btn {
+    background-color: transparent;
+    color: #FFF9E5;
+    border: 2px solid #FFF9E5;
+    font-size: 1.2rem;
+    width: 35px;
+    height: 35px;
+    cursor: pointer;
+    font-family: Arial, sans-serif;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+}
+
+.manager-back-btn:hover {
+    background-color: #FFF9E5;
+    color: #2D1810;
+}
+
+.manager-header-center {
+    text-align: center;
+    flex: 1;
+}
+
+.manager-welcome-text {
+    font-size: 0.8rem;
+    letter-spacing: 1px;
+    display: block;
+    margin-bottom: 5px;
+    opacity: 0.9;
+    font-family: 'Bakbak One', sans-serif;
+}
+
+.manager-dashboard-page-title {
+    font-size: 1.8rem;
+    letter-spacing: 2px;
+    font-family: 'Bakbak One', sans-serif;
+    margin: 0;
+}
+
+.manager-header-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.manager-profile-btn {
+    background-color: transparent;
+    color: #FFF9E5;
+    border: 2px solid #FFF9E5;
+    font-size: 1.2rem;
+    width: 35px;
+    height: 35px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+}
+
+.manager-profile-btn:hover {
+    background-color: #FFF9E5;
+    color: #2D1810;
+}
+
+.manager-dashboard-main {
+    display: flex;
+    padding: 20px;
+    gap: 20px;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.manager-accounts-section,
+.manager-employee-section {
+    border: 2px solid #FFF9E5;
+    padding: 15px;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+}
+
+.manager-accounts-section {
+    width: 320px;
+    flex-shrink: 0;
+}
+
+.manager-employee-section {
+    flex: 1;
+    min-width: 0;
+}
+
+.manager-accounts-section h2,
+.manager-employee-section h2 {
+    font-size: 1.5rem;
+    letter-spacing: 2px;
+    margin: 0 0 15px;
+    background-color: #2D1810;
+    color: #FFF9E5;
+    padding: 10px;
+    text-align: center;
+    margin: -15px -15px 15px -15px;
+    font-family: 'Bakbak One', sans-serif;
+}
+
+.manager-section-desc {
+    font-family: Arial, sans-serif;
+    font-size: 0.85rem;
+    margin: 0 0 15px;
+    opacity: 0.95;
+}
+
+.manager-accounts-actions h3,
+.manager-delete-heading {
+    font-size: 1.1rem;
+    letter-spacing: 1px;
+    margin: 0 0 10px;
+    font-family: 'Bakbak One', sans-serif;
+}
+
+.manager-create-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.manager-action-btn {
+    background-color: #FFF9E5;
+    color: #2D1810;
+    padding: 10px 15px;
+    border: 2px solid #FFF9E5;
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-family: 'Bakbak One', sans-serif;
+    letter-spacing: 1px;
+    transition: all 0.3s ease;
+    width: 100%;
+    text-align: center;
+}
+
+.manager-action-btn:hover {
+    background-color: #2D1810;
+    color: #FFF9E5;
+}
+
+.manager-employee-table-container {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+}
+
+.manager-employee-table {
+    width: 100%;
+    border-collapse: collapse;
+    background-color: rgba(255, 249, 229, 0.05);
+    border: 2px solid #FFF9E5;
+}
+
+.manager-employee-table thead {
+    background-color: #2D1810;
+}
+
+.manager-employee-table th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background-color: #2D1810;
+    padding: 12px 10px;
+    text-align: left;
+    font-size: 0.9rem;
+    letter-spacing: 1px;
+    border: 1px solid #FFF9E5;
+    font-family: 'Bakbak One', sans-serif;
+}
+
+.manager-employee-table td {
+    padding: 12px 10px;
+    border: 1px solid rgba(255, 249, 229, 0.3);
+    font-size: 0.85rem;
+    font-family: Arial, sans-serif;
+}
+
+.manager-employee-table tbody tr:hover {
+    background-color: rgba(255, 249, 229, 0.1);
+}
+
+.manager-btn-delete {
+    background-color: transparent;
+    color: #FFF9E5;
+    padding: 6px 12px;
+    border: 2px solid #FFF9E5;
+    cursor: pointer;
+    font-size: 0.75rem;
+    font-family: 'Bakbak One', sans-serif;
+    letter-spacing: 1px;
+    transition: all 0.3s ease;
+}
+
+.manager-btn-delete:hover {
+    background-color: #c62828;
+    color: #FFF9E5;
+    border-color: #c62828;
+}
+
+@media (max-width: 1024px) {
+    .manager-dashboard-main {
+        flex-direction: column;
+        overflow-y: auto;
+    }
+
+    .manager-accounts-section {
+        width: 100%;
+    }
+
+    .manager-employee-section {
+        min-height: 280px;
+    }
+}
+
+@media (max-width: 768px) {
+    .manager-dashboard-main {
+        padding: 15px;
+    }
+
+    .manager-dashboard-restaurant-logo {
+        height: 60px;
+    }
+}
+
+@media (max-width: 600px) {
+    .manager-dashboard-header {
+        flex-direction: column;
+        gap: 10px;
+        padding: 10px;
+    }
+
+    .manager-header-left,
+    .manager-header-right {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .manager-dashboard-restaurant-logo {
+        height: 50px;
+    }
+
+    .manager-dashboard-page-title {
+        font-size: 1.4rem;
+    }
+
+    .manager-dashboard-main {
+        padding: 10px;
+    }
+
+    .manager-employee-table th,
+    .manager-employee-table td {
+        padding: 8px 5px;
+        font-size: 0.75rem;
+    }
+}
