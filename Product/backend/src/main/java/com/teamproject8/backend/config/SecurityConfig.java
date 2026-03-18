@@ -155,6 +155,21 @@ public class SecurityConfig {
             .requestMatchers(
                 "/waiter/**").permitAll()
 
+            // Protected: GET checkout
+            .requestMatchers(
+                HttpMethod.GET,
+                "/checkout/**").hasAuthority("ROLE_CUSTOMER")
+
+            // Protected: SSE subscription for waiters and kitchen staff
+            .requestMatchers(
+                HttpMethod.GET,
+                "/notifications/subscribe").authenticated()
+
+            // Protected: Kitchen staff notify waiters of ready orders
+            .requestMatchers(
+                HttpMethod.POST,
+                "/notifications/order-ready/**").hasAuthority("ROLE_KITCHEN")
+
             // All other endpoints require authentication
             .anyRequest().authenticated()
         )

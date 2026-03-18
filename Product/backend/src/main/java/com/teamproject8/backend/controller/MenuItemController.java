@@ -10,6 +10,8 @@ import com.teamproject8.backend.repository.AllergenRepository;
 import com.teamproject8.backend.repository.DietaryRestrictionRepository;
 import com.teamproject8.backend.repository.MenuCategoryRepository;
 import com.teamproject8.backend.repository.MenuItemRepository;
+import java.io.File;
+import java.io.IOException;
 import java.util.List;
 import java.util.Map;
 import org.springframework.http.ResponseEntity;
@@ -23,6 +25,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
+
 
 /**
  * API endpoint controller for MenuItem.
@@ -85,6 +89,19 @@ public class MenuItemController {
             .map(menuItemMapper::toDto)
             .toList()
     );
+  }
+
+  /**
+   * API endpoint to return the guide price for a specified MenuItem.
+   *
+   * @param id the id of the specified MenuItem.
+   * @return a response entity containing the price of the MenuItem.
+   */
+  @GetMapping("/{id}/recommended-price")
+  public ResponseEntity<Long> getRecommendedPrice(@PathVariable Long id) {
+    return menuItemRepository.findById(id)
+        .map(item -> ResponseEntity.ok(item.getRecommendedPrice()))
+        .orElse(ResponseEntity.notFound().build());
   }
 
   /**
@@ -253,7 +270,7 @@ public class MenuItemController {
   /**
    * Removes a DietaryRestriction from a MenuItem.
    *
-   * @param menuItemId           the ID of the MenuItem.
+   * @param menuItemId the ID of the MenuItem.
    * @param dietaryRestrictionId the ID of the DietaryRestriction to remove.
    * @return the updated MenuItem.
    */
@@ -270,5 +287,42 @@ public class MenuItemController {
     menuItem.getDietaryRestrictions().remove(dietaryRestriction);
     return ResponseEntity.ok(menuItemMapper.toDto(
         menuItemRepository.save(menuItem)));
+  }
+  
+  /**
+   * Uploads an image for a MenuItem and updates its image URL.
+   *
+   * @param id the ID of the MenuItem
+   * @param file the image file to upload
+   * @return the updated MenuItem with the new image URL
+   * @throws RuntimeException if the upload fails or MenuItem not found
+   */
+  @PostMapping("/{id}/image")
+  public ResponseEntity<MenuItemDto> uploadImage(
+      @PathVariable Long id,
+      @RequestParam("image") MultipartFile file) {
+
+    try {
+
+      MenuItem menuItem = menuItemRepository.findById(id).orElseThrow();
+
+      String uploadDir = "uploads/";
+      File directory = new File(uploadDir);
+      if (!directory.exists()) {
+        directory.mkdirs();
+      }
+
+      String filePath = uploadDir + file.getOriginalFilename();
+      File destination = new File(filePath);
+      file.transferTo(destination);
+
+      menuItem.setImageUrl("/menu-images/" + file.getOriginalFilename());
+
+      return ResponseEntity.ok(
+          menuItemMapper.toDto(menuItemRepository.save(menuItem)));
+
+    } catch (IOException e) {
+      throw new RuntimeException("Image upload failed");
+    }
   }
 }
