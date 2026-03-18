@@ -47,4 +47,15 @@ public class OrderServiceTest {
 
     verify(notificationService, times(1)).notifyOrderCreated(any());
   }
+
+  @Test
+  void noNotifyIfNotOrdered() {
+    // no notification if status is not ORDERED
+
+    when(orderRepository.save(any(Order.class))).thenReturn(order);
+
+    orderService.updateOrderStatus(order, OrderStatus.PREPARING);
+
+    verify(notificationService, times(0)).notifyOrderCreated(any());
+  }
 }
