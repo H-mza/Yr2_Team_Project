@@ -66,7 +66,6 @@ function ManagerDashboard() {
                             </button>
                         </div>
                         <h3 className="manager-delete-heading">Delete account</h3>
-                        <p className="manager-section-desc">Use the table in Employee data below to remove an account. (TODO: wire to backend)</p>
                     </div>
                 </section>
 
