@@ -69,4 +69,17 @@ public class OrderServiceTest {
 
     verify(notificationService, times(1)).notifyOrderCreated(any());
   }
+
+  @Test
+  void sendsCorrectData() {
+    // notification contains correct order data
+
+    when(orderRepository.save(any(Order.class))).thenReturn(order);
+
+    orderService.updateOrderStatus(order, OrderStatus.ORDERED);
+
+    verify(notificationService)
+        .notifyOrderCreated(argThat(event -> event.getOrderId().equals(order.getId())
+            && event.getTableNumber().equals(order.getTableNumber())));
+  }
 }
