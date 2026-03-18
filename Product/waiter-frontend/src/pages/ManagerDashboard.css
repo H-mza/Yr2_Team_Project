@@ -147,8 +147,7 @@
     opacity: 0.95;
 }
 
-.manager-accounts-actions h3,
-.manager-delete-heading {
+.manager-accounts-actions h3 {
     font-size: 1.1rem;
     letter-spacing: 1px;
     margin: 0 0 10px;

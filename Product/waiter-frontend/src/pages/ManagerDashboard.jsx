@@ -65,7 +65,6 @@ function ManagerDashboard() {
                                 Create Customer
                             </button>
                         </div>
-                        <h3 className="manager-delete-heading">Delete account</h3>
                     </div>
                 </section>
 
