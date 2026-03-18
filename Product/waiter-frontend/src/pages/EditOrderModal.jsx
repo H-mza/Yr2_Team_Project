@@ -1,11 +1,17 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import './EditOrderModal.css';
 
 // Edit Order Modal component
-function EditOrderModal({ isOpen, onClose, order }) {
-    const [status, setStatus] = useState(order?.status || 'preparing');
-    const [customerNotes, setCustomerNotes] = useState(order?.notes || '');
-    const [orderItems, setOrderItems] = useState(order?.items || []);
+function EditOrderModal({ isOpen, onClose, order, onSave, onCancel, onMarkDelivered }) {
+    const [status, setStatus] = useState('preparing');
+    const [customerNotes, setCustomerNotes] = useState('');
+    const [orderItems, setOrderItems] = useState([]);
+
+    useEffect(() => {
+        setStatus(order?.status || 'preparing');
+        setCustomerNotes(order?.notes || '');
+        setOrderItems(order?.items || []);
+    }, [order]);
 
     if (!isOpen) return null;
 
@@ -25,23 +31,26 @@ function EditOrderModal({ isOpen, onClose, order }) {
         setOrderItems(items => items.filter(item => item.id !== itemId));
     };
 
-    const handleSaveChanges = () => {
-        // TODO: Save order changes via API
-        console.log('Saving changes:', { status, customerNotes, orderItems });
+    const handleSaveChanges = async () => {
+        if (onSave && order?.id) {
+            await onSave(order.id, { status, customerNotes, orderItems });
+        }
         onClose();
     };
 
-    const handleCancelOrder = () => {
-        // TODO: Cancel order via API
+    const handleCancelOrder = async () => {
         if (window.confirm('Are you sure you want to cancel this order?')) {
-            console.log('Canceling order:', order?.id);
+            if (onCancel && order?.id) {
+                await onCancel(order.id);
+            }
             onClose();
         }
     };
 
-    const handleMarkDelivered = () => {
-        // TODO: Mark order as delivered via API
-        console.log('Marking order as delivered:', order?.id);
+    const handleMarkDelivered = async () => {
+        if (onMarkDelivered && order?.id) {
+            await onMarkDelivered(order.id);
+        }
         onClose();
     };
 

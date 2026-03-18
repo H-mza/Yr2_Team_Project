@@ -2,7 +2,7 @@ import React, { useRef, useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import './Menu.css';
 import { getAllMenuItems, getAllCategories, getAllDietaryRestrictions, getAllAllergens } from '../services/menuService';
-import { verifyToken, getAuthToken } from '../services/loginService';
+import { verifyToken, getAuthToken, hasCustomerAccess, logout } from '../services/loginService';
 import { createOrder, setOrderItem } from '../services/orderService';
 
 // Menu page component displaying menu items with category navigation
@@ -164,8 +164,9 @@ function Menu() {
         // Check if user is authenticated by verifying token with backend
         const isValid = await verifyToken();
         
-        if (!isValid) {
+        if (!isValid || !hasCustomerAccess()) {
             // Redirect to customer login page if token is invalid/expired
+            logout();
             navigate('/customer-login');
             return;
         }
@@ -213,7 +214,10 @@ function Menu() {
     const [orderLoading, setOrderLoading] = useState(false);
     const placeOrder = async () => {
         const token = getAuthToken();
-        if (!token) {
+        const isValid = await verifyToken();
+
+        if (!token || !isValid || !hasCustomerAccess()) {
+            logout();
             navigate('/customer-login');
             return;
         }
