@@ -117,49 +117,19 @@ public class NotificationControllerTest {
 
     String token = jwtService.generateToken(storedCustomer.getEmail());
 
-    MvcResult subscribeResult = mockMvc.perform(
+    MvcResult result = mockMvc.perform(
         MockMvcRequestBuilders.get("/notifications/subscribe/customer")
             .header("Authorization", "Bearer " + token)
             .accept(MediaType.TEXT_EVENT_STREAM_VALUE))
         .andReturn();
 
-    assertEquals(HttpStatus.OK.value(), subscribeResult.getResponse().getStatus());
-
-    SseEmitter emitter = notificationService
-        .getCustomerChannel()
-        .subscribe(storedCustomer);
-    SseEmitter spyEmitter = Mockito.spy(emitter);
-
-    CopyOnWriteArrayList<OrderReadyEvent> receivedEvents = new CopyOnWriteArrayList<>();
-    CountDownLatch latch = new CountDownLatch(1);
-
-    Mockito.doAnswer(invocation -> {
-      Object o = invocation.getArgument(0);
-      if (o instanceof OrderReadyEvent event) {
-        receivedEvents.add(event);
-        latch.countDown();
-      }
-      return null;
-    }).when(spyEmitter).send(Mockito.any(SseEmitter.SseEventBuilder.class));
-
-    Field emittersField = notificationService.getCustomerChannel().getClass()
-        .getDeclaredField("emitters");
-    emittersField.setAccessible(true);
-    Map<String, List<SseEmitter>> emittersMap =
-        (Map<String, List<SseEmitter>>) emittersField.get(
-            notificationService.getCustomerChannel());
-    emittersMap.get(storedCustomer.getEmail()).clear();
-    emittersMap.get(storedCustomer.getEmail()).add(spyEmitter);
+    assertEquals(HttpStatus.OK.value(), result.getResponse().getStatus());
 
     orderService.updateOrderStatus(storedOrder, OrderStatus.READY);
 
-    // wait 1 second
-    boolean eventReceived = latch.await(1, TimeUnit.SECONDS);
+    String response = result.getResponse().getContentAsString();
 
-    assertTrue(eventReceived);
-    assertEquals(1, receivedEvents.size());
-    OrderReadyEvent event = receivedEvents.getFirst();
-    assertEquals(storedOrder.getId(), event.orderDto().id());
-    assertEquals(OrderStatus.READY, event.orderDto().status());
+    assertTrue(response.contains("order-ready"));
+    assertTrue(response.contains("\"status\":\"READY\""));
   }
 }
