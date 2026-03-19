@@ -186,7 +186,7 @@ function Menu() {
                 {
                     id: item.id,
                     name: item.name,
-                    price: Number(item.price),
+                    price: Number(item.price) / 100,
                     calories: Number(item.calories) || 0,
                     quantity: 1
                 }
