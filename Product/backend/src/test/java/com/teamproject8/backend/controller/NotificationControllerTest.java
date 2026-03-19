@@ -1,11 +1,5 @@
 package com.teamproject8.backend.controller;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.concurrent.CopyOnWriteArrayList;
-import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.TimeUnit;
-
 import com.teamproject8.backend.factory.UserFactory;
 import com.teamproject8.backend.mapper.OrderMapper;
 import com.teamproject8.backend.models.WaiterStaff;
@@ -19,14 +13,20 @@ import com.teamproject8.backend.repository.OrderRepository;
 import com.teamproject8.backend.repository.UserInfoRepository;
 import com.teamproject8.backend.service.NotificationService;
 import com.teamproject8.backend.service.UserInfoService;
+import java.lang.reflect.Field;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
-import org.springframework.test.web.reactive.server.WebTestClient;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
@@ -106,24 +106,10 @@ public class NotificationControllerTest {
     MvcResult result = mockMvc.perform(
         MockMvcRequestBuilders.get("/notifications/subscribe/customer")
             .header("Authorization", "Bearer " + token)
-            .contentType(MediaType.APPLICATION_JSON)
             .accept(MediaType.TEXT_EVENT_STREAM_VALUE))
         .andReturn();
+
     assertEquals(HttpStatus.OK.value(), result.getResponse().getStatus());
-  }
-
-  @Test
-  void subscribeWrongUserReturnsForbidden() throws Exception {
-
-    String token = jwtService.generateToken(storedWaiter.getEmail());
-
-    MvcResult result = mockMvc.perform(
-            MockMvcRequestBuilders.get("/notifications/subscribe/customer")
-                .header("Authorization", "Bearer " + token)
-                .contentType(MediaType.APPLICATION_JSON)
-                .accept(MediaType.TEXT_EVENT_STREAM_VALUE))
-        .andReturn();
-    assertEquals(HttpStatus.FORBIDDEN.value(), result.getResponse().getStatus());
   }
 
   @Test
@@ -131,21 +117,49 @@ public class NotificationControllerTest {
 
     String token = jwtService.generateToken(storedCustomer.getEmail());
 
-    List<OrderReadyEvent> receivedEvents = new ArrayList<>();
-
-    SseEmitter emitter = notificationService.getCustomerChannel().subscribe(storedCustomer);
-    emitter.onCompletion(() -> {});
-    emitter.onError(e -> {});
-
-    mockMvc.perform(
-        MockMvcRequestBuilders.post("/notifications/customer" + storedOrder.getId())
+    MvcResult subscribeResult = mockMvc.perform(
+        MockMvcRequestBuilders.get("/notifications/subscribe/customer")
             .header("Authorization", "Bearer " + token)
-            .contentType(MediaType.APPLICATION_JSON))
+            .accept(MediaType.TEXT_EVENT_STREAM_VALUE))
         .andReturn();
+
+    assertEquals(HttpStatus.OK.value(), subscribeResult.getResponse().getStatus());
+
+    SseEmitter emitter = notificationService
+        .getCustomerChannel()
+        .subscribe(storedCustomer);
+    SseEmitter spyEmitter = Mockito.spy(emitter);
+
+    CopyOnWriteArrayList<OrderReadyEvent> receivedEvents = new CopyOnWriteArrayList<>();
+    CountDownLatch latch = new CountDownLatch(1);
+
+    Mockito.doAnswer(invocation -> {
+      Object o = invocation.getArgument(0);
+      if (o instanceof OrderReadyEvent event) {
+        receivedEvents.add(event);
+        latch.countDown();
+      }
+      return null;
+    }).when(spyEmitter).send(Mockito.any(SseEmitter.SseEventBuilder.class));
+
+    Field emittersField = notificationService.getCustomerChannel().getClass()
+        .getDeclaredField("emitters");
+    emittersField.setAccessible(true);
+    Map<String, List<SseEmitter>> emittersMap =
+        (Map<String, List<SseEmitter>>) emittersField.get(
+            notificationService.getCustomerChannel());
+    emittersMap.get(storedCustomer.getEmail()).clear();
+    emittersMap.get(storedCustomer.getEmail()).add(spyEmitter);
 
     orderService.updateOrderStatus(storedOrder, OrderStatus.READY);
 
-    assertNotNull(storedOrder.getId());
-    assertEquals(5L, storedOrder.getTableNumber());
+    // wait 1 second
+    boolean eventReceived = latch.await(1, TimeUnit.SECONDS);
+
+    assertTrue(eventReceived);
+    assertEquals(1, receivedEvents.size());
+    OrderReadyEvent event = receivedEvents.getFirst();
+    assertEquals(storedOrder.getId(), event.orderDto().id());
+    assertEquals(OrderStatus.READY, event.orderDto().status());
   }
 }

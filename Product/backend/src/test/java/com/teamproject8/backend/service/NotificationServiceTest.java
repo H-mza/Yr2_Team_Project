@@ -1,6 +1,5 @@
 package com.teamproject8.backend.service;
 
-import com.teamproject8.backend.dto.events.OrderCreatedEvent;
 import com.teamproject8.backend.dto.events.OrderReadyEvent;
 import com.teamproject8.backend.factory.UserFactory;
 import com.teamproject8.backend.mapper.OrderMapper;
@@ -17,14 +16,6 @@ import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
-
-import static org.junit.jupiter.api.Assertions.*;
-
-import java.lang.reflect.Field;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
 
 /**
  * Unit tests for NotificationService.
