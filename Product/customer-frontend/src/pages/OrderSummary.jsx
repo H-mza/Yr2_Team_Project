@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useState } from 'react';
+import { useNavigate, useLocation } from 'react-router-dom';
 import './OrderSummary.css';
 
 const allOrders = [
@@ -7,8 +8,8 @@ const allOrders = [
     paid: true,
     paidAt: '19:10',
     items: [
-      { name: 'Margherita',   emoji: '🍕', kcal: 550, allergens: 'dairy, gluten', qty: 1, unitPrice: 12 },
-      { name: 'Diet Coke',    emoji: '',   kcal:   1, allergens: null,             qty: 2, unitPrice:  3 },
+      { name: 'Margherita',      emoji: '🍕', kcal: 550, allergens: 'dairy, gluten', qty: 1, unitPrice: 12 },
+      { name: 'Diet Coke',       emoji: '',   kcal:   1, allergens: null,             qty: 2, unitPrice:  3 },
     ],
   },
   {
@@ -16,27 +17,28 @@ const allOrders = [
     paid: true,
     paidAt: '19:28',
     items: [
-      { name: 'Loaded Fries', emoji: '🍕', kcal: 500, allergens: 'dairy',         qty: 2, unitPrice:  7 },
+      { name: 'Loaded Fries',    emoji: '🍕', kcal: 500, allergens: 'dairy',          qty: 2, unitPrice:  7 },
     ],
   },
   {
     id: 3,
     paid: false,
     items: [
-      { name: 'Pepperoni',    emoji: '🍖', kcal: 620, allergens: 'dairy, gluten', qty: 1, unitPrice: 12 },
-      { name: 'BBQ Chicken',  emoji: '🍖', kcal: 680, allergens: 'dairy, gluten', qty: 2, unitPrice: 12 },
+      { name: 'Pepperoni',       emoji: '🍖', kcal: 620, allergens: 'dairy, gluten',  qty: 1, unitPrice: 12 },
+      { name: 'BBQ Chicken',     emoji: '🍖', kcal: 680, allergens: 'dairy, gluten',  qty: 2, unitPrice: 12 },
     ],
   },
   {
     id: 4,
     paid: false,
     items: [
-      { name: 'Garlic Bread',    emoji: '🍕', kcal: 320, allergens: 'gluten', qty: 1, unitPrice:  5 },
-      { name: 'Sparkling Water', emoji: '',   kcal:   0, allergens: null,     qty: 3, unitPrice:  3 },
+      { name: 'Garlic Bread',    emoji: '🍕', kcal: 320, allergens: 'gluten',         qty: 1, unitPrice:  5 },
+      { name: 'Sparkling Water', emoji: '',   kcal:   0, allergens: null,              qty: 3, unitPrice:  3 },
     ],
   },
 ];
 
+/* Single item row */
 function OrderItem({ item }) {
   return (
     <div className="order-summary-item">
@@ -54,9 +56,96 @@ function OrderItem({ item }) {
   );
 }
 
-export default function OrderSummary({ tableNumber = 1 }) {
+/* Collapsible past order */
+function PastOrderBatch({ order, label }) {
+  const [expanded, setExpanded] = useState(false);
+  const subtotal = order.items.reduce((s, i) => s + i.qty * i.unitPrice, 0);
+
+  return (
+    <div className="order-summary-past-batch">
+      <button
+        className="order-summary-past-toggle"
+        onClick={() => setExpanded(v => !v)}
+        aria-expanded={expanded}
+      >
+        <div className="order-summary-past-toggle-left">
+          <span className="order-summary-past-toggle-label">{label}</span>
+          <span className="order-summary-past-toggle-badge">Paid • {order.paidAt}</span>
+        </div>
+        <div className="order-summary-past-toggle-right">
+          <span className="order-summary-past-toggle-amount">£{subtotal.toFixed(2)}</span>
+          <span className={`order-summary-chevron ${expanded ? 'order-summary-chevron--open' : ''}`}>▾</span>
+        </div>
+      </button>
+
+      {expanded && (
+        <div className="order-summary-card order-summary-card--past">
+          {order.items.map((item, i) => <OrderItem key={i} item={item} />)}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* Selectable unpaid order */
+function UnpaidOrderBatch({ order, label, selected, onToggle }) {
+  const subtotal = order.items.reduce((s, i) => s + i.qty * i.unitPrice, 0);
+
+  return (
+    <div
+      className={`order-summary-unpaid-batch ${selected ? 'order-summary-unpaid-batch--selected' : ''}`}
+      onClick={onToggle}
+      role="checkbox"
+      aria-checked={selected}
+      tabIndex={0}
+      onKeyDown={e => (e.key === ' ' || e.key === 'Enter') && onToggle()}
+    >
+      <div className="order-summary-unpaid-header">
+        <div className="order-summary-unpaid-header-left">
+          <div className={`order-summary-checkbox ${selected ? 'order-summary-checkbox--checked' : ''}`}>
+            {selected && (
+              <svg viewBox="0 0 12 10" fill="none" stroke="currentColor" strokeWidth="2.2"
+                strokeLinecap="round" strokeLinejoin="round">
+                <polyline points="1 5 4.5 8.5 11 1" />
+              </svg>
+            )}
+          </div>
+          <span className="order-summary-unpaid-header-label">{label}</span>
+        </div>
+        <span className="order-summary-unpaid-header-subtotal">£{subtotal.toFixed(2)}</span>
+      </div>
+
+      <div className="order-summary-card">
+        {order.items.map((item, i) => <OrderItem key={i} item={item} />)}
+      </div>
+    </div>
+  );
+}
+
+/* Main screen */
+export default function OrderSummary({ tableNumber = 1, onPayNow }) {
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  const table        = location.state?.tableNumber || tableNumber;
   const pastOrders   = allOrders.filter(o => o.paid);
   const unpaidOrders = allOrders.filter(o => !o.paid);
+
+  const [selectedIds, setSelectedIds] = useState(new Set(unpaidOrders.map(o => o.id)));
+
+  const toggleOrder = (id) => {
+    setSelectedIds(prev => {
+      const next = new Set(prev);
+      next.has(id) ? next.delete(id) : next.add(id);
+      return next;
+    });
+  };
+
+  const selectedOrders   = unpaidOrders.filter(o => selectedIds.has(o.id));
+  const selectedSubtotal = selectedOrders.flatMap(o => o.items).reduce((s, i) => s + i.qty * i.unitPrice, 0);
+  const serviceCharge    = parseFloat((selectedSubtotal * 0.125).toFixed(2));
+  const total            = parseFloat((selectedSubtotal + serviceCharge).toFixed(2));
+  const noneSelected     = selectedIds.size === 0;
 
   let counter = 0;
   const pastLabels   = pastOrders.map(() => `Order ${++counter}`);
@@ -75,7 +164,7 @@ export default function OrderSummary({ tableNumber = 1 }) {
 
       <div className="order-summary-table-tag">
         <span className="order-summary-table-tag-label">Table</span>
-        <strong className="order-summary-table-tag-value">{tableNumber}</strong>
+        <strong className="order-summary-table-tag-value">{table}</strong>
       </div>
 
       {pastOrders.length > 0 && (
@@ -86,14 +175,7 @@ export default function OrderSummary({ tableNumber = 1 }) {
             <span className="order-summary-section-heading-line" />
           </div>
           {pastOrders.map((order, i) => (
-            <div key={order.id} className="order-summary-past-batch">
-              <div className="order-summary-card order-summary-card--past">
-                <p style={{ margin: '0 0 8px', opacity: 0.7, fontSize: '0.8rem' }}>
-                  {pastLabels[i]} · Paid at {order.paidAt}
-                </p>
-                {order.items.map((item, j) => <OrderItem key={j} item={item} />)}
-              </div>
-            </div>
+            <PastOrderBatch key={order.id} order={order} label={pastLabels[i]} />
           ))}
         </section>
       )}
@@ -105,19 +187,55 @@ export default function OrderSummary({ tableNumber = 1 }) {
             <span className="order-summary-section-heading-text">Current Orders</span>
             <span className="order-summary-section-heading-line" />
           </div>
+          <p className="order-summary-hint">Tap an order to select it for payment</p>
+
           {unpaidOrders.map((order, i) => (
-            <div key={order.id} className="order-summary-card">
-              <p style={{ margin: '0 0 8px', fontWeight: 600, fontSize: '0.9rem' }}>
-                {unpaidLabels[i]}
-              </p>
-              {order.items.map((item, j) => <OrderItem key={j} item={item} />)}
-            </div>
+            <UnpaidOrderBatch
+              key={order.id}
+              order={order}
+              label={unpaidLabels[i]}
+              selected={selectedIds.has(order.id)}
+              onToggle={() => toggleOrder(order.id)}
+            />
           ))}
         </section>
       )}
 
-      <button className="order-summary-pay-btn">
-        Pay Now
+      <div className={`order-summary-totals-card ${noneSelected ? 'order-summary-totals-card--empty' : ''}`}>
+        {noneSelected ? (
+          <p className="order-summary-totals-none">No orders selected</p>
+        ) : (
+          <>
+            {selectedOrders.map((order) => {
+              const sub = order.items.reduce((s, it) => s + it.qty * it.unitPrice, 0);
+              const idx = unpaidOrders.indexOf(order);
+              return (
+                <div className="order-summary-totals-row" key={order.id}>
+                  <span>{unpaidLabels[idx]}</span>
+                  <span>£{sub.toFixed(2)}</span>
+                </div>
+              );
+            })}
+            <div className="order-summary-totals-row">
+              <span>Service charge (12.5%)</span>
+              <span>£{serviceCharge.toFixed(2)}</span>
+            </div>
+            <div className="order-summary-totals-row order-summary-totals-row--grand">
+              <span>Total</span>
+              <span>£{total.toFixed(2)}</span>
+            </div>
+          </>
+        )}
+      </div>
+
+      <button
+        className="order-summary-pay-btn"
+        disabled={noneSelected}
+        onClick={() => !noneSelected && navigate('/payment', {
+          state: { total, selectedIds: Array.from(selectedIds), tableNumber: table }
+        })}
+      >
+        {noneSelected ? 'Select orders to pay' : `Pay Now — £${total.toFixed(2)}`}
       </button>
     </div>
   );
