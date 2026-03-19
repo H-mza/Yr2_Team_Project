@@ -19,7 +19,7 @@ function KitchenDashboard() {
     const [orders, setOrders] = useState([]);
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState('');
-    const [isLiveConnected, setIsLiveConnected] = useState(false);
+    const [liveStatus, setLiveStatus] = useState('connecting');
 
     const loadOrders = useCallback(async () => {
         try {
@@ -68,22 +68,27 @@ function KitchenDashboard() {
 
     useEffect(() => {
         let source;
+        let wasEverConnected = false;
 
         try {
             source = subscribeToOrderReadyEvents(() => {
-                setIsLiveConnected(true);
+                wasEverConnected = true;
+                setLiveStatus('connected');
                 loadOrders();
             });
 
             source.onopen = () => {
-                setIsLiveConnected(true);
+                wasEverConnected = true;
+                setLiveStatus('connected');
             };
 
             source.onerror = () => {
-                setIsLiveConnected(false);
+                // EventSource cannot send Authorization headers. If stream never opened,
+                // prefer explicit polling state over an endless reconnect indicator.
+                setLiveStatus(wasEverConnected ? 'connecting' : 'fallback');
             };
         } catch (sseError) {
-            setIsLiveConnected(false);
+            setLiveStatus('fallback');
         }
 
         return () => {
@@ -172,8 +177,8 @@ function KitchenDashboard() {
                 <div className="kitchen-header-title-row">
                     <button className="kitchen-back-btn" aria-label="Go back" onClick={handleBack}>←</button>
                     <h1 className="kitchen-page-title">Kitchen Dashboard</h1>
-                    <span className={`kitchen-live-badge ${isLiveConnected ? 'is-connected' : 'is-reconnecting'}`}>
-                        {isLiveConnected ? 'Live connected' : 'Reconnecting...'}
+                    <span className={`kitchen-live-badge ${liveStatus === 'connected' ? 'is-connected' : liveStatus === 'fallback' ? 'is-fallback' : 'is-reconnecting'}`}>
+                        {liveStatus === 'connected' ? 'Live connected' : liveStatus === 'fallback' ? 'Polling mode' : 'Reconnecting...'}
                     </span>
                     <span className="kitchen-live-time">[{liveTime}]</span>
                 </div>

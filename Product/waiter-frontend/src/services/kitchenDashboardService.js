@@ -133,7 +133,13 @@ export async function updateKitchenOrderStatus(orderId, status) {
  * @returns {EventSource} Active EventSource instance.
  */
 export function subscribeToOrderReadyEvents(onOrderReady) {
-  const source = new EventSource(`${API_BASE_URL}/notifications/subscribe`);
+  const token = localStorage.getItem('token');
+  if (!token) {
+    throw new Error('Please log in again.');
+  }
+
+  const streamUrl = `${API_BASE_URL}/notifications/subscribe?token=${encodeURIComponent(token)}`;
+  const source = new EventSource(streamUrl);
 
   source.addEventListener('order-ready', (event) => {
     try {

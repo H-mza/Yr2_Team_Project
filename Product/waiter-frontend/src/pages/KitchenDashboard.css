@@ -120,6 +120,12 @@
     border-color: #B35A00;
 }
 
+.kitchen-live-badge.is-fallback {
+    background-color: #4A5568;
+    color: #FFF9E5;
+    border-color: #4A5568;
+}
+
 .kitchen-live-time {
     min-width: 90px;
     text-align: right;
