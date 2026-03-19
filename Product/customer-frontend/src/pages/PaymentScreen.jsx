@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
+import { processPayment } from '../services/orderService';
 import './PaymentScreen.css';
 
 const CARD_ICONS = [
@@ -21,6 +22,7 @@ export default function PaymentScreen({
   total = 76.50,
   itemCount = 7,
   tableNumber = 1,
+  orderId = null,
 }) {
   const navigate = useNavigate();
   const location = useLocation();
@@ -29,12 +31,34 @@ export default function PaymentScreen({
   const paymentTotal       = location.state?.total       || total;
   const paymentTableNumber = location.state?.tableNumber || tableNumber;
   const paymentItemCount   = location.state?.selectedIds?.length || itemCount;
+  const paymentOrderId     = location.state?.orderId || orderId;
+  const customerEmail      = location.state?.email || 'guest@yum.local';
+  const authToken          = location.state?.token || null;
 
   const subtotal      = parseFloat((paymentTotal / 1.125).toFixed(2));
   const serviceCharge = parseFloat((paymentTotal - subtotal).toFixed(2));
 
   const [fields, setFields] = useState({ name: '', number: '', expiry: '', cvc: '' });
   const [focused, setFocused] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
+  const [stripe, setStripe] = useState(null);
+
+  // Initialize Stripe
+  useEffect(() => {
+    const stripePublicKey = import.meta.env.VITE_STRIPE_PUBLIC_KEY;
+    if (!stripePublicKey) {
+      console.warn('Stripe public key not configured. Set VITE_STRIPE_PUBLIC_KEY environment variable.');
+      return;
+    }
+    try {
+      const stripeInstance = window.Stripe(stripePublicKey);
+      setStripe(stripeInstance);
+    } catch (err) {
+      console.error('Failed to initialize Stripe:', err);
+      setError('Payment system initialization failed');
+    }
+  }, []);
 
   const handleChange = (field) => (e) => {
     let val = e.target.value;
@@ -59,6 +83,58 @@ export default function PaymentScreen({
     fields.number.replace(/\s/g, '').length === 16 &&
     fields.expiry.replace(/\s/g, '').length >= 4 &&
     fields.cvc.length >= 3;
+
+  const handleConfirmPayment = async () => {
+    if (!isComplete || !stripe || !authToken) {
+      setError('Please complete all fields and ensure payment system is ready');
+      return;
+    }
+
+    setLoading(true);
+    setError(null);
+
+    try {
+      // Parse expiry date
+      const [expMonth, expYear] = fields.expiry.replace(/\s/g, '').match(/.{1,2}/g) || [];
+      
+      // Create Stripe token
+      const { token, error: tokenError } = await stripe.createToken({
+        number: fields.number.replace(/\s/g, ''),
+        exp_month: expMonth,
+        exp_year: '20' + expYear,
+        cvc: fields.cvc
+      });
+
+      if (tokenError) {
+        setError(tokenError.message);
+        setLoading(false);
+        return;
+      }
+
+      // Send payment to backend
+      const result = await processPayment(
+        paymentOrderId,
+        token.id,
+        paymentTotal,
+        customerEmail,
+        authToken
+      );
+
+      // Payment successful
+      navigate('/receipt', {
+        state: {
+          total: paymentTotal,
+          tableNumber: paymentTableNumber,
+          cardName: fields.name,
+          success: true
+        }
+      });
+    } catch (err) {
+      console.error('Payment failed:', err);
+      setError(err.message || 'Payment processing failed. Please try again.');
+      setLoading(false);
+    }
+  };
 
   return (
     <div className="payment-screen">
@@ -174,16 +250,21 @@ export default function PaymentScreen({
           <span className="payment-secure-note-icon">🔒</span>
           Your payment info is encrypted and never stored on our servers.
         </div>
+
+        {error && (
+          <div className="payment-error-message">
+            <span className="payment-error-icon">⚠️</span>
+            {error}
+          </div>
+        )}
       </div>
 
       <button
-        className={`payment-confirm-btn ${isComplete ? 'payment-confirm-btn--ready' : ''}`}
-        onClick={() => isComplete && navigate('/receipt', {
-          state: { total: paymentTotal, tableNumber: paymentTableNumber, cardName: fields.name }
-        })}
-        disabled={!isComplete}
+        className={`payment-confirm-btn ${isComplete && !loading ? 'payment-confirm-btn--ready' : ''}`}
+        onClick={handleConfirmPayment}
+        disabled={!isComplete || loading || !stripe}
       >
-        Confirm Payment – £{paymentTotal.toFixed(2)}
+        {loading ? 'Processing...' : `Confirm Payment – £${paymentTotal.toFixed(2)}`}
       </button>
 
       <p className="payment-back-link" onClick={() => navigate('/order-summary', {
