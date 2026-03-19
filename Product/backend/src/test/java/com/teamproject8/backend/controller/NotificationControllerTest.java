@@ -69,9 +69,6 @@ public class NotificationControllerTest {
   @Autowired
   private OrderMapper orderMapper;
 
-  @Autowired
-  WebTestClient webTestClient;
-
   private Order storedOrder;
   private Customer storedCustomer;
   private WaiterStaff storedWaiter;

@@ -1,10 +1,16 @@
 package com.teamproject8.backend.service;
 
+import com.teamproject8.backend.dto.events.OrderCreatedEvent;
+import com.teamproject8.backend.dto.events.OrderReadyEvent;
 import com.teamproject8.backend.factory.UserFactory;
+import com.teamproject8.backend.mapper.OrderMapper;
 import com.teamproject8.backend.models.Customer;
+import com.teamproject8.backend.models.KitchenStaff;
 import com.teamproject8.backend.models.Order;
+import com.teamproject8.backend.models.WaiterStaff;
 import com.teamproject8.backend.models.enums.OrderStatus;
 import com.teamproject8.backend.repository.OrderRepository;
+import com.teamproject8.backend.repository.UserInfoRepository;
 import com.teamproject8.backend.sse.SseChannel;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -30,8 +36,6 @@ class NotificationServiceTest {
   private NotificationService notificationService;
 
   @Autowired
-  private JwtService jwtService;
-  @Autowired
   private UserInfoService userInfoService;
   @Autowired
   private UserFactory userFactory;
@@ -39,13 +43,21 @@ class NotificationServiceTest {
   @Autowired
   private OrderRepository orderRepository;
   @Autowired
+  private UserInfoRepository userInfoRepository;
+
+  @Autowired
   private OrderService orderService;
+  @Autowired
+  private OrderMapper orderMapper;
 
   private Customer customer;
   private Order order;
 
   @BeforeEach
   void beforeEach() {
+    userInfoRepository.deleteAll();
+    orderRepository.deleteAll();
+
     customer = userInfoService.addUser(
         userFactory.customer(
             null,
@@ -64,47 +76,50 @@ class NotificationServiceTest {
   @Test
   void sendsEventToSubscribers() throws Exception {
     // notification is sent to subscribers
-    SseEmitter mockEmitter = Mockito.mock(SseEmitter.class);
 
-    SseChannel<Customer> channel = notificationService.getCustomerChannel();
-    Field field = SseChannel.class.getDeclaredField("emitters");
-    field.setAccessible(true);
-    Map<String, List<SseEmitter>> emittersMap =
-        (Map<String, List<SseEmitter>>) field.get(channel);
-    emittersMap.computeIfAbsent(customer.getEmail(), k ->
-            new java.util.concurrent.CopyOnWriteArrayList<>())
-        .add(mockEmitter);
+    NotificationService spyNotificationService = Mockito.spy(notificationService);
 
-    orderService.updateOrderStatus(order, OrderStatus.READY);
+    SseChannel<Customer> mockChannel = Mockito.mock(SseChannel.class);
+    Mockito.doReturn(mockChannel).when(spyNotificationService).getCustomerChannel();
 
-    Mockito.verify(mockEmitter, Mockito.timeout(1000))
-        .<SseEmitter.SseEventBuilder>send(Mockito.argThat(
-            (SseEmitter.SseEventBuilder event) -> event != null
-                && event.toString().contains("order-ready")));
+    // inject spy NotificationService
+    OrderService testOrderService = new OrderService(
+        orderRepository, orderMapper, spyNotificationService);
+    testOrderService.updateOrderStatus(order, OrderStatus.READY);
+
+    // wait 1 second
+    Mockito.verify(mockChannel, Mockito.timeout(1000))
+        .notify(
+            Mockito.argThat(c -> c.getId().equals(customer.getId())),
+            Mockito.eq("order-ready"),
+            Mockito.argThat(event -> event instanceof OrderReadyEvent &&
+                ((OrderReadyEvent) event).orderDto().id().equals(order.getId())));
   }
 
-//  @Test
-//  void handlesMultipleSubscribers() {
-//    // notification works with multiple subscribers
-//
-//    NotificationService service = new NotificationService();
-//
-//    service.subscribe();
-//    service.subscribe();
-//
-//    OrderCreatedEvent event = new OrderCreatedEvent(1L, 5L);
-//
-//    assertDoesNotThrow(() -> service.notifyOrderCreated(event));
-//  }
+  @Test
+  void handlesNoSubscribers() {
+    // no error when no subscribers
 
-//  @Test
-//  void handlesNoSubscribers() {
-//    // no error when no subscribers
-//
-//    NotificationService service = new NotificationService();
-//
-//    OrderCreatedEvent event = new OrderCreatedEvent(1L, 5L);
-//
-//    assertDoesNotThrow(() -> service.notifyOrderCreated(event));
-//  }
+    NotificationService spyNotificationService = Mockito.spy(notificationService);
+
+    SseChannel<Customer> mockCustomerChannel = Mockito.mock(SseChannel.class);
+    SseChannel<WaiterStaff> mockWaiterChannel = Mockito.mock(SseChannel.class);
+    SseChannel<KitchenStaff> mockKitchenChannel = Mockito.mock(SseChannel.class);
+
+    Mockito.doReturn(mockCustomerChannel).when(spyNotificationService).getCustomerChannel();
+    Mockito.doReturn(mockWaiterChannel).when(spyNotificationService).getWaiterChannel();
+    Mockito.doReturn(mockKitchenChannel).when(spyNotificationService).getKitchenChannel();
+
+    // inject spy NotificationService
+    OrderService testOrderService = new OrderService(
+        orderRepository, orderMapper, spyNotificationService);
+    testOrderService.updateOrderStatus(order, OrderStatus.READY);
+
+    Mockito.verify(mockCustomerChannel, Mockito.timeout(1000))
+        .notify(Mockito.any(), Mockito.anyString(), Mockito.any());
+    Mockito.verify(mockWaiterChannel, Mockito.timeout(1000))
+        .notifyAll(Mockito.anyString(), Mockito.any());
+    Mockito.verify(mockKitchenChannel, Mockito.timeout(1000))
+        .notifyAll(Mockito.anyString(), Mockito.any());
+  }
 }
