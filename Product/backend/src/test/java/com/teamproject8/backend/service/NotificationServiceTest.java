@@ -61,40 +61,28 @@ class NotificationServiceTest {
     order = orderRepository.save(order);
   }
 
-//  @Test
-//  void sendsEventToSubscribers() throws Exception {
-//    // notification is sent to subscribers
-//    SseEmitter emitter = notificationService
-//        .getCustomerChannel()
-//        .subscribe(customer);
-//
-//    SseChannel<Customer> channel = notificationService
-//        .getCustomerChannel();
-//    Field field = SseChannel.class.getDeclaredField("emitters");
-//    field.setAccessible(true);
-//
-//    Map<String, List<SseEmitter>> emitters =
-//        (Map<String, List<SseEmitter>>) field.get(channel);
-//
-//    List<SseEmitter> list = emitters.get(customer.getEmail());
-//
-//    // Replace emitter with a spy
-//    SseEmitter spyEmitter = Mockito.spy(emitter);
-//    list.clear();
-//    list.add(spyEmitter);
-//
-//    orderService.updateOrderStatus(order, OrderStatus.PREPARING);
-//
-//    Thread.sleep(1000);
-//
-//    // Assert
-//    Mockito.verify(spyEmitter, Mockito.timeout(1000))
-//        .send(Mockito.argThat(event ->
-//            event.toString().contains("order-preparing")
-//        ));
-//    Mockito.timeout(1000).
-//  }
-//
+  @Test
+  void sendsEventToSubscribers() throws Exception {
+    // notification is sent to subscribers
+    SseEmitter mockEmitter = Mockito.mock(SseEmitter.class);
+
+    SseChannel<Customer> channel = notificationService.getCustomerChannel();
+    Field field = SseChannel.class.getDeclaredField("emitters");
+    field.setAccessible(true);
+    Map<String, List<SseEmitter>> emittersMap =
+        (Map<String, List<SseEmitter>>) field.get(channel);
+    emittersMap.computeIfAbsent(customer.getEmail(), k ->
+            new java.util.concurrent.CopyOnWriteArrayList<>())
+        .add(mockEmitter);
+
+    orderService.updateOrderStatus(order, OrderStatus.READY);
+
+    Mockito.verify(mockEmitter, Mockito.timeout(1000))
+        .<SseEmitter.SseEventBuilder>send(Mockito.argThat(
+            (SseEmitter.SseEventBuilder event) -> event != null
+                && event.toString().contains("order-ready")));
+  }
+
 //  @Test
 //  void handlesMultipleSubscribers() {
 //    // notification works with multiple subscribers
@@ -108,7 +96,7 @@ class NotificationServiceTest {
 //
 //    assertDoesNotThrow(() -> service.notifyOrderCreated(event));
 //  }
-//
+
 //  @Test
 //  void handlesNoSubscribers() {
 //    // no error when no subscribers
