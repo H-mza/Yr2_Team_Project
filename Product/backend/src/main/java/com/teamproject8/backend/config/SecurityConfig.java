@@ -37,7 +37,7 @@ public class SecurityConfig {
   /**
    * Construct with injected dependencies.
    *
-   * @param jwtAuthFilter JwtAuthFilter instance.
+   * @param jwtAuthFilter      JwtAuthFilter instance.
    * @param userDetailsService UserDetailsService instance.
    */
   public SecurityConfig(JwtAuthFilter jwtAuthFilter, UserDetailsService userDetailsService) {
@@ -64,7 +64,7 @@ public class SecurityConfig {
 
             // Public: Authentication endpoints (specific first)
             .requestMatchers("/auth/login", "/auth/register").permitAll()
-            
+
             // Protected: Token verification (any authenticated user)
             .requestMatchers("/auth/verify").authenticated()
 
@@ -143,7 +143,7 @@ public class SecurityConfig {
             .requestMatchers(
                 HttpMethod.DELETE,
                 "/allergen/**").hasAuthority("ROLE_WAITER")
-                
+
             // Protected: GET orders
             .requestMatchers(
                 HttpMethod.GET,
@@ -165,11 +165,6 @@ public class SecurityConfig {
                 HttpMethod.GET,
                 "/notifications/subscribe").authenticated()
 
-            // Protected: Change OrderStatus to ready
-            .requestMatchers(
-                HttpMethod.POST,
-                "/notifications/order-ready/**").authenticated()
-
             // All other endpoints require authentication
             .anyRequest().authenticated()
         )
@@ -189,9 +184,9 @@ public class SecurityConfig {
   @Bean
   public RoleHierarchy roleHierarchy() {
     return RoleHierarchyImpl.fromHierarchy("""
-            ROLE_ADMIN > ROLE_WAITER
-            ROLE_ADMIN > ROLE_KITCHEN
-            """);
+        ROLE_ADMIN > ROLE_WAITER
+        ROLE_ADMIN > ROLE_KITCHEN
+        """);
   }
 
   /**
