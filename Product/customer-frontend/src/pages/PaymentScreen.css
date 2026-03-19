@@ -64,6 +64,12 @@
   border-radius: 10px;
   margin: 0 18px 18px;
   padding: 14px 16px;
+  animation: payment-fadeUp 0.3s ease both;
+}
+
+@keyframes payment-fadeUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
 }
 
 .payment-summary-label {
@@ -101,6 +107,7 @@
   border-radius: 10px;
   margin: 0 18px 16px;
   padding: 20px;
+  animation: payment-fadeUp 0.38s 0.05s ease both;
 }
 
 /* Stripe badge for payment provider label */
@@ -303,4 +310,37 @@
 
 .payment-back-link:hover {
   opacity: 0.85;
+}
+
+/* Responsive design for mobile screens */
+@media (max-width: 600px) {
+  .payment-screen {
+    padding: 15px;
+    max-width: 100%;
+  }
+
+  .payment-header-title {
+    font-size: 32px;
+    letter-spacing: 3px;
+  }
+
+  .payment-header-eyebrow {
+    font-size: 11px;
+  }
+
+  .payment-summary-label {
+    font-size: 10px;
+  }
+
+  .payment-field-input {
+    font-size: 14px;
+    padding: 10px 12px;
+  }
+
+  .payment-confirm-btn {
+    width: 100%;
+    margin: 0;
+    padding: 15px;
+    font-size: 14px;
+  }
 }
