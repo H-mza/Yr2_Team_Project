@@ -164,7 +164,12 @@ public class SecurityConfig {
             .requestMatchers(
                 HttpMethod.GET,
                 "/notifications/subscribe").authenticated()
-            
+
+            // Protected: Delete user - admin
+            .requestMatchers(
+                HttpMethod.DELETE,
+                "/user/**").hasAuthority("ROLE_ADMIN")
+
             // Public: Image resources
             .requestMatchers(
                 HttpMethod.GET,
