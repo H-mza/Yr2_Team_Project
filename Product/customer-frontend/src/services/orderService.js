@@ -49,6 +49,50 @@ export async function setOrderItem(orderId, itemId, quantity, token) {
 }
 
 /**
+ * Fetch all orders available to the authenticated session.
+ * @param {string} token - JWT auth token
+ * @returns {Promise<Object[]>} List of order DTOs
+ */
+export async function getOrders(token, customerId) {
+  const customerEndpoint = customerId ? `${API_BASE_URL}/api/customer/${customerId}/orders` : null;
+
+  if (customerEndpoint) {
+    const scopedResponse = await fetch(customerEndpoint, {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`
+      },
+      cache: 'no-store'
+    });
+
+    if (scopedResponse.ok) {
+      return await scopedResponse.json();
+    }
+
+    // If scoped endpoint fails due stale/missing user id, fall back to generic endpoint.
+    if (scopedResponse.status !== 403 && scopedResponse.status !== 404) {
+      throw new Error('Failed to load orders');
+    }
+  }
+
+  const response = await fetch(`${API_BASE_URL}/order`, {
+    method: 'GET',
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${token}`
+    },
+    cache: 'no-store'
+  });
+
+  if (!response.ok) {
+    throw new Error('Failed to load orders');
+  }
+
+  return await response.json();
+}
+
+/**
  * Process payment for an order
  * @param {number} orderId - ID of the order to pay for
  * @param {string} stripeToken - Stripe token from tokenization
@@ -58,7 +102,7 @@ export async function setOrderItem(orderId, itemId, quantity, token) {
  * @returns {Promise<Object>} Payment result from backend
  */
 export async function processPayment(orderId, stripeToken, amount, email, token) {
-  const response = await fetch(`${API_BASE_URL}/api/charge`, {
+  const response = await fetch(`${API_BASE_URL}/charge`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -78,5 +122,14 @@ export async function processPayment(orderId, stripeToken, amount, email, token)
     throw new Error(errorData.message || 'Payment processing failed');
   }
 
-  return await response.json();
+  const raw = await response.text();
+  if (!raw) {
+    return { success: true };
+  }
+
+  try {
+    return JSON.parse(raw);
+  } catch (error) {
+    return { success: true, raw };
+  }
 }
