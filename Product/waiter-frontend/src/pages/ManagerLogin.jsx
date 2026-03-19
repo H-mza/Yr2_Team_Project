@@ -7,15 +7,47 @@ function ManagerLogin() {
     const navigate = useNavigate();
     const [username, setUsername] = useState('');
     const [password, setPassword] = useState('');
+    const [error, setError] = useState('');
+    const [isLoading, setIsLoading] = useState(false);
+
+    const API_BASE_URL = 'http://localhost:8080';
 
     const handleSubmit = (e) => {
         e.preventDefault();
 
-        // TODO: Add authentication logic here (admin JWT + ROLE_ADMIN)
-        console.log('Manager login attempt:', { username, password });
+        const doLogin = async () => {
+            setError('');
+            setIsLoading(true);
+            try {
+                const response = await fetch(`${API_BASE_URL}/auth/login`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ username, password }),
+                });
 
-        // Temporarily navigate to manager dashboard (authentication not implemented yet)
-        navigate('/manager-dashboard');
+                if (!response.ok) {
+                    setError('Login failed. Check username/password.');
+                    return;
+                }
+
+                const data = await response.json();
+                if (data?.token) {
+                    localStorage.setItem('managerToken', data.token);
+                    const managerName = data?.userInfoDto?.name || 'Manager';
+                    localStorage.setItem('managerName', managerName);
+                }
+
+                navigate('/manager-dashboard');
+            } catch (err) {
+                setError('Could not connect to backend.');
+            } finally {
+                setIsLoading(false);
+            }
+        };
+
+        doLogin();
     };
 
     return (
@@ -53,7 +85,15 @@ function ManagerLogin() {
                             />
                         </div>
 
-                        <button type="submit" className="manager-login-btn">MANAGER LOG IN</button>
+                        {error ? (
+                            <p style={{ color: '#FFD6D6', margin: 0, fontFamily: 'Arial, sans-serif', fontSize: '0.9rem' }}>
+                                {error}
+                            </p>
+                        ) : null}
+
+                        <button type="submit" className="manager-login-btn" disabled={isLoading}>
+                            {isLoading ? 'LOGGING IN...' : 'MANAGER LOG IN'}
+                        </button>
                     </form>
                 </div>
             </div>
