@@ -164,6 +164,12 @@ public class SecurityConfig {
             .requestMatchers(
                 HttpMethod.GET,
                 "/notifications/subscribe").authenticated()
+            
+            // Public: Image resources
+            .requestMatchers(
+                HttpMethod.GET,
+                "/images/**"
+            ).permitAll()
 
             // All other endpoints require authentication
             .anyRequest().authenticated()

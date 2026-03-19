@@ -1,38 +1,13 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import './NotificationsModal.css';
 
 // Notifications modal component – matches EditOrderModal structure and styling
 function NotificationsModal({ isOpen, onClose, notifications: initialNotifications = [] }) {
-    const [notifications, setNotifications] = useState(
-        initialNotifications.length > 0
-            ? initialNotifications
-            : [
-                  {
-                      id: 1,
-                      icon: '🔔',
-                      title: 'New Order: Table #7',
-                      description: 'An order has been placed at table #7',
-                      time: '5 mins ago',
-                      unread: true,
-                  },
-                  {
-                      id: 2,
-                      icon: '⚠️',
-                      title: 'Menu Item Unavailable',
-                      description: 'Chicken Taco is now marked unavailable',
-                      time: '15 mins ago',
-                      unread: true,
-                  },
-                  {
-                      id: 3,
-                      icon: '🔔',
-                      title: 'Order Confirmed: Table #4',
-                      description: 'Order #1026 at table #4 has been confirmed',
-                      time: '2 hrs ago',
-                      unread: false,
-                  },
-              ]
-    );
+    const [notifications, setNotifications] = useState(initialNotifications);
+
+    useEffect(() => {
+        setNotifications(initialNotifications);
+    }, [initialNotifications]);
 
     if (!isOpen) return null;
 

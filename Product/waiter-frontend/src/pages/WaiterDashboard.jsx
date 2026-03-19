@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import './WaiterDashboard.css';
 import EditOrderModal from './EditOrderModal';
@@ -6,53 +6,156 @@ import NotificationsModal from './NotificationsModal';
 import ProfileModal from './ProfileModal';
 import MenuAvailabilityModal from './MenuAvailabilityModal';
 import CompletedOrdersModal from './CompletedOrdersModal';
+import {
+    createAlert,
+    getDashboardOrders,
+    getMenuAvailability,
+    getOpenAlerts,
+    resolveAlert,
+    updateMenuItemAvailability,
+    updateOrderItem,
+    updateOrderStatus,
+} from '../services/waiterDashboardService';
 
 // Waiter dashboard page component
 function WaiterDashboard() {
+    const DASHBOARD_REFRESH_MS = 5000;
     const navigate = useNavigate();
-    const [waiterName] = useState('Waiter Name'); // TODO: Get from auth context
+    const [waiterName] = useState(localStorage.getItem('userName') || localStorage.getItem('userEmail') || 'Waiter');
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
     const [isProfileOpen, setIsProfileOpen] = useState(false);
     const [isMenuAvailabilityOpen, setIsMenuAvailabilityOpen] = useState(false);
     const [isCompletedOrdersOpen, setIsCompletedOrdersOpen] = useState(false);
     const [selectedOrder, setSelectedOrder] = useState(null);
+    const [orders, setOrders] = useState([]);
+    const [alerts, setAlerts] = useState([]);
+    const [menuData, setMenuData] = useState([]);
+    const [isLoading, setIsLoading] = useState(true);
+    const [error, setError] = useState('');
 
-    // Sample orders data - TODO: Replace with API call
-    const orders = [
-        { id: 1024, table: 5, time: '12:01', status: 'ready', action: 'Mark Delivered' },
-        { id: 1025, table: 7, time: '13:00', status: 'new', action: null },
-        { id: 1026, table: 2, time: '12:20', status: 'preparing', action: null },
-        { id: 1027, table: 1, time: '12:05', status: 'ready', action: 'Mark Delivered' },
-        { id: 1028, table: 3, time: '12:08', status: 'new', action: null },
-        { id: 1029, table: 4, time: '12:12', status: 'preparing', action: null },
-        { id: 1030, table: 6, time: '12:14', status: 'ready', action: 'Mark Delivered' },
-        { id: 1031, table: 8, time: '12:18', status: 'preparing', action: null },
-        { id: 1032, table: 9, time: '12:22', status: 'new', action: null },
-        { id: 1033, table: 10, time: '12:26', status: 'ready', action: 'Mark Delivered' },
-        { id: 1034, table: 11, time: '12:30', status: 'new', action: null },
-        { id: 1035, table: 12, time: '12:34', status: 'preparing', action: null },
-    ];
+    const loadDashboardData = async () => {
+        try {
+            setError('');
+            const [ordersData, alertsData, menuAvailability] = await Promise.all([
+                getDashboardOrders(),
+                getOpenAlerts(),
+                getMenuAvailability(),
+            ]);
+
+            setOrders(ordersData);
+            setAlerts(alertsData);
+            setMenuData(menuAvailability);
+        } catch (err) {
+            setError(err.message || 'Failed to load dashboard data.');
+        } finally {
+            setIsLoading(false);
+        }
+    };
+
+    useEffect(() => {
+        loadDashboardData();
+
+        const refreshTimer = setInterval(() => {
+            loadDashboardData();
+        }, DASHBOARD_REFRESH_MS);
+
+        const handleFocusRefresh = () => {
+            loadDashboardData();
+        };
+
+        const handleVisibilityRefresh = () => {
+            if (document.visibilityState === 'visible') {
+                loadDashboardData();
+            }
+        };
+
+        window.addEventListener('focus', handleFocusRefresh);
+        document.addEventListener('visibilitychange', handleVisibilityRefresh);
+
+        return () => {
+            clearInterval(refreshTimer);
+            window.removeEventListener('focus', handleFocusRefresh);
+            document.removeEventListener('visibilitychange', handleVisibilityRefresh);
+        };
+    }, []);
+
+    const liveOrders = useMemo(
+        () => orders.filter((order) => !['delivered', 'cancelled', 'complete'].includes(order.status)),
+        [orders]
+    );
+
+    const completedOrders = useMemo(
+        () => orders.filter((order) => ['delivered', 'cancelled', 'complete'].includes(order.status)).map((order) => ({
+            id: `#${order.id}`,
+            table: `#${order.table}`,
+            timePlaced: new Date(order.timeOrdered).toLocaleTimeString('en-GB', {
+                hour: '2-digit',
+                minute: '2-digit',
+            }),
+            timeDelivered: ['delivered', 'complete'].includes(order.status)
+                ? new Date(order.timeOrdered).toLocaleTimeString('en-GB', {
+                    hour: '2-digit',
+                    minute: '2-digit',
+                })
+                : '-',
+            total: (order.items || []).reduce((sum, item) => sum + (item.price * item.quantity), 0),
+            status: order.status === 'complete' ? 'delivered' : order.status,
+        })),
+        [orders]
+    );
+
+    const notifications = useMemo(
+        () => alerts.map((alert) => ({
+            id: alert.id,
+            icon: '🔔',
+            title: `Alert: Table #${alert.tableNumber}`,
+            description: alert.description || 'Customer needs assistance',
+            time: alert.createdAt
+                ? new Date(alert.createdAt).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })
+                : 'Now',
+            unread: true,
+        })),
+        [alerts]
+    );
+
+    const profileUser = useMemo(() => {
+        let roleLabel = 'Waiter Account';
+        try {
+            const roles = JSON.parse(localStorage.getItem('userRoles') || '[]');
+            if (roles.includes('ROLE_ADMIN')) {
+                roleLabel = 'Admin Account';
+            } else if (roles.includes('ROLE_WAITER')) {
+                roleLabel = 'Waiter Account';
+            } else if (roles.length > 0) {
+                roleLabel = String(roles[0]).replace('ROLE_', '').replace('_', ' ');
+            }
+        } catch (error) {
+            roleLabel = 'Waiter Account';
+        }
+
+        return {
+            name: waiterName,
+            role: roleLabel,
+        };
+    }, [waiterName]);
+
+    const handleLogout = () => {
+        localStorage.removeItem('token');
+        localStorage.removeItem('userEmail');
+        localStorage.removeItem('userRoles');
+        localStorage.removeItem('userName');
+        navigate('/waiter-login');
+    };
 
     const handleBack = () => {
         navigate(-1); // Go back to previous page
     };
 
     const handleEdit = (orderId) => {
-        // Find the order and add sample items
         const order = orders.find(o => o.id === orderId);
         if (order) {
-            // Add sample items to order - TODO: Replace with API call
-            const orderWithItems = {
-                ...order,
-                items: [
-                    { id: 1, name: 'Chicken Taco', price: 5.50, quantity: 2 },
-                    { id: 2, name: 'Beef Burrito', price: 7.00, quantity: 1 },
-                ],
-                notes: '',
-                timeOrdered: new Date().toISOString(),
-            };
-            setSelectedOrder(orderWithItems);
+            setSelectedOrder(order);
             setIsModalOpen(true);
         }
     };
@@ -62,27 +165,94 @@ function WaiterDashboard() {
         setSelectedOrder(null);
     };
 
-    const handleMarkDelivered = (orderId) => {
-        // TODO: Update order status
-        console.log('Mark delivered:', orderId);
+    const handleMarkDelivered = async (orderId) => {
+        try {
+            await updateOrderStatus(orderId, 'delivered');
+            await loadDashboardData();
+        } catch (err) {
+            setError(err.message || 'Failed to mark order as delivered.');
+        }
     };
 
-    const handleResolveAlert = (tableNumber) => {
-        // TODO: Resolve alert
-        console.log('Resolve alert for table:', tableNumber);
+    const handleResolveAlert = async (alertId) => {
+        try {
+            await resolveAlert(alertId);
+            await loadDashboardData();
+        } catch (err) {
+            setError(err.message || 'Failed to resolve alert.');
+        }
     };
 
-    const handleQuickAction = (action) => {
-        // TODO: Handle quick actions
-        console.log('Quick action:', action);
+    const handleQuickAction = async (action) => {
+        if (action !== 'Send Alert To Team') {
+            return;
+        }
+
+        const tableInput = window.prompt('Enter table number for the alert:');
+        if (!tableInput) {
+            return;
+        }
+
+        const tableNumber = Number(tableInput);
+        if (!Number.isInteger(tableNumber) || tableNumber < 1) {
+            setError('Please enter a valid table number.');
+            return;
+        }
+
+        const description = window.prompt('Enter alert message:', 'Waiter assistance requested');
+        if (!description || !description.trim()) {
+            setError('Alert description is required.');
+            return;
+        }
+
+        try {
+            await createAlert(tableNumber, description.trim());
+            await loadDashboardData();
+        } catch (err) {
+            setError(err.message || 'Failed to send alert.');
+        }
     };
 
-    // Sample alerts data - TODO: Replace with API call
-    const alerts = [
-        { table: 2, message: 'Table 2 - Order Ready' },
-        { table: 4, message: 'Table 4 - Call Waiter' },
-        { table: 7, message: 'Table 7 - Customer Issues' },
-    ];
+    const handleSaveOrderChanges = async (orderId, changes) => {
+        const order = orders.find((o) => o.id === orderId);
+        if (!order) {
+            return;
+        }
+
+        if (changes.status !== order.status) {
+            await updateOrderStatus(orderId, changes.status);
+        }
+
+        const nextItems = changes.orderItems || [];
+        const nextMap = new Map(nextItems.map((item) => [item.id, item.quantity]));
+
+        for (const item of nextItems) {
+            await updateOrderItem(orderId, item.id, item.quantity);
+        }
+
+        for (const item of order.items || []) {
+            if (!nextMap.has(item.id)) {
+                await updateOrderItem(orderId, item.id, 0);
+            }
+        }
+
+        await loadDashboardData();
+    };
+
+    const handleCancelOrder = async (orderId) => {
+        await updateOrderStatus(orderId, 'cancelled');
+        await loadDashboardData();
+    };
+
+    const handleSaveMenuAvailability = async (nextMenuData) => {
+        const updates = nextMenuData.flatMap((category) => category.items);
+
+        for (const item of updates) {
+            await updateMenuItemAvailability(item.id, item.status);
+        }
+
+        await loadDashboardData();
+    };
 
     const getStatusClass = (status) => {
         switch (status) {
@@ -106,7 +276,7 @@ function WaiterDashboard() {
         <div className="waiter-dashboard-container">
             <header className="waiter-dashboard-header">
                 <div className="waiter-header-left">
-                    <img src="/yumlogo.png" alt="YUM Logo" className="waiter-dashboard-restaurant-logo" />
+                    <img src={`${import.meta.env.BASE_URL}yumlogo.png`} alt="YUM Logo" className="waiter-dashboard-restaurant-logo" />
                     <button className="waiter-back-btn" onClick={handleBack}>←</button>
                 </div>
                 <div className="waiter-header-center">
@@ -135,7 +305,7 @@ function WaiterDashboard() {
                                 </tr>
                             </thead>
                             <tbody>
-                                {orders.map((order) => (
+                                {liveOrders.map((order) => (
                                     <tr key={order.id}>
                                         <td>#{order.table}</td>
                                         <td>[{order.id}]</td>
@@ -152,32 +322,22 @@ function WaiterDashboard() {
                                             </span>
                                         </td>
                                         <td>
-                                            {order.action && (
+                                            {order.status === 'ready' && (
                                                 <button
                                                     className="waiter-btn-action"
                                                     onClick={() => handleMarkDelivered(order.id)}
                                                 >
-                                                    {order.action}
+                                                    Mark Delivered
                                                 </button>
                                             )}
                                         </td>
                                     </tr>
                                 ))}
-                                {/* Placeholder rows */}
-                                {[1, 2, 3, 4, 5].map((i) => (
-                                    <tr key={`placeholder-${i}`} className="waiter-row-faded">
-                                        <td>(Table no.)</td>
-                                        <td>[1027]</td>
-                                        <td>(Time Ordered)</td>
-                                        <td>
-                                            <button className="waiter-btn-edit">EDIT</button>
-                                            <span className="waiter-status-badge">(Status)</span>
-                                        </td>
-                                        <td>
-                                            <button className="waiter-btn-action">(Action Delivered/ Bill Delivered)</button>
-                                        </td>
+                                {liveOrders.length === 0 && (
+                                    <tr>
+                                        <td colSpan="5" className="waiter-empty-cell">No live orders.</td>
                                     </tr>
-                                ))}
+                                )}
                             </tbody>
                         </table>
                     </div>
@@ -187,24 +347,23 @@ function WaiterDashboard() {
                     <section className="waiter-alerts">
                         <h3>Alerts</h3>
                         <div className="waiter-alerts-content">
-                            {alerts.map((alert, index) => (
-                                <div key={index} className="waiter-alert-item">
-                                    <span>{alert.message}</span>
-                                    <span className="waiter-table-number">Table {alert.table}</span>
+                            {alerts.map((alert) => (
+                                <div key={alert.id} className="waiter-alert-item">
+                                    <span>{alert.description || `Alert for table ${alert.tableNumber}`}</span>
+                                    <span className="waiter-table-number">Table {alert.tableNumber}</span>
                                     <button
                                         className="waiter-btn-resolve"
-                                        onClick={() => handleResolveAlert(alert.table)}
+                                        onClick={() => handleResolveAlert(alert.id)}
                                     >
                                         Resolve
                                     </button>
                                 </div>
                             ))}
-                            {/* Placeholder alert */}
-                            <div className="waiter-alert-item">
-                                <span>(Table no.) - (Command)</span>
-                                <span className="waiter-table-number">(Table no.)</span>
-                                <button className="waiter-btn-resolve">Resolve</button>
-                            </div>
+                            {alerts.length === 0 && (
+                                <div className="waiter-alert-item">
+                                    <span>No open alerts.</span>
+                                </div>
+                            )}
                         </div>
                     </section>
 
@@ -215,47 +374,61 @@ function WaiterDashboard() {
                                 className="waiter-action-btn"
                                 onClick={() => setIsMenuAvailabilityOpen(true)}
                             >
-                                Update Menu Availability
+                                Update Menu Availability ({menuData.reduce((sum, category) => sum + category.items.length, 0)} items)
                             </button>
                             <button
                                 className="waiter-action-btn"
                                 onClick={() => handleQuickAction('Send Alert To Team')}
                             >
-                                Send Alert To Team
+                                Send Alert To Team ({alerts.length} open)
                             </button>
                             <button
                                 className="waiter-action-btn"
                                 onClick={() => setIsCompletedOrdersOpen(true)}
                             >
-                                View Completed Orders
+                                View Completed Orders ({completedOrders.length})
                             </button>
                         </div>
                     </section>
                 </aside>
             </main>
 
+            {(isLoading || error) && (
+                <div className="waiter-dashboard-banner">
+                    {isLoading ? 'Loading dashboard...' : error}
+                </div>
+            )}
+
             <EditOrderModal 
                 isOpen={isModalOpen}
                 onClose={handleCloseModal}
                 order={selectedOrder}
+                onSave={handleSaveOrderChanges}
+                onCancel={handleCancelOrder}
+                onMarkDelivered={handleMarkDelivered}
             />
             <NotificationsModal
                 isOpen={isNotificationsOpen}
                 onClose={() => setIsNotificationsOpen(false)}
+                notifications={notifications}
             />
             <ProfileModal
                 isOpen={isProfileOpen}
                 onClose={() => setIsProfileOpen(false)}
-                user={{ name: waiterName, role: 'Waiter Account' }}
+                user={profileUser}
+                onLogout={handleLogout}
             />
             <MenuAvailabilityModal
                 isOpen={isMenuAvailabilityOpen}
                 onClose={() => setIsMenuAvailabilityOpen(false)}
+                menu={menuData}
+                onSave={handleSaveMenuAvailability}
             />
             <CompletedOrdersModal
                 isOpen={isCompletedOrdersOpen}
                 onClose={() => setIsCompletedOrdersOpen(false)}
                 waiterName={waiterName}
+                orders={completedOrders}
             />
         </div>
     );
