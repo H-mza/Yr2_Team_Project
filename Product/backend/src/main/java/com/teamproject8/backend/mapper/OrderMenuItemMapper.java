@@ -2,10 +2,12 @@ package com.teamproject8.backend.mapper;
 
 import com.teamproject8.backend.dto.OrderMenuItemDto;
 import com.teamproject8.backend.models.OrderMenuItem;
+import org.springframework.stereotype.Component;
 
 /**
  * Mapper for OrderMenuItem, OrderMenuItemDto.
  */
+@Component
 public class OrderMenuItemMapper {
 
   private MenuItemMapper menuItemMapper;

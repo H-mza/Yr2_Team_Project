@@ -6,6 +6,7 @@ import com.teamproject8.backend.models.OrderMenuItem;
 import com.teamproject8.backend.repository.OrderMenuItemRepository;
 import java.util.Map;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -54,5 +55,19 @@ public class OrderMenuItemController {
       return ResponseEntity.badRequest().build();
     }
   }
+
+  /**
+   * This is the endpoint used to retrieve the note attached to an OrderMenuItem.
+   *
+   * @param id This is the id of the OrderMenuItem being retrieved
+   * @return Response Status.
+   */
+  @GetMapping("/{id}/customisation")
+  public ResponseEntity<String> getCustomisation(@PathVariable Long id) {
+    return orderMenuItemRepository.findById(id)
+        .map(orderMenuItem -> ResponseEntity.ok(orderMenuItem.getCustomisation()))
+        .orElse(ResponseEntity.notFound().build());
+  }
+
 
 }
