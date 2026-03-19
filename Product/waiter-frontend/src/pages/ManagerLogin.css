@@ -1,0 +1,157 @@
+.manager-login-container {
+    width: 100%;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    /* Slightly different shade so it’s obvious this is manager auth */
+    background-color: #6B5B95;
+    color: #FFF9E5;
+    font-family: 'Bakbak One', sans-serif;
+    padding: 20px;
+    box-sizing: border-box;
+}
+
+.manager-login-wrapper {
+    width: 100%;
+    max-width: 500px;
+    position: relative;
+}
+
+.manager-login-box {
+    border: 3px solid #FFF9E5;
+    padding: 40px 30px;
+    text-align: center;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.manager-logo-container {
+    margin-bottom: 20px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.manager-login-restaurant-logo {
+    max-width: 100%;
+    width: min(650px, 95vw);
+    height: auto;
+    display: block;
+}
+
+.manager-login-page-title {
+    font-size: 1.5rem;
+    letter-spacing: 2px;
+    margin-bottom: 30px;
+    color: #FFF9E5;
+    font-family: 'Bakbak One', sans-serif;
+}
+
+.manager-login-form {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.manager-form-group {
+    text-align: left;
+}
+
+.manager-form-group label {
+    display: block;
+    font-size: 1.1rem;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+    color: #FFF9E5;
+    font-family: 'Bakbak One', sans-serif;
+}
+
+.manager-form-group input {
+    width: 100%;
+    padding: 12px 15px;
+    font-size: 0.9rem;
+    background-color: transparent;
+    border: 2px solid #FFF9E5;
+    color: #FFF9E5;
+    font-family: Arial, sans-serif;
+    transition: all 0.3s ease;
+    box-sizing: border-box;
+}
+
+.manager-form-group input::placeholder {
+    color: rgba(255, 249, 229, 0.5);
+    font-style: italic;
+}
+
+.manager-form-group input:focus {
+    outline: none;
+    background-color: rgba(255, 249, 229, 0.1);
+    border-color: #FFF9E5;
+}
+
+.manager-login-btn {
+    background-color: #FFF9E5;
+    color: #2D1810;
+    padding: 12px 40px;
+    border: 2px solid #FFF9E5;
+    cursor: pointer;
+    font-size: 1rem;
+    font-family: 'Bakbak One', sans-serif;
+    letter-spacing: 2px;
+    margin-top: 10px;
+    transition: all 0.3s ease;
+}
+
+.manager-login-btn:hover {
+    background-color: #2D1810;
+    color: #FFF9E5;
+    border: 2px solid #2D1810;
+}
+
+/* Responsive adjustments for tablets and below */
+@media (max-width: 768px) {
+    .manager-login-container {
+        padding: 15px;
+    }
+
+    .manager-login-box {
+        padding: 30px 20px;
+    }
+
+    .manager-login-restaurant-logo {
+        width: min(500px, 85vw);
+    }
+}
+
+@media (max-width: 600px) {
+    .manager-login-container {
+        padding: 15px;
+    }
+
+    .manager-login-box {
+        padding: 30px 20px;
+    }
+
+    .manager-login-restaurant-logo {
+        width: min(500px, 90vw);
+    }
+
+    .manager-login-page-title {
+        font-size: 1.2rem;
+    }
+
+    .manager-form-group label {
+        font-size: 1rem;
+    }
+
+    .manager-form-group input {
+        padding: 10px 12px;
+    }
+
+    .manager-login-btn {
+        padding: 10px 30px;
+        font-size: 0.9rem;
+    }
+}
+

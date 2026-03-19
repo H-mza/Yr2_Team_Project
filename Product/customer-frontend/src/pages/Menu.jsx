@@ -186,7 +186,7 @@ function Menu() {
                 {
                     id: item.id,
                     name: item.name,
-                    price: Number(item.price),
+                    price: Number(item.price) / 100,
                     calories: Number(item.calories) || 0,
                     quantity: 1
                 }
@@ -229,7 +229,9 @@ function Menu() {
             }
             setOrderItems([]);
             setIsOrderOpen(false);
-            alert('Order placed successfully!');
+            navigate('/order-summary', {
+                state: { tableNumber: parseInt(tableNumber) }
+            });
         } catch (err) {
             console.error('Error placing order:', err);
             alert('Failed to place order. Please try again.');
