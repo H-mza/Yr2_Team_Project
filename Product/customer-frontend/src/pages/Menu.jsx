@@ -229,7 +229,9 @@ function Menu() {
             }
             setOrderItems([]);
             setIsOrderOpen(false);
-            alert('Order placed successfully!');
+            navigate('/order-summary', {
+                state: { tableNumber: parseInt(tableNumber) }
+            });
         } catch (err) {
             console.error('Error placing order:', err);
             alert('Failed to place order. Please try again.');

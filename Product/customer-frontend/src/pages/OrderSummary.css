@@ -1,0 +1,416 @@
+/* Order summary screen container */
+.order-summary-screen {
+  font-family: 'Bakbak One', sans-serif;
+  background-color: #4A9782;
+  color: #FFF9E5;
+  min-height: 100vh;
+  width: 100%;
+  max-width: 500px;
+  margin: 0 auto;
+  padding: 20px;
+  box-sizing: border-box;
+}
+
+/* Header section */
+.order-summary-header {
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+/* Header decorative lines */
+.order-summary-header-rule {
+  display: inline-block;
+  width: 30px;
+  height: 2px;
+  background-color: #FFF9E5;
+  margin: 0 10px;
+  vertical-align: middle;
+}
+
+/* Header eyebrow text */
+.order-summary-header-eyebrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  letter-spacing: 3px;
+  margin-bottom: 10px;
+  opacity: 0.8;
+}
+
+/* Main header title */
+.order-summary-header-title {
+  font-size: 3rem;
+  letter-spacing: 5px;
+  margin: 0;
+}
+
+/* Table information tag */
+.order-summary-table-tag {
+  background-color: #2D1810;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 16px;
+  border-radius: 4px;
+  margin: 0 auto 25px;
+  width: fit-content;
+}
+
+.order-summary-table-tag-label {
+  font-size: 0.8rem;
+  opacity: 0.7;
+}
+
+.order-summary-table-tag-value {
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+/* Order section container */
+.order-summary-section {
+  margin-bottom: 25px;
+}
+
+/* Section heading with decorative lines */
+.order-summary-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 15px;
+  margin-bottom: 15px;
+}
+
+.order-summary-section-heading-line {
+  flex: 1;
+  height: 1px;
+  background-color: rgba(255, 249, 229, 0.3);
+}
+
+.order-summary-section-heading-text {
+  font-size: 1.2rem;
+  letter-spacing: 2px;
+  flex-shrink: 0;
+}
+
+/* Hint text for interaction */
+.order-summary-hint {
+  font-size: 0.8rem;
+  text-align: center;
+  opacity: 0.7;
+  margin-bottom: 12px;
+  font-family: Arial, sans-serif;
+}
+
+/* Past order batch container */
+.order-summary-past-batch {
+  margin-bottom: 15px;
+}
+
+/* Past order toggle button */
+.order-summary-past-toggle {
+  width: 100%;
+  background: rgba(255, 249, 229, 0.1);
+  border: 2px solid rgba(255, 249, 229, 0.3);
+  border-radius: 8px;
+  padding: 12px 16px;
+  color: #FFF9E5;
+  font-family: 'Bakbak One', sans-serif;
+  font-size: 0.9rem;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  transition: all 0.3s ease;
+}
+
+.order-summary-past-toggle:hover {
+  background: rgba(255, 249, 229, 0.15);
+  border-color: rgba(255, 249, 229, 0.5);
+}
+
+.order-summary-past-toggle-left {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+}
+
+.order-summary-past-toggle-label {
+  font-weight: 600;
+  letter-spacing: 1px;
+}
+
+.order-summary-past-toggle-badge {
+  font-size: 0.7rem;
+  opacity: 0.7;
+  font-family: Arial, sans-serif;
+}
+
+.order-summary-past-toggle-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.order-summary-past-toggle-amount {
+  font-weight: 600;
+  font-size: 1.1rem;
+}
+
+/* Chevron icon with rotation */
+.order-summary-chevron {
+  display: inline-block;
+  transition: transform 0.3s ease;
+  font-size: 0.8rem;
+}
+
+.order-summary-chevron--open {
+  transform: rotate(180deg);
+}
+
+/* Unpaid order batch container */
+.order-summary-unpaid-batch {
+  margin-bottom: 12px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+/* Unpaid order header */
+.order-summary-unpaid-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: rgba(255, 249, 229, 0.1);
+  border: 2px solid rgba(255, 249, 229, 0.3);
+  border-radius: 8px;
+  padding: 12px 16px;
+  margin-bottom: 8px;
+  transition: all 0.2s ease;
+}
+
+.order-summary-unpaid-batch--selected .order-summary-unpaid-header {
+  background: rgba(255, 249, 229, 0.2);
+  border-color: rgba(255, 249, 229, 0.6);
+}
+
+.order-summary-unpaid-header-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.order-summary-unpaid-header-label {
+  font-weight: 600;
+  letter-spacing: 1px;
+}
+
+.order-summary-unpaid-header-subtotal {
+  font-weight: 600;
+  font-size: 1rem;
+}
+
+/* Checkbox styling */
+.order-summary-checkbox {
+  width: 24px;
+  height: 24px;
+  border: 2px solid rgba(255, 249, 229, 0.5);
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+}
+
+.order-summary-checkbox svg {
+  width: 16px;
+  height: 16px;
+  color: #FFF9E5;
+}
+
+.order-summary-unpaid-batch--selected .order-summary-checkbox {
+  background: #FFF9E5;
+  border-color: #FFF9E5;
+}
+
+.order-summary-unpaid-batch--selected .order-summary-checkbox svg {
+  color: #2D1810;
+}
+
+/* Order card */
+.order-summary-card {
+  background: rgba(255, 249, 229, 0.1);
+  border: 1px solid rgba(255, 249, 229, 0.2);
+  border-radius: 6px;
+  padding: 12px;
+}
+
+.order-summary-card--past {
+  background: rgba(45, 24, 16, 0.3);
+}
+
+/* Individual order item */
+.order-summary-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 10px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid rgba(255, 249, 229, 0.1);
+}
+
+.order-summary-item:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+  margin-bottom: 0;
+}
+
+.order-summary-item-info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  flex: 1;
+}
+
+.order-summary-item-name {
+  font-size: 0.9rem;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
+
+.order-summary-item-meta {
+  font-size: 0.7rem;
+  opacity: 0.7;
+  font-family: Arial, sans-serif;
+}
+
+.order-summary-item-right {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin-left: 12px;
+}
+
+.order-summary-item-qty {
+  font-size: 0.8rem;
+  opacity: 0.8;
+  min-width: 20px;
+  text-align: right;
+}
+
+.order-summary-item-price {
+  font-size: 0.95rem;
+  font-weight: 600;
+  min-width: 60px;
+  text-align: right;
+}
+
+/* Totals card container */
+.order-summary-totals-card {
+  background: rgba(45, 24, 16, 0.5);
+  border: 2px solid rgba(255, 249, 229, 0.3);
+  border-radius: 8px;
+  padding: 16px;
+  margin-bottom: 20px;
+}
+
+.order-summary-totals-card--empty {
+  text-align: center;
+  background: rgba(255, 249, 229, 0.05);
+}
+
+.order-summary-totals-none {
+  opacity: 0.6;
+  font-family: Arial, sans-serif;
+  font-size: 0.9rem;
+}
+
+/* Totals row */
+.order-summary-totals-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.85rem;
+  padding: 6px 0;
+  letter-spacing: 0.5px;
+}
+
+.order-summary-totals-row--grand {
+  font-size: 1.1rem;
+  font-weight: 600;
+  padding-top: 12px;
+  margin-top: 8px;
+  border-top: 1px solid rgba(255, 249, 229, 0.2);
+}
+
+/* Pay button */
+.order-summary-pay-btn {
+  display: block;
+  width: 100%;
+  background-color: #FFF9E5;
+  color: #2D1810;
+  border: 2px solid #FFF9E5;
+  border-radius: 8px;
+  padding: 14px 20px;
+  font-family: 'Bakbak One', sans-serif;
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 1px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.order-summary-pay-btn:hover:not(:disabled) {
+  background-color: #2D1810;
+  color: #FFF9E5;
+}
+
+.order-summary-pay-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Responsive design for mobile screens */
+@media (max-width: 600px) {
+  .order-summary-screen {
+    padding: 15px;
+    max-width: 100%;
+  }
+
+  .order-summary-header-title {
+    font-size: 2rem;
+    letter-spacing: 3px;
+  }
+
+  .order-summary-header-rule {
+    width: 20px;
+    margin: 0 8px;
+  }
+
+  .order-summary-header-eyebrow {
+    font-size: 0.7rem;
+    letter-spacing: 2px;
+  }
+
+  .order-summary-section-heading-text {
+    font-size: 1rem;
+    letter-spacing: 1.5px;
+  }
+
+  .order-summary-item-name {
+    font-size: 0.85rem;
+  }
+
+  .order-summary-item-price {
+    font-size: 0.9rem;
+  }
+
+  .order-summary-totals-row--grand {
+    font-size: 1rem;
+  }
+
+  .order-summary-pay-btn {
+    font-size: 0.9rem;
+    padding: 12px 16px;
+  }
+}

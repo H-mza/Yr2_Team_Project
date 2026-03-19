@@ -1,0 +1,346 @@
+/* Color variables and payment screen styling */
+.payment-screen {
+  --green:        #4A9782;
+  --brown:        #4A2F28;
+  --cream:        #FFF9E5;
+  --cream-dim:    rgba(255, 249, 229, 0.15);
+  --text-dim:     rgba(255, 249, 229, 0.70);
+  --text-muted:   #8a8a7a;
+  --border:       #ddd8c8;
+  --stripe-purple:#635bff;
+  --input-bg:     #ffffff;
+
+  font-family: 'Bakbak One', sans-serif;
+  background-color: var(--green);
+  min-height: 100vh;
+  width: 100%;
+  max-width: 500px;
+  margin: 0 auto;
+  padding: 20px;
+  padding-bottom: 48px;
+  box-sizing: border-box;
+}
+
+/* Payment header section */
+.payment-header {
+  text-align: center;
+  padding: 40px 20px 24px;
+  color: var(--cream);
+}
+
+.payment-header-eyebrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 4px;
+  opacity: 0.8;
+  text-transform: uppercase;
+}
+
+.payment-header-rule {
+  display: block;
+  height: 2px;
+  width: 38px;
+  background: var(--cream);
+  opacity: 0.6;
+}
+
+.payment-header-title {
+  font-family: 'Bakbak One', sans-serif;
+  font-size: 40px;
+  font-weight: 700;
+  letter-spacing: 5px;
+  margin-top: 6px;
+  line-height: 1;
+}
+
+/* Order summary banner */
+.payment-summary {
+  background: var(--brown);
+  border: 2px solid var(--cream);
+  border-radius: 10px;
+  margin: 0 18px 18px;
+  padding: 14px 16px;
+  animation: payment-fadeUp 0.3s ease both;
+}
+
+@keyframes payment-fadeUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.payment-summary-label {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: rgba(255, 249, 229, 0.6);
+  margin-bottom: 10px;
+}
+
+.payment-summary-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  color: rgba(255, 249, 229, 0.82);
+  margin-bottom: 5px;
+  font-family: 'Bakbak One', sans-serif;
+}
+
+.payment-summary-row:last-child { margin-bottom: 0; }
+
+.payment-summary-row--total {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--cream);
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 2px solid rgba(255, 249, 229, 0.2);
+}
+
+/* Stripe payment card container */
+.payment-stripe-card {
+  background: var(--cream);
+  border-radius: 10px;
+  margin: 0 18px 16px;
+  padding: 20px;
+  animation: payment-fadeUp 0.38s 0.05s ease both;
+}
+
+/* Stripe badge for payment provider label */
+.payment-stripe-badge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.payment-stripe-badge-logo {
+  background: var(--stripe-purple);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  padding: 3px 9px;
+  border-radius: 4px;
+}
+
+.payment-stripe-badge-text {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* Credit card type icons */
+.payment-card-icons {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 18px;
+}
+
+.payment-card-icon {
+  width: 40px;
+  height: 26px;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.3px;
+  border: 1.5px solid var(--border);
+}
+
+.payment-card-icon--visa {
+  background: #1a1f71;
+  color: #fff;
+}
+
+.payment-card-icon--mc {
+  background: #fff;
+}
+
+.payment-card-icon--amex {
+  background: #007bc1;
+  color: #fff;
+}
+
+.payment-mc-circles {
+  display: flex;
+}
+
+.payment-mc-circles-left {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #eb001b;
+}
+
+.payment-mc-circles-right {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #f79e1b;
+  margin-left: -5px;
+}
+
+/* Payment form field styling */
+.payment-field-group {
+  margin-bottom: 14px;
+}
+
+.payment-field-label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: #2D1810;
+  margin-bottom: 5px;
+  font-family: 'Bakbak One', sans-serif;
+}
+
+.payment-field-input {
+  width: 100%;
+  background: var(--input-bg);
+  border: 2px solid var(--border);
+  border-radius: 7px;
+  padding: 11px 13px;
+  font-family: 'Bakbak One', sans-serif;
+  font-size: 14px;
+  color: #2D1810;
+  outline: none;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+  box-sizing: border-box;
+}
+
+.payment-field-input::placeholder {
+  color: #bbb;
+}
+
+.payment-field-input--mono {
+  font-family: 'Courier New', monospace;
+  letter-spacing: 1px;
+}
+
+.payment-field-input--focused {
+  border-color: var(--green);
+  box-shadow: 0 0 0 3px rgba(74, 151, 130, 0.14);
+}
+
+.payment-field-row {
+  display: flex;
+  gap: 10px;
+}
+
+.payment-field-row .payment-field-group {
+  flex: 1;
+  margin-bottom: 14px;
+}
+
+/* Divider line */
+.payment-divider {
+  height: 1px;
+  background: var(--border);
+  margin: 16px 0;
+}
+
+/* Security message */
+.payment-secure-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  font-size: 12px;
+  color: var(--text-muted);
+  line-height: 1.45;
+}
+
+.payment-secure-note-icon {
+  font-size: 13px;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+/* Confirm payment button */
+.payment-confirm-btn {
+  display: block;
+  width: calc(100% - 36px);
+  margin: 0 18px;
+  background: var(--cream);
+  color: var(--brown);
+  border: 2px solid var(--cream);
+  border-radius: 10px;
+  padding: 18px;
+  font-family: 'Bakbak One', sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  cursor: pointer;
+  opacity: 0.45;
+  transition: opacity 0.2s ease, transform 0.15s ease;
+}
+
+.payment-confirm-btn--ready {
+  opacity: 1;
+}
+
+.payment-confirm-btn--ready:hover {
+  opacity: 1;
+  transform: translateY(-1px);
+  background: var(--brown);
+  color: var(--cream);
+}
+
+.payment-confirm-btn--ready:active {
+  transform: translateY(0);
+  opacity: 1;
+}
+
+/* Back navigation link */
+.payment-back-link {
+  text-align: center;
+  margin-top: 14px;
+  font-size: 13px;
+  color: rgba(255, 249, 229, 0.55);
+  text-decoration: underline;
+  cursor: pointer;
+  transition: opacity 0.15s ease;
+  font-family: 'Bakbak One', sans-serif;
+}
+
+.payment-back-link:hover {
+  opacity: 0.85;
+}
+
+/* Responsive design for mobile screens */
+@media (max-width: 600px) {
+  .payment-screen {
+    padding: 15px;
+    max-width: 100%;
+  }
+
+  .payment-header-title {
+    font-size: 32px;
+    letter-spacing: 3px;
+  }
+
+  .payment-header-eyebrow {
+    font-size: 11px;
+  }
+
+  .payment-summary-label {
+    font-size: 10px;
+  }
+
+  .payment-field-input {
+    font-size: 14px;
+    padding: 10px 12px;
+  }
+
+  .payment-confirm-btn {
+    width: 100%;
+    margin: 0;
+    padding: 15px;
+    font-size: 14px;
+  }
+}
