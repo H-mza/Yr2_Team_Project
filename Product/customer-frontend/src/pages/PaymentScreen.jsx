@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import './PaymentScreen.css';
 
 const CARD_ICONS = [
@@ -21,6 +22,8 @@ export default function PaymentScreen({
   itemCount = 7,
   tableNumber = 1,
 }) {
+  const navigate = useNavigate();
+
   const subtotal      = parseFloat((total / 1.125).toFixed(2));
   const serviceCharge = parseFloat((total - subtotal).toFixed(2));
 
@@ -28,8 +31,28 @@ export default function PaymentScreen({
   const [focused, setFocused] = useState(null);
 
   const handleChange = (field) => (e) => {
-    setFields(prev => ({ ...prev, [field]: e.target.value }));
+    let val = e.target.value;
+
+    if (field === 'number') {
+      val = val.replace(/\D/g, '').slice(0, 16);
+      val = val.replace(/(.{4})/g, '$1  ').trim();
+    }
+    if (field === 'expiry') {
+      val = val.replace(/\D/g, '').slice(0, 4);
+      if (val.length >= 3) val = val.slice(0, 2) + ' / ' + val.slice(2);
+    }
+    if (field === 'cvc') {
+      val = val.replace(/\D/g, '').slice(0, 4);
+    }
+
+    setFields(prev => ({ ...prev, [field]: val }));
   };
+
+  const isComplete =
+    fields.name.trim().length > 1 &&
+    fields.number.replace(/\s/g, '').length === 16 &&
+    fields.expiry.replace(/\s/g, '').length >= 4 &&
+    fields.cvc.length >= 3;
 
   return (
     <div className="payment-screen">
@@ -42,7 +65,6 @@ export default function PaymentScreen({
         <h1 className="payment-header-title">PAYMENT</h1>
       </header>
 
-      {/* Order summary banner */}
       <div className="payment-summary">
         <div className="payment-summary-label">Order Summary</div>
         <div className="payment-summary-row">
@@ -62,7 +84,6 @@ export default function PaymentScreen({
         </div>
       </div>
 
-      {/* Stripe card */}
       <div className="payment-stripe-card">
         <div className="payment-stripe-badge">
           <span className="payment-stripe-badge-logo">stripe</span>
@@ -149,11 +170,19 @@ export default function PaymentScreen({
         </div>
       </div>
 
-      <button className="payment-confirm-btn payment-confirm-btn--ready">
+      <button
+        className={`payment-confirm-btn ${isComplete ? 'payment-confirm-btn--ready' : ''}`}
+        onClick={() => isComplete && navigate('/receipt', {
+          state: { total, tableNumber, cardName: fields.name }
+        })}
+        disabled={!isComplete}
+      >
         Confirm Payment – £{total.toFixed(2)}
       </button>
 
-      <p className="payment-back-link">← Back to orders</p>
+      <p className="payment-back-link" onClick={() => navigate('/order-summary', {
+        state: { tableNumber }
+      })}>← Back to orders</p>
     </div>
   );
 }
