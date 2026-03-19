@@ -1,5 +1,5 @@
 import React from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import './ReceiptScreen.css';
 
 const sampleReceiptData = {
@@ -33,8 +33,18 @@ function ReceiptItem({ item }) {
   );
 }
 
-export default function ReceiptScreen({ data = sampleReceiptData }) {
+export default function ReceiptScreen({ data = sampleReceiptData, onDone }) {
   const navigate = useNavigate();
+  const location = useLocation();
+
+  // Merge router state over sample data where available
+  const receiptData = location.state?.total ? {
+    ...sampleReceiptData,
+    table:         location.state?.tableNumber || sampleReceiptData.table,
+    total:         location.state?.total,
+    subtotal:      parseFloat((location.state.total / 1.125).toFixed(2)),
+    serviceCharge: parseFloat((location.state.total - (location.state.total / 1.125)).toFixed(2)),
+  } : data;
 
   return (
     <div className="receipt-screen">
@@ -47,7 +57,6 @@ export default function ReceiptScreen({ data = sampleReceiptData }) {
         <h1 className="receipt-header-title">RECEIPT</h1>
       </header>
 
-      {/* Success badge */}
       <div className="receipt-success">
         <div className="receipt-success-circle">
           <svg className="receipt-success-tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
@@ -58,33 +67,32 @@ export default function ReceiptScreen({ data = sampleReceiptData }) {
         <p className="receipt-success-sub">Thank you for dining with us!</p>
       </div>
 
-      {/* Receipt card */}
       <div className="receipt-card">
         <div className="receipt-card-header">
           <span className="receipt-card-header-label">Receipt</span>
-          <span className="receipt-card-header-ref">#{data.ref}</span>
+          <span className="receipt-card-header-ref">#{receiptData.ref}</span>
         </div>
 
         <div className="receipt-card-body">
           <div className="receipt-meta">
             <div className="receipt-meta-block">
               <span className="receipt-meta-label">Table</span>
-              <span className="receipt-meta-value">{data.table}</span>
+              <span className="receipt-meta-value">{receiptData.table}</span>
             </div>
             <div className="receipt-meta-block">
               <span className="receipt-meta-label">Date</span>
-              <span className="receipt-meta-value">{data.date}</span>
+              <span className="receipt-meta-value">{receiptData.date}</span>
             </div>
             <div className="receipt-meta-block">
               <span className="receipt-meta-label">Time</span>
-              <span className="receipt-meta-value">{data.time}</span>
+              <span className="receipt-meta-value">{receiptData.time}</span>
             </div>
           </div>
 
           <p className="receipt-items-label">Items Ordered</p>
 
           <div className="receipt-items">
-            {data.items.map((item, i) => (
+            {receiptData.items.map((item, i) => (
               <ReceiptItem key={i} item={item} />
             ))}
           </div>
@@ -92,28 +100,27 @@ export default function ReceiptScreen({ data = sampleReceiptData }) {
           <div className="receipt-totals">
             <div className="receipt-totals-row">
               <span>Subtotal</span>
-              <span>£{data.subtotal.toFixed(2)}</span>
+              <span>£{receiptData.subtotal.toFixed(2)}</span>
             </div>
             <div className="receipt-totals-row">
               <span>Service charge (12.5%)</span>
-              <span>£{data.serviceCharge.toFixed(2)}</span>
+              <span>£{receiptData.serviceCharge.toFixed(2)}</span>
             </div>
             <div className="receipt-totals-row receipt-totals-row--grand">
               <span>Total Paid</span>
-              <span>£{data.total.toFixed(2)}</span>
+              <span>£{receiptData.total.toFixed(2)}</span>
             </div>
           </div>
         </div>
       </div>
 
-      {/* Payment method card */}
       <div className="receipt-payment-method">
         <p className="receipt-payment-method-label">Payment Method</p>
         <div className="receipt-payment-method-row">
           <div className="receipt-payment-method-card-info">
-            <span className="receipt-payment-method-brand">{data.cardBrand}</span>
+            <span className="receipt-payment-method-brand">{receiptData.cardBrand}</span>
             <span className="receipt-payment-method-number">
-              •••• •••• •••• {data.cardLast4}
+              •••• •••• •••• {receiptData.cardLast4}
             </span>
           </div>
           <div className="receipt-payment-method-status">

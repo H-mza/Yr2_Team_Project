@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import './PaymentScreen.css';
 
 const CARD_ICONS = [
@@ -23,9 +23,15 @@ export default function PaymentScreen({
   tableNumber = 1,
 }) {
   const navigate = useNavigate();
+  const location = useLocation();
 
-  const subtotal      = parseFloat((total / 1.125).toFixed(2));
-  const serviceCharge = parseFloat((total - subtotal).toFixed(2));
+  // Pick up state passed from OrderSummary, fall back to props
+  const paymentTotal       = location.state?.total       || total;
+  const paymentTableNumber = location.state?.tableNumber || tableNumber;
+  const paymentItemCount   = location.state?.selectedIds?.length || itemCount;
+
+  const subtotal      = parseFloat((paymentTotal / 1.125).toFixed(2));
+  const serviceCharge = parseFloat((paymentTotal - subtotal).toFixed(2));
 
   const [fields, setFields] = useState({ name: '', number: '', expiry: '', cvc: '' });
   const [focused, setFocused] = useState(null);
@@ -68,7 +74,7 @@ export default function PaymentScreen({
       <div className="payment-summary">
         <div className="payment-summary-label">Order Summary</div>
         <div className="payment-summary-row">
-          <span>{itemCount} items • Table {tableNumber}</span>
+          <span>{paymentItemCount} items • Table {paymentTableNumber}</span>
         </div>
         <div className="payment-summary-row">
           <span>Subtotal</span>
@@ -80,7 +86,7 @@ export default function PaymentScreen({
         </div>
         <div className="payment-summary-row payment-summary-row--total">
           <span>Total Due</span>
-          <span>£{total.toFixed(2)}</span>
+          <span>£{paymentTotal.toFixed(2)}</span>
         </div>
       </div>
 
@@ -173,15 +179,15 @@ export default function PaymentScreen({
       <button
         className={`payment-confirm-btn ${isComplete ? 'payment-confirm-btn--ready' : ''}`}
         onClick={() => isComplete && navigate('/receipt', {
-          state: { total, tableNumber, cardName: fields.name }
+          state: { total: paymentTotal, tableNumber: paymentTableNumber, cardName: fields.name }
         })}
         disabled={!isComplete}
       >
-        Confirm Payment – £{total.toFixed(2)}
+        Confirm Payment – £{paymentTotal.toFixed(2)}
       </button>
 
       <p className="payment-back-link" onClick={() => navigate('/order-summary', {
-        state: { tableNumber }
+        state: { tableNumber: paymentTableNumber }
       })}>← Back to orders</p>
     </div>
   );
