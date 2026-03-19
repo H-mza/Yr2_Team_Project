@@ -19,6 +19,7 @@ function KitchenDashboard() {
     const [orders, setOrders] = useState([]);
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState('');
+    const [isLiveConnected, setIsLiveConnected] = useState(false);
 
     const loadOrders = useCallback(async () => {
         try {
@@ -62,6 +63,33 @@ function KitchenDashboard() {
             clearInterval(refresh);
             window.removeEventListener('focus', handleFocus);
             document.removeEventListener('visibilitychange', handleVisibility);
+        };
+    }, [loadOrders]);
+
+    useEffect(() => {
+        let source;
+
+        try {
+            source = subscribeToOrderReadyEvents(() => {
+                setIsLiveConnected(true);
+                loadOrders();
+            });
+
+            source.onopen = () => {
+                setIsLiveConnected(true);
+            };
+
+            source.onerror = () => {
+                setIsLiveConnected(false);
+            };
+        } catch (sseError) {
+            setIsLiveConnected(false);
+        }
+
+        return () => {
+            if (source) {
+                source.close();
+            }
         };
     }, [loadOrders]);
 
@@ -144,6 +172,9 @@ function KitchenDashboard() {
                 <div className="kitchen-header-title-row">
                     <button className="kitchen-back-btn" aria-label="Go back" onClick={handleBack}>←</button>
                     <h1 className="kitchen-page-title">Kitchen Dashboard</h1>
+                    <span className={`kitchen-live-badge ${isLiveConnected ? 'is-connected' : 'is-reconnecting'}`}>
+                        {isLiveConnected ? 'Live connected' : 'Reconnecting...'}
+                    </span>
                     <span className="kitchen-live-time">[{liveTime}]</span>
                 </div>
             </header>
