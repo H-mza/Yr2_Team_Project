@@ -47,3 +47,36 @@ export async function setOrderItem(orderId, itemId, quantity, token) {
 
   return await response.json();
 }
+
+/**
+ * Process payment for an order
+ * @param {number} orderId - ID of the order to pay for
+ * @param {string} stripeToken - Stripe token from tokenization
+ * @param {number} amount - Total amount in pounds (will be converted to pence)
+ * @param {string} email - Customer email address
+ * @param {string} token - JWT auth token
+ * @returns {Promise<Object>} Payment result from backend
+ */
+export async function processPayment(orderId, stripeToken, amount, email, token) {
+  const response = await fetch(`${API_BASE_URL}/api/charge`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${token}`
+    },
+    body: JSON.stringify({
+      orderId: orderId,
+      amount: Math.round(amount * 100), // Convert pounds to pence
+      stripeToken: stripeToken,
+      stripeEmail: email,
+      currency: 'GBP'
+    })
+  });
+
+  if (!response.ok) {
+    const errorData = await response.json().catch(() => ({}));
+    throw new Error(errorData.message || 'Payment processing failed');
+  }
+
+  return await response.json();
+}
