@@ -114,6 +114,7 @@ export async function handleLogin(e, email, password, setError, navigate) {
     }
 
     localStorage.setItem('token', data.token);
+    localStorage.setItem('userId', String(data.userInfoDto?.id ?? ''));
     localStorage.setItem('userEmail', data.userInfoDto?.email || email);
     localStorage.setItem('userRoles', JSON.stringify(roles));
     localStorage.setItem('userName', data.userInfoDto?.name || 'Customer');
@@ -226,6 +227,7 @@ export function hasCustomerAccess() {
  */
 export function logout() {
   localStorage.removeItem('token');
+  localStorage.removeItem('userId');
   localStorage.removeItem('userEmail');
   localStorage.removeItem('userRoles');
   localStorage.removeItem('userName');

@@ -1,42 +1,37 @@
-import React, { useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
+import { getAuthToken } from '../services/loginService';
+import { getOrders } from '../services/orderService';
 import './OrderSummary.css';
 
-const allOrders = [
-  {
-    id: 1,
-    paid: true,
-    paidAt: '19:10',
-    items: [
-      { name: 'Margherita',      emoji: '🍕', kcal: 550, allergens: 'dairy, gluten', qty: 1, unitPrice: 12 },
-      { name: 'Diet Coke',       emoji: '',   kcal:   1, allergens: null,             qty: 2, unitPrice:  3 },
-    ],
-  },
-  {
-    id: 2,
-    paid: true,
-    paidAt: '19:28',
-    items: [
-      { name: 'Loaded Fries',    emoji: '🍕', kcal: 500, allergens: 'dairy',          qty: 2, unitPrice:  7 },
-    ],
-  },
-  {
-    id: 3,
-    paid: false,
-    items: [
-      { name: 'Pepperoni',       emoji: '🍖', kcal: 620, allergens: 'dairy, gluten',  qty: 1, unitPrice: 12 },
-      { name: 'BBQ Chicken',     emoji: '🍖', kcal: 680, allergens: 'dairy, gluten',  qty: 2, unitPrice: 12 },
-    ],
-  },
-  {
-    id: 4,
-    paid: false,
-    items: [
-      { name: 'Garlic Bread',    emoji: '🍕', kcal: 320, allergens: 'gluten',         qty: 1, unitPrice:  5 },
-      { name: 'Sparkling Water', emoji: '',   kcal:   0, allergens: null,              qty: 3, unitPrice:  3 },
-    ],
-  },
-];
+function mapOrderDto(order) {
+  const items = (order.items || []).map((item) => {
+    const menuItem = item.menuItem || {};
+    const allergens = (menuItem.allergens || []).map((a) => a.name?.toLowerCase()).filter(Boolean).join(', ');
+
+    return {
+      name: menuItem.name || 'Menu item',
+      emoji: '',
+      kcal: Number(menuItem.calories || 0),
+      allergens: allergens || null,
+      qty: Number(item.quanity ?? item.quantity ?? 0),
+      unitPrice: Number(menuItem.price || 0) / 100
+    };
+  });
+
+  const created = order.creationTime ? new Date(order.creationTime) : new Date();
+  const paid = order.status === 'COMPLETE';
+
+  return {
+    id: order.id,
+    paid,
+    paidAt: created.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+    tableNumber: Number(order.tableNumber || 0),
+    customerEmail: order.customer?.email || '',
+    status: order.status,
+    items
+  };
+}
 
 /* Single item row */
 function OrderItem({ item }) {
@@ -128,10 +123,53 @@ export default function OrderSummary({ tableNumber = 1, onPayNow }) {
   const location = useLocation();
 
   const table        = location.state?.tableNumber || tableNumber;
-  const pastOrders   = allOrders.filter(o => o.paid);
-  const unpaidOrders = allOrders.filter(o => !o.paid);
+  const [allOrders, setAllOrders] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
 
-  const [selectedIds, setSelectedIds] = useState(new Set(unpaidOrders.map(o => o.id)));
+  useEffect(() => {
+    const token = getAuthToken();
+    const customerId = localStorage.getItem('userId');
+    if (!token) {
+      setError('Please log in to view your orders.');
+      setLoading(false);
+      return;
+    }
+
+    const activeEmail = localStorage.getItem('userEmail') || '';
+
+    const loadOrders = async () => {
+      try {
+        setError('');
+        const data = await getOrders(token, customerId);
+        const mapped = data.map(mapOrderDto);
+        const filtered = mapped.filter((order) => {
+          const isSameTable = Number(order.tableNumber) === Number(table);
+          const isSameCustomer = !activeEmail || !order.customerEmail || order.customerEmail === activeEmail;
+          return isSameTable && isSameCustomer;
+        });
+        setAllOrders(filtered);
+      } catch (err) {
+        setError(err.message || 'Failed to load orders.');
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadOrders();
+  }, [table]);
+
+  const pastOrders = useMemo(() => allOrders.filter((o) => o.paid), [allOrders]);
+  const unpaidOrders = useMemo(
+    () => allOrders.filter((o) => !o.paid && o.status !== 'CANCELLED'),
+    [allOrders]
+  );
+
+  const [selectedIds, setSelectedIds] = useState(new Set());
+
+  useEffect(() => {
+    setSelectedIds(new Set(unpaidOrders.map((o) => o.id)));
+  }, [unpaidOrders]);
 
   const toggleOrder = (id) => {
     setSelectedIds(prev => {
@@ -150,6 +188,26 @@ export default function OrderSummary({ tableNumber = 1, onPayNow }) {
   let counter = 0;
   const pastLabels   = pastOrders.map(() => `Order ${++counter}`);
   const unpaidLabels = unpaidOrders.map(() => `Order ${++counter}`);
+
+  if (loading) {
+    return (
+      <div className="order-summary-screen">
+        <div className="order-summary-totals-card">
+          <p className="order-summary-totals-none">Loading orders...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="order-summary-screen">
+        <div className="order-summary-totals-card">
+          <p className="order-summary-totals-none">{error}</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="order-summary-screen">
@@ -232,7 +290,21 @@ export default function OrderSummary({ tableNumber = 1, onPayNow }) {
         className="order-summary-pay-btn"
         disabled={noneSelected}
         onClick={() => !noneSelected && navigate('/payment', {
-          state: { total, selectedIds: Array.from(selectedIds), tableNumber: table }
+          state: {
+            total,
+            selectedIds: Array.from(selectedIds),
+            tableNumber: table,
+            selectedOrders: selectedOrders.map((order) => ({
+              id: order.id,
+              amount: Number(order.items.reduce((sum, item) => sum + item.qty * item.unitPrice, 0).toFixed(2)),
+              items: order.items.map((item) => ({
+                name: item.name,
+                qty: item.qty,
+                unitPrice: item.unitPrice,
+                total: Number((item.qty * item.unitPrice).toFixed(2))
+              }))
+            }))
+          }
         })}
       >
         {noneSelected ? 'Select orders to pay' : `Pay Now — £${total.toFixed(2)}`}

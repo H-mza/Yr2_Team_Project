@@ -2,25 +2,6 @@ import React from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import './ReceiptScreen.css';
 
-const sampleReceiptData = {
-  ref: 'RCP-20483',
-  table: 1,
-  date: '18 Mar 2026',
-  time: '19:42',
-  items: [
-    { name: 'Margherita',   emoji: '🍕', qty: 1, total: 12 },
-    { name: 'Loaded Fries', emoji: '🍕', qty: 2, total: 14 },
-    { name: 'Diet Coke',    emoji: '',   qty: 2, total:  6 },
-    { name: 'Pepperoni',    emoji: '🍖', qty: 1, total: 12 },
-    { name: 'BBQ Chicken',  emoji: '🍖', qty: 2, total: 24 },
-  ],
-  subtotal: 68.00,
-  serviceCharge: 8.50,
-  total: 76.50,
-  cardBrand: 'VISA',
-  cardLast4: '4242',
-};
-
 function ReceiptItem({ item }) {
   return (
     <div className="receipt-item">
@@ -33,18 +14,32 @@ function ReceiptItem({ item }) {
   );
 }
 
-export default function ReceiptScreen({ data = sampleReceiptData, onDone }) {
+export default function ReceiptScreen() {
   const navigate = useNavigate();
   const location = useLocation();
 
-  // Merge router state over sample data where available
-  const receiptData = location.state?.total ? {
-    ...sampleReceiptData,
-    table:         location.state?.tableNumber || sampleReceiptData.table,
-    total:         location.state?.total,
-    subtotal:      parseFloat((location.state.total / 1.125).toFixed(2)),
-    serviceCharge: parseFloat((location.state.total - (location.state.total / 1.125)).toFixed(2)),
-  } : data;
+  const now = new Date();
+  const fallbackTotal = Number(location.state?.total || 0);
+  const fallbackSubtotal = Number((fallbackTotal / 1.125).toFixed(2));
+  const fallbackServiceCharge = Number((fallbackTotal - fallbackSubtotal).toFixed(2));
+
+  const receiptData = {
+    ref: `RCP-${now.getTime().toString().slice(-6)}`,
+    table: location.state?.tableNumber || 1,
+    date: now.toLocaleDateString('en-GB', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric'
+    }),
+    time: now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+    items: [],
+    subtotal: fallbackSubtotal,
+    serviceCharge: fallbackServiceCharge,
+    total: fallbackTotal,
+    cardBrand: 'CARD',
+    cardLast4: '0000',
+    ...(location.state?.receiptData || {})
+  };
 
   return (
     <div className="receipt-screen">
@@ -92,6 +87,15 @@ export default function ReceiptScreen({ data = sampleReceiptData, onDone }) {
           <p className="receipt-items-label">Items Ordered</p>
 
           <div className="receipt-items">
+            {receiptData.items.length === 0 && (
+              <div className="receipt-item">
+                <div className="receipt-item-left">
+                  <span className="receipt-item-name">Order payment</span>
+                  <span className="receipt-item-qty">x1</span>
+                </div>
+                <span className="receipt-item-price">£{receiptData.total.toFixed(2)}</span>
+              </div>
+            )}
             {receiptData.items.map((item, i) => (
               <ReceiptItem key={i} item={item} />
             ))}
