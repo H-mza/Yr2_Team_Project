@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import './MenuAvailabilityModal.css';
 
 const DEFAULT_MENU = [
@@ -32,6 +32,12 @@ function MenuAvailabilityModal({ isOpen, onClose, menu: initialMenu, onSave }) {
     const [menuData, setMenuData] = useState(
         initialMenu && initialMenu.length > 0 ? initialMenu : DEFAULT_MENU
     );
+
+    useEffect(() => {
+        if (initialMenu && initialMenu.length > 0) {
+            setMenuData(initialMenu);
+        }
+    }, [initialMenu]);
 
     if (!isOpen) return null;
 

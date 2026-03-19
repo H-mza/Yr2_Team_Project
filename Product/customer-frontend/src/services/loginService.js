@@ -1,4 +1,4 @@
-const API_BASE_URL = 'http://localhost:8080';
+const API_BASE_URL = import.meta.env.VITE_API_URL || (import.meta.env.DEV ? 'http://localhost:8080' : '');
 
 /**
  * Login user with email and password
@@ -22,7 +22,12 @@ export async function loginUser(email, password) {
       throw new Error('Login failed');
     }
 
-    const data = await response.json();
+    const raw = await response.text();
+    if (!raw) {
+      throw new Error('Login failed');
+    }
+
+    const data = JSON.parse(raw);
     return data;
   } catch (error) {
     if (error.message === 'Invalid email or password' || error.message === 'Login failed') {
@@ -50,16 +55,40 @@ export async function registerUser(name, email, password, roles = 'ROLE_USER') {
     });
 
     if (!response.ok) {
-      const data = await response.json();
-      throw new Error(data.message || 'Registration failed');
+      const errorText = await response.text();
+      let message = 'Registration failed';
+
+      if (errorText) {
+        try {
+          const errorData = JSON.parse(errorText);
+          message = errorData.message || errorData.error || message;
+        } catch (parseError) {
+          message = errorText;
+        }
+      }
+
+      throw new Error(message);
     }
 
-    const data = await response.json();
-    return data;
+    const raw = await response.text();
+    if (!raw) {
+      return { success: true };
+    }
+
+    try {
+      return JSON.parse(raw);
+    } catch (parseError) {
+      return { success: true };
+    }
   } catch (error) {
     if (error.message.includes('already exists') || error.message === 'Registration failed') {
       throw error;
     }
+
+    if (error.message && error.message !== 'Failed to fetch') {
+      throw error;
+    }
+
     throw new Error('Unable to connect to server');
   }
 }
@@ -78,8 +107,16 @@ export async function handleLogin(e, email, password, setError, navigate) {
 
   try {
     const data = await loginUser(email, password);
+    const roles = data?.userInfoDto?.roles || [];
+
+    if (!roles.includes('ROLE_CUSTOMER')) {
+      throw new Error('This account does not have customer access');
+    }
+
     localStorage.setItem('token', data.token);
-    localStorage.setItem('userEmail', email);
+    localStorage.setItem('userEmail', data.userInfoDto?.email || email);
+    localStorage.setItem('userRoles', JSON.stringify(roles));
+    localStorage.setItem('userName', data.userInfoDto?.name || 'Customer');
     navigate('/menu');
   } catch (err) {
     setError(err.message);
@@ -158,9 +195,8 @@ export async function verifyToken() {
     logout();
     return false;
   } catch (error) {
-    // Network error or server down - assume token is valid for now
-    // This prevents breaking the app if backend is temporarily unavailable
-    return true;
+    // If backend cannot verify token, do not allow authenticated actions.
+    return false;
   }
 }
 
@@ -173,9 +209,24 @@ export function getAuthToken() {
 }
 
 /**
+ * Check if current authenticated session has customer role.
+ * @returns {boolean} True if roles include ROLE_CUSTOMER
+ */
+export function hasCustomerAccess() {
+  try {
+    const roles = JSON.parse(localStorage.getItem('userRoles') || '[]');
+    return Array.isArray(roles) && roles.includes('ROLE_CUSTOMER');
+  } catch (error) {
+    return false;
+  }
+}
+
+/**
  * Logout user by removing token and user data
  */
 export function logout() {
   localStorage.removeItem('token');
   localStorage.removeItem('userEmail');
+  localStorage.removeItem('userRoles');
+  localStorage.removeItem('userName');
 }
