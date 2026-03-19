@@ -113,7 +113,7 @@ export async function processPayment(orderId, stripeToken, amount, email, token)
       amount: Math.round(amount * 100), // Convert pounds to pence
       stripeToken: stripeToken,
       stripeEmail: email,
-      currency: 'GBP'
+      currency: 'gbp'
     })
   });
 
