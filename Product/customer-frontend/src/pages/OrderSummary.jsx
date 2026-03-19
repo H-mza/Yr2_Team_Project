@@ -1,4 +1,5 @@
 import React from 'react';
+import './OrderSummary.css';
 
 const allOrders = [
   {
@@ -77,7 +78,6 @@ export default function OrderSummary({ tableNumber = 1 }) {
         <strong className="order-summary-table-tag-value">{tableNumber}</strong>
       </div>
 
-      {/* Past orders — static, always expanded for now */}
       {pastOrders.length > 0 && (
         <section className="order-summary-section">
           <div className="order-summary-section-heading">
@@ -98,7 +98,6 @@ export default function OrderSummary({ tableNumber = 1 }) {
         </section>
       )}
 
-      {/* Current unpaid orders — static, no selection yet */}
       {unpaidOrders.length > 0 && (
         <section className="order-summary-section">
           <div className="order-summary-section-heading">
