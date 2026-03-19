@@ -66,6 +66,7 @@ public class MenuItemMapper {
         menuItem.getName(),
         menuItem.getDescription(),
         menuItem.getPrice(),
+        menuItem.getCostToCreate(),
         menuItem.getCalories(),
         menuItem.getStock(),
         menuItem.getImageUrl(),
@@ -87,6 +88,7 @@ public class MenuItemMapper {
     menuItem.setName(menuItemDto.name());
     menuItem.setDescription(menuItemDto.description());
     menuItem.setPrice(menuItemDto.price());
+    menuItem.setCostToCreate(menuItemDto.costToCreate());
     menuItem.setCalories(menuItemDto.calories());
     menuItem.setStock(menuItemDto.stock());
     if (menuItemDto.menuCategory() != null) {

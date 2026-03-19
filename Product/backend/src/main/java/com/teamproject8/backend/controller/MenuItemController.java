@@ -92,6 +92,19 @@ public class MenuItemController {
   }
 
   /**
+   * API endpoint to return the guide price for a specified MenuItem.
+   *
+   * @param id the id of the specified MenuItem.
+   * @return a response entity containing the price of the MenuItem.
+   */
+  @GetMapping("/{id}/recommended-price")
+  public ResponseEntity<Long> getRecommendedPrice(@PathVariable Long id) {
+    return menuItemRepository.findById(id)
+        .map(item -> ResponseEntity.ok(item.getRecommendedPrice()))
+        .orElse(ResponseEntity.notFound().build());
+  }
+
+  /**
    * Updates an existing MenuItem with new details.
    *
    * @param id       the ID of the MenuItem to update
@@ -257,7 +270,7 @@ public class MenuItemController {
   /**
    * Removes a DietaryRestriction from a MenuItem.
    *
-   * @param menuItemId the ID of the MenuItem.
+   * @param menuItemId           the ID of the MenuItem.
    * @param dietaryRestrictionId the ID of the DietaryRestriction to remove.
    * @return the updated MenuItem.
    */
@@ -275,11 +288,11 @@ public class MenuItemController {
     return ResponseEntity.ok(menuItemMapper.toDto(
         menuItemRepository.save(menuItem)));
   }
-  
+
   /**
    * Uploads an image for a MenuItem and updates its image URL.
    *
-   * @param id the ID of the MenuItem
+   * @param id   the ID of the MenuItem
    * @param file the image file to upload
    * @return the updated MenuItem with the new image URL
    * @throws RuntimeException if the upload fails or MenuItem not found
@@ -293,17 +306,17 @@ public class MenuItemController {
 
       MenuItem menuItem = menuItemRepository.findById(id).orElseThrow();
 
-      String uploadDir = "uploads/";
+      String uploadDir = "/images/menu-item/";
       File directory = new File(uploadDir);
       if (!directory.exists()) {
         directory.mkdirs();
       }
 
-      String filePath = uploadDir + file.getOriginalFilename();
+      String filePath = file.getOriginalFilename();
       File destination = new File(filePath);
       file.transferTo(destination);
 
-      menuItem.setImageUrl("/menu-images/" + file.getOriginalFilename());
+      menuItem.setImageUrl(uploadDir + file.getOriginalFilename());
 
       return ResponseEntity.ok(
           menuItemMapper.toDto(menuItemRepository.save(menuItem)));

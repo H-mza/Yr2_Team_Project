@@ -148,7 +148,7 @@ function KitchenDashboard() {
         <div className="kitchen-dashboard-container">
             <header className="kitchen-dashboard-header">
                 <div className="kitchen-header-top-row">
-                    <img src="/yumlogo.png" alt="YUM Logo" className="kitchen-restaurant-brand-logo" />
+                    <img src={`${import.meta.env.BASE_URL}yumlogo.png`} alt="YUM Logo" className="kitchen-restaurant-brand-logo" />
                     <span className="kitchen-welcome-text">Welcome, ({kitchenName})</span>
                     <button className="kitchen-profile-btn" aria-label="Open profile" onClick={() => setIsProfileOpen(true)}>👤</button>
                 </div>

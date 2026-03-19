@@ -2,7 +2,7 @@ import React, { useRef, useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import './Menu.css';
 import { getAllMenuItems, getAllCategories, getAllDietaryRestrictions, getAllAllergens } from '../services/menuService';
-import { verifyToken, getAuthToken } from '../services/loginService';
+import { verifyToken, getAuthToken, hasCustomerAccess, logout } from '../services/loginService';
 import { createOrder, setOrderItem } from '../services/orderService';
 
 // Menu page component displaying menu items with category navigation
@@ -164,8 +164,9 @@ function Menu() {
         // Check if user is authenticated by verifying token with backend
         const isValid = await verifyToken();
         
-        if (!isValid) {
+        if (!isValid || !hasCustomerAccess()) {
             // Redirect to customer login page if token is invalid/expired
+            logout();
             navigate('/customer-login');
             return;
         }
@@ -213,7 +214,10 @@ function Menu() {
     const [orderLoading, setOrderLoading] = useState(false);
     const placeOrder = async () => {
         const token = getAuthToken();
-        if (!token) {
+        const isValid = await verifyToken();
+
+        if (!token || !isValid || !hasCustomerAccess()) {
+            logout();
             navigate('/customer-login');
             return;
         }
@@ -250,30 +254,11 @@ function Menu() {
         });
     };
 
-    // NEW: map item name -> image file in /public/menu-images
-    const getMenuImageUrl = (item) => {
-        const map = {
-            'Margherita': 'margherita.png',
-            'Pepperoni': 'pepperoni.png',
-            'BBQ Chicken': 'bbqchicken.png',
-            'Loaded Fries': 'loadedfries.png',
-            'Sweet Potato Fries': 'sweetpotatofries.png',
-            'Lemonade': 'lemonade.png',
-            'Sparkling water': 'sparklingwater.png',
-        };
-
-        const filename = map[item.name];
-        if (!filename) return null;
-
-        // Vite serves /public at site root
-        return `/menu-images/${filename}`;
-    };
-
     // Render a menu item
     const renderMenuItem = (item) => {
         const description = item.description ? item.description.trim() : '';
 
-        const imageUrl = getMenuImageUrl(item);
+        const imageUrl = item.imageUrl;
         const isExpanded = expandedItemId === item.id;
         const isMissing = missingImageIds.has(item.id);
 
@@ -291,7 +276,8 @@ function Menu() {
                             <span className="emoji">{getDietaryEmoji(item.dietaryRestrictions)}</span>
                         )}
                     </span>
-                    <span className="item-price">{formatPrice(item.price)}</span>
+                    {/* Div 100 - Pennies to pounds */}
+                    <span className="item-price">{formatPrice(item.price / 100)}</span>
                 </div>
 
                 {description && (
