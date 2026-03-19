@@ -15,6 +15,7 @@ public class OrderService {
   private final OrderRepository orderRepository;
 
   private final NotificationService notificationService;
+
   /**
    * Construct with injected dependencies.
    *

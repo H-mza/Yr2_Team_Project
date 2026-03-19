@@ -44,6 +44,12 @@ public class NotificationService {
       }
     }
   }
+
+  /**
+   * Sends order-created event to all subscribers.
+   *
+   * @param event the order-created event
+   */
   public void notifyOrderCreated(OrderCreatedEvent event) {
     for (SseEmitter emitter : emitters) {
       try {
