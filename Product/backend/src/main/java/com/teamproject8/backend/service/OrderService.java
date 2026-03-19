@@ -1,5 +1,6 @@
 package com.teamproject8.backend.service;
 
+import com.teamproject8.backend.dto.OrderCreatedEvent;
 import com.teamproject8.backend.models.Order;
 import com.teamproject8.backend.models.enums.OrderStatus;
 import com.teamproject8.backend.repository.OrderRepository;
@@ -13,13 +14,16 @@ public class OrderService {
 
   private final OrderRepository orderRepository;
 
+  private final NotificationService notificationService;
+
   /**
    * Construct with injected dependencies.
    *
    * @param orderRepository OrderRepository dependency.
    */
-  public OrderService(OrderRepository orderRepository) {
+  public OrderService(OrderRepository orderRepository, NotificationService notificationService) {
     this.orderRepository = orderRepository;
+    this.notificationService = notificationService;
   }
 
   /**
@@ -46,9 +50,13 @@ public class OrderService {
    * @return Updated order.
    */
   public Order updateOrderStatus(Order order, OrderStatus status) {
-    // TODO: Send alert to all involved parties.
-
     order.setStatus(status);
-    return orderRepository.save(order);
+    Order savedOrder = orderRepository.save(order);
+
+    if (status == OrderStatus.ORDERED) {
+      notificationService.notifyOrderCreated(
+          new OrderCreatedEvent(savedOrder.getId(), savedOrder.getTableNumber()));
+    }
+    return savedOrder;
   }
 }
