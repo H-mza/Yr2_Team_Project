@@ -37,7 +37,7 @@ public class SecurityConfig {
   /**
    * Construct with injected dependencies.
    *
-   * @param jwtAuthFilter      JwtAuthFilter instance.
+   * @param jwtAuthFilter JwtAuthFilter instance.
    * @param userDetailsService UserDetailsService instance.
    */
   public SecurityConfig(JwtAuthFilter jwtAuthFilter, UserDetailsService userDetailsService) {
@@ -60,11 +60,12 @@ public class SecurityConfig {
     http
         .cors(cors -> cors.configurationSource(corsConfigurationSource()))
         .csrf(csrf -> csrf.disable())
+        .headers(headers -> headers.frameOptions(frame -> frame.sameOrigin()))
         .authorizeHttpRequests(auth -> auth
 
             // Public: Authentication endpoints (specific first)
             .requestMatchers("/auth/login", "/auth/register").permitAll()
-
+            
             // Protected: Token verification (any authenticated user)
             .requestMatchers("/auth/verify").authenticated()
 
@@ -143,38 +144,25 @@ public class SecurityConfig {
             .requestMatchers(
                 HttpMethod.DELETE,
                 "/allergen/**").hasAuthority("ROLE_WAITER")
-
+                
             // Protected: GET orders
             .requestMatchers(
                 HttpMethod.GET,
                 "/api/customer/**").authenticated()
 
-            // Public: Frontend
+            // Public: Frontend static files and SPA routes
             .requestMatchers(
-                "/customer/**").permitAll()
-            .requestMatchers(
-                "/waiter/**").permitAll()
-
-            // Protected: GET checkout
-            .requestMatchers(
-                HttpMethod.GET,
-                "/checkout/**").hasAuthority("ROLE_CUSTOMER")
-
-            // Protected: SSE subscription for waiters and kitchen staff
-            .requestMatchers(
-                HttpMethod.GET,
-                "/notifications/subscribe").authenticated()
-
-            // Protected: Kitchen staff notify waiters of ready orders
-            .requestMatchers(
-                HttpMethod.POST,
-                "/notifications/order-ready/**").hasAuthority("ROLE_KITCHEN")
-
-            // Public: Image resources
-            .requestMatchers(
-                HttpMethod.GET,
-                "/images/**"
-            ).permitAll()
+                "/customer/**",
+                "/waiter/**",
+                "/assets/**",
+                "/",
+                "/index.html",
+                "/*.js",
+                "/*.css",
+                "/*.ico",
+                "/*.png",
+                "/*.svg",
+                "/*.json").permitAll()
 
             // All other endpoints require authentication
             .anyRequest().authenticated()
@@ -195,9 +183,9 @@ public class SecurityConfig {
   @Bean
   public RoleHierarchy roleHierarchy() {
     return RoleHierarchyImpl.fromHierarchy("""
-        ROLE_ADMIN > ROLE_WAITER
-        ROLE_ADMIN > ROLE_KITCHEN
-        """);
+            ROLE_ADMIN > ROLE_WAITER
+            ROLE_ADMIN > ROLE_KITCHEN
+            """);
   }
 
   /**
