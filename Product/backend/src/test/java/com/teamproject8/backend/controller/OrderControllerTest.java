@@ -2,6 +2,7 @@ package com.teamproject8.backend.controller;
 
 import com.teamproject8.backend.dto.OrderDto;
 import com.teamproject8.backend.dto.OrderMenuItemDto;
+import com.teamproject8.backend.factory.UserFactory;
 import com.teamproject8.backend.models.Customer;
 import com.teamproject8.backend.models.MenuItem;
 import com.teamproject8.backend.models.Order;
@@ -23,6 +24,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.teamproject8.backend.service.JwtService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -41,7 +43,7 @@ import tools.jackson.databind.ObjectMapper;
  * Unit tests for OrderController.
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.MOCK)
-@AutoConfigureMockMvc(addFilters = false)
+@AutoConfigureMockMvc()
 public class OrderControllerTest {
 
   @Autowired
@@ -58,6 +60,10 @@ public class OrderControllerTest {
   @Autowired
   private UserInfoRepository userRepository;
 
+  @Autowired
+  private JwtService jwtService;
+  @Autowired
+  private UserFactory userFactory;
 
   private List<Order> storedOrders;
   private List<MenuItem> storedMenuItems;
@@ -106,28 +112,28 @@ public class OrderControllerTest {
     menuItem3 = menuItemRepository.save(menuItem3);
     storedMenuItems.add(menuItem3);
 
-    Customer customer1 = new Customer();
+    Customer customer1 = userFactory.customer();
     customer1.setName("Customer One");
     customer1.setEmail("FakeEmail@place.com");
     customer1.setPassword("Password123");
     customer1 = userRepository.save(customer1);
     storedUsers.add(customer1);
 
-    Customer customer2 = new Customer();
+    Customer customer2 = userFactory.customer();
     customer2.setName("Customer Two");
     customer2.setEmail("FakeEmail2@place.com");
     customer2.setPassword("Password123");
     customer2 = userRepository.save(customer2);
     storedUsers.add(customer2);
 
-    Customer customer3 = new Customer();
+    Customer customer3 = userFactory.customer();
     customer3.setName("Customer Three");
     customer3.setEmail("FakeEmail3@place.com");
     customer3.setPassword("Password123");
     customer3 = userRepository.save(customer3);
     storedUsers.add(customer3);
 
-    WaiterStaff waiter = new WaiterStaff();
+    WaiterStaff waiter = userFactory.waiter();
     waiter.setName("Waiter One");
     waiter.setEmail("FakeEmail4@place.com");
     waiter.setPassword("Password123");
@@ -165,6 +171,8 @@ public class OrderControllerTest {
   @Test
   void addOrderTest() throws Exception {
 
+    String token = jwtService.generateToken(storedUsers.get(0).getEmail());
+
     LocalDateTime early = LocalDateTime.now();
     Long tableNumber = 1L;
     OrderStatus status = OrderStatus.ORDERED;
@@ -175,7 +183,9 @@ public class OrderControllerTest {
 
     MvcResult action = mockMvc
         .perform(MockMvcRequestBuilders.post("/order").contentType(MediaType.APPLICATION_JSON)
-            .content(objectMapper.writeValueAsString(order)).accept(MediaType.APPLICATION_JSON))
+            .header("Authorization", "Bearer " + token)
+            .content(objectMapper.writeValueAsString(order))
+            .accept(MediaType.APPLICATION_JSON))
         .andReturn();
 
     assertEquals(HttpStatus.OK.value(), action.getResponse().getStatus());
@@ -186,17 +196,20 @@ public class OrderControllerTest {
     assertTrue(early.isBefore(orderDto.creationTime()));
     assertEquals(tableNumber, orderDto.tableNumber());
     assertEquals(status, orderDto.status());
-
   }
 
   @Test
   void getOrdersTest() throws Exception {
 
+    String token = jwtService.generateToken(storedUsers.get(0).getEmail());
+
     Map<String, String> params = new HashMap<>();
 
     MvcResult action = mockMvc
         .perform(MockMvcRequestBuilders.get("/order").contentType(MediaType.APPLICATION_JSON)
-            .content(objectMapper.writeValueAsString(params)).accept(MediaType.APPLICATION_JSON))
+            .header("Authorization", "Bearer " + token)
+            .content(objectMapper.writeValueAsString(params))
+            .accept(MediaType.APPLICATION_JSON))
         .andReturn();
 
     List<OrderDto> orders = objectMapper.readValue(
@@ -216,6 +229,8 @@ public class OrderControllerTest {
   @Test
   void updateStatusTest() throws Exception {
 
+    String token = jwtService.generateToken(storedUsers.get(0).getEmail());
+
     OrderStatus newStatus = OrderStatus.PREPARING;
     Order existingOrder = storedOrders.getFirst();
     existingOrder.setStatus(newStatus);
@@ -224,8 +239,10 @@ public class OrderControllerTest {
 
     MvcResult action = mockMvc.perform(MockMvcRequestBuilders
             .patch("/order/" + existingOrder.getId() + "/status")
+            .header("Authorization", "Bearer " + token)
             .contentType(MediaType.APPLICATION_JSON)
-            .content(objectMapper.writeValueAsString(body)).accept(MediaType.APPLICATION_JSON))
+            .content(objectMapper.writeValueAsString(body))
+            .accept(MediaType.APPLICATION_JSON))
         .andReturn();
 
     assertEquals(HttpStatus.OK.value(), action.getResponse().getStatus());
@@ -242,6 +259,8 @@ public class OrderControllerTest {
   @Test
   void updateExistingItemQuantityTest() throws Exception {
 
+    String token = jwtService.generateToken(storedUsers.get(0).getEmail());
+
     Order existingOrder = storedOrders.get(1);
     MenuItem burger = storedMenuItems.get(0);
 
@@ -250,8 +269,10 @@ public class OrderControllerTest {
     MvcResult action =
         mockMvc
             .perform(MockMvcRequestBuilders.post("/order/" + existingOrder.getId() + "/item")
+                .header("Authorization", "Bearer " + token)
                 .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsString(body)).accept(MediaType.APPLICATION_JSON))
+                .content(objectMapper.writeValueAsString(body))
+                .accept(MediaType.APPLICATION_JSON))
             .andReturn();
 
     assertEquals(HttpStatus.OK.value(), action.getResponse().getStatus());
@@ -271,6 +292,8 @@ public class OrderControllerTest {
   @Test
   void deleteExistingItemWhenQuantityZeroTest() throws Exception {
 
+    String token = jwtService.generateToken(storedUsers.get(0).getEmail());
+
     Order existingOrder = storedOrders.get(2);
     MenuItem burger = storedMenuItems.get(0);
 
@@ -279,8 +302,10 @@ public class OrderControllerTest {
     MvcResult action =
         mockMvc
             .perform(MockMvcRequestBuilders.post("/order/" + existingOrder.getId() + "/item")
+                .header("Authorization", "Bearer " + token)
                 .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsString(body)).accept(MediaType.APPLICATION_JSON))
+                .content(objectMapper.writeValueAsString(body))
+                .accept(MediaType.APPLICATION_JSON))
             .andReturn();
 
     assertEquals(HttpStatus.OK.value(), action.getResponse().getStatus());
@@ -297,6 +322,8 @@ public class OrderControllerTest {
   @Test
   void addNewItemAndSetQuantityTest() throws Exception {
 
+    String token = jwtService.generateToken(storedUsers.get(0).getEmail());
+
     Order existingOrder = storedOrders.get(0); // order1
     MenuItem chips = storedMenuItems.get(1); // menuItem2
 
@@ -305,8 +332,10 @@ public class OrderControllerTest {
     MvcResult action =
         mockMvc
             .perform(MockMvcRequestBuilders.post("/order/" + existingOrder.getId() + "/item")
+                .header("Authorization", "Bearer " + token)
                 .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsString(body)).accept(MediaType.APPLICATION_JSON))
+                .content(objectMapper.writeValueAsString(body))
+                .accept(MediaType.APPLICATION_JSON))
             .andReturn();
 
     assertEquals(HttpStatus.OK.value(), action.getResponse().getStatus());

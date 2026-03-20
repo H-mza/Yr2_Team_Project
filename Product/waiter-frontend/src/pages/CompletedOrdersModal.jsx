@@ -64,7 +64,8 @@ function CompletedOrdersModal({ isOpen, onClose, orders: initialOrders, waiterNa
         setCurrentPage(1);
     };
 
-    const formatPrice = (p) => `£${Number(p).toFixed(2)}`;
+    // Pennies to pounds - div by 100
+    const formatPrice = (p) => `£${Number(p/100).toFixed(2)}`;
 
     const uniqueTables = [...new Set(orders.map((o) => o.table))].sort();
 
