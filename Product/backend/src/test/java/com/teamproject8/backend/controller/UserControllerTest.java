@@ -134,4 +134,22 @@ public class UserControllerTest {
         objectMapper.readValue(action.getResponse().getContentAsString(), UserInfo.class);
     assertEquals(userInfo.getPassword(), password.getPassword());
   }
+
+  @Test
+  void updatePassword_InvalidPassword_ReturnsOk() throws Exception {
+
+    Password password = new Password("onlylowercase");
+
+    String token = jwtService.generateToken(customer.getEmail());
+
+    MvcResult action = mockMvc.perform(
+            MockMvcRequestBuilders.post("/user/" + customer.getId() + "/password")
+                .header("Authorization", "Bearer " + token)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(password))
+                .accept(MediaType.APPLICATION_JSON))
+        .andReturn();
+
+    assertEquals(HttpStatus.BAD_REQUEST.value(), action.getResponse().getStatus());
+  }
 }
