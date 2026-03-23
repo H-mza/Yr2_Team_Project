@@ -1,5 +1,6 @@
 package com.teamproject8.backend.controller;
 
+import com.teamproject8.backend.dto.UserInfoDto;
 import com.teamproject8.backend.factory.UserFactory;
 import com.teamproject8.backend.mapper.UserInfoMapper;
 import com.teamproject8.backend.models.AdminStaff;
@@ -17,6 +18,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
@@ -46,6 +48,8 @@ public class UserControllerTest {
   @Autowired
   private UserInfoService userInfoService;
 
+  @Autowired
+  private PasswordEncoder passwordEncoder;
   @Autowired
   private JwtService jwtService;
 
@@ -127,12 +131,8 @@ public class UserControllerTest {
 
     assertEquals(HttpStatus.OK.value(), action.getResponse().getStatus());
 
-    assertEquals(
-        userInfoRepository.findById(customer.getId()).get().getPassword(), password.getPassword());
-
-    UserInfo userInfo =
-        objectMapper.readValue(action.getResponse().getContentAsString(), UserInfo.class);
-    assertEquals(userInfo.getPassword(), password.getPassword());
+    assertTrue(passwordEncoder.matches(password.getPassword(),
+        userInfoRepository.findById(customer.getId()).get().getPassword()));
   }
 
   @Test
@@ -188,11 +188,7 @@ public class UserControllerTest {
 
     assertEquals(HttpStatus.OK.value(), action.getResponse().getStatus());
 
-    assertEquals(
-        userInfoRepository.findById(customer.getId()).get().getPassword(), password.getPassword());
-
-    UserInfo userInfo =
-        objectMapper.readValue(action.getResponse().getContentAsString(), UserInfo.class);
-    assertEquals(userInfo.getPassword(), password.getPassword());
+    assertTrue(passwordEncoder.matches(password.getPassword(),
+        userInfoRepository.findById(customer.getId()).get().getPassword()));
   }
 }

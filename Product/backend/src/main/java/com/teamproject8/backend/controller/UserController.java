@@ -1,8 +1,11 @@
 package com.teamproject8.backend.controller;
 
+import com.teamproject8.backend.dto.UserInfoDto;
+import com.teamproject8.backend.mapper.UserInfoMapper;
 import com.teamproject8.backend.models.Password;
 import com.teamproject8.backend.models.UserInfo;
 import com.teamproject8.backend.repository.UserInfoRepository;
+import com.teamproject8.backend.service.UserInfoService;
 import jakarta.validation.Valid;
 import java.util.Objects;
 import java.util.Optional;
@@ -25,16 +28,24 @@ import org.springframework.web.bind.annotation.RestController;
 public class UserController {
 
   private final UserInfoRepository userInfoRepository;
+  private final UserInfoService userInfoService;
+  private final UserInfoMapper userInfoMapper;
 
   /**
    * Construct controller with injected dependencies.
    *
    * @param userInfoRepository UserInfoRepository dependency.
+   * @param userInfoService UserInfoService dependency.
+   * @param userInfoMapper UserInfoMapper dependency.
    */
   public UserController(
-      UserInfoRepository userInfoRepository
+      UserInfoRepository userInfoRepository,
+      UserInfoService userInfoService,
+      UserInfoMapper userInfoMapper
   ) {
     this.userInfoRepository = userInfoRepository;
+    this.userInfoService = userInfoService;
+    this.userInfoMapper = userInfoMapper;
   }
 
   /**
@@ -58,7 +69,7 @@ public class UserController {
    * @return Updated user.
    */
   @PostMapping("/{id}/password")
-  public ResponseEntity<UserInfo> updatePassword(
+  public ResponseEntity<UserInfoDto> updatePassword(
       @PathVariable Long id,
       @Valid @RequestBody Password password,
       Authentication authentication
@@ -84,9 +95,7 @@ public class UserController {
       }
     }
 
-    user.setPassword(password.getPassword());
-
-    return ResponseEntity.ok(
-        userInfoRepository.save(user));
+    return ResponseEntity.ok(userInfoMapper.toDto(
+            userInfoService.updatePassword(user, password.getPassword())));
   }
 }
