@@ -152,4 +152,22 @@ public class UserControllerTest {
 
     assertEquals(HttpStatus.BAD_REQUEST.value(), action.getResponse().getStatus());
   }
+
+  @Test
+  void updatePassword_InvalidUser_ReturnsForbidden() throws Exception {
+
+    Password password = new Password("NewPassword123456");
+
+    String token = jwtService.generateToken(waiter.getEmail());
+
+    MvcResult action = mockMvc.perform(
+            MockMvcRequestBuilders.post("/user/" + customer.getId() + "/password")
+                .header("Authorization", "Bearer " + token)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(password))
+                .accept(MediaType.APPLICATION_JSON))
+        .andReturn();
+
+    assertEquals(HttpStatus.FORBIDDEN.value(), action.getResponse().getStatus());
+  }
 }
