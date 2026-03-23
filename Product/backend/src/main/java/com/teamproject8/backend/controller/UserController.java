@@ -1,9 +1,19 @@
 package com.teamproject8.backend.controller;
 
+import com.teamproject8.backend.models.Password;
+import com.teamproject8.backend.models.UserInfo;
 import com.teamproject8.backend.repository.UserInfoRepository;
+import jakarta.validation.Valid;
+import java.util.Objects;
+import java.util.Optional;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -37,5 +47,46 @@ public class UserController {
   public ResponseEntity<Void> delete(@PathVariable Long id) {
     userInfoRepository.deleteById(id);
     return ResponseEntity.noContent().build();
+  }
+
+  /**
+   * Endpoint to update user password.
+   *
+   * @param id ID of user.
+   * @param password Request params contains password = "...".
+   * @param authentication Authentication instance.
+   * @return Updated user.
+   */
+  @PostMapping("/{id}/password")
+  public ResponseEntity<UserInfo> updatePassword(
+      @PathVariable Long id,
+      @Valid @RequestBody Password password,
+      Authentication authentication
+  ) {
+
+    Optional<UserInfo> optionalUser = userInfoRepository.findById(id);
+
+    // User doesn't exist.
+    if (optionalUser.isEmpty()) {
+      return ResponseEntity.notFound().build();
+    }
+
+    UserInfo user = optionalUser.get();
+
+    // Admin can change any user's password.
+    boolean isAdmin = authentication.getAuthorities().stream()
+        .anyMatch(a -> Objects.equals("ROLE_ADMIN", a.getAuthority()));
+
+    if (!isAdmin) {
+      UserDetails userDetails = (UserDetails) authentication.getPrincipal();
+      if (!user.getEmail().equals(userDetails.getUsername())) {
+        return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+      }
+    }
+
+    user.setPassword(password.getPassword());
+
+    return ResponseEntity.ok(
+        userInfoRepository.save(user));
   }
 }

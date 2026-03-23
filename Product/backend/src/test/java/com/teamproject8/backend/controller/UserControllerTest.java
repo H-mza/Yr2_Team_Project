@@ -1,12 +1,12 @@
 package com.teamproject8.backend.controller;
 
-import com.teamproject8.backend.dto.MenuItemDto;
 import com.teamproject8.backend.factory.UserFactory;
 import com.teamproject8.backend.mapper.UserInfoMapper;
 import com.teamproject8.backend.models.AdminStaff;
-import com.teamproject8.backend.models.DietaryRestriction;
-import com.teamproject8.backend.models.MenuItem;
+import com.teamproject8.backend.models.Customer;
+import com.teamproject8.backend.models.Password;
 import com.teamproject8.backend.models.UserInfo;
+import com.teamproject8.backend.models.WaiterStaff;
 import com.teamproject8.backend.repository.UserInfoRepository;
 import com.teamproject8.backend.service.JwtService;
 import com.teamproject8.backend.service.UserInfoService;
@@ -21,7 +21,6 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import tools.jackson.databind.ObjectMapper;
-import java.util.Arrays;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -50,7 +49,8 @@ public class UserControllerTest {
   @Autowired
   private JwtService jwtService;
 
-  private UserInfo user;
+  private Customer customer;
+  private WaiterStaff waiter;
   private AdminStaff admin;
 
   @BeforeEach
@@ -63,26 +63,32 @@ public class UserControllerTest {
     admin.setPassword("Password123");
     admin = userInfoService.addUser(admin);
 
-    user = userFactory.waiter();
-    user.setName("User Name");
-    user.setEmail("user@example.com");
-    user.setPassword("Password123");
-    user = userInfoService.addUser(user);
+    waiter = userFactory.waiter();
+    waiter.setName("User Name");
+    waiter.setEmail("user@example.com");
+    waiter.setPassword("Password123");
+    waiter = userInfoService.addUser(waiter);
+
+    customer = userFactory.customer();
+    customer.setName("Customer Name");
+    customer.setEmail("customer@example.com");
+    customer.setPassword("Password123");
+    customer = userInfoService.addUser(customer);
   }
 
   @Test
   void deleteUser_NotAdmin_ReturnsForbidden() throws Exception {
 
-    String token = jwtService.generateToken(user.getEmail());
+    String token = jwtService.generateToken(waiter.getEmail());
 
     MvcResult action = mockMvc
-        .perform(MockMvcRequestBuilders.delete("/user/" + user.getId())
+        .perform(MockMvcRequestBuilders.delete("/user/" + waiter.getId())
             .header("Authorization", "Bearer " + token)
             .contentType(MediaType.APPLICATION_JSON)
             .accept(MediaType.APPLICATION_JSON))
         .andReturn();
 
-    assertTrue(userInfoRepository.findByEmail(user.getEmail()).isPresent());
+    assertTrue(userInfoRepository.findByEmail(waiter.getEmail()).isPresent());
 
     assertEquals(HttpStatus.FORBIDDEN.value(), action.getResponse().getStatus());
   }
@@ -93,14 +99,39 @@ public class UserControllerTest {
     String token = jwtService.generateToken(admin.getEmail());
 
     MvcResult action = mockMvc
-        .perform(MockMvcRequestBuilders.delete("/user/" + user.getId())
+        .perform(MockMvcRequestBuilders.delete("/user/" + waiter.getId())
             .header("Authorization", "Bearer " + token)
             .contentType(MediaType.APPLICATION_JSON)
             .accept(MediaType.APPLICATION_JSON))
         .andReturn();
 
-    assertTrue(userInfoRepository.findByEmail(user.getEmail()).isEmpty());
+    assertTrue(userInfoRepository.findByEmail(waiter.getEmail()).isEmpty());
 
     assertEquals(HttpStatus.NO_CONTENT.value(), action.getResponse().getStatus());
+  }
+
+  @Test
+  void updatePassword_ValidPassword_ReturnsOk() throws Exception {
+
+    Password password = new Password("NewPassword123456");
+
+    String token = jwtService.generateToken(customer.getEmail());
+
+    MvcResult action = mockMvc.perform(
+            MockMvcRequestBuilders.post("/user/" + customer.getId() + "/password")
+                .header("Authorization", "Bearer " + token)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(password))
+                .accept(MediaType.APPLICATION_JSON))
+        .andReturn();
+
+    assertEquals(HttpStatus.OK.value(), action.getResponse().getStatus());
+
+    assertEquals(
+        userInfoRepository.findById(customer.getId()).get().getPassword(), password.getPassword());
+
+    UserInfo userInfo =
+        objectMapper.readValue(action.getResponse().getContentAsString(), UserInfo.class);
+    assertEquals(userInfo.getPassword(), password.getPassword());
   }
 }

@@ -1,6 +1,7 @@
 package com.teamproject8.backend.models;
 
 import jakarta.persistence.Column;
+import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -8,9 +9,9 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Inheritance;
 import jakarta.persistence.InheritanceType;
 import jakarta.persistence.Table;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 /**
@@ -35,14 +36,9 @@ public class UserInfo {
   @Column(unique = true, nullable = false)
   private String email;
 
-  @NotBlank(message = "Password is required")
-  @Size(min = 8, max = 72, message = "Password must be between 8 and 72 characters")
-  @Pattern(
-      regexp = "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d).+$",
-      message = "Password must contain at least one uppercase letter,"
-          + " one lowercase letter, and one digit"
-  )
-  private String password;
+  @Embedded
+  @Valid
+  private Password password;
 
   private String roles = "";
 
@@ -64,7 +60,7 @@ public class UserInfo {
     this.id = id;
     this.name = name;
     this.email = email;
-    this.password = password;
+    this.password = new Password(password);
   }
 
   public Long getId() {
@@ -92,11 +88,11 @@ public class UserInfo {
   }
 
   public String getPassword() {
-    return password;
+    return password.getPassword();
   }
 
   public void setPassword(String password) {
-    this.password = password;
+    this.password = new Password(password);
   }
 
   public String getRoles() {
