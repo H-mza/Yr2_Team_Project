@@ -114,35 +114,38 @@ public class SecurityConfig {
             // Protected: Write operations (menu-category)
             .requestMatchers(
                 HttpMethod.POST,
-                "/menu-category/**").hasAuthority("ROLE_WAITER")
+                "/menu-category/**").hasAnyAuthority("ROLE_WAITER", "ROLE_KITCHEN", "ROLE_ADMIN")
             .requestMatchers(
                 HttpMethod.PUT,
-                "/menu-category/**").hasAuthority("ROLE_WAITER")
+                "/menu-category/**").hasAnyAuthority("ROLE_WAITER", "ROLE_KITCHEN", "ROLE_ADMIN")
             .requestMatchers(
                 HttpMethod.DELETE,
-                "/menu-category/**").hasAuthority("ROLE_WAITER")
+                "/menu-category/**").hasAnyAuthority("ROLE_WAITER", "ROLE_KITCHEN", "ROLE_ADMIN")
 
             // Protected: Write operations (dietary-restriction)
             .requestMatchers(
                 HttpMethod.POST,
-                "/dietary-restriction/**").hasAuthority("ROLE_WAITER")
+                "/dietary-restriction/**")
+            .hasAnyAuthority("ROLE_WAITER", "ROLE_KITCHEN", "ROLE_ADMIN")
             .requestMatchers(
                 HttpMethod.PUT,
-                "/dietary-restriction/**").hasAuthority("ROLE_WAITER")
+                "/dietary-restriction/**")
+            .hasAnyAuthority("ROLE_WAITER", "ROLE_KITCHEN", "ROLE_ADMIN")
             .requestMatchers(
                 HttpMethod.DELETE,
-                "/dietary-restriction/**").hasAuthority("ROLE_WAITER")
+                "/dietary-restriction/**")
+            .hasAnyAuthority("ROLE_WAITER", "ROLE_KITCHEN", "ROLE_ADMIN")
 
             // Protected: Write operations (allergen)
             .requestMatchers(
                 HttpMethod.POST,
-                "/allergen/**").hasAuthority("ROLE_WAITER")
+                "/allergen/**").hasAnyAuthority("ROLE_WAITER", "ROLE_KITCHEN", "ROLE_ADMIN")
             .requestMatchers(
                 HttpMethod.PUT,
-                "/allergen/**").hasAuthority("ROLE_WAITER")
+                "/allergen/**").hasAnyAuthority("ROLE_WAITER", "ROLE_KITCHEN", "ROLE_ADMIN")
             .requestMatchers(
                 HttpMethod.DELETE,
-                "/allergen/**").hasAuthority("ROLE_WAITER")
+                "/allergen/**").hasAnyAuthority("ROLE_WAITER", "ROLE_KITCHEN", "ROLE_ADMIN")
                 
             // Protected: GET orders
             .requestMatchers(
