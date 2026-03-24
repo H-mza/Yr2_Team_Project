@@ -1,7 +1,6 @@
 package com.teamproject8.backend.controller;
 
 import com.teamproject8.backend.dto.OrderDto;
-import com.teamproject8.backend.dto.OrderReadyEvent;
 import com.teamproject8.backend.mapper.OrderMapper;
 import com.teamproject8.backend.models.Customer;
 import com.teamproject8.backend.models.MenuItem;
@@ -13,7 +12,7 @@ import com.teamproject8.backend.repository.MenuItemRepository;
 import com.teamproject8.backend.repository.OrderMenuItemRepository;
 import com.teamproject8.backend.repository.OrderRepository;
 import com.teamproject8.backend.repository.UserInfoRepository;
-import com.teamproject8.backend.service.NotificationService;
+import com.teamproject8.backend.service.OrderService;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -36,12 +35,12 @@ import org.springframework.web.server.ResponseStatusException;
 @RequestMapping("/order")
 public class OrderController {
 
-  private OrderRepository orderRepository;
-  private MenuItemRepository menuItemRepository;
-  private OrderMenuItemRepository omiRepository;
-  private UserInfoRepository userInfoRepository;
-  private OrderMapper orderMapper;
-  private NotificationService notificationService;
+  private final OrderRepository orderRepository;
+  private final MenuItemRepository menuItemRepository;
+  private final OrderMenuItemRepository omiRepository;
+  private final OrderMapper orderMapper;
+  private final OrderService orderService;
+  private final UserInfoRepository userInfoRepository;
 
   /**
    * Construct controller with injected dependencies.
@@ -50,7 +49,7 @@ public class OrderController {
    * @param menuItemRepository MenuItemRepository dependency.
    * @param omiRepository OrderMenuItemRepository dependency.
    * @param orderMapper OrderMapper dependency.
-   * @param notificationService NotificationService dependency.
+   * @param orderService OrderService dependency.
    */
   public OrderController(
       OrderRepository orderRepository,
@@ -58,14 +57,14 @@ public class OrderController {
       OrderMenuItemRepository omiRepository,
       UserInfoRepository userInfoRepository,
       OrderMapper orderMapper,
-      NotificationService notificationService
+      OrderService orderService
   ) {
     this.orderRepository = orderRepository;
     this.menuItemRepository = menuItemRepository;
     this.omiRepository = omiRepository;
     this.userInfoRepository = userInfoRepository;
     this.orderMapper = orderMapper;
-    this.notificationService = notificationService;
+    this.orderService = orderService;
   }
 
   /**
@@ -89,7 +88,8 @@ public class OrderController {
     }
 
     order.setCustomer(customer);
-    order.setStatus(OrderStatus.ORDERED);
+    orderService.updateOrderStatus(order, OrderStatus.ORDERED);
+
     return ResponseEntity.ok(
         orderMapper.toDto(orderRepository.save(order)));
   }
@@ -122,12 +122,7 @@ public class OrderController {
     String statusString = params.get("status");
     try {
       OrderStatus status = OrderStatus.valueOf(statusString);
-      order.setStatus(status);
-      Order saved = orderRepository.save(order);
-      if (status == OrderStatus.READY) {
-        notificationService.notifyOrderReady(
-            new OrderReadyEvent(saved.getId(), saved.getTableNumber()));
-      }
+      Order saved = orderService.updateOrderStatus(order, status);
       return ResponseEntity.ok(orderMapper.toDto(saved));
     } catch (IllegalArgumentException e) {
       return ResponseEntity.badRequest().build();
