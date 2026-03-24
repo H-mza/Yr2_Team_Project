@@ -42,6 +42,21 @@ public class UserInfoService implements UserDetailsService {
   }
 
   /**
+   * Update an existing user's password.
+   *
+   * @param user The user to update.
+   * @param password The plaintext password.
+   * @return The updated user.
+   */
+  public <T extends UserInfo> T updatePassword(T user, String password) {
+    if (repository.findByEmail(user.getEmail()).isEmpty()) {
+      throw new UsernameNotFoundException("Email not registered: " + user.getEmail());
+    }
+    user.setPassword(passwordEncoder.encode(password));
+    return repository.save(user);
+  }
+
+  /**
    * Retrieves a user by their email.
    *
    * @param email The email of the user.
