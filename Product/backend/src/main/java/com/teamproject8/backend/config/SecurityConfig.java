@@ -177,16 +177,11 @@ public class SecurityConfig {
                 HttpMethod.GET,
                 "/notifications/subscribe").authenticated()
 
-            // Protected: Kitchen staff notify waiters of ready orders
-            .requestMatchers(
-                HttpMethod.POST,
-                "/notifications/order-ready/**").hasAuthority("ROLE_KITCHEN")
-
             // Protected: Delete user - admin
             .requestMatchers(
                 HttpMethod.DELETE,
                 "/user/**").hasAuthority("ROLE_ADMIN")
-            
+
             // Public: Image resources
             .requestMatchers(
                 HttpMethod.GET,

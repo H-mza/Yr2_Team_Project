@@ -2,7 +2,6 @@ package com.teamproject8.backend.controller;
 
 import com.teamproject8.backend.dto.OrderDto;
 import com.teamproject8.backend.factory.UserFactory;
-import com.teamproject8.backend.filter.JwtAuthFilter;
 import com.teamproject8.backend.models.Customer;
 import com.teamproject8.backend.models.Order;
 import com.teamproject8.backend.models.WaiterStaff;
@@ -20,7 +19,6 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
-import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
@@ -131,7 +129,6 @@ public class CustomerControllerTest {
   }
 
   @Test
-  @WithMockUser(username = "staff@test.com", authorities = {"ROLE_WAITER"})
   void getOrders_ExistingUser_ReturnsOrders() throws Exception {
 
     String token = jwtService.generateToken(storedWaiter.getEmail());

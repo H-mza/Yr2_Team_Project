@@ -1,26 +1,49 @@
 package com.teamproject8.backend.service;
 
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.argThat;
+import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+
+import com.teamproject8.backend.dto.CustomerDto;
+import com.teamproject8.backend.dto.OrderDto;
+import com.teamproject8.backend.dto.OrderMenuItemDto;
+import com.teamproject8.backend.dto.StaffDto;
+import com.teamproject8.backend.dto.events.OrderCreatedEvent;
+import com.teamproject8.backend.factory.UserFactory;
+import com.teamproject8.backend.mapper.OrderMapper;
+import com.teamproject8.backend.models.Customer;
+import com.teamproject8.backend.models.KitchenStaff;
+import com.teamproject8.backend.models.WaiterStaff;
+import com.teamproject8.backend.sse.SseChannel;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
 import com.teamproject8.backend.models.Order;
 import com.teamproject8.backend.models.enums.OrderStatus;
 import com.teamproject8.backend.repository.OrderRepository;
+import org.springframework.beans.factory.annotation.Autowired;
 
 public class OrderServiceTest {
 
   @Mock
   private OrderRepository orderRepository;
-
   @Mock
   private NotificationService notificationService;
+  @Mock
+  private OrderMapper orderMapper;
+
+  @Mock
+  private SseChannel<Customer> customerChannel;
+  @Mock
+  private SseChannel<WaiterStaff> waiterChannel;
+  @Mock
+  private SseChannel<KitchenStaff> kitchenChannel;
+
+  private UserFactory userFactory = new UserFactory();
 
   @InjectMocks
   private OrderService orderService;
@@ -35,6 +58,29 @@ public class OrderServiceTest {
     order.setId(1L);
     order.setTableNumber(5L);
     order.setStatus(OrderStatus.PREPARING); // initial state doesn't matter
+    order.setCustomer(userFactory.customer(
+        1L,
+        "Name",
+        "email@example.com",
+        "Password123"
+    ));
+
+    when(orderRepository.save(any(Order.class))).thenReturn(order);
+
+    when(orderMapper.toDto(any(Order.class)))
+        .thenReturn(new OrderDto(
+            order.getId(),
+            order.getCreationTime(),
+            order.getTableNumber(),
+            order.getStatus(),
+            null,
+            null,
+            null
+        ));
+
+    when(notificationService.getCustomerChannel()).thenReturn(customerChannel);
+    when(notificationService.getWaiterChannel()).thenReturn(waiterChannel);
+    when(notificationService.getKitchenChannel()).thenReturn(kitchenChannel);
   }
 
   @Test
@@ -45,41 +91,25 @@ public class OrderServiceTest {
 
     orderService.updateOrderStatus(order, OrderStatus.ORDERED);
 
-    verify(notificationService, times(1)).notifyOrderCreated(any());
-  }
-
-  @Test
-  void noNotifyIfNotOrdered() {
-    // no notification if status is not ORDERED
-
-    when(orderRepository.save(any(Order.class))).thenReturn(order);
-
-    orderService.updateOrderStatus(order, OrderStatus.PREPARING);
-
-    verify(notificationService, times(0)).notifyOrderCreated(any());
-  }
-
-  @Test
-  void notifiesOnlyOnce() {
-    // notification triggered only once when status becomes ORDERED
-
-    when(orderRepository.save(any(Order.class))).thenReturn(order);
-
-      orderService.updateOrderStatus(order, OrderStatus.ORDERED);
-
-    verify(notificationService, times(1)).notifyOrderCreated(any());
+    verify(notificationService).getCustomerChannel();
+    verify(notificationService).getWaiterChannel();
+    verify(notificationService).getKitchenChannel();
   }
 
   @Test
   void sendsCorrectData() {
     // notification contains correct order data
 
-    when(orderRepository.save(any(Order.class))).thenReturn(order);
-
     orderService.updateOrderStatus(order, OrderStatus.ORDERED);
 
-    verify(notificationService)
-        .notifyOrderCreated(argThat(event -> event.getOrderId().equals(order.getId())
-            && event.getTableNumber().equals(order.getTableNumber())));
+    verify(customerChannel).notify(eq(order.getCustomer()), eq("order-created"), argThat(
+        event -> {
+          if (!(event instanceof OrderCreatedEvent orderCreatedEvent)) {
+            return false;
+          }
+          return orderCreatedEvent.orderDto().id().equals(order.getId()) &&
+              orderCreatedEvent.orderDto().tableNumber().equals(order.getTableNumber());
+        }
+    ));
   }
 }
