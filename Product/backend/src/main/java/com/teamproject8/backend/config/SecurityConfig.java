@@ -144,6 +144,10 @@ public class SecurityConfig {
             .requestMatchers(
                 HttpMethod.DELETE,
                 "/allergen/**").hasAuthority("ROLE_WAITER")
+
+            // Protected: Write operations (orderMenuItem)
+            .requestMatchers(
+                HttpMethod.PATCH, "/order-menu-item/**").hasAuthority("ROLE_WAITER")
                 
             // Protected: GET orders
             .requestMatchers(

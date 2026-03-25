@@ -3,7 +3,6 @@ package com.teamproject8.backend.mapper;
 import com.teamproject8.backend.dto.OrderDto;
 import com.teamproject8.backend.dto.OrderMenuItemDto;
 import com.teamproject8.backend.models.Order;
-import com.teamproject8.backend.models.OrderMenuItem;
 import java.util.List;
 import org.springframework.stereotype.Component;
 
@@ -14,36 +13,23 @@ import org.springframework.stereotype.Component;
 public class OrderMapper {
 
   private CustomerMapper customerMapper;
-  private MenuItemMapper menuItemMapper;
+  private OrderMenuItemMapper omiMapper;
   private StaffMapper staffMapper;
 
   /**
    * Construct with mapper dependencies.
    *
    * @param customerMapper CustomerMapper dependency.
-   * @param menuItemMapper MenuItemMapper dependency.
+   * @param staffMapper StaffMapper dependency.
+   * @param omiMapper OrderMenuItemMapper dependency.
    */
   public OrderMapper(
       CustomerMapper customerMapper,
-      MenuItemMapper menuItemMapper, StaffMapper staffMapper
+      OrderMenuItemMapper omiMapper, StaffMapper staffMapper
   ) {
     this.customerMapper = customerMapper;
-    this.menuItemMapper = menuItemMapper;
+    this.omiMapper = omiMapper;
     this.staffMapper = staffMapper;
-  }
-
-  /**
-   * Helper function to map OrderMenuItem to OrderMenuItemDto.
-   *
-   * @param orderMenuItem OrderMenuItem to map.
-   * @return OrderMenuItemDto.
-   */
-  private OrderMenuItemDto toDto(OrderMenuItem orderMenuItem) {
-    return new OrderMenuItemDto(
-        orderMenuItem.getId(),
-        menuItemMapper.toDto(orderMenuItem.getMenuItem()),
-        orderMenuItem.getQuantity()
-    );
   }
 
   /**
@@ -55,7 +41,7 @@ public class OrderMapper {
   public OrderDto toDto(Order order) {
     List<OrderMenuItemDto> items = order.getOrderMenuItems()
         .stream()
-        .map(this::toDto)
+        .map(omiMapper::toDto)
         .toList();
     return new OrderDto(
         order.getId(),
