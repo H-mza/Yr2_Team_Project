@@ -351,10 +351,10 @@ public class OrderControllerTest {
 
   @Test
   void assignWaiterTest() throws Exception {
-    String token = jwtService.generateToken(storedUsers.get(0).getEmail());
+    WaiterStaff waiter = (WaiterStaff) storedUsers.get(3);
+    String token = jwtService.generateToken(waiter.getEmail());
 
     Order existingOrder = storedOrders.get(0);
-    WaiterStaff waiter = (WaiterStaff) storedUsers.get(3);
 
     MvcResult action = mockMvc.perform(MockMvcRequestBuilders
             .patch("/order/" + existingOrder.getId() + "/waiter/" + waiter.getId())
@@ -373,7 +373,8 @@ public class OrderControllerTest {
 
   @Test
   void assignWaiterNotFoundTest() throws Exception {
-    String token = jwtService.generateToken(storedUsers.get(0).getEmail());
+    WaiterStaff waiter = (WaiterStaff) storedUsers.get(3);
+    String token = jwtService.generateToken(waiter.getEmail());
 
     Order existingOrder = storedOrders.get(0);
 
