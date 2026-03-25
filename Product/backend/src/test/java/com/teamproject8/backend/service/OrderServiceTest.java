@@ -121,7 +121,7 @@ public class OrderServiceTest {
 
   @Test
   void assignWaiterSuccess() {
-    WaiterStaff waiter = userFactory.waiter(2L, "Waiter", "waiter@test.com", "pass");
+    WaiterStaff waiter = userFactory.waiter(2L, "Waiter", "waiter@test.com", "pass", true);
     when(orderRepository.findById(1L)).thenReturn(Optional.of(order));
     when(waiterStaffRepository.findById(2L)).thenReturn(Optional.of(waiter));
     when(orderRepository.save(any(Order.class))).thenReturn(order);

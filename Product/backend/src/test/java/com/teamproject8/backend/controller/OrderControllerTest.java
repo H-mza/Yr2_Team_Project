@@ -348,4 +348,41 @@ public class OrderControllerTest {
 
     assertEquals(4L, omi.quanity());
   }
+
+  @Test
+  void assignWaiterTest() throws Exception {
+    String token = jwtService.generateToken(storedUsers.get(0).getEmail());
+
+    Order existingOrder = storedOrders.get(0);
+    WaiterStaff waiter = (WaiterStaff) storedUsers.get(3);
+
+    MvcResult action = mockMvc.perform(MockMvcRequestBuilders
+            .patch("/order/" + existingOrder.getId() + "/waiter/" + waiter.getId())
+            .header("Authorization", "Bearer " + token)
+            .accept(MediaType.APPLICATION_JSON))
+        .andReturn();
+
+    assertEquals(HttpStatus.OK.value(), action.getResponse().getStatus());
+
+    OrderDto orderDto = objectMapper.readValue(
+        action.getResponse().getContentAsString(), OrderDto.class);
+
+    assertEquals(existingOrder.getId(), orderDto.id());
+    assertEquals(waiter.getId(), orderDto.waiter().getId());
+  }
+
+  @Test
+  void assignWaiterNotFoundTest() throws Exception {
+    String token = jwtService.generateToken(storedUsers.get(0).getEmail());
+
+    Order existingOrder = storedOrders.get(0);
+
+    MvcResult action = mockMvc.perform(MockMvcRequestBuilders
+            .patch("/order/" + existingOrder.getId() + "/waiter/99999")
+            .header("Authorization", "Bearer " + token)
+            .accept(MediaType.APPLICATION_JSON))
+        .andReturn();
+
+    assertEquals(HttpStatus.NOT_FOUND.value(), action.getResponse().getStatus());
+  }
 }
