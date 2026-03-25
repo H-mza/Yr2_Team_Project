@@ -168,4 +168,24 @@ public class OrderController {
         orderMapper.toDto(orderRepository.save(order)));
   }
 
+  /**
+   * API endpoint to assign a waiter to an order.
+   *
+   * @param orderId ID of the order.
+   * @param waiterId ID of the waiter to assign.
+   * @return Response with updated order.
+   */
+  @PatchMapping("/{orderId}/waiter/{waiterId}")
+  public ResponseEntity<OrderDto> assignWaiter(
+      @PathVariable Long orderId,
+      @PathVariable Long waiterId
+  ) {
+    try {
+      Order updated = orderService.assignWaiter(orderId, waiterId);
+      return ResponseEntity.ok(orderMapper.toDto(updated));
+    } catch (IllegalArgumentException e) {
+      throw new ResponseStatusException(HttpStatus.NOT_FOUND, e.getMessage());
+    }
+  }
+
 }
