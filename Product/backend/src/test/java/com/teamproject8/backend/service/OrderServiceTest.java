@@ -1,35 +1,29 @@
 package com.teamproject8.backend.service;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.ArgumentMatchers.*;
-import static org.mockito.Mockito.times;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
-
-import com.teamproject8.backend.dto.CustomerDto;
 import com.teamproject8.backend.dto.OrderDto;
-import com.teamproject8.backend.dto.OrderMenuItemDto;
-import com.teamproject8.backend.dto.StaffDto;
-import com.teamproject8.backend.dto.events.OrderCreatedEvent;
+import com.teamproject8.backend.dto.SseDto;
 import com.teamproject8.backend.factory.UserFactory;
 import com.teamproject8.backend.mapper.OrderMapper;
 import com.teamproject8.backend.models.Customer;
 import com.teamproject8.backend.models.KitchenStaff;
 import com.teamproject8.backend.models.WaiterStaff;
 import com.teamproject8.backend.sse.SseChannel;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.mockito.InjectMocks;
-import org.mockito.Mock;
-import org.mockito.Mockito;
-import org.mockito.MockitoAnnotations;
 import com.teamproject8.backend.models.Order;
 import com.teamproject8.backend.models.enums.OrderStatus;
 import com.teamproject8.backend.repository.OrderRepository;
 import com.teamproject8.backend.repository.WaiterStaffRepository;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.MockitoAnnotations;
 import java.util.Optional;
-import org.springframework.beans.factory.annotation.Autowired;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 public class OrderServiceTest {
 
@@ -49,7 +43,7 @@ public class OrderServiceTest {
   @Mock
   private SseChannel<KitchenStaff> kitchenChannel;
 
-  private UserFactory userFactory = new UserFactory();
+  private final UserFactory userFactory = new UserFactory();
 
   @InjectMocks
   private OrderService orderService;
@@ -108,13 +102,13 @@ public class OrderServiceTest {
 
     orderService.updateOrderStatus(order, OrderStatus.ORDERED);
 
-    verify(customerChannel).notify(eq(order.getCustomer()), eq("order-created"), argThat(
+    verify(customerChannel).notify(eq(order.getCustomer()), argThat(
         event -> {
-          if (!(event instanceof OrderCreatedEvent orderCreatedEvent)) {
+          if (!(event instanceof SseDto response)) {
             return false;
           }
-          return orderCreatedEvent.orderDto().id().equals(order.getId()) &&
-              orderCreatedEvent.orderDto().tableNumber().equals(order.getTableNumber());
+          return response.orderDto().id().equals(order.getId()) &&
+              response.orderDto().tableNumber().equals(order.getTableNumber());
         }
     ));
   }

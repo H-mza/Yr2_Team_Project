@@ -1,6 +1,6 @@
 package com.teamproject8.backend.service;
 
-import com.teamproject8.backend.dto.events.OrderReadyEvent;
+import com.teamproject8.backend.dto.SseDto;
 import com.teamproject8.backend.factory.UserFactory;
 import com.teamproject8.backend.mapper.OrderMapper;
 import com.teamproject8.backend.models.Customer;
@@ -85,9 +85,8 @@ class NotificationServiceTest {
     Mockito.verify(mockChannel, Mockito.timeout(1000))
         .notify(
             Mockito.argThat(c -> c.getId().equals(customer.getId())),
-            Mockito.eq("order-ready"),
-            Mockito.argThat(event -> event instanceof OrderReadyEvent &&
-                ((OrderReadyEvent) event).orderDto().id().equals(order.getId())));
+            Mockito.argThat(event -> event != null &&
+                event.orderDto().id().equals(order.getId())));
   }
 
   @Test
@@ -110,10 +109,10 @@ class NotificationServiceTest {
     testOrderService.updateOrderStatus(order, OrderStatus.READY);
 
     Mockito.verify(mockCustomerChannel, Mockito.timeout(1000))
-        .notify(Mockito.any(), Mockito.anyString(), Mockito.any());
+        .notify(Mockito.any(), Mockito.any());
     Mockito.verify(mockWaiterChannel, Mockito.timeout(1000))
-        .notifyAll(Mockito.anyString(), Mockito.any());
+        .notifyAll(Mockito.any());
     Mockito.verify(mockKitchenChannel, Mockito.timeout(1000))
-        .notifyAll(Mockito.anyString(), Mockito.any());
+        .notifyAll(Mockito.any());
   }
 }

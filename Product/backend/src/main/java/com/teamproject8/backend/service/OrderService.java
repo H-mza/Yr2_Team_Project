@@ -1,12 +1,6 @@
 package com.teamproject8.backend.service;
 
-import com.teamproject8.backend.dto.events.OrderCancelledEvent;
-import com.teamproject8.backend.dto.events.OrderCompleteEvent;
-import com.teamproject8.backend.dto.events.OrderCreatedEvent;
-import com.teamproject8.backend.dto.events.OrderDeliveredEvent;
-import com.teamproject8.backend.dto.events.OrderPreparingEvent;
-import com.teamproject8.backend.dto.events.OrderReadyEvent;
-import com.teamproject8.backend.dto.events.WaiterAssignedEvent;
+import com.teamproject8.backend.dto.SseDto;
 import com.teamproject8.backend.mapper.OrderMapper;
 import com.teamproject8.backend.models.Customer;
 import com.teamproject8.backend.models.Order;
@@ -71,24 +65,24 @@ public class OrderService {
    * @param name The name of the event.
    * @param event The event object containing relevant data.
    */
-  private void notifyOrder(Order order, String name, Object event) {
+  private void notifyOrder(Order order, SseDto event) {
 
     // Notify customer.
     Customer customer = order.getCustomer();
     if (customer != null) {
-      notificationService.getCustomerChannel().notify(customer, name, event);
+      notificationService.getCustomerChannel().notify(customer, event);
     }
 
     // Notify assigned waiter if exists, else notify all waiters.
     WaiterStaff waiter = order.getWaiter();
     if (waiter != null) {
-      notificationService.getWaiterChannel().notify(waiter, name, event);
+      notificationService.getWaiterChannel().notify(waiter, event);
     } else {
-      notificationService.getWaiterChannel().notifyAll(name, event);
+      notificationService.getWaiterChannel().notifyAll(event);
     }
 
     // Notify all kitchen.
-    notificationService.getKitchenChannel().notifyAll(name, event);
+    notificationService.getKitchenChannel().notifyAll(event);
   }
 
   /**
@@ -98,37 +92,30 @@ public class OrderService {
    * @param status The new OrderStatus.
    */
   private void notifyOrderStatusChanged(Order order, OrderStatus status) {
-    String name;
-    Object event = switch (status) {
+    String name = switch (status) {
       case ORDERED -> {
-        name = "order-created";
-        yield new OrderCreatedEvent(orderMapper.toDto(order));
+        yield "order-created";
       }
       case PREPARING -> {
-        name = "order-preparing";
-        yield new OrderPreparingEvent(orderMapper.toDto(order));
+        yield "order-preparing";
       }
       case READY -> {
-        name = "order-ready";
-        yield new OrderReadyEvent(orderMapper.toDto(order));
+        yield "order-ready";
       }
       case DELIVERED -> {
-        name = "order-delivered";
-        yield new OrderDeliveredEvent(orderMapper.toDto(order));
+        yield "order-delivered";
       }
       case CANCELLED -> {
-        name = "order-cancelled";
-        yield new OrderCancelledEvent(orderMapper.toDto(order));
+        yield "order-cancelled";
       }
       case COMPLETE -> {
-        name = "order-complete";
-        yield new OrderCompleteEvent(orderMapper.toDto(order));
+        yield "order-complete";
       }
       default -> throw new IllegalArgumentException(
           "OrderStatus " + status.name() + " doesn't have a notification handler.");
     };
 
-    notifyOrder(order, name, event);
+    notifyOrder(order, new SseDto(name, orderMapper.toDto(order)));
   }
 
   /**
@@ -138,7 +125,7 @@ public class OrderService {
    */
   private void notifyWaiterAssigned(Order order) {
 
-    notifyOrder(order, "waiter-assigned", new WaiterAssignedEvent(orderMapper.toDto(order)));
+    notifyOrder(order, new SseDto("waiter-assigned", orderMapper.toDto(order)));
   }
 
   /**
