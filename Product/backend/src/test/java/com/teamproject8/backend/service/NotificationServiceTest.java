@@ -10,6 +10,7 @@ import com.teamproject8.backend.models.WaiterStaff;
 import com.teamproject8.backend.models.enums.OrderStatus;
 import com.teamproject8.backend.repository.OrderRepository;
 import com.teamproject8.backend.repository.UserInfoRepository;
+import com.teamproject8.backend.repository.WaiterStaffRepository;
 import com.teamproject8.backend.sse.SseChannel;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -35,6 +36,8 @@ class NotificationServiceTest {
   private OrderRepository orderRepository;
   @Autowired
   private UserInfoRepository userInfoRepository;
+  @Autowired
+  private WaiterStaffRepository waiterStaffRepository;
 
   @Autowired
   private OrderService orderService;
@@ -75,7 +78,7 @@ class NotificationServiceTest {
 
     // inject spy NotificationService
     OrderService testOrderService = new OrderService(
-        orderRepository, orderMapper, spyNotificationService);
+        orderRepository, waiterStaffRepository, orderMapper, spyNotificationService);
     testOrderService.updateOrderStatus(order, OrderStatus.READY);
 
     // wait 1 second
@@ -103,7 +106,7 @@ class NotificationServiceTest {
 
     // inject spy NotificationService
     OrderService testOrderService = new OrderService(
-        orderRepository, orderMapper, spyNotificationService);
+        orderRepository, waiterStaffRepository, orderMapper, spyNotificationService);
     testOrderService.updateOrderStatus(order, OrderStatus.READY);
 
     Mockito.verify(mockCustomerChannel, Mockito.timeout(1000))

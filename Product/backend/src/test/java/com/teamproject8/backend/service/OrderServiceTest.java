@@ -1,5 +1,7 @@
 package com.teamproject8.backend.service;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -25,12 +27,16 @@ import org.mockito.MockitoAnnotations;
 import com.teamproject8.backend.models.Order;
 import com.teamproject8.backend.models.enums.OrderStatus;
 import com.teamproject8.backend.repository.OrderRepository;
+import com.teamproject8.backend.repository.WaiterStaffRepository;
+import java.util.Optional;
 import org.springframework.beans.factory.annotation.Autowired;
 
 public class OrderServiceTest {
 
   @Mock
   private OrderRepository orderRepository;
+  @Mock
+  private WaiterStaffRepository waiterStaffRepository;
   @Mock
   private NotificationService notificationService;
   @Mock
@@ -111,5 +117,33 @@ public class OrderServiceTest {
               orderCreatedEvent.orderDto().tableNumber().equals(order.getTableNumber());
         }
     ));
+  }
+
+  @Test
+  void assignWaiterSuccess() {
+    WaiterStaff waiter = userFactory.waiter(2L, "Waiter", "waiter@test.com", "pass", true);
+    when(orderRepository.findById(1L)).thenReturn(Optional.of(order));
+    when(waiterStaffRepository.findById(2L)).thenReturn(Optional.of(waiter));
+    when(orderRepository.save(any(Order.class))).thenReturn(order);
+
+    Order result = orderService.assignWaiter(1L, 2L);
+
+    assertEquals(waiter, result.getWaiter());
+    verify(orderRepository).save(order);
+  }
+
+  @Test
+  void assignWaiterOrderNotFound() {
+    when(orderRepository.findById(999L)).thenReturn(Optional.empty());
+
+    assertThrows(IllegalArgumentException.class, () -> orderService.assignWaiter(999L, 1L));
+  }
+
+  @Test
+  void assignWaiterWaiterNotFound() {
+    when(orderRepository.findById(1L)).thenReturn(Optional.of(order));
+    when(waiterStaffRepository.findById(999L)).thenReturn(Optional.empty());
+
+    assertThrows(IllegalArgumentException.class, () -> orderService.assignWaiter(1L, 999L));
   }
 }
