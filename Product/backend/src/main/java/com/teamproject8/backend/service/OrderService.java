@@ -6,6 +6,7 @@ import com.teamproject8.backend.dto.events.OrderCreatedEvent;
 import com.teamproject8.backend.dto.events.OrderDeliveredEvent;
 import com.teamproject8.backend.dto.events.OrderPreparingEvent;
 import com.teamproject8.backend.dto.events.OrderReadyEvent;
+import com.teamproject8.backend.dto.events.WaiterAssignedEvent;
 import com.teamproject8.backend.mapper.OrderMapper;
 import com.teamproject8.backend.models.Customer;
 import com.teamproject8.backend.models.Order;
@@ -64,6 +65,33 @@ public class OrderService {
   }
 
   /**
+   * Notifies all relevant listeners for an update on an order.
+   *
+   * @param order The order that has been updated.
+   * @param name The name of the event.
+   * @param event The event object containing relevant data.
+   */
+  private void notifyOrder(Order order, String name, Object event) {
+
+    // Notify customer.
+    Customer customer = order.getCustomer();
+    if (customer != null) {
+      notificationService.getCustomerChannel().notify(customer, name, event);
+    }
+
+    // Notify assigned waiter if exists, else notify all waiters.
+    WaiterStaff waiter = order.getWaiter();
+    if (waiter != null) {
+      notificationService.getWaiterChannel().notify(waiter, name, event);
+    } else {
+      notificationService.getWaiterChannel().notifyAll(name, event);
+    }
+
+    // Notify all kitchen.
+    notificationService.getKitchenChannel().notifyAll(name, event);
+  }
+
+  /**
    * Creates the appropriate event notification for the new OrderStatus.
    *
    * @param order The order being changed.
@@ -100,22 +128,17 @@ public class OrderService {
           "OrderStatus " + status.name() + " doesn't have a notification handler.");
     };
 
-    // Notify customer.
-    Customer customer = order.getCustomer();
-    if (customer != null) {
-      notificationService.getCustomerChannel().notify(customer, name, event);
-    }
+    notifyOrder(order, name, event);
+  }
 
-    // Notify assigned waiter if exists, else notify all waiters.
-    WaiterStaff waiter = order.getWaiter();
-    if (waiter != null) {
-      notificationService.getWaiterChannel().notify(waiter, name, event);
-    } else {
-      notificationService.getWaiterChannel().notifyAll(name, event);
-    }
+  /**
+   * Notifies when an order has a waiter assigned to it.
+   *
+   * @param order The order being assigned to.
+   */
+  private void notifyWaiterAssigned(Order order) {
 
-    // Notify all kitchen.
-    notificationService.getKitchenChannel().notifyAll(name, event);
+    notifyOrder(order, "waiter-assigned", new WaiterAssignedEvent(orderMapper.toDto(order)));
   }
 
   /**
@@ -146,6 +169,8 @@ public class OrderService {
     WaiterStaff waiter = waiterStaffRepository.findById(waiterId)
         .orElseThrow(() -> new IllegalArgumentException("Waiter not found: " + waiterId));
     order.setWaiter(waiter);
-    return orderRepository.save(order);
+    order = orderRepository.save(order);
+    notifyWaiterAssigned(order);
+    return order;
   }
 }
