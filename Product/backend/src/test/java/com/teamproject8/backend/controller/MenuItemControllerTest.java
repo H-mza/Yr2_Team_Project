@@ -401,7 +401,7 @@ public class MenuItemControllerTest {
     MvcResult action =
         mockMvc.perform(
                 MockMvcRequestBuilders
-                    .delete("/menu-item/" + menuItem.getId() + "/menu-category/" + category.getId()))
+                    .delete("/menu-item/" + menuItem.getId() + "/menu-category"))
             .andReturn();
     assertEquals(HttpStatus.OK.value(), action.getResponse().getStatus());
     MenuItem updated = menuItemMapper.toMenuItem(

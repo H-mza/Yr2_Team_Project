@@ -1,20 +1,14 @@
 package com.teamproject8.backend.controller;
 
 import com.teamproject8.backend.dto.MenuItemDto;
+import com.teamproject8.backend.dto.UpdateStockRequest;
 import com.teamproject8.backend.mapper.MenuItemMapper;
-import com.teamproject8.backend.models.Allergen;
-import com.teamproject8.backend.models.DietaryRestriction;
-import com.teamproject8.backend.models.MenuCategory;
 import com.teamproject8.backend.models.MenuItem;
-import com.teamproject8.backend.repository.AllergenRepository;
-import com.teamproject8.backend.repository.DietaryRestrictionRepository;
-import com.teamproject8.backend.repository.MenuCategoryRepository;
-import com.teamproject8.backend.repository.MenuItemRepository;
-import java.io.File;
-import java.io.IOException;
+import com.teamproject8.backend.service.MenuItemService;
+import jakarta.validation.Valid;
 import java.util.List;
-import java.util.Map;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -27,41 +21,29 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
-
 /**
  * API endpoint controller for MenuItem.
  */
 @RestController
 @RequestMapping("/menu-item")
+@Validated
 public class MenuItemController {
 
-  private final MenuItemRepository menuItemRepository;
-  private final DietaryRestrictionRepository dietaryRestrictionRepository;
-  private final MenuCategoryRepository menuCategoryRepository;
-  private final AllergenRepository allergenRepository;
-
   private final MenuItemMapper menuItemMapper;
+  private final MenuItemService menuItemService;
 
   /**
    * Creates a MenuItemController with required repositories.
    *
-   * @param menuItemRepository           The repository used to manage MenuItem entities.
-   * @param dietaryRestrictionRepository The repository used to manage DietaryRestriction entities.
-   * @param menuCategoryRepository       The repository used to manage MenuCategory entities.
-   * @param allergenRepository           The repository used to manage Allergen entities.
    * @param menuItemMapper               Mapper for MenuItem to MenuItemDto mapping.
+   * @param menuItemService              MenuItemService dependency.
    */
   public MenuItemController(
-      MenuItemRepository menuItemRepository,
-      DietaryRestrictionRepository dietaryRestrictionRepository,
-      MenuCategoryRepository menuCategoryRepository,
-      AllergenRepository allergenRepository,
-      MenuItemMapper menuItemMapper) {
-    this.menuItemRepository = menuItemRepository;
-    this.dietaryRestrictionRepository = dietaryRestrictionRepository;
-    this.menuCategoryRepository = menuCategoryRepository;
-    this.allergenRepository = allergenRepository;
+      MenuItemMapper menuItemMapper,
+      MenuItemService menuItemService
+  ) {
     this.menuItemMapper = menuItemMapper;
+    this.menuItemService = menuItemService;
   }
 
   /**
@@ -72,8 +54,7 @@ public class MenuItemController {
    */
   @PostMapping
   public ResponseEntity<MenuItemDto> create(@RequestBody MenuItem menuItem) {
-    return ResponseEntity.ok(menuItemMapper.toDto(
-        menuItemRepository.save(menuItem)));
+    return ResponseEntity.ok(menuItemMapper.toDto(menuItemService.add(menuItem)));
   }
 
   /**
@@ -82,9 +63,9 @@ public class MenuItemController {
    * @return Response status.
    */
   @GetMapping
-  public ResponseEntity<List<MenuItemDto>> getAll(@RequestParam Map<String, String> params) {
+  public ResponseEntity<List<MenuItemDto>> getAll() {
     return ResponseEntity.ok(
-        menuItemRepository.findAll()
+        menuItemService.getAll()
             .stream()
             .map(menuItemMapper::toDto)
             .toList()
@@ -99,55 +80,44 @@ public class MenuItemController {
    */
   @GetMapping("/{id}/recommended-price")
   public ResponseEntity<Long> getRecommendedPrice(@PathVariable Long id) {
-    return menuItemRepository.findById(id)
-        .map(item -> ResponseEntity.ok(item.getRecommendedPrice()))
-        .orElse(ResponseEntity.notFound().build());
+    return ResponseEntity.ok(menuItemService.getRecommendedPrice(id));
   }
 
   /**
    * Updates an existing MenuItem with new details.
    *
-   * @param id       the ID of the MenuItem to update
+   * @param id       The ID of the MenuItem to update
    * @param menuItem the MenuItem containing updated values
    * @return the updated MenuItem
    */
   @PutMapping("/{id}")
   public ResponseEntity<MenuItemDto> update(
       @PathVariable Long id,
-      @RequestBody MenuItem menuItem
+      @Valid @RequestBody MenuItemDto menuItem
   ) {
-    MenuItem existing = menuItemRepository.findById(id).orElseThrow();
-    existing.setName(menuItem.getName());
-    existing.setDescription(menuItem.getDescription());
-    existing.setPrice(menuItem.getPrice());
-    existing.setCalories(menuItem.getCalories());
-    existing.setStock(menuItem.getStock());
     return ResponseEntity.ok(menuItemMapper.toDto(
-        menuItemRepository.save(menuItem)));
+        menuItemService.update(id, menuItem)));
   }
 
   /**
    * Updates the stock quantity of an existing MenuItem.
    *
    * @param id     the ID of the MenuItem to update
-   * @param params a map containing the new stock value
+   * @param request the update stock request
    * @return the updated MenuItem
    */
   @PatchMapping("/{id}/stock")
   public ResponseEntity<MenuItemDto> updateStock(
       @PathVariable Long id,
-      @RequestBody Map<String, Long> params) {
-    MenuItem menuItem = menuItemRepository
-        .findById(id)
-        .orElseThrow();
-    menuItem.setStock(params.get("stock"));
+      @Valid @RequestBody UpdateStockRequest request
+  ) {
     return ResponseEntity.ok(menuItemMapper.toDto(
-        menuItemRepository.save(menuItem)));
+        menuItemService.updateStock(id, request.stock())));
   }
 
   @DeleteMapping("/{id}")
   public ResponseEntity<Void> delete(@PathVariable Long id) {
-    menuItemRepository.deleteById(id);
+    menuItemService.delete(id);
     return ResponseEntity.noContent().build();
   }
 
@@ -161,35 +131,24 @@ public class MenuItemController {
   @PostMapping("/{menuItemId}/menu-category/{menuCategoryId}")
   public ResponseEntity<MenuItemDto> addMenuCategory(
       @PathVariable Long menuItemId,
-      @PathVariable Long menuCategoryId) {
-    MenuItem menuItem = menuItemRepository
-        .findById(menuItemId)
-        .orElseThrow();
-    MenuCategory menuCategory = menuCategoryRepository
-        .findById(menuCategoryId)
-        .orElseThrow();
-    menuItem.setMenuCategory(menuCategory);
+      @PathVariable Long menuCategoryId
+  ) {
     return ResponseEntity.ok(menuItemMapper.toDto(
-        menuItemRepository.save(menuItem)));
+        menuItemService.addMenuCategory(menuItemId, menuCategoryId)));
   }
 
   /**
-   * Assigns a MenuCategory to a MenuItem.
+   * Removes a MenuCategory from a MenuItem.
    *
-   * @param menuItemId     the ID of the MenuItem
-   * @param menuCategoryId the ID of the MenuCategory to assign
+   * @param id     the ID of the MenuItem
    * @return the updated MenuItem
    */
-  @DeleteMapping("/{menuItemId}/menu-category/{menuCategoryId}")
+  @DeleteMapping("/{id}/menu-category")
   public ResponseEntity<MenuItemDto> removeMenuCategory(
-      @PathVariable Long menuItemId,
-      @PathVariable Long menuCategoryId) {
-    MenuItem menuItem = menuItemRepository
-        .findById(menuItemId)
-        .orElseThrow();
-    menuItem.setMenuCategory(null);
+      @PathVariable Long id
+  ) {
     return ResponseEntity.ok(menuItemMapper.toDto(
-        menuItemRepository.save(menuItem)));
+        menuItemService.removeMenuCategory(id)));
   }
 
   /**
@@ -202,18 +161,10 @@ public class MenuItemController {
   @PostMapping("/{menuItemId}/allergen/{allergenId}")
   public ResponseEntity<MenuItemDto> addAllergen(
       @PathVariable Long menuItemId,
-      @PathVariable Long allergenId) {
-    MenuItem menuItem = menuItemRepository
-        .findById(menuItemId)
-        .orElseThrow();
-    Allergen allergen = allergenRepository
-        .findById(allergenId)
-        .orElseThrow();
-    if (!menuItem.getAllergens().contains(allergen)) {
-      menuItem.getAllergens().add(allergen);
-    }
+      @PathVariable Long allergenId
+  ) {
     return ResponseEntity.ok(menuItemMapper.toDto(
-        menuItemRepository.save(menuItem)));
+        menuItemService.addAllergen(menuItemId, allergenId)));
   }
 
   /**
@@ -227,20 +178,10 @@ public class MenuItemController {
   @DeleteMapping("/{menuItemId}/allergen/{allergenId}")
   public ResponseEntity<MenuItemDto> removeAllergen(
       @PathVariable Long menuItemId,
-      @PathVariable Long allergenId) {
-    MenuItem menuItem = menuItemRepository.findById(menuItemId)
-        .orElseThrow(() -> new RuntimeException("MenuItem not found"));
-
-    Allergen allergen = allergenRepository.findById(allergenId)
-        .orElseThrow(() -> new RuntimeException("Allergen not found"));
-
-    if (!menuItem.getAllergens().contains(allergen)) {
-      throw new RuntimeException("Allergen not found for this menu item");
-    }
-
-    menuItem.getAllergens().remove(allergen);
+      @PathVariable Long allergenId
+  ) {
     return ResponseEntity.ok(menuItemMapper.toDto(
-        menuItemRepository.save(menuItem)));
+        menuItemService.removeAllergen(menuItemId, allergenId)));
   }
 
   /**
@@ -253,18 +194,10 @@ public class MenuItemController {
   @PostMapping("/{menuItemId}/dietary-restriction/{dietaryRestrictionId}")
   public ResponseEntity<MenuItemDto> addDietaryRestriction(
       @PathVariable Long menuItemId,
-      @PathVariable Long dietaryRestrictionId) {
-    MenuItem menuItem = menuItemRepository
-        .findById(menuItemId)
-        .orElseThrow();
-    DietaryRestriction dietaryRestriction = dietaryRestrictionRepository
-        .findById(dietaryRestrictionId)
-        .orElseThrow();
-    if (!menuItem.getDietaryRestrictions().contains(dietaryRestriction)) {
-      menuItem.getDietaryRestrictions().add(dietaryRestriction);
-    }
+      @PathVariable Long dietaryRestrictionId
+  ) {
     return ResponseEntity.ok(menuItemMapper.toDto(
-        menuItemRepository.save(menuItem)));
+        menuItemService.addDietaryRestriction(menuItemId, dietaryRestrictionId)));
   }
 
   /**
@@ -277,16 +210,10 @@ public class MenuItemController {
   @DeleteMapping("/{menuItemId}/dietary-restriction/{dietaryRestrictionId}")
   public ResponseEntity<MenuItemDto> removeDietaryRestriction(
       @PathVariable Long menuItemId,
-      @PathVariable Long dietaryRestrictionId) {
-    MenuItem menuItem = menuItemRepository
-        .findById(menuItemId)
-        .orElseThrow();
-    DietaryRestriction dietaryRestriction = dietaryRestrictionRepository
-        .findById(dietaryRestrictionId)
-        .orElseThrow();
-    menuItem.getDietaryRestrictions().remove(dietaryRestriction);
+      @PathVariable Long dietaryRestrictionId
+  ) {
     return ResponseEntity.ok(menuItemMapper.toDto(
-        menuItemRepository.save(menuItem)));
+        menuItemService.removeDietaryRestriction(menuItemId, dietaryRestrictionId)));
   }
 
   /**
@@ -301,28 +228,7 @@ public class MenuItemController {
   public ResponseEntity<MenuItemDto> uploadImage(
       @PathVariable Long id,
       @RequestParam("image") MultipartFile file) {
-
-    try {
-
-      MenuItem menuItem = menuItemRepository.findById(id).orElseThrow();
-
-      String uploadDir = "/images/menu-item/";
-      File directory = new File(uploadDir);
-      if (!directory.exists()) {
-        directory.mkdirs();
-      }
-
-      String filePath = file.getOriginalFilename();
-      File destination = new File(filePath);
-      file.transferTo(destination);
-
-      menuItem.setImageUrl(uploadDir + file.getOriginalFilename());
-
-      return ResponseEntity.ok(
-          menuItemMapper.toDto(menuItemRepository.save(menuItem)));
-
-    } catch (IOException e) {
-      throw new RuntimeException("Image upload failed");
-    }
+    return ResponseEntity.ok(menuItemMapper.toDto(
+        menuItemService.uploadImage(id, file)));
   }
 }
