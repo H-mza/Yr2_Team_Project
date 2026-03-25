@@ -10,13 +10,24 @@ import org.springframework.web.bind.annotation.RequestMapping;
 public class WebController {
 
   /**
+   * Base URL mapping.
+   * Redirects to customer frontend.
+   *
+   * @return path to customer frontend.
+   */
+  @RequestMapping("/")
+  public String base() {
+    return "redirect:/customer";
+  }
+
+  /**
    * Customer frontend mapping.
    * Includes any /customer/** path.
    * Excludes file paths e.g. /customer/logo.png
    *
    * @return path to customer frontend.
    */
-  @RequestMapping({"/customer", "/customer/{path:[^\\.]*}"})
+  @RequestMapping({"/customer", "/customer/", "/customer/{path:[^\\.]*}"})
   public String customer() {
     return "forward:/customer/index.html";
   }
@@ -28,7 +39,7 @@ public class WebController {
    *
    * @return path to waiter frontend.
    */
-  @RequestMapping({"/waiter", "/waiter/{path:[^\\.]*}"})
+  @RequestMapping({"/waiter", "/waiter/", "/waiter/{path:[^\\.]*}"})
   public String waiter() {
     return "forward:/waiter/index.html";
   }
