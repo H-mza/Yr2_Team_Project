@@ -12,6 +12,7 @@ import com.teamproject8.backend.models.Order;
 import com.teamproject8.backend.models.WaiterStaff;
 import com.teamproject8.backend.models.enums.OrderStatus;
 import com.teamproject8.backend.repository.OrderRepository;
+import com.teamproject8.backend.repository.WaiterStaffRepository;
 import org.springframework.stereotype.Service;
 
 /**
@@ -21,6 +22,7 @@ import org.springframework.stereotype.Service;
 public class OrderService {
 
   private final OrderRepository orderRepository;
+  private final WaiterStaffRepository waiterStaffRepository;
   private final OrderMapper orderMapper;
 
   private final NotificationService notificationService;
@@ -29,15 +31,18 @@ public class OrderService {
    * Construct with injected dependencies.
    *
    * @param orderRepository OrderRepository dependency.
+   * @param waiterStaffRepository WaiterStaffRepository dependency.
    * @param orderMapper OrderMapper dependency.
    * @param notificationService NotificationService dependency.
    */
   public OrderService(
       OrderRepository orderRepository,
+      WaiterStaffRepository waiterStaffRepository,
       OrderMapper orderMapper,
       NotificationService notificationService
   ) {
     this.orderRepository = orderRepository;
+    this.waiterStaffRepository = waiterStaffRepository;
     this.orderMapper = orderMapper;
     this.notificationService = notificationService;
   }
@@ -125,5 +130,22 @@ public class OrderService {
     order = orderRepository.save(order);
     notifyOrderStatusChanged(order, status);
     return order;
+  }
+
+  /**
+   * Assigns a waiter to an order.
+   *
+   * @param orderId The ID of the order.
+   * @param waiterId The ID of the waiter to assign.
+   * @return The updated order.
+   * @throws IllegalArgumentException if order or waiter not found.
+   */
+  public Order assignWaiter(Long orderId, Long waiterId) {
+    Order order = orderRepository.findById(orderId)
+        .orElseThrow(() -> new IllegalArgumentException("Order not found: " + orderId));
+    WaiterStaff waiter = waiterStaffRepository.findById(waiterId)
+        .orElseThrow(() -> new IllegalArgumentException("Waiter not found: " + waiterId));
+    order.setWaiter(waiter);
+    return orderRepository.save(order);
   }
 }
