@@ -70,9 +70,7 @@ public class DietaryRestrictionService {
    * @return The updated DietaryRestriction.
    */
   public DietaryRestriction update(Long id, DietaryRestrictionDto updatedDietaryRestriction) {
-    DietaryRestriction dietaryRestriction = dietaryRestrictionRepository
-        .findById(id)
-        .orElseThrow(() -> new ResourceNotFoundException("DietaryRestriction doesn't exist."));
+    DietaryRestriction dietaryRestriction = get(id);
     dietaryRestriction.setName(updatedDietaryRestriction.name());
     return dietaryRestrictionRepository.save(dietaryRestriction);
   }
@@ -83,9 +81,7 @@ public class DietaryRestrictionService {
    * @param id The DietaryRestriction's ID.
    */
   public void delete(Long id) {
-    dietaryRestrictionRepository
-        .findById(id)
-        .orElseThrow(() -> new ResourceNotFoundException("DietaryRestriction doesn't exist."));
+    get(id);
     dietaryRestrictionRepository.deleteById(id);
   }
 }

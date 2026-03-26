@@ -70,9 +70,7 @@ public class AllergenService {
    * @return The updated ALlergen.
    */
   public Allergen update(Long id, AllergenDto updatedAllergen) {
-    Allergen allergen = allergenRepository
-        .findById(id)
-        .orElseThrow(() -> new ResourceNotFoundException("Allergen doesn't exist."));
+    Allergen allergen = get(id);
     allergen.setName(updatedAllergen.name());
     return allergenRepository.save(allergen);
   }
@@ -83,9 +81,7 @@ public class AllergenService {
    * @param id The Allergen's ID.
    */
   public void delete(Long id) {
-    allergenRepository
-        .findById(id)
-        .orElseThrow(() -> new ResourceNotFoundException("Allergen doesn't exist."));
+    get(id);
     allergenRepository.deleteById(id);
   }
 }

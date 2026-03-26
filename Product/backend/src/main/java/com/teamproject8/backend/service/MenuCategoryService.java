@@ -70,9 +70,7 @@ public class MenuCategoryService {
    * @return The updated MenuCategory.
    */
   public MenuCategory update(Long id, MenuCategoryDto updatedMenuCategory) {
-    MenuCategory menuCategory = menuCategoryRepository
-        .findById(id)
-        .orElseThrow(() -> new ResourceNotFoundException("MenuCategory doesn't exist."));
+    MenuCategory menuCategory = get(id);
     menuCategory.setName(updatedMenuCategory.name());
     menuCategory.setDisplayOrder(updatedMenuCategory.displayOrder());
     return menuCategoryRepository.save(menuCategory);
@@ -84,9 +82,7 @@ public class MenuCategoryService {
    * @param id The MenuCategory's ID.
    */
   public void delete(Long id) {
-    menuCategoryRepository
-        .findById(id)
-        .orElseThrow(() -> new ResourceNotFoundException("MenuCategory doesn't exist."));
+    get(id);
     menuCategoryRepository.deleteById(id);
   }
 }
