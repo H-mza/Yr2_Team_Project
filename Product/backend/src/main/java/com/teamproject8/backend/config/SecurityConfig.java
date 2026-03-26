@@ -192,6 +192,22 @@ public class SecurityConfig {
                 HttpMethod.GET,
                 "/images/**"
             ).permitAll()
+            
+            // Protected: Customer creates alert (call waiter)
+            .requestMatchers(
+                HttpMethod.POST,
+                "/alerts").hasAuthority("ROLE_CUSTOMER")
+
+            // Protected: Waiter operations (alerts)
+            .requestMatchers(
+                HttpMethod.GET,
+                "/alerts/open").hasAuthority("ROLE_WAITER")
+            .requestMatchers(
+                HttpMethod.PUT,
+                "/alerts/*/resolve").hasAuthority("ROLE_WAITER")
+            .requestMatchers(
+                HttpMethod.PUT,
+                "/alerts/*/notifyOthers").hasAuthority("ROLE_WAITER")
 
             // All other endpoints require authentication
             .anyRequest().authenticated()
