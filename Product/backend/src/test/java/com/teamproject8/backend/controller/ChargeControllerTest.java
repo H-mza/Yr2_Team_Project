@@ -13,6 +13,7 @@ import com.teamproject8.backend.repository.OrderMenuItemRepository;
 import com.teamproject8.backend.repository.OrderRepository;
 import com.teamproject8.backend.repository.UserInfoRepository;
 import com.teamproject8.backend.service.JwtService;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -20,10 +21,13 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
+import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.ObjectMapper;
+import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -33,6 +37,8 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.MOCK)
 @AutoConfigureMockMvc()
+@Transactional
+@ActiveProfiles("test")
 public class ChargeControllerTest {
 
   @Autowired
@@ -65,11 +71,6 @@ public class ChargeControllerTest {
 
   @BeforeEach
   void beforeEach() {
-    orderRepository.deleteAll();
-    menuItemRepository.deleteAll();
-    omiRepository.deleteAll();
-    userInfoRepository.deleteAll();
-
     storedCustomer = userFactory.customer(
         null,
         "Name",
@@ -107,7 +108,8 @@ public class ChargeControllerTest {
     );
     storedCompleteOrder = orderRepository.save(storedCompleteOrder);
 
-    storedCustomer.setOrders(List.of(storedOrder, storedCancelledOrder, storedCompleteOrder));
+    storedCustomer.setOrders(new ArrayList<>(
+        List.of(storedOrder, storedCancelledOrder, storedCompleteOrder)));
     storedCustomer = userInfoRepository.save(storedCustomer);
 
     unallowedCustomer = userInfoRepository.save(

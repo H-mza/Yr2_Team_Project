@@ -1,6 +1,8 @@
 package com.teamproject8.backend.controller;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -8,6 +10,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
@@ -15,6 +18,7 @@ import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import com.teamproject8.backend.models.Customer;
 import com.teamproject8.backend.repository.UserInfoRepository;
 
+import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.ObjectMapper;
 
 /**
@@ -22,6 +26,8 @@ import tools.jackson.databind.ObjectMapper;
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.MOCK)
 @AutoConfigureMockMvc(addFilters = false)
+@Transactional
+@ActiveProfiles("test")
 public class UserValidationTest {
 
   @Autowired
@@ -30,11 +36,6 @@ public class UserValidationTest {
   private ObjectMapper objectMapper;
   @Autowired
   private UserInfoRepository userInfoRepository;
-
-  @BeforeEach
-  void beforeEach() {
-    userInfoRepository.deleteAll();
-  }
 
   @Test
   void rejectBlankName() throws Exception {

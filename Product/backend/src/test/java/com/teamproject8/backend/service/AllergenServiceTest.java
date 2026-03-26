@@ -14,12 +14,16 @@ import com.teamproject8.backend.repository.AllergenRepository;
 import com.teamproject8.backend.repository.DietaryRestrictionRepository;
 import com.teamproject8.backend.repository.MenuCategoryRepository;
 import com.teamproject8.backend.repository.MenuItemRepository;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.transaction.annotation.Transactional;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -30,6 +34,8 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 @SpringBootTest()
 @AutoConfigureMockMvc()
+@Transactional
+@ActiveProfiles("test")
 public class AllergenServiceTest {
 
   @Autowired
@@ -39,12 +45,10 @@ public class AllergenServiceTest {
 
   private final AllergenMapper menuItemMapper = new AllergenMapper();
 
-  private static final List<Allergen> allergens = new ArrayList<>();
+  private final List<Allergen> allergens = new ArrayList<>();
 
   @BeforeEach
   public void beforeEach() {
-    allergenRepository.deleteAll();
-
     allergens.clear();
     for (int i = 0; i < 10; i++) {
       Allergen allergen = new Allergen();

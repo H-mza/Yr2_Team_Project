@@ -10,8 +10,10 @@ import com.teamproject8.backend.repository.MenuItemRepository;
 import com.teamproject8.backend.repository.OrderMenuItemRepository;
 import com.teamproject8.backend.repository.OrderRepository;
 import com.teamproject8.backend.repository.UserInfoRepository;
+import java.util.ArrayList;
 import java.util.List;
 import com.teamproject8.backend.service.JwtService;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,9 +21,11 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
+import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.ObjectMapper;
 
@@ -32,6 +36,8 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.MOCK)
 @AutoConfigureMockMvc()
+@Transactional
+@ActiveProfiles("test")
 public class CustomerControllerTest {
 
   @Autowired
@@ -61,11 +67,6 @@ public class CustomerControllerTest {
 
   @BeforeEach
   void beforeEach() {
-    orderRepository.deleteAll();
-    menuItemRepository.deleteAll();
-    omiRepository.deleteAll();
-    userInfoRepository.deleteAll();
-
     storedCustomer = userFactory.customer(
         null,
         "Name",
@@ -74,7 +75,7 @@ public class CustomerControllerTest {
     );
     storedCustomer = userInfoRepository.save(storedCustomer);
 
-    storedCustomerOrders = List.of(
+    storedCustomerOrders = new ArrayList<>(List.of(
         new Order(
             null,
             storedCustomer,
@@ -89,7 +90,7 @@ public class CustomerControllerTest {
             2L,
             OrderStatus.ORDERED
         )
-    );
+    ));
 
     storedCustomer.setOrders(storedCustomerOrders);
     storedCustomer = userInfoRepository.save(storedCustomer);

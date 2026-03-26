@@ -4,11 +4,14 @@ import com.teamproject8.backend.dto.DietaryRestrictionDto;
 import com.teamproject8.backend.mapper.DietaryRestrictionMapper;
 import com.teamproject8.backend.models.DietaryRestriction;
 import com.teamproject8.backend.repository.DietaryRestrictionRepository;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.transaction.annotation.Transactional;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -19,6 +22,8 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 @SpringBootTest()
 @AutoConfigureMockMvc()
+@Transactional
+@ActiveProfiles("test")
 public class DietaryRestrictionServiceTest {
 
   @Autowired
@@ -28,12 +33,10 @@ public class DietaryRestrictionServiceTest {
 
   private final DietaryRestrictionMapper menuItemMapper = new DietaryRestrictionMapper();
 
-  private static final List<DietaryRestriction> dietaryRestrictions = new ArrayList<>();
+  private final List<DietaryRestriction> dietaryRestrictions = new ArrayList<>();
 
   @BeforeEach
   public void beforeEach() {
-    dietaryRestrictionRepository.deleteAll();
-
     dietaryRestrictions.clear();
     for (int i = 0; i < 10; i++) {
       DietaryRestriction dietaryRestriction = new DietaryRestriction();

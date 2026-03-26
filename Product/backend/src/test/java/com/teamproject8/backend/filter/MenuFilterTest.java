@@ -5,10 +5,14 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.Test;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * This class contains the test suite for MenuFilter.
  */
+@Transactional
+@ActiveProfiles("test")
 public class MenuFilterTest {
 
   @Test

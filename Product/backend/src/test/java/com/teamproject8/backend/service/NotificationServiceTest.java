@@ -12,16 +12,21 @@ import com.teamproject8.backend.repository.OrderRepository;
 import com.teamproject8.backend.repository.UserInfoRepository;
 import com.teamproject8.backend.repository.WaiterStaffRepository;
 import com.teamproject8.backend.sse.SseChannel;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Unit tests for NotificationService.
  */
 @SpringBootTest
+@Transactional
+@ActiveProfiles("test")
 class NotificationServiceTest {
 
   @Autowired
@@ -49,9 +54,6 @@ class NotificationServiceTest {
 
   @BeforeEach
   void beforeEach() {
-    userInfoRepository.deleteAll();
-    orderRepository.deleteAll();
-
     customer = userInfoService.addUser(
         userFactory.customer(
             null,

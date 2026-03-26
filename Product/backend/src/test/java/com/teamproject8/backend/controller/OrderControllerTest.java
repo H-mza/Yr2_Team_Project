@@ -25,6 +25,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.teamproject8.backend.service.JwtService;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -32,9 +33,11 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
+import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.ObjectMapper;
 
@@ -44,6 +47,8 @@ import tools.jackson.databind.ObjectMapper;
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.MOCK)
 @AutoConfigureMockMvc()
+@Transactional
+@ActiveProfiles("test")
 public class OrderControllerTest {
 
   @Autowired
@@ -72,11 +77,6 @@ public class OrderControllerTest {
 
   @BeforeEach
   void beforeEach() {
-    orderRepository.deleteAll();
-    menuItemRepository.deleteAll();
-    omiRepository.deleteAll();
-    userRepository.deleteAll();
-
     storedOrders = new ArrayList<>();
     storedMenuItems = new ArrayList<>();
     storedOmis = new ArrayList<>();
@@ -165,7 +165,6 @@ public class OrderControllerTest {
     order3.setCustomer(customer3);
     order3 = orderRepository.save(order3);
     storedOrders.add(order3);
-
   }
 
   @Test
