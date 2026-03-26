@@ -21,18 +21,24 @@ import com.teamproject8.backend.repository.MenuCategoryRepository;
 import com.teamproject8.backend.repository.MenuItemRepository;
 import java.util.ArrayList;
 import java.util.List;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Unit tests for MenuItemService.
  */
 @SpringBootTest()
 @AutoConfigureMockMvc()
+@Transactional
+@ActiveProfiles("test")
 public class MenuItemServiceTest {
 
   @Autowired
@@ -52,16 +58,10 @@ public class MenuItemServiceTest {
       new DietaryRestrictionMapper()
   );
 
-  private static final List<MenuItem> menuItems = new ArrayList<>();
+  private final List<MenuItem> menuItems = new ArrayList<>();
 
   @BeforeEach
   public void beforeEach() {
-    menuItemRepository.deleteAll();
-    allergenRepository.deleteAll();
-    dietaryRestrictionRepository.deleteAll();
-    menuCategoryRepository.deleteAll();
-
-    menuItems.clear();
     for (int i = 0; i < 10; i++) {
       MenuItem menuItem = new MenuItem();
       menuItem.setName("Menu Item #" + i);
@@ -329,8 +329,10 @@ public class MenuItemServiceTest {
   private void createRelations() {
     for (MenuItem menuItem : menuItemRepository.findAll()) {
       menuItem.setMenuCategory(menuCategoryRepository.findAll().getFirst());
-      menuItem.setAllergens(List.of(allergenRepository.findAll().getFirst()));
-      menuItem.setDietaryRestrictions(List.of(dietaryRestrictionRepository.findAll().getFirst()));
+      menuItem.setAllergens(new ArrayList<>(List.of(
+          allergenRepository.findAll().getFirst())));
+      menuItem.setDietaryRestrictions(new ArrayList<>(List.of(
+          dietaryRestrictionRepository.findAll().getFirst())));
       menuItemRepository.save(menuItem);
     }
   }

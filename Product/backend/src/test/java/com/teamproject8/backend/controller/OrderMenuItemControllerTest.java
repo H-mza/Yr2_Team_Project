@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -12,9 +13,11 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
+import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.ObjectMapper;
 import com.teamproject8.backend.dto.OrderMenuItemDto;
 import com.teamproject8.backend.models.MenuItem;
@@ -26,6 +29,8 @@ import com.teamproject8.backend.repository.OrderRepository;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.MOCK)
 @AutoConfigureMockMvc(addFilters = false)
+@Transactional
+@ActiveProfiles("test")
 public class OrderMenuItemControllerTest {
   @Autowired
   private MockMvc mockMvc;
@@ -42,7 +47,6 @@ public class OrderMenuItemControllerTest {
 
   @BeforeEach
   void beforeEach() {
-    omiRepository.deleteAll();
     storedOmis = new ArrayList<>();
     MenuItem menuItem = new MenuItem();
     menuItem = menuItemRepository.save(menuItem);

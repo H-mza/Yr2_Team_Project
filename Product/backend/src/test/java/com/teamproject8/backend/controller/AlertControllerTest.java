@@ -6,6 +6,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import com.teamproject8.backend.models.Alert;
 import com.teamproject8.backend.models.AlertRequest;
 import com.teamproject8.backend.repository.AlertRepository;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -13,13 +14,17 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
+import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.ObjectMapper;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.MOCK)
 @AutoConfigureMockMvc(addFilters = false)
+@Transactional
+@ActiveProfiles("test")
 public class AlertControllerTest {
 
   @Autowired
@@ -35,7 +40,6 @@ public class AlertControllerTest {
 
   @BeforeEach
   void beforeEach() {
-    alertRepository.deleteAll();
     alert = new Alert();
     alert.setTableNumber(1);
     alert.setDescription("Test alert");

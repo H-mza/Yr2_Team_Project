@@ -9,23 +9,24 @@ import com.teamproject8.backend.models.MenuCategory;
 import com.teamproject8.backend.repository.MenuCategoryRepository;
 import com.teamproject8.backend.repository.MenuItemRepository;
 import java.util.List;
-import com.teamproject8.backend.repository.MenuItemRepository;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
-
+import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.ObjectMapper;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.MOCK)
 @AutoConfigureMockMvc(addFilters = false)
+@Transactional
+@ActiveProfiles("test")
 public class MenuCategoryControllerTest {
 
   @Autowired
@@ -41,12 +42,6 @@ public class MenuCategoryControllerTest {
 
   @Autowired
   private MenuCategoryMapper menuCategoryMapper;
-
-  @BeforeEach
-  void beforeEach() {
-    menuItemRepository.deleteAll();
-    menuCategoryRepository.deleteAll();
-  }
 
   @Test
   void addMenuCategoryTest() throws Exception {

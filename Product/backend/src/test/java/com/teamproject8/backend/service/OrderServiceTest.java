@@ -3,14 +3,10 @@ package com.teamproject8.backend.service;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.*;
-import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import com.teamproject8.backend.dto.CustomerDto;
 import com.teamproject8.backend.dto.OrderDto;
-import com.teamproject8.backend.dto.OrderMenuItemDto;
-import com.teamproject8.backend.dto.StaffDto;
 import com.teamproject8.backend.dto.events.OrderCreatedEvent;
 import com.teamproject8.backend.factory.UserFactory;
 import com.teamproject8.backend.mapper.OrderMapper;
@@ -22,15 +18,17 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
 import com.teamproject8.backend.models.Order;
 import com.teamproject8.backend.models.enums.OrderStatus;
 import com.teamproject8.backend.repository.OrderRepository;
 import com.teamproject8.backend.repository.WaiterStaffRepository;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.transaction.annotation.Transactional;
 import java.util.Optional;
-import org.springframework.beans.factory.annotation.Autowired;
 
+@Transactional
+@ActiveProfiles("test")
 public class OrderServiceTest {
 
   @Mock

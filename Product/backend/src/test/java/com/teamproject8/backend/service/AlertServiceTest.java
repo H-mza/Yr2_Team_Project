@@ -19,8 +19,12 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import com.teamproject8.backend.models.Alert;
 import com.teamproject8.backend.models.enums.AlertStatus;
 import com.teamproject8.backend.repository.AlertRepository;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.transaction.annotation.Transactional;
 
 @ExtendWith(MockitoExtension.class)
+@Transactional
+@ActiveProfiles("test")
 class AlertServiceTest {
 
   @Mock

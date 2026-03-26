@@ -6,7 +6,11 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import org.junit.jupiter.api.Test;
 import com.teamproject8.backend.models.enums.OrderStatus;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.transaction.annotation.Transactional;
 
+@Transactional
+@ActiveProfiles("test")
 public class OrderTest {
 
   @Test
