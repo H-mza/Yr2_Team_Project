@@ -1,8 +1,8 @@
 package com.teamproject8.backend.controller;
 
 import com.teamproject8.backend.dto.UserInfoDto;
+import com.teamproject8.backend.dto.request.UpdatePasswordRequest;
 import com.teamproject8.backend.mapper.UserInfoMapper;
-import com.teamproject8.backend.models.Password;
 import com.teamproject8.backend.models.UserInfo;
 import com.teamproject8.backend.repository.UserInfoRepository;
 import com.teamproject8.backend.service.UserInfoService;
@@ -71,7 +71,7 @@ public class UserController {
   @PostMapping("/{id}/password")
   public ResponseEntity<UserInfoDto> updatePassword(
       @PathVariable Long id,
-      @Valid @RequestBody Password password,
+      @RequestBody @Valid UpdatePasswordRequest password,
       Authentication authentication
   ) {
 
