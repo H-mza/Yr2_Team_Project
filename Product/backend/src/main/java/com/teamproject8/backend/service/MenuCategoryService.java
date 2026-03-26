@@ -59,7 +59,7 @@ public class MenuCategoryService {
   public MenuCategory get(Long id) {
     return menuCategoryRepository
         .findById(id)
-        .orElseThrow(() -> new ResourceNotFoundException("MenuCategory doesn't exist."));
+        .orElseThrow(() -> new ResourceNotFoundException("MenuCategory doesn't exist"));
   }
 
   /**

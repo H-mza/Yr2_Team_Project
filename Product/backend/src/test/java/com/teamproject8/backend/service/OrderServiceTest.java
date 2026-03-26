@@ -23,6 +23,7 @@ import com.teamproject8.backend.models.Order;
 import com.teamproject8.backend.models.enums.OrderStatus;
 import com.teamproject8.backend.repository.OrderRepository;
 import com.teamproject8.backend.repository.WaiterStaffRepository;
+import org.springframework.data.rest.webmvc.ResourceNotFoundException;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.Optional;
@@ -134,7 +135,7 @@ public class OrderServiceTest {
   void assignWaiterOrderNotFound() {
     when(orderRepository.findById(999L)).thenReturn(Optional.empty());
 
-    assertThrows(IllegalArgumentException.class, () -> orderService.assignWaiter(999L, 1L));
+    assertThrows(ResourceNotFoundException.class, () -> orderService.assignWaiter(999L, 1L));
   }
 
   @Test
@@ -142,6 +143,6 @@ public class OrderServiceTest {
     when(orderRepository.findById(1L)).thenReturn(Optional.of(order));
     when(waiterStaffRepository.findById(999L)).thenReturn(Optional.empty());
 
-    assertThrows(IllegalArgumentException.class, () -> orderService.assignWaiter(1L, 999L));
+    assertThrows(ResourceNotFoundException.class, () -> orderService.assignWaiter(1L, 999L));
   }
 }

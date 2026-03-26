@@ -8,6 +8,7 @@ import com.teamproject8.backend.models.KitchenStaff;
 import com.teamproject8.backend.models.Order;
 import com.teamproject8.backend.models.WaiterStaff;
 import com.teamproject8.backend.models.enums.OrderStatus;
+import com.teamproject8.backend.repository.MenuItemRepository;
 import com.teamproject8.backend.repository.OrderRepository;
 import com.teamproject8.backend.repository.UserInfoRepository;
 import com.teamproject8.backend.repository.WaiterStaffRepository;
@@ -45,6 +46,11 @@ class NotificationServiceTest {
   private WaiterStaffRepository waiterStaffRepository;
 
   @Autowired
+  private MenuItemService menuItemService;
+  @Autowired
+  private OrderMenuItemService orderMenuItemService;
+
+  @Autowired
   private OrderService orderService;
   @Autowired
   private OrderMapper orderMapper;
@@ -80,7 +86,13 @@ class NotificationServiceTest {
 
     // inject spy NotificationService
     OrderService testOrderService = new OrderService(
-        orderRepository, waiterStaffRepository, orderMapper, spyNotificationService);
+        orderRepository,
+        menuItemService,
+        orderMenuItemService,
+        waiterStaffRepository,
+        orderMapper,
+        spyNotificationService
+    );
     testOrderService.updateOrderStatus(order, OrderStatus.READY);
 
     // wait 1 second
@@ -108,7 +120,13 @@ class NotificationServiceTest {
 
     // inject spy NotificationService
     OrderService testOrderService = new OrderService(
-        orderRepository, waiterStaffRepository, orderMapper, spyNotificationService);
+        orderRepository,
+        menuItemService,
+        orderMenuItemService,
+        waiterStaffRepository,
+        orderMapper,
+        spyNotificationService
+    );
     testOrderService.updateOrderStatus(order, OrderStatus.READY);
 
     Mockito.verify(mockCustomerChannel, Mockito.timeout(1000))

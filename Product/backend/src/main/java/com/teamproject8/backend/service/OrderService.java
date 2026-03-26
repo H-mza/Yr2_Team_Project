@@ -13,14 +13,12 @@ import com.teamproject8.backend.models.Order;
 import com.teamproject8.backend.models.OrderMenuItem;
 import com.teamproject8.backend.models.WaiterStaff;
 import com.teamproject8.backend.models.enums.OrderStatus;
-import com.teamproject8.backend.repository.OrderMenuItemRepository;
 import com.teamproject8.backend.repository.OrderRepository;
-import com.teamproject8.backend.repository.UserInfoRepository;
 import com.teamproject8.backend.repository.WaiterStaffRepository;
-import org.springframework.data.rest.webmvc.ResourceNotFoundException;
-import org.springframework.stereotype.Service;
 import java.util.ArrayList;
 import java.util.List;
+import org.springframework.data.rest.webmvc.ResourceNotFoundException;
+import org.springframework.stereotype.Service;
 
 /**
  * Service for querying and performing operations on Order entities.
@@ -33,8 +31,6 @@ public class OrderService {
   private final OrderMapper orderMapper;
   private final MenuItemService menuItemService;
   private final OrderMenuItemService orderMenuItemService;
-  private final OrderMenuItemRepository omiRepository;
-  private final UserInfoRepository userInfoRepository;
   private final NotificationService notificationService;
 
   /**
@@ -43,8 +39,6 @@ public class OrderService {
    * @param orderRepository OrderRepository dependency.
    * @param menuItemService MenuItemService dependency.
    * @param orderMenuItemService OrderMenuItemService dependency.
-   * @param omiRepository OrderMenuItemRepository dependency.
-   * @param userInfoRepository UserInfoRepository dependency.
    * @param waiterStaffRepository WaiterStaffRepository dependency.
    * @param orderMapper OrderMapper dependency.
    * @param notificationService NotificationService dependency.
@@ -53,8 +47,6 @@ public class OrderService {
       OrderRepository orderRepository,
       MenuItemService menuItemService,
       OrderMenuItemService orderMenuItemService,
-      OrderMenuItemRepository omiRepository,
-      UserInfoRepository userInfoRepository,
       WaiterStaffRepository waiterStaffRepository,
       OrderMapper orderMapper,
       NotificationService notificationService
@@ -62,8 +54,6 @@ public class OrderService {
     this.orderRepository = orderRepository;
     this.menuItemService = menuItemService;
     this.orderMenuItemService = orderMenuItemService;
-    this.omiRepository = omiRepository;
-    this.userInfoRepository = userInfoRepository;
     this.waiterStaffRepository = waiterStaffRepository;
     this.orderMapper = orderMapper;
     this.notificationService = notificationService;
@@ -119,7 +109,7 @@ public class OrderService {
         yield new OrderCompleteEvent(orderMapper.toDto(order));
       }
       default -> throw new IllegalArgumentException(
-          "OrderStatus " + status.name() + " doesn't have a notification handler.");
+          "OrderStatus " + status.name() + " doesn't have a notification handler");
     };
 
     // Notify customer.
@@ -168,6 +158,18 @@ public class OrderService {
       order.setOrderMenuItems(new ArrayList<>());
     }
     return orderRepository.save(order);
+  }
+
+  /**
+   * Add new Order with Customer.
+   *
+   * @param order Order to add.
+   * @param customer Customer to add to Order.
+   * @return Saved Order.
+   */
+  public Order add(Order order, Customer customer) {
+    order.setCustomer(customer);
+    return add(order);
   }
 
   /**

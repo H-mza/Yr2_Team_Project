@@ -1,9 +1,7 @@
 package com.teamproject8.backend.service;
 
-import com.teamproject8.backend.mapper.OrderMenuItemMapper;
 import com.teamproject8.backend.models.OrderMenuItem;
 import com.teamproject8.backend.repository.OrderMenuItemRepository;
-import org.aspectj.weaver.ast.Or;
 import org.springframework.data.rest.webmvc.ResourceNotFoundException;
 import org.springframework.stereotype.Service;
 
@@ -45,7 +43,7 @@ public class OrderMenuItemService {
   public OrderMenuItem get(Long id) {
     return orderMenuItemRepository
         .findById(id)
-        .orElseThrow(() -> new ResourceNotFoundException("OrderMenuItem doesn't exist."));
+        .orElseThrow(() -> new ResourceNotFoundException("OrderMenuItem doesn't exist"));
   }
 
   /**
@@ -56,9 +54,9 @@ public class OrderMenuItemService {
    * @return The OrderMenuItem.
    */
   public OrderMenuItem get(Long orderId, Long menuItemId) {
-    return orderMenuItemRepository.
-        findByOrderIdAndMenuItemId(orderId, menuItemId)
-        .orElseThrow(() -> new ResourceNotFoundException("OrderMenuItem doesn't exist."));
+    return orderMenuItemRepository
+        .findByOrderIdAndMenuItemId(orderId, menuItemId)
+        .orElseThrow(() -> new ResourceNotFoundException("OrderMenuItem doesn't exist"));
   }
 
   /**
