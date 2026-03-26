@@ -26,7 +26,6 @@ import org.springframework.web.bind.annotation.RestController;
 public class AllergenController {
 
   private final AllergenRepository allergenRepository;
-
   private final AllergenMapper allergenMapper;
 
   public AllergenController(
