@@ -35,8 +35,8 @@ public class MenuItemController {
   /**
    * Creates a MenuItemController with required repositories.
    *
-   * @param menuItemMapper               Mapper for MenuItem to MenuItemDto mapping.
-   * @param menuItemService              MenuItemService dependency.
+   * @param menuItemMapper  Mapper for MenuItem to MenuItemDto mapping.
+   * @param menuItemService MenuItemService dependency.
    */
   public MenuItemController(
       MenuItemMapper menuItemMapper,
@@ -53,8 +53,9 @@ public class MenuItemController {
    * @return Response status.
    */
   @PostMapping
-  public ResponseEntity<MenuItemDto> create(@RequestBody MenuItem menuItem) {
-    return ResponseEntity.ok(menuItemMapper.toDto(menuItemService.add(menuItem)));
+  public ResponseEntity<MenuItemDto> create(@RequestBody MenuItemDto menuItem) {
+    return ResponseEntity.ok(menuItemMapper.toDto(
+        menuItemService.add(menuItemMapper.toMenuItem(menuItem))));
   }
 
   /**
@@ -70,6 +71,18 @@ public class MenuItemController {
             .map(menuItemMapper::toDto)
             .toList()
     );
+  }
+
+  /**
+   * API endpoint to get a specific MenuItem by ID.
+   *
+   * @param id the ID of the MenuItem.
+   * @return a response entity containing the MenuItem.
+   */
+  @GetMapping("/{id}")
+  public ResponseEntity<MenuItemDto> get(@PathVariable Long id) {
+    return ResponseEntity.ok(menuItemMapper.toDto(
+        menuItemService.get(id)));
   }
 
   /**
@@ -102,7 +115,7 @@ public class MenuItemController {
   /**
    * Updates the stock quantity of an existing MenuItem.
    *
-   * @param id     the ID of the MenuItem to update
+   * @param id      the ID of the MenuItem to update
    * @param request the update stock request
    * @return the updated MenuItem
    */
@@ -140,7 +153,7 @@ public class MenuItemController {
   /**
    * Removes a MenuCategory from a MenuItem.
    *
-   * @param id     the ID of the MenuItem
+   * @param id the ID of the MenuItem
    * @return the updated MenuItem
    */
   @DeleteMapping("/{id}/menu-category")
