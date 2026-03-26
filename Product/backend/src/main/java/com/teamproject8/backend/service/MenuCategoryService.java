@@ -1,8 +1,6 @@
 package com.teamproject8.backend.service;
 
-import com.teamproject8.backend.dto.AllergenDto;
 import com.teamproject8.backend.dto.MenuCategoryDto;
-import com.teamproject8.backend.models.Allergen;
 import com.teamproject8.backend.models.MenuCategory;
 import com.teamproject8.backend.repository.MenuCategoryRepository;
 import java.util.ArrayList;

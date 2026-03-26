@@ -80,8 +80,8 @@ public class MenuCategoryControllerTest {
         objectMapper.readValue(action.getResponse().getContentAsString(), new TypeReference<>() {
         });
     List<MenuCategory> menuCategories = menuCategoryDtos.
-        stream().
-        map(menuCategoryMapper::toMenuCategory)
+            stream().
+            map(menuCategoryMapper::toMenuCategory)
         .toList();
 
     assertEquals(2, categories.size());
@@ -89,6 +89,24 @@ public class MenuCategoryControllerTest {
     assertEquals(category1.getName(), categories.get(0).getName());
     assertEquals(category2.getId(), categories.get(1).getId());
     assertEquals(category2.getName(), categories.get(1).getName());
+  }
+
+  @Test
+  void getMenuCategoryTest() throws Exception {
+    MenuCategory category1 = new MenuCategory();
+    category1.setName("Entrees");
+    category1 = menuCategoryRepository.save(category1);
+    MvcResult action = mockMvc
+        .perform(MockMvcRequestBuilders.get("/menu-category/" + category1.getId())
+            .accept(MediaType.APPLICATION_JSON))
+        .andReturn();
+    assertEquals(HttpStatus.OK.value(), action.getResponse().getStatus());
+    MenuCategory menuCategory =
+        objectMapper.readValue(action.getResponse().getContentAsString(), MenuCategory.class);
+
+    assertEquals(category1.getId(), menuCategory.getId());
+    assertEquals(category1.getName(), menuCategory.getName());
+    assertEquals(category1.getDisplayOrder(), menuCategory.getDisplayOrder());
   }
 
   @Test
