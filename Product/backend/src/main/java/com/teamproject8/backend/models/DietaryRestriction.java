@@ -63,4 +63,17 @@ public class DietaryRestriction {
   public void setMenuItems(List<MenuItem> menuItems) {
     this.menuItems = menuItems;
   }
+
+  @Override
+  public boolean equals(Object o) {
+    if (!(o instanceof DietaryRestriction dietaryRestriction)) {
+      return false;
+    }
+    return this.id.equals(dietaryRestriction.getId());
+  }
+
+  @Override
+  public int hashCode() {
+    return this.id.hashCode();
+  }
 }

@@ -10,6 +10,7 @@ import com.teamproject8.backend.repository.DietaryRestrictionRepository;
 import com.teamproject8.backend.repository.MenuCategoryRepository;
 import com.teamproject8.backend.repository.MenuItemRepository;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
 import org.springframework.data.rest.webmvc.ResourceNotFoundException;
 import org.springframework.stereotype.Service;
@@ -30,11 +31,11 @@ public class MenuItemService {
   /**
    * Construct with dependencies.
    *
-   * @param menuItemRepository MenuItemRepository dependency.
+   * @param menuItemRepository           MenuItemRepository dependency.
    * @param dietaryRestrictionRepository DietaryRestrictionRepository dependency.
-   * @param menuCategoryRepository MenuCategoryRepository dependency.
-   * @param allergenRepository AllergenRepository dependency.
-   * @param fileService FileService dependency.
+   * @param menuCategoryRepository       MenuCategoryRepository dependency.
+   * @param allergenRepository           AllergenRepository dependency.
+   * @param fileService                  FileService dependency.
    */
   public MenuItemService(
       MenuItemRepository menuItemRepository,
@@ -57,6 +58,12 @@ public class MenuItemService {
    * @return Saved MenuItem.
    */
   public MenuItem add(MenuItem menuItem) {
+    if (menuItem.getAllergens() == null) {
+      menuItem.setAllergens(new ArrayList<>());
+    }
+    if (menuItem.getDietaryRestrictions() == null) {
+      menuItem.setDietaryRestrictions(new ArrayList<>());
+    }
     return menuItemRepository.save(menuItem);
   }
 
@@ -67,6 +74,18 @@ public class MenuItemService {
    */
   public List<MenuItem> getAll() {
     return menuItemRepository.findAll();
+  }
+
+  /**
+   * Get a MenuItem by ID.
+   *
+   * @param id The MenuItem's ID.
+   * @return The MenuItem.
+   */
+  public MenuItem get(Long id) {
+    return menuItemRepository
+        .findById(id)
+        .orElseThrow(() -> new ResourceNotFoundException("MenuItem doesn't exist."));
   }
 
   /**
@@ -85,7 +104,7 @@ public class MenuItemService {
   /**
    * Update a MenuItem's attributes.
    *
-   * @param id The MenuItem's ID.
+   * @param id              The MenuItem's ID.
    * @param updatedMenuItem The MenuItemDto containing the updated attributes.
    * @return The updated MenuItem.
    */
@@ -106,7 +125,7 @@ public class MenuItemService {
   /**
    * Update a MenuItem's stock.
    *
-   * @param id The MenuItem's ID.
+   * @param id    The MenuItem's ID.
    * @param stock The new stock.
    * @return The updated MenuItem.
    */
@@ -130,7 +149,7 @@ public class MenuItemService {
   /**
    * Assign a MenuCategory to a MenuItem.
    *
-   * @param menuItemId The MenuItem's ID.
+   * @param menuItemId     The MenuItem's ID.
    * @param menuCategoryId The MenuCategory's ID.
    * @return The updated MenuItem.
    */
@@ -173,6 +192,9 @@ public class MenuItemService {
     Allergen allergen = allergenRepository
         .findById(allergenId)
         .orElseThrow(() -> new ResourceNotFoundException("Allergen doesn't exist."));
+    if (menuItem.getAllergens() == null) {
+      menuItem.setAllergens(new ArrayList<>());
+    }
     if (!menuItem.getAllergens().contains(allergen)) {
       menuItem.getAllergens().add(allergen);
     }
@@ -193,6 +215,9 @@ public class MenuItemService {
     Allergen allergen = allergenRepository
         .findById(allergenId)
         .orElseThrow(() -> new ResourceNotFoundException("Allergen doesn't exist."));
+    if (menuItem.getAllergens() == null) {
+      menuItem.setAllergens(new ArrayList<>());
+    }
     menuItem.getAllergens().remove(allergen);
     return menuItemRepository.save(menuItem);
   }
@@ -200,7 +225,7 @@ public class MenuItemService {
   /**
    * Add a DietaryRestriction to a MenuItem.
    *
-   * @param menuItemId The MenuItem's ID.
+   * @param menuItemId           The MenuItem's ID.
    * @param dietaryRestrictionId The Allergen's ID.
    * @return The updated MenuItem.
    */
@@ -211,6 +236,9 @@ public class MenuItemService {
     DietaryRestriction dietaryRestriction = dietaryRestrictionRepository
         .findById(dietaryRestrictionId)
         .orElseThrow(() -> new ResourceNotFoundException("DietaryRestriction doesn't exist."));
+    if (menuItem.getDietaryRestrictions() == null) {
+      menuItem.setDietaryRestrictions(new ArrayList<>());
+    }
     if (!menuItem.getDietaryRestrictions().contains(dietaryRestriction)) {
       menuItem.getDietaryRestrictions().add(dietaryRestriction);
     }
@@ -220,7 +248,7 @@ public class MenuItemService {
   /**
    * Remove a DietaryRestriction from a MenuItem.
    *
-   * @param menuItemId The MenuItem's ID.
+   * @param menuItemId           The MenuItem's ID.
    * @param dietaryRestrictionId The Allergen's ID.
    * @return The updated MenuItem.
    */
@@ -231,6 +259,9 @@ public class MenuItemService {
     DietaryRestriction dietaryRestriction = dietaryRestrictionRepository
         .findById(dietaryRestrictionId)
         .orElseThrow(() -> new ResourceNotFoundException("DietaryRestriction doesn't exist."));
+    if (menuItem.getDietaryRestrictions() == null) {
+      menuItem.setDietaryRestrictions(new ArrayList<>());
+    }
     menuItem.getDietaryRestrictions().remove(dietaryRestriction);
     return menuItemRepository.save(menuItem);
   }
@@ -238,7 +269,7 @@ public class MenuItemService {
   /**
    * Upload and set an image for a MenuItem.
    *
-   * @param id The MenuItem's ID.
+   * @param id   The MenuItem's ID.
    * @param file The image file.
    * @return The updated MenuItem.
    */

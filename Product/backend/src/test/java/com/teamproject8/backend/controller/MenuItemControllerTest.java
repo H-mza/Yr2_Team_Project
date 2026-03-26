@@ -191,6 +191,28 @@ public class MenuItemControllerTest {
   }
 
   @Test
+  void getMenuItemTest() throws Exception {
+
+    MenuItem menuItem = storedMenuItems.getFirst();
+
+    MvcResult action = mockMvc.perform(
+            MockMvcRequestBuilders.get("/menu-item/" + menuItem.getId())
+                .accept(MediaType.APPLICATION_JSON))
+        .andReturn();
+
+    MenuItemDto menuItemDto = objectMapper.readValue(
+        action.getResponse().getContentAsString(), MenuItemDto.class);
+
+    assertEquals(menuItem.getId(), menuItemDto.id());
+    assertEquals(menuItem.getName(), menuItemDto.name());
+    assertEquals(menuItem.getDescription(), menuItemDto.description());
+    assertEquals(menuItem.getPrice(), menuItemDto.price());
+    assertEquals(menuItem.getCostToCreate(), menuItemDto.costToCreate());
+    assertEquals(menuItem.getCalories(), menuItemDto.calories());
+    assertEquals(menuItem.getStock(), menuItemDto.stock());
+  }
+
+  @Test
   void updateMenuItemTest() throws Exception {
 
     String newDescription = "This is the new description";

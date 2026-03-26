@@ -33,16 +33,16 @@ public class MenuItem {
   private Long stock;
   private String imageUrl;
 
-  @ManyToOne(fetch = FetchType.LAZY)
+  @ManyToOne(fetch = FetchType.EAGER)
   @JoinColumn(name = "menucategory_id")
   private MenuCategory menuCategory;
 
-  @ManyToMany(fetch = FetchType.LAZY)
+  @ManyToMany(fetch = FetchType.EAGER)
   @JoinTable(name = "menuitem_dietaryrestriction", joinColumns = @JoinColumn(name = "menuitem_id"),
       inverseJoinColumns = @JoinColumn(name = "dietaryrestriction_id"))
   private List<DietaryRestriction> dietaryRestrictions;
 
-  @ManyToMany(fetch = FetchType.LAZY)
+  @ManyToMany(fetch = FetchType.EAGER)
   @JoinTable(name = "menuitem_allergen", joinColumns = @JoinColumn(name = "menuitem_id"),
       inverseJoinColumns = @JoinColumn(name = "allergen_id"))
   private List<Allergen> allergens;
