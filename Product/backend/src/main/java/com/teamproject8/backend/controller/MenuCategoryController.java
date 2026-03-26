@@ -1,13 +1,12 @@
 package com.teamproject8.backend.controller;
 
-import static java.util.stream.Collectors.toList;
-
 import com.teamproject8.backend.dto.MenuCategoryDto;
 import com.teamproject8.backend.mapper.MenuCategoryMapper;
-import com.teamproject8.backend.models.MenuCategory;
-import com.teamproject8.backend.repository.MenuCategoryRepository;
+import com.teamproject8.backend.service.MenuCategoryService;
+import jakarta.validation.Valid;
 import java.util.List;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -22,22 +21,23 @@ import org.springframework.web.bind.annotation.RestController;
  */
 @RestController
 @RequestMapping("/menu-category")
+@Validated
 public class MenuCategoryController {
 
-  private final MenuCategoryRepository menuCategoryRepository;
-
+  private final MenuCategoryService menuCategoryService;
   private final MenuCategoryMapper menuCategoryMapper;
 
   /**
    * Construct controller with injected dependency.
    *
-   * @param menuCategoryRepository MenuCategoryRepository dependency.
-   * @param menuCategoryMapper     MenuCategoryMapper dependency.
+   * @param menuCategoryMapper MenuCategoryMapper dependency.
+   * @param menuCategoryService MenuCategoryService dependency.
    */
   public MenuCategoryController(
-      MenuCategoryRepository menuCategoryRepository,
-      MenuCategoryMapper menuCategoryMapper) {
-    this.menuCategoryRepository = menuCategoryRepository;
+      MenuCategoryService menuCategoryService,
+      MenuCategoryMapper menuCategoryMapper
+  ) {
+    this.menuCategoryService = menuCategoryService;
     this.menuCategoryMapper = menuCategoryMapper;
   }
 
@@ -48,9 +48,11 @@ public class MenuCategoryController {
    * @return Response status.
    */
   @PostMapping
-  public ResponseEntity<MenuCategoryDto> create(@RequestBody MenuCategory menuCategory) {
+  public ResponseEntity<MenuCategoryDto> create(
+      @RequestBody MenuCategoryDto menuCategory
+  ) {
     return ResponseEntity.ok(menuCategoryMapper.toDto(
-        menuCategoryRepository.save(menuCategory)));
+        menuCategoryService.add(menuCategoryMapper.toMenuCategory(menuCategory))));
   }
 
   /**
@@ -61,7 +63,7 @@ public class MenuCategoryController {
   @GetMapping
   public ResponseEntity<List<MenuCategoryDto>> getAll() {
     return ResponseEntity.ok(
-        menuCategoryRepository.findAll()
+        menuCategoryService.getAll()
             .stream()
             .map(menuCategoryMapper::toDto)
             .toList()
@@ -69,24 +71,31 @@ public class MenuCategoryController {
   }
 
   /**
+   * API endpoint to get a menu category by ID.
+   *
+   * @param id ID of MenuCategory to get.
+   * @return Response status.
+   */
+  @GetMapping("/{id}")
+  public ResponseEntity<MenuCategoryDto> get(@PathVariable Long id) {
+    return ResponseEntity.ok(menuCategoryMapper.toDto(
+        menuCategoryService.get(id)));
+  }
+
+  /**
    * API endpoint to update a menu category.
    *
-   * @param id           ID of MenuCategory to update.
+   * @param id ID of MenuCategory to update.
    * @param menuCategory Updated menu category.
    * @return Response status.
    */
   @PutMapping("/{id}")
   public ResponseEntity<MenuCategoryDto> update(
       @PathVariable Long id,
-      @RequestBody MenuCategory menuCategory) {
-
-    MenuCategory existing =
-        menuCategoryRepository.findById(id).orElseThrow();
-
-    existing.setName(menuCategory.getName());
-
+      @Valid @RequestBody MenuCategoryDto menuCategory
+  ) {
     return ResponseEntity.ok(menuCategoryMapper.toDto(
-        menuCategoryRepository.save(existing)));
+        menuCategoryService.update(id, menuCategory)));
   }
 
   /**
@@ -97,7 +106,7 @@ public class MenuCategoryController {
    */
   @DeleteMapping("/{id}")
   public ResponseEntity<Void> delete(@PathVariable Long id) {
-    menuCategoryRepository.deleteById(id);
+    menuCategoryService.delete(id);
     return ResponseEntity.noContent().build();
   }
 }
