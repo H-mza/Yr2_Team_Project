@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * API endpoint controller for managing allergens. Provides CRUD operations for allergens.
+ * API endpoint controller for managing allergens.
  */
 @RestController
 @RequestMapping("/allergen")
@@ -73,9 +73,9 @@ public class AllergenController {
    * @return 200 OK with the new allergen.
    */
   @PostMapping
-  public ResponseEntity<AllergenDto> create(@RequestBody Allergen allergen) {
+  public ResponseEntity<AllergenDto> create(@RequestBody AllergenDto allergen) {
     return ResponseEntity.ok(allergenMapper.toDto(
-        allergenService.add(allergen)));
+        allergenService.add(allergenMapper.toAllergen(allergen))));
   }
 
   /**

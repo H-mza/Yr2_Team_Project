@@ -74,28 +74,31 @@ public class DietaryRestrictionControllerTest {
 
     String name = "Gluten";
 
-    DietaryRestriction dietaryRestriction = new DietaryRestriction();
-    dietaryRestriction.setName(name);
+    DietaryRestrictionDto dietaryRestriction = new DietaryRestrictionDto(null, name);
 
     MvcResult action = mockMvc.perform(
-        MockMvcRequestBuilders.post("/dietary-restriction").contentType(MediaType.APPLICATION_JSON)
+        MockMvcRequestBuilders.post("/dietary-restriction")
+            .contentType(MediaType.APPLICATION_JSON)
             .content(objectMapper.writeValueAsString(dietaryRestriction))
-            .accept(MediaType.APPLICATION_JSON)).andReturn();
+            .accept(MediaType.APPLICATION_JSON))
+        .andReturn();
 
     assertEquals(HttpStatus.OK.value(), action.getResponse().getStatus());
 
-    dietaryRestriction = dietaryRestrictionMapper.toDietaryRestriction(
-        objectMapper.readValue(action.getResponse().getContentAsString(), DietaryRestrictionDto.class));
+    DietaryRestrictionDto response = objectMapper.readValue(
+        action.getResponse().getContentAsString(), DietaryRestrictionDto.class);
 
-    assertEquals(name, dietaryRestriction.getName());
+    assertEquals(name, response.name());
   }
 
   @Test
   void getDietaryRestrictionsTest() throws Exception {
 
     MvcResult action = mockMvc.perform(
-        MockMvcRequestBuilders.get("/dietary-restriction").contentType(MediaType.APPLICATION_JSON)
-            .accept(MediaType.APPLICATION_JSON)).andReturn();
+        MockMvcRequestBuilders.get("/dietary-restriction")
+            .contentType(MediaType.APPLICATION_JSON)
+            .accept(MediaType.APPLICATION_JSON))
+        .andReturn();
 
     List<DietaryRestrictionDto> dietaryRestrictionDtos =
         objectMapper.readValue(action.getResponse().getContentAsString(), new TypeReference<>() {
@@ -120,13 +123,15 @@ public class DietaryRestrictionControllerTest {
     String newName = "NewDietaryRestrictionName";
 
     DietaryRestriction existingDietaryRestriction = storedDietaryRestrictions.getFirst();
-    existingDietaryRestriction.setName(newName);
+
+    DietaryRestrictionDto dietaryRestrictionDto = new DietaryRestrictionDto(null, newName);
 
     MvcResult action = mockMvc.perform(
         MockMvcRequestBuilders.put("/dietary-restriction/" + existingDietaryRestriction.getId())
             .contentType(MediaType.APPLICATION_JSON)
-            .content(objectMapper.writeValueAsString(existingDietaryRestriction))
-            .accept(MediaType.APPLICATION_JSON)).andReturn();
+            .content(objectMapper.writeValueAsString(dietaryRestrictionDto))
+            .accept(MediaType.APPLICATION_JSON))
+        .andReturn();
 
     assertEquals(HttpStatus.OK.value(), action.getResponse().getStatus());
 
