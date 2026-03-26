@@ -1,13 +1,10 @@
 package com.teamproject8.backend.controller;
 
-import static java.util.stream.Collectors.toList;
-
 import com.teamproject8.backend.dto.AllergenDto;
 import com.teamproject8.backend.mapper.AllergenMapper;
 import com.teamproject8.backend.models.Allergen;
-import com.teamproject8.backend.repository.AllergenRepository;
+import com.teamproject8.backend.service.AllergenService;
 import java.util.List;
-import java.util.Optional;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -25,14 +22,21 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/allergen")
 public class AllergenController {
 
-  private final AllergenRepository allergenRepository;
-
   private final AllergenMapper allergenMapper;
+  private final AllergenService allergenService;
 
+  /**
+   * Construct with dependencies.
+   *
+   * @param allergenMapper AllergenMapper dependency.
+   * @param allergenService AllergenService dependency.
+   */
   public AllergenController(
-      AllergenRepository allergenRepository, AllergenMapper allergenMapper) {
-    this.allergenRepository = allergenRepository;
+      AllergenMapper allergenMapper,
+      AllergenService allergenService
+  ) {
     this.allergenMapper = allergenMapper;
+    this.allergenService = allergenService;
   }
 
   /**
@@ -43,7 +47,7 @@ public class AllergenController {
   @GetMapping
   public ResponseEntity<List<AllergenDto>> getAll() {
     return ResponseEntity.ok(
-        allergenRepository.findAll()
+        allergenService.getAll()
             .stream()
             .map(allergenMapper::toDto)
             .toList()
@@ -58,10 +62,8 @@ public class AllergenController {
    */
   @GetMapping("/{id}")
   public ResponseEntity<AllergenDto> getAllergenById(@PathVariable Long id) {
-    return allergenRepository.findById(id)
-        .map(allergenMapper::toDto)
-        .map(ResponseEntity::ok)
-        .orElse(ResponseEntity.notFound().build());
+    return ResponseEntity.ok(allergenMapper.toDto(
+        allergenService.get(id)));
   }
 
   /**
@@ -72,7 +74,8 @@ public class AllergenController {
    */
   @PostMapping
   public ResponseEntity<AllergenDto> create(@RequestBody Allergen allergen) {
-    return ResponseEntity.ok(allergenMapper.toDto(allergenRepository.save(allergen)));
+    return ResponseEntity.ok(allergenMapper.toDto(
+        allergenService.add(allergen)));
   }
 
   /**
@@ -85,15 +88,9 @@ public class AllergenController {
   @PutMapping("/{id}")
   public ResponseEntity<AllergenDto> update(
       @PathVariable Long id,
-      @RequestBody Allergen updatedAllergen) {
-    Optional<Allergen> existing = allergenRepository.findById(id);
-    if (existing.isEmpty()) {
-      return ResponseEntity.notFound().build();
-    }
-
-    Allergen allergen = existing.get();
-    allergen.setName(updatedAllergen.getName());
-    return ResponseEntity.ok(allergenMapper.toDto(allergenRepository.save(allergen)));
+      @RequestBody AllergenDto updatedAllergen) {
+    return ResponseEntity.ok(allergenMapper.toDto(
+        allergenService.update(id, updatedAllergen)));
   }
 
   /**
@@ -104,10 +101,7 @@ public class AllergenController {
    */
   @DeleteMapping("/{id}")
   public ResponseEntity<Void> delete(@PathVariable Long id) {
-    if (!allergenRepository.existsById(id)) {
-      return ResponseEntity.notFound().build();
-    }
-    allergenRepository.deleteById(id);
+    allergenService.delete(id);
     return ResponseEntity.noContent().build();
   }
 }

@@ -143,6 +143,9 @@ public class MenuItemService {
    * @param id The MenuItem's ID.
    */
   public void delete(Long id) {
+    menuItemRepository
+        .findById(id)
+        .orElseThrow(() -> new ResourceNotFoundException("MenuItem doesn't exist."));
     menuItemRepository.deleteById(id);
   }
 
