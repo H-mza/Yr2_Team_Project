@@ -99,6 +99,7 @@ function mapOrder(order) {
       minute: '2-digit'
     }),
     status: normalizeStatus(order.status),
+    paid: order.paidFor,
     items
   };
 }

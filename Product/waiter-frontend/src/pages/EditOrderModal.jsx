@@ -55,7 +55,7 @@ function EditOrderModal({ isOpen, onClose, order, onSave, onCancel, onMarkDelive
     };
 
     const formatPrice = (price) => {
-        return `£${Number(price).toFixed(2)}`;
+        return `£${Number(price / 100).toFixed(2)}`;
     };
 
     const formatTime = (date) => {

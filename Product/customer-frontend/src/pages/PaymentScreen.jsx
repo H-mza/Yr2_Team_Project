@@ -199,135 +199,137 @@ export default function PaymentScreen({
   };
 
   return (
-    <div className="payment-screen">
-      <header className="payment-header">
-        <div className="payment-header-eyebrow">
-          <span className="payment-header-rule" />
-          SECURE
-          <span className="payment-header-rule" />
-        </div>
-        <h1 className="payment-header-title">PAYMENT</h1>
-      </header>
+    <div className="payment-page">
+      <div className="payment-screen">
+        <header className="payment-header">
+          <div className="payment-header-eyebrow">
+            <span className="payment-header-rule" />
+            SECURE
+            <span className="payment-header-rule" />
+          </div>
+          <h1 className="payment-header-title">PAYMENT</h1>
+        </header>
 
-      <div className="payment-summary">
-        <div className="payment-summary-label">Order Summary</div>
-        <div className="payment-summary-row">
-          <span>{paymentItemCount} items • Table {paymentTableNumber}</span>
-        </div>
-        <div className="payment-summary-row">
-          <span>Subtotal</span>
-          <span>£{subtotal.toFixed(2)}</span>
-        </div>
-        <div className="payment-summary-row payment-summary-row--total">
-          <span>Total Due</span>
-          <span>£{paymentTotal.toFixed(2)}</span>
-        </div>
-      </div>
-
-      <div className="payment-stripe-card">
-        <div className="payment-stripe-badge">
-          <span className="payment-stripe-badge-logo">stripe</span>
-          <span className="payment-stripe-badge-text">Secured by Stripe Payments</span>
+        <div className="payment-summary">
+          <div className="payment-summary-label">Order Summary</div>
+          <div className="payment-summary-row">
+            <span>{paymentItemCount} items • Table {paymentTableNumber}</span>
+          </div>
+          <div className="payment-summary-row">
+            <span>Subtotal</span>
+            <span>£{subtotal.toFixed(2)}</span>
+          </div>
+          <div className="payment-summary-row payment-summary-row--total">
+            <span>Total Due</span>
+            <span>£{paymentTotal.toFixed(2)}</span>
+          </div>
         </div>
 
-        <div className="payment-card-icons">
-          {CARD_ICONS.map(icon => (
-            <div key={icon.key} className={`payment-card-icon ${icon.className}`}>
-              {icon.key === 'mc' ? <MastercardIcon /> : icon.label}
+        <div className="payment-stripe-card">
+          <div className="payment-stripe-badge">
+            <span className="payment-stripe-badge-logo">stripe</span>
+            <span className="payment-stripe-badge-text">Secured by Stripe Payments</span>
+          </div>
+
+          <div className="payment-card-icons">
+            {CARD_ICONS.map(icon => (
+              <div key={icon.key} className={`payment-card-icon ${icon.className}`}>
+                {icon.key === 'mc' ? <MastercardIcon /> : icon.label}
+              </div>
+            ))}
+          </div>
+
+          <div className="payment-field-group">
+            <label className="payment-field-label" htmlFor="ps-name">Cardholder Name</label>
+            <input
+              id="ps-name"
+              className={`payment-field-input ${focused === 'name' ? 'payment-field-input--focused' : ''}`}
+              type="text"
+              placeholder="James Anderson"
+              value={fields.name}
+              onChange={handleChange('name')}
+              onFocus={() => setFocused('name')}
+              onBlur={() => setFocused(null)}
+              autoComplete="cc-name"
+            />
+          </div>
+
+          <div className="payment-field-group">
+            <label className="payment-field-label" htmlFor="ps-number">Card Number</label>
+            <input
+              id="ps-number"
+              className={`payment-field-input payment-field-input--mono ${focused === 'number' ? 'payment-field-input--focused' : ''}`}
+              type="text"
+              inputMode="numeric"
+              placeholder="0000  0000  0000  0000"
+              value={fields.number}
+              onChange={handleChange('number')}
+              onFocus={() => setFocused('number')}
+              onBlur={() => setFocused(null)}
+              autoComplete="cc-number"
+            />
+          </div>
+
+          <div className="payment-field-row">
+            <div className="payment-field-group">
+              <label className="payment-field-label" htmlFor="ps-expiry">Expiry Date</label>
+              <input
+                id="ps-expiry"
+                className={`payment-field-input payment-field-input--mono ${focused === 'expiry' ? 'payment-field-input--focused' : ''}`}
+                type="text"
+                inputMode="numeric"
+                placeholder="MM / YY"
+                value={fields.expiry}
+                onChange={handleChange('expiry')}
+                onFocus={() => setFocused('expiry')}
+                onBlur={() => setFocused(null)}
+                autoComplete="cc-exp"
+              />
             </div>
-          ))}
-        </div>
-
-        <div className="payment-field-group">
-          <label className="payment-field-label" htmlFor="ps-name">Cardholder Name</label>
-          <input
-            id="ps-name"
-            className={`payment-field-input ${focused === 'name' ? 'payment-field-input--focused' : ''}`}
-            type="text"
-            placeholder="James Anderson"
-            value={fields.name}
-            onChange={handleChange('name')}
-            onFocus={() => setFocused('name')}
-            onBlur={() => setFocused(null)}
-            autoComplete="cc-name"
-          />
-        </div>
-
-        <div className="payment-field-group">
-          <label className="payment-field-label" htmlFor="ps-number">Card Number</label>
-          <input
-            id="ps-number"
-            className={`payment-field-input payment-field-input--mono ${focused === 'number' ? 'payment-field-input--focused' : ''}`}
-            type="text"
-            inputMode="numeric"
-            placeholder="0000  0000  0000  0000"
-            value={fields.number}
-            onChange={handleChange('number')}
-            onFocus={() => setFocused('number')}
-            onBlur={() => setFocused(null)}
-            autoComplete="cc-number"
-          />
-        </div>
-
-        <div className="payment-field-row">
-          <div className="payment-field-group">
-            <label className="payment-field-label" htmlFor="ps-expiry">Expiry Date</label>
-            <input
-              id="ps-expiry"
-              className={`payment-field-input payment-field-input--mono ${focused === 'expiry' ? 'payment-field-input--focused' : ''}`}
-              type="text"
-              inputMode="numeric"
-              placeholder="MM / YY"
-              value={fields.expiry}
-              onChange={handleChange('expiry')}
-              onFocus={() => setFocused('expiry')}
-              onBlur={() => setFocused(null)}
-              autoComplete="cc-exp"
-            />
+            <div className="payment-field-group">
+              <label className="payment-field-label" htmlFor="ps-cvc">CVC</label>
+              <input
+                id="ps-cvc"
+                className={`payment-field-input payment-field-input--mono ${focused === 'cvc' ? 'payment-field-input--focused' : ''}`}
+                type="text"
+                inputMode="numeric"
+                placeholder="• • •"
+                value={fields.cvc}
+                onChange={handleChange('cvc')}
+                onFocus={() => setFocused('cvc')}
+                onBlur={() => setFocused(null)}
+                autoComplete="cc-csc"
+              />
+            </div>
           </div>
-          <div className="payment-field-group">
-            <label className="payment-field-label" htmlFor="ps-cvc">CVC</label>
-            <input
-              id="ps-cvc"
-              className={`payment-field-input payment-field-input--mono ${focused === 'cvc' ? 'payment-field-input--focused' : ''}`}
-              type="text"
-              inputMode="numeric"
-              placeholder="• • •"
-              value={fields.cvc}
-              onChange={handleChange('cvc')}
-              onFocus={() => setFocused('cvc')}
-              onBlur={() => setFocused(null)}
-              autoComplete="cc-csc"
-            />
+
+          <div className="payment-divider" />
+
+          <div className="payment-secure-note">
+            <span className="payment-secure-note-icon">🔒</span>
+            Your payment info is encrypted and never stored on our servers.
           </div>
+
+          {error && (
+            <div className="payment-error-message">
+              <span className="payment-error-icon">⚠️</span>
+              {error}
+            </div>
+          )}
         </div>
 
-        <div className="payment-divider" />
+        <button
+          className={`payment-confirm-btn ${isComplete && !loading ? 'payment-confirm-btn--ready' : ''}`}
+          onClick={handleConfirmPayment}
+          disabled={!isComplete || loading}
+        >
+          {loading ? 'Processing...' : `Confirm Payment – £${paymentTotal.toFixed(2)}`}
+        </button>
 
-        <div className="payment-secure-note">
-          <span className="payment-secure-note-icon">🔒</span>
-          Your payment info is encrypted and never stored on our servers.
-        </div>
-
-        {error && (
-          <div className="payment-error-message">
-            <span className="payment-error-icon">⚠️</span>
-            {error}
-          </div>
-        )}
+        <p className="payment-back-link" onClick={() => navigate('/order-summary', {
+          state: { tableNumber: paymentTableNumber }
+        })}>← Back to orders</p>
       </div>
-
-      <button
-        className={`payment-confirm-btn ${isComplete && !loading ? 'payment-confirm-btn--ready' : ''}`}
-        onClick={handleConfirmPayment}
-        disabled={!isComplete || loading}
-      >
-        {loading ? 'Processing...' : `Confirm Payment – £${paymentTotal.toFixed(2)}`}
-      </button>
-
-      <p className="payment-back-link" onClick={() => navigate('/order-summary', {
-        state: { tableNumber: paymentTableNumber }
-      })}>← Back to orders</p>
     </div>
   );
 }

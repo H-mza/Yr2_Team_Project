@@ -299,7 +299,8 @@ function WaiterDashboard() {
                                 <tr>
                                     <th>Table</th>
                                     <th>Order ID</th>
-                                    <th>Time</th>
+                                    <th>Order Time</th>
+                                    <th>Paid</th>
                                     <th>Status</th>
                                     <th>Action</th>
                                 </tr>
@@ -310,6 +311,7 @@ function WaiterDashboard() {
                                         <td>#{order.table}</td>
                                         <td>[{order.id}]</td>
                                         <td>{order.time}</td>
+                                        <td>{order.paid ? "Yes" : "No"}</td>
                                         <td>
                                             <button
                                                 className="waiter-btn-edit"

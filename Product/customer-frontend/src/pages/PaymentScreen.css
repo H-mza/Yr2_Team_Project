@@ -1,5 +1,5 @@
-/* Color variables and payment screen styling */
-.payment-screen {
+:root {
+  --green-muted:  #326863;
   --green:        #4A9782;
   --brown:        #4A2F28;
   --cream:        #FFF9E5;
@@ -9,7 +9,14 @@
   --border:       #ddd8c8;
   --stripe-purple:#635bff;
   --input-bg:     #ffffff;
+}
 
+.payment-page {
+  background-color: var(--green-muted);
+}
+
+/* Color variables and payment screen styling */
+.payment-screen {
   font-family: 'Bakbak One', sans-serif;
   background-color: var(--green);
   min-height: 100vh;
