@@ -38,7 +38,7 @@ public class OrderMenuItem {
   /**
    * This is the empty constructor for the OrderMenuItem class.
    */
-  protected OrderMenuItem() {
+  public OrderMenuItem() {
 
   }
 
