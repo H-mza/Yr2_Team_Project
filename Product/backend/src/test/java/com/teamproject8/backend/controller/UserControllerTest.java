@@ -155,7 +155,7 @@ public class UserControllerTest {
   }
 
   @Test
-  void updatePassword_InvalidUser_ReturnsForbidden() throws Exception {
+  void updatePassword_InvalidUser_ReturnsUnauthorized() throws Exception {
 
     UpdatePasswordRequest password = new UpdatePasswordRequest("NewPassword123456");
 
@@ -169,7 +169,7 @@ public class UserControllerTest {
                 .accept(MediaType.APPLICATION_JSON))
         .andReturn();
 
-    assertEquals(HttpStatus.FORBIDDEN.value(), action.getResponse().getStatus());
+    assertEquals(HttpStatus.UNAUTHORIZED.value(), action.getResponse().getStatus());
   }
 
   @Test
