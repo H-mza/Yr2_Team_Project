@@ -19,6 +19,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
 import org.springframework.core.annotation.Order;
+import org.springframework.data.rest.webmvc.ResourceNotFoundException;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 
 /**
@@ -44,22 +45,22 @@ public class DataInit {
   ) {
     return args -> {
       try {
-        userInfoService.loadUserByUsername(adminEmail);
-      } catch (UsernameNotFoundException e) {
+        userInfoService.get(adminEmail);
+      } catch (ResourceNotFoundException e) {
         userInfoService.addUser(
             userFactory.admin(null, "Admin Name", adminEmail, "Password123", false));
       }
 
       try {
-        userInfoService.loadUserByUsername(waiterEmail);
-      } catch (UsernameNotFoundException e) {
+        userInfoService.get(waiterEmail);
+      } catch (ResourceNotFoundException e) {
         userInfoService.addUser(
             userFactory.waiter(null, "Waiter Name", waiterEmail, "Password123", false));
       }
 
       try {
-        userInfoService.loadUserByUsername(kitchenEmail);
-      } catch (UsernameNotFoundException e) {
+        userInfoService.get(kitchenEmail);
+      } catch (ResourceNotFoundException e) {
         userInfoService.addUser(
             userFactory.kitchen(null, "Kitchen Name", kitchenEmail, "Password123", false));
       }

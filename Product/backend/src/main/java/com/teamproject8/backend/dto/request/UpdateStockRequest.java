@@ -1,4 +1,4 @@
-package com.teamproject8.backend.dto;
+package com.teamproject8.backend.dto.request;
 
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;

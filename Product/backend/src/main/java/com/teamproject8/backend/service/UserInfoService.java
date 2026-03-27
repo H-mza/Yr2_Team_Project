@@ -1,6 +1,12 @@
 package com.teamproject8.backend.service;
 
+import com.teamproject8.backend.dto.request.RegisterRequest;
+import com.teamproject8.backend.factory.UserFactory;
+import com.teamproject8.backend.models.AdminStaff;
+import com.teamproject8.backend.models.Customer;
+import com.teamproject8.backend.models.KitchenStaff;
 import com.teamproject8.backend.models.UserInfo;
+import com.teamproject8.backend.models.WaiterStaff;
 import com.teamproject8.backend.repository.UserInfoRepository;
 import java.util.Optional;
 import org.springframework.context.annotation.Lazy;
@@ -21,13 +27,23 @@ public class UserInfoService implements UserDetailsService {
 
   private final UserInfoRepository userInfoRepository;
   private final PasswordEncoder passwordEncoder;
+  private final UserFactory userFactory;
 
+  /**
+   * Construct with dependencies.
+   *
+   * @param userInfoRepository UserInfoRepository dependency.
+   * @param passwordEncoder PasswordEncoder dependency.
+   * @param userFactory UserFactory dependency.
+   */
   public UserInfoService(
       UserInfoRepository userInfoRepository,
-      @Lazy PasswordEncoder passwordEncoder
+      @Lazy PasswordEncoder passwordEncoder,
+      UserFactory userFactory
   ) {
     this.userInfoRepository = userInfoRepository;
     this.passwordEncoder = passwordEncoder;
+    this.userFactory = userFactory;
   }
 
   /**
@@ -94,6 +110,18 @@ public class UserInfoService implements UserDetailsService {
   }
 
   /**
+   * Get a User by email.
+   *
+   * @param email The User's email.
+   * @return The User.
+   */
+  public UserInfo get(String email) {
+    return userInfoRepository
+        .findByEmail(email)
+        .orElseThrow(() -> new ResourceNotFoundException("User doesn't exist"));
+  }
+
+  /**
    * Delete a User by ID.
    *
    * @param id The User's ID.
@@ -103,7 +131,70 @@ public class UserInfoService implements UserDetailsService {
     userInfoRepository.deleteById(id);
   }
 
-  public UserInfo updatePassword(Long id, String password) {
+  /**
+   * Register a new customer.
+   *
+   * @param registerRequest The register request containing name, email, password.
+   * @return The new customer.
+   */
+  public Customer registerCustomer(RegisterRequest registerRequest) {
+    Customer user = userFactory.customer(
+        null,
+        registerRequest.getName(),
+        registerRequest.getEmail(),
+        registerRequest.getPassword()
+    );
+    return addUser(user);
+  }
 
+  /**
+   * Register a new waiter.
+   *
+   * @param registerRequest The register request containing name, email, password.
+   * @return The new waiter.
+   */
+  public WaiterStaff registerWaiterStaff(RegisterRequest registerRequest) {
+    WaiterStaff user = userFactory.waiter(
+        null,
+        registerRequest.getName(),
+        registerRequest.getEmail(),
+        registerRequest.getPassword(),
+        false
+    );
+    return addUser(user);
+  }
+
+  /**
+   * Register a new kitchen staff.
+   *
+   * @param registerRequest The register request containing name, email, password.
+   * @return The new kitchen staff.
+   */
+  public KitchenStaff registerKitchenStaff(RegisterRequest registerRequest) {
+    KitchenStaff user = userFactory.kitchen(
+        null,
+        registerRequest.getName(),
+        registerRequest.getEmail(),
+        registerRequest.getPassword(),
+        false
+    );
+    return addUser(user);
+  }
+
+  /**
+   * Register a new admin staff.
+   *
+   * @param registerRequest The register request containing name, email, password.
+   * @return The new admin staff.
+   */
+  public AdminStaff registerAdminStaff(RegisterRequest registerRequest) {
+    AdminStaff user = userFactory.admin(
+        null,
+        registerRequest.getName(),
+        registerRequest.getEmail(),
+        registerRequest.getPassword(),
+        false
+    );
+    return addUser(user);
   }
 }

@@ -3,16 +3,21 @@ package com.teamproject8.backend.controller;
 import com.teamproject8.backend.dto.UserInfoDto;
 import com.teamproject8.backend.dto.request.UpdatePasswordRequest;
 import com.teamproject8.backend.mapper.UserInfoMapper;
+import com.teamproject8.backend.models.Customer;
 import com.teamproject8.backend.models.UserInfo;
 import com.teamproject8.backend.repository.UserInfoRepository;
+import com.teamproject8.backend.service.EndpointAccessService;
 import com.teamproject8.backend.service.UserInfoService;
 import jakarta.validation.Valid;
 import java.util.Objects;
 import java.util.Optional;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -27,24 +32,24 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/user")
 public class UserController {
 
-  private final UserInfoRepository userInfoRepository;
   private final UserInfoService userInfoService;
+  private final EndpointAccessService endpointAccessService;
   private final UserInfoMapper userInfoMapper;
 
   /**
    * Construct controller with injected dependencies.
    *
-   * @param userInfoRepository UserInfoRepository dependency.
    * @param userInfoService UserInfoService dependency.
+   * @param endpointAccessService EndpointAccessService dependency.
    * @param userInfoMapper UserInfoMapper dependency.
    */
   public UserController(
-      UserInfoRepository userInfoRepository,
       UserInfoService userInfoService,
+      EndpointAccessService endpointAccessService,
       UserInfoMapper userInfoMapper
   ) {
-    this.userInfoRepository = userInfoRepository;
     this.userInfoService = userInfoService;
+    this.endpointAccessService = endpointAccessService;
     this.userInfoMapper = userInfoMapper;
   }
 
@@ -56,7 +61,7 @@ public class UserController {
    */
   @DeleteMapping("/{id}")
   public ResponseEntity<Void> delete(@PathVariable Long id) {
-    userInfoRepository.deleteById(id);
+    userInfoService.delete(id);
     return ResponseEntity.noContent().build();
   }
 
@@ -75,25 +80,17 @@ public class UserController {
       Authentication authentication
   ) {
 
-    Optional<UserInfo> optionalUser = userInfoRepository.findById(id);
-
-    // User doesn't exist.
-    if (optionalUser.isEmpty()) {
-      return ResponseEntity.notFound().build();
-    }
-
-    UserInfo user = optionalUser.get();
-
-    // Admin can change any user's password.
-    boolean isAdmin = authentication.getAuthorities().stream()
-        .anyMatch(a -> Objects.equals("ROLE_ADMIN", a.getAuthority()));
-
-    if (!isAdmin) {
-      UserDetails userDetails = (UserDetails) authentication.getPrincipal();
-      if (!user.getEmail().equals(userDetails.getUsername())) {
-        return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+    try {
+      endpointAccessService.getAdmin(authentication);
+    } catch (UsernameNotFoundException e) {
+      Customer customer = endpointAccessService.getCustomer(authentication);
+      if (!customer.getId().equals(id)) {
+        throw new BadCredentialsException(
+            "Cannot update password of another customer");
       }
     }
+
+    UserInfo user = userInfoService.get(id);
 
     return ResponseEntity.ok(userInfoMapper.toDto(
             userInfoService.updatePassword(user, password.getPassword())));

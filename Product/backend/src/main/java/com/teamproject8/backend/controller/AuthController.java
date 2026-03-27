@@ -39,9 +39,7 @@ public class AuthController {
   private final UserInfoService userInfoService;
   private final JwtService jwtService;
   private final AuthenticationManager authenticationManager;
-  private final UserInfoRepository userInfoRepository;
   private final UserInfoMapper userInfoMapper;
-  private final UserFactory userFactory;
 
   /**
    * Construct controller with injected dependencies.
@@ -49,24 +47,18 @@ public class AuthController {
    * @param userInfoService UserInfoService dependency.
    * @param jwtService JwtService dependency.
    * @param authenticationManager AuthenticationManager dependency.
-   * @param userInfoRepository UserInfoRepository dependency.
    * @param userInfoMapper UserInfoMapper dependency.
-   * @param userFactory UserFactory dependency.
    */
   public AuthController(
       UserInfoService userInfoService,
       JwtService jwtService,
       AuthenticationManager authenticationManager,
-      UserInfoRepository userInfoRepository,
-      UserInfoMapper userInfoMapper,
-      UserFactory userFactory
+      UserInfoMapper userInfoMapper
   ) {
     this.userInfoService = userInfoService;
     this.jwtService = jwtService;
     this.authenticationManager = authenticationManager;
-    this.userInfoRepository = userInfoRepository;
     this.userInfoMapper = userInfoMapper;
-    this.userFactory = userFactory;
   }
 
   /**
@@ -78,14 +70,8 @@ public class AuthController {
   @PostMapping("/register/customer")
   public ResponseEntity<CustomerDto> registerCustomer(
       @Valid @RequestBody RegisterRequest registerRequest) {
-    Customer customer = userFactory.customer(
-        null,
-        registerRequest.getName(),
-        registerRequest.getEmail(),
-        registerRequest.getPassword()
-    );
-    customer = userInfoService.addUser(customer);
-    return ResponseEntity.ok(userInfoMapper.toDto(customer));
+    return ResponseEntity.ok(userInfoMapper.toDto(
+        userInfoService.registerCustomer(registerRequest)));
   }
 
   /**
@@ -97,15 +83,8 @@ public class AuthController {
   @PostMapping("/register/staff/waiter")
   public ResponseEntity<StaffDto> registerWaiterStaff(
       @Valid @RequestBody RegisterRequest registerRequest) {
-    WaiterStaff waiter = userFactory.waiter(
-        null,
-        registerRequest.getName(),
-        registerRequest.getEmail(),
-        registerRequest.getPassword(),
-        false
-    );
-    waiter = userInfoService.addUser(waiter);
-    return ResponseEntity.ok(userInfoMapper.toDto(waiter));
+    return ResponseEntity.ok(userInfoMapper.toDto(
+        userInfoService.registerWaiterStaff(registerRequest)));
   }
 
   /**
@@ -117,15 +96,8 @@ public class AuthController {
   @PostMapping("/register/staff/kitchen")
   public ResponseEntity<StaffDto> registerKitchenStaff(
       @Valid @RequestBody RegisterRequest registerRequest) {
-    KitchenStaff kitchen = userFactory.kitchen(
-        null,
-        registerRequest.getName(),
-        registerRequest.getEmail(),
-        registerRequest.getPassword(),
-        false
-    );
-    kitchen = userInfoService.addUser(kitchen);
-    return ResponseEntity.ok(userInfoMapper.toDto(kitchen));
+    return ResponseEntity.ok(userInfoMapper.toDto(
+        userInfoService.registerKitchenStaff(registerRequest)));
   }
 
   /**
@@ -137,15 +109,8 @@ public class AuthController {
   @PostMapping("/register/staff/admin")
   public ResponseEntity<StaffDto> registerAdminStaff(
       @Valid @RequestBody RegisterRequest registerRequest) {
-    AdminStaff admin = userFactory.admin(
-        null,
-        registerRequest.getName(),
-        registerRequest.getEmail(),
-        registerRequest.getPassword(),
-        false
-    );
-    admin = userInfoService.addUser(admin);
-    return ResponseEntity.ok(userInfoMapper.toDto(admin));
+    return ResponseEntity.ok(userInfoMapper.toDto(
+        userInfoService.registerAdminStaff(registerRequest)));
   }
 
   /**
@@ -159,13 +124,13 @@ public class AuthController {
       @Valid @RequestBody AuthRequest authRequest) {
     Authentication authentication = authenticationManager.authenticate(
         new UsernamePasswordAuthenticationToken(
-            authRequest.getUsername(), authRequest.getPassword())
-    );
+            authRequest.getUsername(), authRequest.getPassword()));
     if (authentication.isAuthenticated()) {
-      UserInfoDto userInfoDto = userInfoMapper.toDto(
-          userInfoRepository.findByEmail(authRequest.getUsername()).get());
-      String token = jwtService.generateToken(authRequest.getUsername());
-      return ResponseEntity.ok(new LoginResponseDto(userInfoDto, token));
+      String email = authRequest.getUsername();
+      UserInfoDto userInfoDto = userInfoMapper.toDto(userInfoService.get(email));
+      String token = jwtService.generateToken(email);
+      return ResponseEntity.ok(
+          new LoginResponseDto(userInfoDto, token));
     } else {
       throw new UsernameNotFoundException("Invalid user request");
     }
