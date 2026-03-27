@@ -3,6 +3,7 @@ package com.teamproject8.backend.service;
 import com.teamproject8.backend.dto.request.RegisterRequest;
 import com.teamproject8.backend.factory.UserFactory;
 import com.teamproject8.backend.models.AdminStaff;
+import com.teamproject8.backend.models.AuthRequest;
 import com.teamproject8.backend.models.Customer;
 import com.teamproject8.backend.models.KitchenStaff;
 import com.teamproject8.backend.models.UserInfo;
@@ -12,6 +13,9 @@ import java.util.Optional;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.rest.webmvc.ResourceNotFoundException;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
@@ -27,6 +31,7 @@ public class UserInfoService implements UserDetailsService {
 
   private final UserInfoRepository userInfoRepository;
   private final PasswordEncoder passwordEncoder;
+  private final AuthenticationManager authenticationManager;
   private final UserFactory userFactory;
 
   /**
@@ -34,15 +39,18 @@ public class UserInfoService implements UserDetailsService {
    *
    * @param userInfoRepository UserInfoRepository dependency.
    * @param passwordEncoder PasswordEncoder dependency.
+   * @param authenticationManager AuthenticationManager dependency.
    * @param userFactory UserFactory dependency.
    */
   public UserInfoService(
       UserInfoRepository userInfoRepository,
       @Lazy PasswordEncoder passwordEncoder,
+      @Lazy AuthenticationManager authenticationManager,
       UserFactory userFactory
   ) {
     this.userInfoRepository = userInfoRepository;
     this.passwordEncoder = passwordEncoder;
+    this.authenticationManager = authenticationManager;
     this.userFactory = userFactory;
   }
 
@@ -196,5 +204,12 @@ public class UserInfoService implements UserDetailsService {
         false
     );
     return addUser(user);
+  }
+
+  public boolean isAuthenticated(AuthRequest authRequest) {
+    Authentication authentication = authenticationManager.authenticate(
+        new UsernamePasswordAuthenticationToken(
+            authRequest.getUsername(), authRequest.getPassword()));
+    return authentication.isAuthenticated();
   }
 }

@@ -1,5 +1,6 @@
 package com.teamproject8.backend.config;
 
+import com.teamproject8.backend.dto.request.RegisterRequest;
 import com.teamproject8.backend.factory.UserFactory;
 import com.teamproject8.backend.models.Allergen;
 import com.teamproject8.backend.models.DietaryRestriction;
@@ -47,22 +48,25 @@ public class DataInit {
       try {
         userInfoService.get(adminEmail);
       } catch (ResourceNotFoundException e) {
-        userInfoService.addUser(
-            userFactory.admin(null, "Admin Name", adminEmail, "Password123", false));
+        userInfoService.registerAdminStaff(
+            new RegisterRequest(
+                "Admin Name", adminEmail, "Password123"));
       }
 
       try {
         userInfoService.get(waiterEmail);
       } catch (ResourceNotFoundException e) {
-        userInfoService.addUser(
-            userFactory.waiter(null, "Waiter Name", waiterEmail, "Password123", false));
+        userInfoService.registerWaiterStaff(
+            new RegisterRequest(
+              "Waiter Name", waiterEmail, "Password123"));
       }
 
       try {
         userInfoService.get(kitchenEmail);
       } catch (ResourceNotFoundException e) {
-        userInfoService.addUser(
-            userFactory.kitchen(null, "Kitchen Name", kitchenEmail, "Password123", false));
+        userInfoService.registerKitchenStaff(
+            new RegisterRequest(
+              "Kitchen Name", kitchenEmail, "Password123"));
       }
     };
   }

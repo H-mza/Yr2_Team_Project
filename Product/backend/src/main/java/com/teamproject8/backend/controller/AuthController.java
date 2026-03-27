@@ -5,21 +5,12 @@ import com.teamproject8.backend.dto.LoginResponseDto;
 import com.teamproject8.backend.dto.StaffDto;
 import com.teamproject8.backend.dto.UserInfoDto;
 import com.teamproject8.backend.dto.request.RegisterRequest;
-import com.teamproject8.backend.factory.UserFactory;
 import com.teamproject8.backend.mapper.UserInfoMapper;
-import com.teamproject8.backend.models.AdminStaff;
 import com.teamproject8.backend.models.AuthRequest;
-import com.teamproject8.backend.models.Customer;
-import com.teamproject8.backend.models.KitchenStaff;
-import com.teamproject8.backend.models.WaiterStaff;
-import com.teamproject8.backend.repository.UserInfoRepository;
 import com.teamproject8.backend.service.JwtService;
 import com.teamproject8.backend.service.UserInfoService;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.Authentication;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -38,7 +29,6 @@ public class AuthController {
 
   private final UserInfoService userInfoService;
   private final JwtService jwtService;
-  private final AuthenticationManager authenticationManager;
   private final UserInfoMapper userInfoMapper;
 
   /**
@@ -46,18 +36,15 @@ public class AuthController {
    *
    * @param userInfoService UserInfoService dependency.
    * @param jwtService JwtService dependency.
-   * @param authenticationManager AuthenticationManager dependency.
    * @param userInfoMapper UserInfoMapper dependency.
    */
   public AuthController(
       UserInfoService userInfoService,
       JwtService jwtService,
-      AuthenticationManager authenticationManager,
       UserInfoMapper userInfoMapper
   ) {
     this.userInfoService = userInfoService;
     this.jwtService = jwtService;
-    this.authenticationManager = authenticationManager;
     this.userInfoMapper = userInfoMapper;
   }
 
@@ -122,10 +109,7 @@ public class AuthController {
   @PostMapping("/login")
   public ResponseEntity<LoginResponseDto> loginUser(
       @Valid @RequestBody AuthRequest authRequest) {
-    Authentication authentication = authenticationManager.authenticate(
-        new UsernamePasswordAuthenticationToken(
-            authRequest.getUsername(), authRequest.getPassword()));
-    if (authentication.isAuthenticated()) {
+    if (userInfoService.isAuthenticated(authRequest)) {
       String email = authRequest.getUsername();
       UserInfoDto userInfoDto = userInfoMapper.toDto(userInfoService.get(email));
       String token = jwtService.generateToken(email);
