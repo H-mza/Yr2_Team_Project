@@ -6,7 +6,7 @@ import com.teamproject8.backend.dto.StaffDto;
 import com.teamproject8.backend.dto.UserInfoDto;
 import com.teamproject8.backend.dto.request.RegisterRequest;
 import com.teamproject8.backend.mapper.UserInfoMapper;
-import com.teamproject8.backend.models.AuthRequest;
+import com.teamproject8.backend.dto.request.AuthRequest;
 import com.teamproject8.backend.service.JwtService;
 import com.teamproject8.backend.service.UserInfoService;
 import jakarta.validation.Valid;

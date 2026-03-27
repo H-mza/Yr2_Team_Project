@@ -3,7 +3,7 @@ package com.teamproject8.backend.service;
 import com.stripe.exception.CardException;
 import com.stripe.exception.StripeException;
 import com.stripe.model.Charge;
-import com.teamproject8.backend.models.ChargeRequest;
+import com.teamproject8.backend.dto.request.ChargeRequest;
 import com.teamproject8.backend.models.enums.Currency;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

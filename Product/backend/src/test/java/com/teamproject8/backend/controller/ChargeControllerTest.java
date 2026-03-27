@@ -1,7 +1,7 @@
 package com.teamproject8.backend.controller;
 
 import com.teamproject8.backend.factory.UserFactory;
-import com.teamproject8.backend.models.ChargeRequest;
+import com.teamproject8.backend.dto.request.ChargeRequest;
 import com.teamproject8.backend.models.Customer;
 import com.teamproject8.backend.models.MenuItem;
 import com.teamproject8.backend.models.Order;
@@ -14,7 +14,6 @@ import com.teamproject8.backend.repository.OrderRepository;
 import com.teamproject8.backend.repository.UserInfoRepository;
 import com.teamproject8.backend.service.JwtService;
 import com.teamproject8.backend.service.OrderService;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -28,8 +27,6 @@ import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.ObjectMapper;
-import java.util.ArrayList;
-import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 

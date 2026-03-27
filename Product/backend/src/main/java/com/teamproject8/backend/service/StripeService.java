@@ -3,7 +3,7 @@ package com.teamproject8.backend.service;
 import com.stripe.Stripe;
 import com.stripe.exception.StripeException;
 import com.stripe.model.Charge;
-import com.teamproject8.backend.models.ChargeRequest;
+import com.teamproject8.backend.dto.request.ChargeRequest;
 import jakarta.annotation.PostConstruct;
 import java.util.HashMap;
 import java.util.Map;

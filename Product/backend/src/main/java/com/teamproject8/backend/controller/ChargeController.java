@@ -2,10 +2,9 @@ package com.teamproject8.backend.controller;
 
 import com.stripe.exception.StripeException;
 import com.stripe.model.Charge;
-import com.teamproject8.backend.models.ChargeRequest;
+import com.teamproject8.backend.dto.request.ChargeRequest;
 import com.teamproject8.backend.models.Order;
 import com.teamproject8.backend.models.enums.Currency;
-import com.teamproject8.backend.models.enums.OrderStatus;
 import com.teamproject8.backend.repository.OrderRepository;
 import com.teamproject8.backend.service.OrderService;
 import com.teamproject8.backend.service.StripeService;
