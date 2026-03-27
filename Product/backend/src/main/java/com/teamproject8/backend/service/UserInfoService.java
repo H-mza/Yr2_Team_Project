@@ -206,6 +206,12 @@ public class UserInfoService implements UserDetailsService {
     return addUser(user);
   }
 
+  /**
+   * Check if a user's credentials are authenticated.
+   *
+   * @param authRequest The AuthRequest containing username and password.
+   * @return True if the user is authenticated.
+   */
   public boolean isAuthenticated(AuthRequest authRequest) {
     Authentication authentication = authenticationManager.authenticate(
         new UsernamePasswordAuthenticationToken(
