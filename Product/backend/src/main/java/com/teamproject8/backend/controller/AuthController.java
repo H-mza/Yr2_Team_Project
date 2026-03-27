@@ -4,6 +4,7 @@ import com.teamproject8.backend.dto.CustomerDto;
 import com.teamproject8.backend.dto.LoginResponseDto;
 import com.teamproject8.backend.dto.StaffDto;
 import com.teamproject8.backend.dto.UserInfoDto;
+import com.teamproject8.backend.dto.request.RegisterRequest;
 import com.teamproject8.backend.factory.UserFactory;
 import com.teamproject8.backend.mapper.UserInfoMapper;
 import com.teamproject8.backend.models.AdminStaff;
@@ -20,6 +21,7 @@ import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -31,6 +33,7 @@ import org.springframework.web.bind.annotation.RestController;
  */
 @RestController
 @RequestMapping("/auth")
+@Validated
 public class AuthController {
 
   private final UserInfoService userInfoService;
@@ -69,17 +72,17 @@ public class AuthController {
   /**
    * Add new customer to database.
    *
-   * @param customer Customer details.
+   * @param registerRequest The register request data.
    * @return Response status.
    */
   @PostMapping("/register/customer")
   public ResponseEntity<CustomerDto> registerCustomer(
-      @Valid @RequestBody Customer customer) {
-    customer = userFactory.customer(
-      customer.getId(),
-      customer.getName(),
-      customer.getEmail(),
-      customer.getPassword()
+      @Valid @RequestBody RegisterRequest registerRequest) {
+    Customer customer = userFactory.customer(
+        null,
+        registerRequest.getName(),
+        registerRequest.getEmail(),
+        registerRequest.getPassword()
     );
     customer = userInfoService.addUser(customer);
     return ResponseEntity.ok(userInfoMapper.toDto(customer));
@@ -88,18 +91,18 @@ public class AuthController {
   /**
    * Add new waiter staff to database.
    *
-   * @param waiter WaiterStaff details.
+   * @param registerRequest The register request data.
    * @return Response status.
    */
   @PostMapping("/register/staff/waiter")
   public ResponseEntity<StaffDto> registerWaiterStaff(
-      @Valid @RequestBody WaiterStaff waiter) {
-    waiter = userFactory.waiter(
-        waiter.getId(),
-        waiter.getName(),
-        waiter.getEmail(),
-        waiter.getPassword(),
-        waiter.isOnShift()
+      @Valid @RequestBody RegisterRequest registerRequest) {
+    WaiterStaff waiter = userFactory.waiter(
+        null,
+        registerRequest.getName(),
+        registerRequest.getEmail(),
+        registerRequest.getPassword(),
+        false
     );
     waiter = userInfoService.addUser(waiter);
     return ResponseEntity.ok(userInfoMapper.toDto(waiter));
@@ -108,18 +111,18 @@ public class AuthController {
   /**
    * Add new kitchen staff to database.
    *
-   * @param kitchen KitchenStaff details.
+   * @param registerRequest The register request data.
    * @return Response status.
    */
   @PostMapping("/register/staff/kitchen")
   public ResponseEntity<StaffDto> registerKitchenStaff(
-      @Valid @RequestBody KitchenStaff kitchen) {
-    kitchen = userFactory.kitchen(
-        kitchen.getId(),
-        kitchen.getName(),
-        kitchen.getEmail(),
-        kitchen.getPassword(),
-        kitchen.isOnShift()
+      @Valid @RequestBody RegisterRequest registerRequest) {
+    KitchenStaff kitchen = userFactory.kitchen(
+        null,
+        registerRequest.getName(),
+        registerRequest.getEmail(),
+        registerRequest.getPassword(),
+        false
     );
     kitchen = userInfoService.addUser(kitchen);
     return ResponseEntity.ok(userInfoMapper.toDto(kitchen));
@@ -128,18 +131,18 @@ public class AuthController {
   /**
    * Add new admin to database.
    *
-   * @param admin AdminStaff details.
+   * @param registerRequest The register request data.
    * @return Response status.
    */
   @PostMapping("/register/staff/admin")
   public ResponseEntity<StaffDto> registerAdminStaff(
-      @Valid @RequestBody AdminStaff admin) {
-    admin = userFactory.admin(
-        admin.getId(),
-        admin.getName(),
-        admin.getEmail(),
-        admin.getPassword(),
-        admin.isOnShift()
+      @Valid @RequestBody RegisterRequest registerRequest) {
+    AdminStaff admin = userFactory.admin(
+        null,
+        registerRequest.getName(),
+        registerRequest.getEmail(),
+        registerRequest.getPassword(),
+        false
     );
     admin = userInfoService.addUser(admin);
     return ResponseEntity.ok(userInfoMapper.toDto(admin));

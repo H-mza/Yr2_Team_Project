@@ -9,6 +9,7 @@ import com.teamproject8.backend.dto.CustomerDto;
 import com.teamproject8.backend.dto.LoginResponseDto;
 import com.teamproject8.backend.dto.StaffDto;
 import com.teamproject8.backend.dto.UserInfoDto;
+import com.teamproject8.backend.dto.request.RegisterRequest;
 import com.teamproject8.backend.models.AdminStaff;
 import com.teamproject8.backend.models.AuthRequest;
 import com.teamproject8.backend.models.Customer;
@@ -54,7 +55,7 @@ public class AuthControllerTest {
 
   @Test
   void registerCustomerTest() throws Exception {
-    Customer customer = new Customer();
+    RegisterRequest customer = new RegisterRequest();
     customer.setName("Kevin");
     customer.setEmail("kevin@example.com");
     customer.setPassword("Password123");
@@ -84,7 +85,7 @@ public class AuthControllerTest {
 
   @Test
   void registerWaiterTest() throws Exception {
-    WaiterStaff waiter = new WaiterStaff();
+    RegisterRequest waiter = new RegisterRequest();
     waiter.setName("Kevin");
     waiter.setEmail("waiter@example.com");
     waiter.setPassword("Password123");
@@ -114,7 +115,7 @@ public class AuthControllerTest {
 
   @Test
   void registerKitchenTest() throws Exception {
-    KitchenStaff kitchen = new KitchenStaff();
+    RegisterRequest kitchen = new RegisterRequest();
     kitchen.setName("Kevin");
     kitchen.setEmail("kitchen@example.com");
     kitchen.setPassword("Password123");
@@ -144,7 +145,7 @@ public class AuthControllerTest {
 
   @Test
   void registerAdminTest() throws Exception {
-    AdminStaff admin = new AdminStaff();
+    RegisterRequest admin = new RegisterRequest();
     admin.setName("Kevin");
     admin.setEmail("admin@example.com");
     admin.setPassword("Password123");
@@ -176,7 +177,7 @@ public class AuthControllerTest {
   void loginUserTest() throws Exception {
 
     // Register customer before logging in.
-    UserInfo customer = new UserInfo();
+    RegisterRequest customer = new RegisterRequest();
     customer.setName("Kevin");
     customer.setEmail("kevin@example.com");
     customer.setPassword("Password123");
