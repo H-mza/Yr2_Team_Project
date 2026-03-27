@@ -1,12 +1,10 @@
 package com.teamproject8.backend.controller;
 
-import com.teamproject8.backend.dto.UserInfoDto;
+import com.teamproject8.backend.dto.request.UpdatePasswordRequest;
 import com.teamproject8.backend.factory.UserFactory;
 import com.teamproject8.backend.mapper.UserInfoMapper;
 import com.teamproject8.backend.models.AdminStaff;
 import com.teamproject8.backend.models.Customer;
-import com.teamproject8.backend.models.Password;
-import com.teamproject8.backend.models.UserInfo;
 import com.teamproject8.backend.models.WaiterStaff;
 import com.teamproject8.backend.repository.UserInfoRepository;
 import com.teamproject8.backend.service.JwtService;
@@ -120,7 +118,7 @@ public class UserControllerTest {
   @Test
   void updatePassword_ValidPassword_ReturnsOk() throws Exception {
 
-    Password password = new Password("NewPassword123456");
+    UpdatePasswordRequest password = new UpdatePasswordRequest("NewPassword123456");
 
     String token = jwtService.generateToken(customer.getEmail());
 
@@ -141,7 +139,7 @@ public class UserControllerTest {
   @Test
   void updatePassword_InvalidPassword_ReturnsOk() throws Exception {
 
-    Password password = new Password("onlylowercase");
+    UpdatePasswordRequest password = new UpdatePasswordRequest("onlylowercase");
 
     String token = jwtService.generateToken(customer.getEmail());
 
@@ -159,7 +157,7 @@ public class UserControllerTest {
   @Test
   void updatePassword_InvalidUser_ReturnsForbidden() throws Exception {
 
-    Password password = new Password("NewPassword123456");
+    UpdatePasswordRequest password = new UpdatePasswordRequest("NewPassword123456");
 
     String token = jwtService.generateToken(waiter.getEmail());
 
@@ -177,7 +175,7 @@ public class UserControllerTest {
   @Test
   void updatePassword_AdminUser_ReturnsOk() throws Exception {
 
-    Password password = new Password("NewPassword123456");
+    UpdatePasswordRequest password = new UpdatePasswordRequest("NewPassword123456");
 
     String token = jwtService.generateToken(admin.getEmail());
 
