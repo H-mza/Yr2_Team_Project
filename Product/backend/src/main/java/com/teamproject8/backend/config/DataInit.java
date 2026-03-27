@@ -1,5 +1,6 @@
 package com.teamproject8.backend.config;
 
+import com.teamproject8.backend.dto.request.RegisterRequest;
 import com.teamproject8.backend.factory.UserFactory;
 import com.teamproject8.backend.models.Allergen;
 import com.teamproject8.backend.models.DietaryRestriction;
@@ -19,6 +20,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
 import org.springframework.core.annotation.Order;
+import org.springframework.data.rest.webmvc.ResourceNotFoundException;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 
 /**
@@ -44,24 +46,27 @@ public class DataInit {
   ) {
     return args -> {
       try {
-        userInfoService.loadUserByUsername(adminEmail);
-      } catch (UsernameNotFoundException e) {
-        userInfoService.addUser(
-            userFactory.admin(null, "Admin Name", adminEmail, "Password123", false));
+        userInfoService.get(adminEmail);
+      } catch (ResourceNotFoundException e) {
+        userInfoService.registerAdminStaff(
+            new RegisterRequest(
+                "Admin Name", adminEmail, "Password123"));
       }
 
       try {
-        userInfoService.loadUserByUsername(waiterEmail);
-      } catch (UsernameNotFoundException e) {
-        userInfoService.addUser(
-            userFactory.waiter(null, "Waiter Name", waiterEmail, "Password123", false));
+        userInfoService.get(waiterEmail);
+      } catch (ResourceNotFoundException e) {
+        userInfoService.registerWaiterStaff(
+            new RegisterRequest(
+              "Waiter Name", waiterEmail, "Password123"));
       }
 
       try {
-        userInfoService.loadUserByUsername(kitchenEmail);
-      } catch (UsernameNotFoundException e) {
-        userInfoService.addUser(
-            userFactory.kitchen(null, "Kitchen Name", kitchenEmail, "Password123", false));
+        userInfoService.get(kitchenEmail);
+      } catch (ResourceNotFoundException e) {
+        userInfoService.registerKitchenStaff(
+            new RegisterRequest(
+              "Kitchen Name", kitchenEmail, "Password123"));
       }
     };
   }

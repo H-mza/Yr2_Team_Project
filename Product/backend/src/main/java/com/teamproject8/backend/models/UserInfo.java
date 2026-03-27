@@ -1,7 +1,9 @@
 package com.teamproject8.backend.models;
 
+import com.teamproject8.backend.validation.ValidEmail;
+import com.teamproject8.backend.validation.ValidName;
+import com.teamproject8.backend.validation.ValidPassword;
 import jakarta.persistence.Column;
-import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -9,7 +11,6 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Inheritance;
 import jakarta.persistence.InheritanceType;
 import jakarta.persistence.Table;
-import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
@@ -26,19 +27,14 @@ public class UserInfo {
   @GeneratedValue(strategy = GenerationType.IDENTITY)
   private Long id;
 
-  @NotBlank(message = "Name is required")
-  @Size(min = 2, max = 100, message = "Name must be between 2 and 100 characters")
+  @ValidName
   private String name;
 
-  @NotBlank(message = "Email is required")
-  @Email(message = "Email must be a valid email address")
-  @Size(max = 255, message = "Email must not exceed 255 characters")
-  @Column(unique = true, nullable = false)
+  @ValidEmail
   private String email;
 
-  @Embedded
-  @Valid
-  private Password password;
+  @ValidPassword
+  private String password;
 
   private String roles = "";
 
@@ -60,7 +56,7 @@ public class UserInfo {
     this.id = id;
     this.name = name;
     this.email = email;
-    this.password = new Password(password);
+    this.password = password;
   }
 
   public Long getId() {
@@ -88,11 +84,11 @@ public class UserInfo {
   }
 
   public String getPassword() {
-    return password.getPassword();
+    return password;
   }
 
   public void setPassword(String password) {
-    this.password = new Password(password);
+    this.password = password;
   }
 
   public String getRoles() {

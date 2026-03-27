@@ -1,9 +1,8 @@
 package com.teamproject8.backend.controller;
 
 import com.teamproject8.backend.dto.MenuItemDto;
-import com.teamproject8.backend.dto.UpdateStockRequest;
+import com.teamproject8.backend.dto.request.UpdateStockRequest;
 import com.teamproject8.backend.mapper.MenuItemMapper;
-import com.teamproject8.backend.models.MenuItem;
 import com.teamproject8.backend.service.MenuItemService;
 import jakarta.validation.Valid;
 import java.util.List;
