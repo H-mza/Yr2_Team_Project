@@ -76,4 +76,17 @@ public class MenuCategory {
   public void setMenuItems(List<MenuItem> menuItems) {
     this.menuItems = menuItems;
   }
+
+  @Override
+  public boolean equals(Object o) {
+    if (!(o instanceof MenuCategory menuCategory)) {
+      return false;
+    }
+    return this.id.equals(menuCategory.getId());
+  }
+
+  @Override
+  public int hashCode() {
+    return this.id.hashCode();
+  }
 }

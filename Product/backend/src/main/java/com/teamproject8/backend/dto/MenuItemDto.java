@@ -1,5 +1,7 @@
 package com.teamproject8.backend.dto;
 
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
 import java.util.List;
 
 /**
@@ -18,12 +20,12 @@ import java.util.List;
  */
 public record MenuItemDto(
     Long id,
-    String name,
+    @NotBlank(message = "name must not be empty") String name,
     String description,
-    Long price,
-    Long costToCreate,
-    Long calories,
-    Long stock,
+    @Min(value = 0, message = "price must be non-negative") Long price,
+    @Min(value = 0, message = "costToCreate must be non-negative") Long costToCreate,
+    @Min(value = 0, message = "calories must be non-negative") Long calories,
+    @Min(value = 0, message = "stock must be non-negative") Long stock,
     String imageUrl,
     MenuCategoryDto menuCategory,
     List<AllergenDto> allergens,

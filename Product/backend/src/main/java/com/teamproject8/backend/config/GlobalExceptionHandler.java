@@ -4,9 +4,11 @@ import jakarta.servlet.http.HttpServletRequest;
 import java.util.HashMap;
 import java.util.Map;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.rest.webmvc.ResourceNotFoundException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.AuthenticationException;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -68,6 +70,37 @@ public class GlobalExceptionHandler {
     Map<String, Object> response = new HashMap<>();
     response.put("status", HttpStatus.UNAUTHORIZED.value());
     response.put("error", "Invalid email or password");
+    return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(response);
+  }
+
+  /**
+   * Handles resource not found failures.
+   *
+   * @param ex The resource not found exception.
+   * @return 404 Not found with an error message.
+   */
+  @ExceptionHandler(ResourceNotFoundException.class)
+  public ResponseEntity<Map<String, Object>> handleResourceNotFoundException(
+      ResourceNotFoundException ex) {
+    Map<String, Object> response = new HashMap<>();
+    response.put("status", HttpStatus.NOT_FOUND.value());
+    response.put("error", ex.getMessage());
+    return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
+  }
+
+
+  /**
+   * Handles username not found failures.
+   *
+   * @param ex The resource not found exception.
+   * @return 401 Unauthorized with an error message.
+   */
+  @ExceptionHandler(UsernameNotFoundException.class)
+  public ResponseEntity<Map<String, Object>> handleUsernameNotFoundException(
+      UsernameNotFoundException ex) {
+    Map<String, Object> response = new HashMap<>();
+    response.put("status", HttpStatus.UNAUTHORIZED.value());
+    response.put("error", ex.getMessage());
     return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(response);
   }
 }

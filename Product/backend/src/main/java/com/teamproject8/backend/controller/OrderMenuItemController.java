@@ -2,8 +2,7 @@ package com.teamproject8.backend.controller;
 
 import com.teamproject8.backend.dto.OrderMenuItemDto;
 import com.teamproject8.backend.mapper.OrderMenuItemMapper;
-import com.teamproject8.backend.models.OrderMenuItem;
-import com.teamproject8.backend.repository.OrderMenuItemRepository;
+import com.teamproject8.backend.service.OrderMenuItemService;
 import java.util.Map;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -13,7 +12,6 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-
 /**
  * API endpoint controller for OrderMenuItem.
  */
@@ -21,18 +19,21 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/order-menu-item")
 public class OrderMenuItemController {
 
-  private OrderMenuItemRepository orderMenuItemRepository;
-  private OrderMenuItemMapper omiMapper;
+  private final OrderMenuItemMapper orderMenuItemMapper;
+  private final OrderMenuItemService orderMenuItemService;
 
   /**
-   * Construct controller with injected dependency.
+   * Construct controller with injected dependencies.
    *
-   * @param orderMenuItemRepository OrderMenuItemRepository dependency.
+   * @param orderMenuItemService OrderMenuItemService dependency.
+   * @param orderMenuItemMapper OrderMenuItemMapper dependency.
    */
-  public OrderMenuItemController(OrderMenuItemRepository orderMenuItemRepository,
-      OrderMenuItemMapper omiMapper) {
-    this.orderMenuItemRepository = orderMenuItemRepository;
-    this.omiMapper = omiMapper;
+  public OrderMenuItemController(
+      OrderMenuItemService orderMenuItemService,
+      OrderMenuItemMapper orderMenuItemMapper
+  ) {
+    this.orderMenuItemMapper = orderMenuItemMapper;
+    this.orderMenuItemService = orderMenuItemService;
   }
 
   /**
@@ -43,17 +44,13 @@ public class OrderMenuItemController {
    * @return Response Status.
    */
   @PatchMapping("/{id}/customisation")
-  public ResponseEntity<OrderMenuItemDto> updateCustomisation(@PathVariable Long id,
-      @RequestBody Map<String, String> params) {
-    OrderMenuItem omi = orderMenuItemRepository.findById(id).orElseThrow();
+  public ResponseEntity<OrderMenuItemDto> updateCustomisation(
+      @PathVariable Long id,
+      @RequestBody Map<String, String> params
+  ) {
     String customisation = params.get("customisation");
-    try {
-      omi.setCustomisation(customisation);
-      OrderMenuItem saved = orderMenuItemRepository.save(omi);
-      return ResponseEntity.ok(omiMapper.toDto(saved));
-    } catch (IllegalArgumentException e) {
-      return ResponseEntity.badRequest().build();
-    }
+    return ResponseEntity.ok(orderMenuItemMapper.toDto(
+        orderMenuItemService.updateCustomisation(id, customisation)));
   }
 
   /**
@@ -64,10 +61,7 @@ public class OrderMenuItemController {
    */
   @GetMapping("/{id}/customisation")
   public ResponseEntity<String> getCustomisation(@PathVariable Long id) {
-    return orderMenuItemRepository.findById(id)
-        .map(orderMenuItem -> ResponseEntity.ok(orderMenuItem.getCustomisation()))
-        .orElse(ResponseEntity.notFound().build());
+    return ResponseEntity.ok(
+        orderMenuItemService.getCustomisation(id));
   }
-
-
 }

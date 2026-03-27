@@ -16,11 +16,15 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.jpa.domain.Specification;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * This class contains the test suite for the MenuService class.
  */
 @ExtendWith(MockitoExtension.class)
+@Transactional
+@ActiveProfiles("test")
 public class MenuServiceTest {
 
   @Mock

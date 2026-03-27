@@ -3,20 +3,12 @@ package com.teamproject8.backend.controller;
 import com.teamproject8.backend.dto.OrderDto;
 import com.teamproject8.backend.mapper.OrderMapper;
 import com.teamproject8.backend.models.Customer;
-import com.teamproject8.backend.models.MenuItem;
 import com.teamproject8.backend.models.Order;
-import com.teamproject8.backend.models.OrderMenuItem;
-import com.teamproject8.backend.models.UserInfo;
 import com.teamproject8.backend.models.enums.OrderStatus;
-import com.teamproject8.backend.repository.MenuItemRepository;
-import com.teamproject8.backend.repository.OrderMenuItemRepository;
-import com.teamproject8.backend.repository.OrderRepository;
-import com.teamproject8.backend.repository.UserInfoRepository;
+import com.teamproject8.backend.service.EndpointAccessService;
 import com.teamproject8.backend.service.OrderService;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -26,7 +18,6 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.server.ResponseStatusException;
 
 /**
  * API endpoint controller for Order.
@@ -35,36 +26,25 @@ import org.springframework.web.server.ResponseStatusException;
 @RequestMapping("/order")
 public class OrderController {
 
-  private final OrderRepository orderRepository;
-  private final MenuItemRepository menuItemRepository;
-  private final OrderMenuItemRepository omiRepository;
   private final OrderMapper orderMapper;
   private final OrderService orderService;
-  private final UserInfoRepository userInfoRepository;
+  private final EndpointAccessService endpointAccessService;
 
   /**
    * Construct controller with injected dependencies.
    *
-   * @param orderRepository OrderRepository dependency.
-   * @param menuItemRepository MenuItemRepository dependency.
-   * @param omiRepository OrderMenuItemRepository dependency.
    * @param orderMapper OrderMapper dependency.
    * @param orderService OrderService dependency.
+   * @param endpointAccessService EndpointAccessService dependency.
    */
   public OrderController(
-      OrderRepository orderRepository,
-      MenuItemRepository menuItemRepository,
-      OrderMenuItemRepository omiRepository,
-      UserInfoRepository userInfoRepository,
       OrderMapper orderMapper,
-      OrderService orderService
+      OrderService orderService,
+      EndpointAccessService endpointAccessService
   ) {
-    this.orderRepository = orderRepository;
-    this.menuItemRepository = menuItemRepository;
-    this.omiRepository = omiRepository;
-    this.userInfoRepository = userInfoRepository;
     this.orderMapper = orderMapper;
     this.orderService = orderService;
+    this.endpointAccessService = endpointAccessService;
   }
 
   /**
@@ -79,19 +59,11 @@ public class OrderController {
       @RequestBody Order order,
       Authentication authentication
   ) {
-    UserInfo user = userInfoRepository.findByEmail(authentication.getName())
-        .orElseThrow(() -> new ResponseStatusException(
-            HttpStatus.FORBIDDEN, "Authenticated user not found"));
-
-    if (!(user instanceof Customer customer)) {
-      throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Only customers can create orders");
-    }
-
-    order.setCustomer(customer);
-    orderService.updateOrderStatus(order, OrderStatus.ORDERED);
-
-    return ResponseEntity.ok(
-        orderMapper.toDto(orderRepository.save(order)));
+    Customer customer = endpointAccessService.getCustomer(authentication);
+    order = orderService.add(order, customer);
+    order = orderService.updateOrderStatus(order, OrderStatus.ORDERED);
+    return ResponseEntity.ok(orderMapper.toDto(
+        orderService.updateOrderStatus(order, OrderStatus.ORDERED)));
   }
 
   /**
@@ -101,7 +73,8 @@ public class OrderController {
    */
   @GetMapping
   public ResponseEntity<List<OrderDto>> getAll() {
-    return ResponseEntity.ok(orderRepository.findAll()
+    return ResponseEntity.ok(
+        orderService.getAll()
         .stream()
         .map(orderMapper::toDto)
         .toList()
@@ -116,56 +89,31 @@ public class OrderController {
    * @return Response status.
    */
   @PatchMapping("/{id}/status")
-  public ResponseEntity<OrderDto> updateStatus(@PathVariable Long id,
-      @RequestBody Map<String, String> params) {
-    Order order = orderRepository.findById(id).orElseThrow();
-    String statusString = params.get("status");
-    try {
-      OrderStatus status = OrderStatus.valueOf(statusString);
-      Order saved = orderService.updateOrderStatus(order, status);
-      return ResponseEntity.ok(orderMapper.toDto(saved));
-    } catch (IllegalArgumentException e) {
-      return ResponseEntity.badRequest().build();
-    }
+  public ResponseEntity<OrderDto> updateStatus(
+      @PathVariable Long id,
+      @RequestBody Map<String, String> params
+  ) {
+    String statusName = params.get("status");
+    return ResponseEntity.ok(orderMapper.toDto(
+        orderService.updateOrderStatus(id, statusName)));
   }
 
   /**
    * API endpoint for adding/removing items from an order.
    *
-   * @param id The id of the order the item is in.
+   * @param orderId The id of the order the item is in.
    * @param params The id and quantity of the item being added.
    * @return Response status.
    */
-  @PostMapping("/{id}/item")
-  public ResponseEntity<OrderDto> setItem(@PathVariable Long id,
-      @RequestBody Map<String, Long> params) {
-    Order order = orderRepository.findById(id).orElseThrow();
-    MenuItem menuItem = menuItemRepository.findById(params.get("itemId")).orElseThrow();
+  @PostMapping("/{orderId}/item")
+  public ResponseEntity<OrderDto> setItem(
+      @PathVariable Long orderId,
+      @RequestBody Map<String, Long> params
+  ) {
+    Long menuItemId = params.get("itemId");
     Long quantity = params.get("quantity");
-    Optional<OrderMenuItem> existing =
-        omiRepository.findByOrderIdAndMenuItemId(order.getId(), menuItem.getId());
-    if (existing.isPresent()) {
-      OrderMenuItem omi = existing.get();
-      if (quantity == 0L) {
-        order.getOrderMenuItems().remove(omi);
-        menuItem.getOrderMenuItems().remove(omi);
-        order.getOrderMenuItems().remove(omi);
-        menuItem.getOrderMenuItems().remove(omi);
-        omiRepository.delete(omi);
-      } else {
-        omi.setQuantity(quantity);
-        omiRepository.save(omi);
-      }
-    } else {
-      if (quantity > 0L) {
-        OrderMenuItem omi = new OrderMenuItem(order, menuItem, quantity);
-        order.getOrderMenuItems().add(omi);
-        menuItem.getOrderMenuItems().add(omi);
-        omiRepository.save(omi);
-      }
-    }
-    return ResponseEntity.ok(
-        orderMapper.toDto(orderRepository.save(order)));
+    return ResponseEntity.ok(orderMapper.toDto(
+        orderService.setItem(orderId, menuItemId, quantity)));
   }
 
   /**
@@ -180,12 +128,8 @@ public class OrderController {
       @PathVariable Long orderId,
       @PathVariable Long waiterId
   ) {
-    try {
-      Order updated = orderService.assignWaiter(orderId, waiterId);
-      return ResponseEntity.ok(orderMapper.toDto(updated));
-    } catch (IllegalArgumentException e) {
-      throw new ResponseStatusException(HttpStatus.NOT_FOUND, e.getMessage());
-    }
+    return ResponseEntity.ok(orderMapper.toDto(
+        orderService.assignWaiter(orderId, waiterId)));
   }
 
 }

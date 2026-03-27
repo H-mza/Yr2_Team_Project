@@ -20,10 +20,12 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import tools.jackson.databind.ObjectMapper;
+import org.springframework.transaction.annotation.Transactional;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.boot.test.context.SpringBootTest.WebEnvironment.RANDOM_PORT;
@@ -33,6 +35,8 @@ import static org.springframework.boot.test.context.SpringBootTest.WebEnvironmen
  */
 @SpringBootTest(webEnvironment = RANDOM_PORT)
 @AutoConfigureMockMvc()
+@Transactional
+@ActiveProfiles("test")
 public class NotificationControllerTest {
 
   @Autowired
@@ -70,9 +74,6 @@ public class NotificationControllerTest {
 
   @BeforeEach
   void beforeEach() {
-    orderRepository.deleteAll();
-    userInfoRepository.deleteAll();
-
     Customer customer = userFactory.customer();
     customer.setName("Test Customer");
     customer.setEmail("testcustomer@example.com");

@@ -9,23 +9,24 @@ import com.teamproject8.backend.models.MenuCategory;
 import com.teamproject8.backend.repository.MenuCategoryRepository;
 import com.teamproject8.backend.repository.MenuItemRepository;
 import java.util.List;
-import com.teamproject8.backend.repository.MenuItemRepository;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
-
+import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.ObjectMapper;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.MOCK)
 @AutoConfigureMockMvc(addFilters = false)
+@Transactional
+@ActiveProfiles("test")
 public class MenuCategoryControllerTest {
 
   @Autowired
@@ -41,12 +42,6 @@ public class MenuCategoryControllerTest {
 
   @Autowired
   private MenuCategoryMapper menuCategoryMapper;
-
-  @BeforeEach
-  void beforeEach() {
-    menuItemRepository.deleteAll();
-    menuCategoryRepository.deleteAll();
-  }
 
   @Test
   void addMenuCategoryTest() throws Exception {
@@ -85,8 +80,8 @@ public class MenuCategoryControllerTest {
         objectMapper.readValue(action.getResponse().getContentAsString(), new TypeReference<>() {
         });
     List<MenuCategory> menuCategories = menuCategoryDtos.
-        stream().
-        map(menuCategoryMapper::toMenuCategory)
+            stream().
+            map(menuCategoryMapper::toMenuCategory)
         .toList();
 
     assertEquals(2, categories.size());
@@ -94,6 +89,24 @@ public class MenuCategoryControllerTest {
     assertEquals(category1.getName(), categories.get(0).getName());
     assertEquals(category2.getId(), categories.get(1).getId());
     assertEquals(category2.getName(), categories.get(1).getName());
+  }
+
+  @Test
+  void getMenuCategoryTest() throws Exception {
+    MenuCategory category1 = new MenuCategory();
+    category1.setName("Entrees");
+    category1 = menuCategoryRepository.save(category1);
+    MvcResult action = mockMvc
+        .perform(MockMvcRequestBuilders.get("/menu-category/" + category1.getId())
+            .accept(MediaType.APPLICATION_JSON))
+        .andReturn();
+    assertEquals(HttpStatus.OK.value(), action.getResponse().getStatus());
+    MenuCategory menuCategory =
+        objectMapper.readValue(action.getResponse().getContentAsString(), MenuCategory.class);
+
+    assertEquals(category1.getId(), menuCategory.getId());
+    assertEquals(category1.getName(), menuCategory.getName());
+    assertEquals(category1.getDisplayOrder(), menuCategory.getDisplayOrder());
   }
 
   @Test
