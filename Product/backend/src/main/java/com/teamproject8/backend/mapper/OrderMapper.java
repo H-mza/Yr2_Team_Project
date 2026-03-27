@@ -47,6 +47,7 @@ public class OrderMapper {
         order.getId(),
         order.getCreationTime(),
         order.getTableNumber(),
+        order.isPaidFor(),
         order.getStatus(),
         order.getCustomer() != null ? customerMapper.toDto(order.getCustomer()) : null,
         order.getWaiter() != null ? staffMapper.toDto(order.getWaiter()) : null,

@@ -36,6 +36,8 @@ public class Order {
 
   private Long tableNumber;
 
+  private Boolean paidFor = false;
+
   @Enumerated(EnumType.STRING)
   private OrderStatus status;
 
@@ -127,6 +129,14 @@ public class Order {
     this.tableNumber = tableNumber;
   }
 
+  public Boolean isPaidFor() {
+    return paidFor;
+  }
+
+  public void setPaidFor(Boolean paidFor) {
+    this.paidFor = paidFor;
+  }
+
   public OrderStatus getStatus() {
     return status;
   }
@@ -157,53 +167,15 @@ public class Order {
    * @return the price of an order.
    */
   public @Nullable Long getPrice() {
-    if (orderMenuItems.size() == 0) {
+    if (orderMenuItems.isEmpty()) {
       return null;
     }
-
     Long sum = 0L;
     for (OrderMenuItem orderMenuItem : orderMenuItems) {
       if (orderMenuItem.getMenuItem().getPrice() != null) {
         sum += orderMenuItem.getMenuItem().getPrice() * orderMenuItem.getQuantity();
       }
     }
-
     return sum;
   }
-
-  /**
-   * This method adds an item to the order.
-   *
-   * @param item The item to be added to the order.
-   */
-  public void addItem(MenuItem item) {
-    for (OrderMenuItem orderMenuItem : orderMenuItems) {
-      if (orderMenuItem.getMenuItem().equals(item)) {
-        orderMenuItem.incrementQuantity();
-        return;
-      }
-    }
-    OrderMenuItem newOrderMenuItem = new OrderMenuItem(this, item, 1L);
-    orderMenuItems.add(newOrderMenuItem);
-    item.addOrderMenuItem(newOrderMenuItem);
-  }
-
-  /**
-   * This method removes an item from the order.
-   *
-   * @param item The item to be removed from the order.
-   */
-  public void removeItem(MenuItem item) {
-    for (OrderMenuItem orderMenuItem : orderMenuItems) {
-      if (orderMenuItem.getMenuItem().equals(item)) {
-        orderMenuItem.decrementQuantity();
-        if (orderMenuItem.getQuantity() == 0) {
-          orderMenuItems.remove(orderMenuItem);
-          item.getOrderMenuItems().remove(orderMenuItem);
-        }
-        return;
-      }
-    }
-  }
-
 }

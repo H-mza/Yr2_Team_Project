@@ -57,12 +57,10 @@ public class ChargeController {
   public String charge(
       @RequestBody ChargeRequest chargeRequest,
       Model model,
-      Authentication authentication) {
-
+      Authentication authentication
+  ) {
     Long id = chargeRequest.getOrderId();
-    Order order = orderRepository.findById(id)
-        .orElseThrow(() -> new ResponseStatusException(
-            HttpStatus.NOT_FOUND, "Order not found"));
+    Order order = orderService.get(id);
 
     if (!orderService.canOrderBePaid(order)) {
       throw new ResponseStatusException(
@@ -84,8 +82,7 @@ public class ChargeController {
       model.addAttribute("status", charge.getStatus());
       model.addAttribute("chargeId", charge.getId());
       model.addAttribute("balanceTransaction", charge.getBalanceTransaction());
-
-      orderService.updateOrderStatus(order, OrderStatus.COMPLETE);
+      orderService.setPaidFor(order, true);
     } catch (StripeException e) {
       model.addAttribute("error", e.getMessage());
     }

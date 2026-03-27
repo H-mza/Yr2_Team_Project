@@ -12,6 +12,7 @@ import com.teamproject8.backend.repository.OrderRepository;
 import com.teamproject8.backend.repository.WaiterStaffRepository;
 import java.util.ArrayList;
 import java.util.List;
+import org.aspectj.weaver.ast.Or;
 import org.springframework.data.rest.webmvc.ResourceNotFoundException;
 import org.springframework.stereotype.Service;
 
@@ -64,10 +65,7 @@ public class OrderService {
     if (order.getStatus().equals(OrderStatus.CANCELLED)) {
       return false;
     }
-    if (order.getStatus().equals(OrderStatus.COMPLETE)) {
-      return false;
-    }
-    return true;
+    return !order.isPaidFor();
   }
 
   /**
@@ -136,8 +134,16 @@ public class OrderService {
    * @param order The order being assigned to.
    */
   private void notifyWaiterAssigned(Order order) {
-
     notifyOrder(order, new SseDto("waiter-assigned", orderMapper.toDto(order)));
+  }
+
+  /**
+   * Notifies when an order's paid for state changes.
+   *
+   * @param order The order that was changed.
+   */
+  private void notifyOrderPaidFor(Order order) {
+    notifyOrder(order, new SseDto("order-paid-for", orderMapper.toDto(order)));
   }
 
   /**
@@ -156,6 +162,20 @@ public class OrderService {
     order.setWaiter(waiter);
     order = orderRepository.save(order);
     notifyWaiterAssigned(order);
+    return order;
+  }
+
+  /**
+   * Set the paid for state of an order.
+   *
+   * @param order The order to change.
+   * @param paidFor The paid for state.
+   * @return The updated order.
+   */
+  public Order setPaidFor(Order order, Boolean paidFor) {
+    order.setPaidFor(paidFor);
+    order = orderRepository.save(order);
+    notifyOrderPaidFor(order);
     return order;
   }
 
@@ -254,6 +274,7 @@ public class OrderService {
       orderMenuItem = orderMenuItemService.get(orderId, menuItemId);
     } catch (ResourceNotFoundException e) {
       orderMenuItem = new OrderMenuItem(order, menuItem, quantity);
+      orderMenuItem.setUnitPrice(menuItem.getPrice());
       order.getOrderMenuItems().add(orderMenuItem);
       menuItem.getOrderMenuItems().add(orderMenuItem);
       orderMenuItem = orderMenuItemService.add(orderMenuItem);
