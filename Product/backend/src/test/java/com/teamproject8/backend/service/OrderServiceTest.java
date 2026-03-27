@@ -1,11 +1,11 @@
 package com.teamproject8.backend.service;
 
+import com.teamproject8.backend.dto.SseDto;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import com.teamproject8.backend.dto.events.OrderCreatedEvent;
 import com.teamproject8.backend.factory.UserFactory;
 import com.teamproject8.backend.mapper.OrderMapper;
 import com.teamproject8.backend.models.Customer;
@@ -113,9 +113,9 @@ public class OrderServiceTest {
 
     orderService.updateOrderStatus(order, OrderStatus.ORDERED);
 
-    verify(customerChannel).notify(any(), eq("order-created"), any());
-    verify(waiterChannel).notifyAll(eq("order-created"), any());
-    verify(kitchenChannel).notifyAll(eq("order-created"), any());
+    verify(customerChannel).notify(any(), any());
+    verify(waiterChannel).notifyAll(any());
+    verify(kitchenChannel).notifyAll(any());
   }
 
   @Test
@@ -123,13 +123,13 @@ public class OrderServiceTest {
     // notification contains correct order data
     orderService.updateOrderStatus(order, OrderStatus.ORDERED);
 
-    verify(customerChannel).notify(eq(order.getCustomer()), eq("order-created"), argThat(
+    verify(customerChannel).notify(eq(order.getCustomer()), argThat(
         event -> {
-          if (!(event instanceof OrderCreatedEvent orderCreatedEvent)) {
+          if (!(event instanceof SseDto response)) {
             return false;
           }
-          return orderCreatedEvent.orderDto().id().equals(order.getId()) &&
-              orderCreatedEvent.orderDto().tableNumber().equals(order.getTableNumber());
+          return response.orderDto().id().equals(order.getId()) &&
+              response.orderDto().tableNumber().equals(order.getTableNumber());
         }
     ));
   }
