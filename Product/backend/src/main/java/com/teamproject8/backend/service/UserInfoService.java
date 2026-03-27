@@ -5,6 +5,7 @@ import com.teamproject8.backend.repository.UserInfoRepository;
 import java.util.Optional;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.rest.webmvc.ResourceNotFoundException;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
@@ -18,11 +19,14 @@ import org.springframework.stereotype.Service;
 @Service
 public class UserInfoService implements UserDetailsService {
 
-  private final UserInfoRepository repository;
+  private final UserInfoRepository userInfoRepository;
   private final PasswordEncoder passwordEncoder;
 
-  public UserInfoService(UserInfoRepository repository, @Lazy PasswordEncoder passwordEncoder) {
-    this.repository = repository;
+  public UserInfoService(
+      UserInfoRepository userInfoRepository,
+      @Lazy PasswordEncoder passwordEncoder
+  ) {
+    this.userInfoRepository = userInfoRepository;
     this.passwordEncoder = passwordEncoder;
   }
 
@@ -34,11 +38,11 @@ public class UserInfoService implements UserDetailsService {
    * @throws DataIntegrityViolationException if the email is already registered.
    */
   public <T extends UserInfo> T addUser(T user) {
-    if (repository.findByEmail(user.getEmail()).isPresent()) {
+    if (userInfoRepository.findByEmail(user.getEmail()).isPresent()) {
       throw new DataIntegrityViolationException("Email already registered: " + user.getEmail());
     }
     user.setPassword(passwordEncoder.encode(user.getPassword()));
-    return repository.save(user);
+    return userInfoRepository.save(user);
   }
 
   /**
@@ -49,11 +53,11 @@ public class UserInfoService implements UserDetailsService {
    * @return The updated user.
    */
   public <T extends UserInfo> T updatePassword(T user, String password) {
-    if (repository.findByEmail(user.getEmail()).isEmpty()) {
+    if (userInfoRepository.findByEmail(user.getEmail()).isEmpty()) {
       throw new UsernameNotFoundException("Email not registered: " + user.getEmail());
     }
     user.setPassword(passwordEncoder.encode(password));
-    return repository.save(user);
+    return userInfoRepository.save(user);
   }
 
   /**
@@ -65,7 +69,7 @@ public class UserInfoService implements UserDetailsService {
    */
   @Override
   public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
-    Optional<UserInfo> userInfo = repository.findByEmail(email);
+    Optional<UserInfo> userInfo = userInfoRepository.findByEmail(email);
     if (userInfo.isEmpty()) {
       throw new UsernameNotFoundException("User not found with email: " + email);
     }
@@ -75,5 +79,31 @@ public class UserInfoService implements UserDetailsService {
         userDetails.getPassword(),
         userDetails.getAuthorities()
     );
+  }
+
+  /**
+   * Get a User by ID.
+   *
+   * @param id The User's ID.
+   * @return The User.
+   */
+  public UserInfo get(Long id) {
+    return userInfoRepository
+        .findById(id)
+        .orElseThrow(() -> new ResourceNotFoundException("User doesn't exist"));
+  }
+
+  /**
+   * Delete a User by ID.
+   *
+   * @param id The User's ID.
+   */
+  public void delete(Long id) {
+    get(id);
+    userInfoRepository.deleteById(id);
+  }
+
+  public UserInfo updatePassword(Long id, String password) {
+
   }
 }
