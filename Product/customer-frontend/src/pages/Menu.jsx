@@ -23,6 +23,7 @@ function Menu() {
     const [orderItems, setOrderItems] = useState([]);
     const [isOrderOpen, setIsOrderOpen] = useState(false);
     const [tableNumber, setTableNumber] = useState('1');
+    const [selectedImage, setSelectedImage] = useState(null);
 
     // NEW: dropdown image state
     const [expandedItemId, setExpandedItemId] = useState(null);
@@ -146,12 +147,12 @@ function Menu() {
         if (!allergens || allergens.length === 0) {
             return '';
         }
-        return 'contains: ' + allergens.map(a => a.name.toLowerCase()).join(', ') + ' 🌾';
+        return 'contains: ' + allergens.map(a => a.name.toLowerCase()).join(', ');
     };
 
     // Helper function to format price
     const formatPrice = (price) => {
-        return `£${Number(price).toFixed(0)}`;
+        return `£${Number(price / 100).toFixed(2)}`;
     };
 
     // Helper function to format calories
@@ -255,62 +256,20 @@ function Menu() {
             return matchesCategory && matchesDietary && matchesAllergen && matchesSearch;
         });
     };
-
+    
     // Render a menu item
     const renderMenuItem = (item) => {
         const description = item.description ? item.description.trim() : '';
 
         const imageUrl = item.imageUrl;
-        const isExpanded = expandedItemId === item.id;
         const isMissing = missingImageIds.has(item.id);
-
-        const toggleImage = () => {
-            if (!imageUrl || isMissing) return;
-            setExpandedItemId(prev => (prev === item.id ? null : item.id));
-        };
 
         return (
             <div key={item.id} className="menu-item">
-                <div className="item-header">
-                    <span className="item-name">
-                        {item.name}
-                        {getDietaryEmoji(item.dietaryRestrictions) && (
-                            <span className="emoji">{getDietaryEmoji(item.dietaryRestrictions)}</span>
-                        )}
-                    </span>
-                    {/* Div 100 - Pennies to pounds */}
-                    <span className="item-price">{formatPrice(item.price / 100)}</span>
-                </div>
-
-                {description && (
-                    <div className="item-description">{description}</div>
-                )}
-
-                <div className="item-info-row">
-                    <div className="item-allergens">{formatAllergens(item.allergens)}</div>
-                    <div className="item-calories">{formatCalories(item.calories)}</div>
-                </div>
-
-                <div className="item-actions">
-                    {imageUrl && !isMissing && (
-                        <button
-                            className="item-image-toggle-btn"
-                            onClick={toggleImage}
-                            aria-expanded={isExpanded}
-                            aria-controls={`menu-image-${item.id}`}
-                        >
-                            {isExpanded ? 'Hide Image' : 'View Image'}
-                        </button>
-                    )}
-
-                    <button className="add-to-order-btn" onClick={() => addToOrder(item)}>
-                        Add to Order
-                    </button>
-                </div>
-
-                {isExpanded && imageUrl && !isMissing && (
-                    <div className="item-image-dropdown" id={`menu-image-${item.id}`}>
+                {imageUrl && !isMissing && (
+                    <button className="menu-item-image-button" onClick={() => setSelectedImage(imageUrl)}>
                         <img
+                            className="menu-item-image"
                             src={imageUrl}
                             alt={item.name}
                             onError={() => {
@@ -318,9 +277,34 @@ function Menu() {
                                 setExpandedItemId(null);
                             }}
                         />
-                        <div className="item-image-caption">{item.name}</div>
-                    </div>
+                    </button>
                 )}
+                <div className="menu-item-content">
+                    <div className="item-header">
+                        <span className="item-name">
+                            {item.name}
+                            {getDietaryEmoji(item.dietaryRestrictions) && (
+                                <span className="emoji">{getDietaryEmoji(item.dietaryRestrictions)}</span>
+                            )}
+                        </span>
+                        <span className="item-price">{formatPrice(item.price)}</span>
+                    </div>
+
+                    {description && (
+                        <div className="item-description">{description}</div>
+                    )}
+
+                    <div className="item-info-row">
+                        <div className="item-allergens">{formatAllergens(item.allergens)}</div>
+                        <div className="item-calories">{formatCalories(item.calories)}</div>
+                    </div>
+
+                    <div className="item-actions">
+                        <button className="add-to-order-btn" onClick={() => addToOrder(item)}>
+                            Add to Order
+                        </button>
+                    </div>
+                </div>
             </div>
         );
     };
@@ -653,6 +637,18 @@ function Menu() {
                     </div>
                 </div>
             </div>
+            {selectedImage && (
+                <div 
+                    className="zoomed-image-overlay" 
+                    onClick={() => setSelectedImage(null)}
+                >
+                    <img
+                        className="zoomed-image"
+                        src={selectedImage}
+                        onClick={() => setSelectedImage(null)}
+                    />
+                </div>
+            )}
         </div>
     );
 }
