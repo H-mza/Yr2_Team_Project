@@ -51,8 +51,7 @@ export default function PaymentScreen({
   const customerEmail      = location.state?.email || localStorage.getItem('userEmail') || 'guest@yum.local';
   const authToken          = location.state?.token || getAuthToken();
 
-  const subtotal      = parseFloat((paymentTotal / 1.125).toFixed(2));
-  const serviceCharge = parseFloat((paymentTotal - subtotal).toFixed(2));
+  const subtotal      = parseFloat(paymentTotal.toFixed(2));
 
   const [fields, setFields] = useState({ name: '', number: '', expiry: '', cvc: '' });
   const [focused, setFocused] = useState(null);
@@ -165,8 +164,7 @@ export default function PaymentScreen({
           total: item.total
         }));
 
-      const computedSubtotal = parseFloat((paymentTotal / 1.125).toFixed(2));
-      const computedServiceCharge = parseFloat((paymentTotal - computedSubtotal).toFixed(2));
+      const computedSubtotal = parseFloat(paymentTotal.toFixed(2));
       const cardDigits = fields.number.replace(/\s/g, '');
 
       navigate('/receipt', {
@@ -187,7 +185,6 @@ export default function PaymentScreen({
             time: now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
             items: flattenedItems,
             subtotal: computedSubtotal,
-            serviceCharge: computedServiceCharge,
             total: paymentTotal,
             cardBrand: inferCardBrand(fields.number),
             cardLast4: cardDigits.slice(-4) || '0000'
@@ -220,10 +217,6 @@ export default function PaymentScreen({
         <div className="payment-summary-row">
           <span>Subtotal</span>
           <span>£{subtotal.toFixed(2)}</span>
-        </div>
-        <div className="payment-summary-row">
-          <span>Service charge (12.5%)</span>
-          <span>£{serviceCharge.toFixed(2)}</span>
         </div>
         <div className="payment-summary-row payment-summary-row--total">
           <span>Total Due</span>

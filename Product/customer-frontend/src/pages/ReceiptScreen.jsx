@@ -20,8 +20,7 @@ export default function ReceiptScreen() {
 
   const now = new Date();
   const fallbackTotal = Number(location.state?.total || 0);
-  const fallbackSubtotal = Number((fallbackTotal / 1.125).toFixed(2));
-  const fallbackServiceCharge = Number((fallbackTotal - fallbackSubtotal).toFixed(2));
+  const fallbackSubtotal = Number(fallbackTotal.toFixed(2));
 
   const receiptData = {
     ref: `RCP-${now.getTime().toString().slice(-6)}`,
@@ -34,7 +33,6 @@ export default function ReceiptScreen() {
     time: now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
     items: [],
     subtotal: fallbackSubtotal,
-    serviceCharge: fallbackServiceCharge,
     total: fallbackTotal,
     cardBrand: 'CARD',
     cardLast4: '0000',
@@ -105,10 +103,6 @@ export default function ReceiptScreen() {
             <div className="receipt-totals-row">
               <span>Subtotal</span>
               <span>£{receiptData.subtotal.toFixed(2)}</span>
-            </div>
-            <div className="receipt-totals-row">
-              <span>Service charge (12.5%)</span>
-              <span>£{receiptData.serviceCharge.toFixed(2)}</span>
             </div>
             <div className="receipt-totals-row receipt-totals-row--grand">
               <span>Total Paid</span>

@@ -306,9 +306,20 @@
   text-align: right;
 }
 
+.order-summary-pay-frame {
+  background: linear-gradient(
+    to top,
+    rgba(74, 151, 130, 1) 80%, 
+    rgba(74, 151, 130, 0)
+  );
+  position: sticky;
+  bottom: 0;
+  padding-bottom: 20px;
+}
+
 /* Totals card container */
 .order-summary-totals-card {
-  background: rgba(45, 24, 16, 0.5);
+  background: rgba(60, 87, 73, 1);
   border: 2px solid rgba(255, 249, 229, 0.3);
   border-radius: 8px;
   padding: 16px;
