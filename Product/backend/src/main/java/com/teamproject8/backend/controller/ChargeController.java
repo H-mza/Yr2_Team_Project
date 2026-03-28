@@ -2,10 +2,9 @@ package com.teamproject8.backend.controller;
 
 import com.stripe.exception.StripeException;
 import com.stripe.model.Charge;
-import com.teamproject8.backend.models.ChargeRequest;
+import com.teamproject8.backend.dto.request.ChargeRequest;
 import com.teamproject8.backend.models.Order;
 import com.teamproject8.backend.models.enums.Currency;
-import com.teamproject8.backend.models.enums.OrderStatus;
 import com.teamproject8.backend.repository.OrderRepository;
 import com.teamproject8.backend.service.OrderService;
 import com.teamproject8.backend.service.StripeService;
@@ -27,22 +26,19 @@ public class ChargeController {
 
   private final StripeService stripeService;
   private final OrderService orderService;
-  private final OrderRepository orderRepository;
 
   /**
    * Construct with dependencies.
    *
    * @param stripeService   StripeService dependency.
    * @param orderService    OrderService dependency.
-   * @param orderRepository OrderRepository dependency.
    */
   public ChargeController(
       StripeService stripeService,
-      OrderService orderService,
-      OrderRepository orderRepository) {
+      OrderService orderService
+  ) {
     this.stripeService = stripeService;
     this.orderService = orderService;
-    this.orderRepository = orderRepository;
   }
 
   /**
@@ -57,12 +53,10 @@ public class ChargeController {
   public String charge(
       @RequestBody ChargeRequest chargeRequest,
       Model model,
-      Authentication authentication) {
-
+      Authentication authentication
+  ) {
     Long id = chargeRequest.getOrderId();
-    Order order = orderRepository.findById(id)
-        .orElseThrow(() -> new ResponseStatusException(
-            HttpStatus.NOT_FOUND, "Order not found"));
+    Order order = orderService.get(id);
 
     if (!orderService.canOrderBePaid(order)) {
       throw new ResponseStatusException(
@@ -84,8 +78,7 @@ public class ChargeController {
       model.addAttribute("status", charge.getStatus());
       model.addAttribute("chargeId", charge.getId());
       model.addAttribute("balanceTransaction", charge.getBalanceTransaction());
-
-      orderService.updateOrderStatus(order, OrderStatus.COMPLETE);
+      orderService.setPaidFor(order, true);
     } catch (StripeException e) {
       model.addAttribute("error", e.getMessage());
     }

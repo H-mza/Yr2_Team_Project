@@ -1,7 +1,7 @@
 package com.teamproject8.backend.controller;
 
 import com.teamproject8.backend.factory.UserFactory;
-import com.teamproject8.backend.models.ChargeRequest;
+import com.teamproject8.backend.dto.request.ChargeRequest;
 import com.teamproject8.backend.models.Customer;
 import com.teamproject8.backend.models.MenuItem;
 import com.teamproject8.backend.models.Order;
@@ -13,7 +13,7 @@ import com.teamproject8.backend.repository.OrderMenuItemRepository;
 import com.teamproject8.backend.repository.OrderRepository;
 import com.teamproject8.backend.repository.UserInfoRepository;
 import com.teamproject8.backend.service.JwtService;
-import org.junit.jupiter.api.AfterEach;
+import com.teamproject8.backend.service.OrderService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -27,8 +27,6 @@ import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.ObjectMapper;
-import java.util.ArrayList;
-import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -49,6 +47,8 @@ public class ChargeControllerTest {
 
   @Autowired
   private JwtService jwtService;
+  @Autowired
+  private OrderService orderService;
 
   @Autowired
   private OrderRepository orderRepository;
@@ -65,7 +65,7 @@ public class ChargeControllerTest {
   private Customer storedCustomer;
   private Order storedOrder;
   private Order storedCancelledOrder;
-  private Order storedCompleteOrder;
+  private Order storedPaidForOrder;
   private Customer unallowedCustomer;
   private WaiterStaff storedWaiter;
 
@@ -86,9 +86,9 @@ public class ChargeControllerTest {
         1L,
         OrderStatus.ORDERED
     );
-    storedOrder.addItem(menuItemRepository.save(
-        new MenuItem(null, "Name", "Desc", 1200L, 1000L, 10L)));
+    MenuItem item = menuItemRepository.save(new MenuItem(null, "Name", "Desc", 1200L, 1000L, 10L));
     storedOrder = orderRepository.save(storedOrder);
+    storedOrder = orderService.setItem(storedOrder.getId(), item.getId(), 1L);
 
     storedCancelledOrder = new Order(
         null,
@@ -99,17 +99,19 @@ public class ChargeControllerTest {
     );
     storedCancelledOrder = orderRepository.save(storedCancelledOrder);
 
-    storedCompleteOrder = new Order(
+    storedPaidForOrder = new Order(
         null,
         storedCustomer,
         null,
         1L,
         OrderStatus.COMPLETE
     );
-    storedCompleteOrder = orderRepository.save(storedCompleteOrder);
+    storedPaidForOrder.setPaidFor(true);
+    storedPaidForOrder = orderRepository.save(storedPaidForOrder);
 
-    storedCustomer.setOrders(new ArrayList<>(
-        List.of(storedOrder, storedCancelledOrder, storedCompleteOrder)));
+    storedCustomer.getOrders().add(storedOrder);
+    storedCustomer.getOrders().add(storedCancelledOrder);
+    storedCustomer.getOrders().add(storedPaidForOrder);
     storedCustomer = userInfoRepository.save(storedCustomer);
 
     unallowedCustomer = userInfoRepository.save(
@@ -176,7 +178,7 @@ public class ChargeControllerTest {
   }
 
   @Test
-  void charge_CompletedOrder_ThrowsNotFound() throws Exception {
+  void charge_PaidForOrder_ThrowsNotFound() throws Exception {
 
     String token = jwtService.generateToken(storedCustomer.getEmail());
 
@@ -185,7 +187,7 @@ public class ChargeControllerTest {
     request.setCurrency(Currency.gbp);
     request.setDescription("Valid charge");
     request.setStripeToken("tok_visa");
-    request.setOrderId(storedCompleteOrder.getId());
+    request.setOrderId(storedPaidForOrder.getId());
 
     MvcResult action = mockMvc
         .perform(MockMvcRequestBuilders.post("/charge")

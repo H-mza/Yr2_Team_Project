@@ -34,6 +34,7 @@ public class OrderMenuItem {
 
   private Long quantity;
   private String customisation;
+  private Long unitPrice;
 
   /**
    * This is the empty constructor for the OrderMenuItem class.
@@ -103,6 +104,14 @@ public class OrderMenuItem {
 
   public void setCustomisation(String customisation) {
     this.customisation = customisation;
+  }
+
+  public Long getUnitPrice() {
+    return unitPrice;
+  }
+
+  public void setUnitPrice(Long unitPrice) {
+    this.unitPrice = unitPrice;
   }
 
   /**

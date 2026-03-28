@@ -15,12 +15,12 @@ function mapOrderDto(order) {
       kcal: Number(menuItem.calories || 0),
       allergens: allergens || null,
       qty: Number(item.quanity ?? item.quantity ?? 0),
-      unitPrice: Number(menuItem.price || 0) / 100
+      unitPrice: Number(item.unitPrice || 0) / 100
     };
   });
 
   const created = order.creationTime ? new Date(order.creationTime) : new Date();
-  const paid = order.status === 'COMPLETE';
+  const paid = order.paidFor //order.status === 'COMPLETE';
 
   return {
     id: order.id,
@@ -142,13 +142,7 @@ export default function OrderSummary({ tableNumber = 1, onPayNow }) {
       try {
         setError('');
         const data = await getOrders(token, customerId);
-        const mapped = data.map(mapOrderDto);
-        const filtered = mapped.filter((order) => {
-          const isSameTable = Number(order.tableNumber) === Number(table);
-          const isSameCustomer = !activeEmail || !order.customerEmail || order.customerEmail === activeEmail;
-          return isSameTable && isSameCustomer;
-        });
-        setAllOrders(filtered);
+        setAllOrders(data.map(mapOrderDto));
       } catch (err) {
         setError(err.message || 'Failed to load orders.');
       } finally {
@@ -159,9 +153,16 @@ export default function OrderSummary({ tableNumber = 1, onPayNow }) {
     loadOrders();
   }, [table]);
 
-  const pastOrders = useMemo(() => allOrders.filter((o) => o.paid), [allOrders]);
+  const pastOrders = useMemo(
+    () => allOrders.filter((o) => o.paid), 
+    [allOrders]
+  );
   const unpaidOrders = useMemo(
     () => allOrders.filter((o) => !o.paid && o.status !== 'CANCELLED'),
+    [allOrders]
+  );
+  const cancellledOrders = useMemo(
+    () => allOrders.filter((o) => o.status == 'CANCELLED'),
     [allOrders]
   );
 
@@ -179,136 +180,163 @@ export default function OrderSummary({ tableNumber = 1, onPayNow }) {
     });
   };
 
+  const navigateMenu = () => {
+    navigate('/menu', {});
+  }
+  const navigateLogout = () => {
+    navigate('/customer-login');
+  }
+
   const selectedOrders   = unpaidOrders.filter(o => selectedIds.has(o.id));
   const selectedSubtotal = selectedOrders.flatMap(o => o.items).reduce((s, i) => s + i.qty * i.unitPrice, 0);
-  const serviceCharge    = parseFloat((selectedSubtotal * 0.125).toFixed(2));
-  const total            = parseFloat((selectedSubtotal + serviceCharge).toFixed(2));
+  const total            = parseFloat(selectedSubtotal.toFixed(2));
   const noneSelected     = selectedIds.size === 0;
 
   let counter = 0;
   const pastLabels   = pastOrders.map(() => `Order ${++counter}`);
   const unpaidLabels = unpaidOrders.map(() => `Order ${++counter}`);
-
-  if (loading) {
-    return (
-      <div className="order-summary-screen">
-        <div className="order-summary-totals-card">
-          <p className="order-summary-totals-none">Loading orders...</p>
-        </div>
-      </div>
-    );
-  }
-
-  if (error) {
-    return (
-      <div className="order-summary-screen">
-        <div className="order-summary-totals-card">
-          <p className="order-summary-totals-none">{error}</p>
-        </div>
-      </div>
-    );
-  }
+  const cancelledLabels = cancellledOrders.map(() => `Order ${++counter}`);
 
   return (
-    <div className="order-summary-screen">
-      <header className="order-summary-header">
-        <div className="order-summary-header-eyebrow">
-          <span className="order-summary-header-rule" />
-          YOUR
-          <span className="order-summary-header-rule" />
+    <div className="order-summary-page">
+    {
+      loading ? (
+        <div className="order-summary-screen">
+          <div className="order-summary-totals-card">
+            <p className="order-summary-totals-none">Loading orders...</p>
+          </div>
         </div>
-        <h1 className="order-summary-header-title">ORDERS</h1>
-      </header>
-
-      <div className="order-summary-table-tag">
-        <span className="order-summary-table-tag-label">Table</span>
-        <strong className="order-summary-table-tag-value">{table}</strong>
-      </div>
-
-      {pastOrders.length > 0 && (
-        <section className="order-summary-section">
-          <div className="order-summary-section-heading">
-            <span className="order-summary-section-heading-line" />
-            <span className="order-summary-section-heading-text">Past Orders</span>
-            <span className="order-summary-section-heading-line" />
+      ) 
+      : 
+      error ? (
+        <div className="order-summary-screen">
+          <div className="order-summary-totals-card">
+            <button 
+              className="order-summary-totals-none"
+              onClick={navigateLogout}
+              >{error}
+            </button>
           </div>
-          {pastOrders.map((order, i) => (
-            <PastOrderBatch key={order.id} order={order} label={pastLabels[i]} />
-          ))}
-        </section>
-      )}
-
-      {unpaidOrders.length > 0 && (
-        <section className="order-summary-section">
-          <div className="order-summary-section-heading">
-            <span className="order-summary-section-heading-line" />
-            <span className="order-summary-section-heading-text">Current Orders</span>
-            <span className="order-summary-section-heading-line" />
+        </div>
+      )
+      :
+      (
+        <div className="order-summary-screen">
+          <div className="topbar">
+              <button onClick={navigateMenu}>Menu</button>
+              <button onClick={navigateLogout}>Log out</button>
           </div>
-          <p className="order-summary-hint">Tap an order to select it for payment</p>
-
-          {unpaidOrders.map((order, i) => (
-            <UnpaidOrderBatch
-              key={order.id}
-              order={order}
-              label={unpaidLabels[i]}
-              selected={selectedIds.has(order.id)}
-              onToggle={() => toggleOrder(order.id)}
-            />
-          ))}
-        </section>
-      )}
-
-      <div className={`order-summary-totals-card ${noneSelected ? 'order-summary-totals-card--empty' : ''}`}>
-        {noneSelected ? (
-          <p className="order-summary-totals-none">No orders selected</p>
-        ) : (
-          <>
-            {selectedOrders.map((order) => {
-              const sub = order.items.reduce((s, it) => s + it.qty * it.unitPrice, 0);
-              const idx = unpaidOrders.indexOf(order);
-              return (
-                <div className="order-summary-totals-row" key={order.id}>
-                  <span>{unpaidLabels[idx]}</span>
-                  <span>£{sub.toFixed(2)}</span>
-                </div>
-              );
-            })}
-            <div className="order-summary-totals-row">
-              <span>Service charge (12.5%)</span>
-              <span>£{serviceCharge.toFixed(2)}</span>
+          <header className="order-summary-header">
+            <div className="order-summary-header-eyebrow">
+              <span className="order-summary-header-rule" />
+              YOUR
+              <span className="order-summary-header-rule" />
             </div>
-            <div className="order-summary-totals-row order-summary-totals-row--grand">
-              <span>Total</span>
-              <span>£{total.toFixed(2)}</span>
-            </div>
-          </>
-        )}
-      </div>
+            <h1 className="order-summary-header-title">ORDERS</h1>
+          </header>
 
-      <button
-        className="order-summary-pay-btn"
-        disabled={noneSelected}
-        onClick={() => !noneSelected && navigate('/payment', {
-          state: {
-            total,
-            selectedIds: Array.from(selectedIds),
-            tableNumber: table,
-            selectedOrders: selectedOrders.map((order) => ({
-              id: order.id,
-              amount: Number(order.items.reduce((sum, item) => sum + item.qty * item.unitPrice, 0).toFixed(2)),
-              items: order.items.map((item) => ({
-                name: item.name,
-                qty: item.qty,
-                unitPrice: item.unitPrice,
-                total: Number((item.qty * item.unitPrice).toFixed(2))
-              }))
-            }))
-          }
-        })}
-      >
-        {noneSelected ? 'Select orders to pay' : `Pay Now — £${total.toFixed(2)}`}
-      </button>
+          <div className="order-summary-table-tag">
+            <span className="order-summary-table-tag-label">Table</span>
+            <strong className="order-summary-table-tag-value">{table}</strong>
+          </div>
+
+          {unpaidOrders.length > 0 && (
+            <section className="order-summary-section">
+              <div className="order-summary-section-heading">
+                <span className="order-summary-section-heading-line" />
+                <span className="order-summary-section-heading-text">Current Orders</span>
+                <span className="order-summary-section-heading-line" />
+              </div>
+              <p className="order-summary-hint">Tap an order to select it for payment</p>
+
+              {unpaidOrders.map((order, i) => (
+                <UnpaidOrderBatch
+                  key={order.id}
+                  order={order}
+                  label={unpaidLabels[i]}
+                  selected={selectedIds.has(order.id)}
+                  onToggle={() => toggleOrder(order.id)}
+                />
+              ))}
+            </section>
+          )}
+
+          {pastOrders.length > 0 && (
+            <section className="order-summary-section">
+              <div className="order-summary-section-heading">
+                <span className="order-summary-section-heading-line" />
+                <span className="order-summary-section-heading-text">Past Orders</span>
+                <span className="order-summary-section-heading-line" />
+              </div>
+              {pastOrders.map((order, i) => (
+                <PastOrderBatch key={order.id} order={order} label={pastLabels[i]} />
+              ))}
+            </section>
+          )}
+
+          {cancellledOrders.length > 0 && (
+            <section className="order-summary-section">
+              <div className="order-summary-section-heading">
+                <span className="order-summary-section-heading-line" />
+                <span className="order-summary-section-heading-text">Cancelled Orders</span>
+                <span className="order-summary-section-heading-line" />
+              </div>
+              {cancellledOrders.map((order, i) => (
+                <PastOrderBatch key={order.id} order={order} label={cancelledLabels[i]} />
+              ))}
+            </section>
+          )}
+
+          <div className="order-summary-pay-frame">
+            <div className={`order-summary-totals-card ${noneSelected ? 'order-summary-totals-card--empty' : ''}`}>
+              {noneSelected ? (
+                <p className="order-summary-totals-none">No orders selected</p>
+              ) : (
+                <>
+                  {selectedOrders.map((order) => {
+                    const sub = order.items.reduce((s, it) => s + it.qty * it.unitPrice, 0);
+                    const idx = unpaidOrders.indexOf(order);
+                    return (
+                      <div className="order-summary-totals-row" key={order.id}>
+                        <span>{unpaidLabels[idx]}</span>
+                        <span>£{sub.toFixed(2)}</span>
+                      </div>
+                    );
+                  })}
+                  <div className="order-summary-totals-row order-summary-totals-row--grand">
+                    <span>Total</span>
+                    <span>£{total.toFixed(2)}</span>
+                  </div>
+                </>
+              )}
+            </div>
+            <button
+              className="order-summary-pay-btn"
+              disabled={noneSelected}
+              onClick={() => !noneSelected && navigate('/payment', {
+                state: {
+                  total,
+                  selectedIds: Array.from(selectedIds),
+                  tableNumber: table,
+                  selectedOrders: selectedOrders.map((order) => ({
+                    id: order.id,
+                    amount: Number(order.items.reduce((sum, item) => sum + item.qty * item.unitPrice, 0).toFixed(2)),
+                    items: order.items.map((item) => ({
+                      name: item.name,
+                      qty: item.qty,
+                      unitPrice: item.unitPrice,
+                      total: Number((item.qty * item.unitPrice).toFixed(2))
+                    }))
+                  }))
+                }
+              })}
+            >
+              {noneSelected ? 'Select orders to pay' : `Pay Now — £${total.toFixed(2)}`}
+            </button>
+          </div>
+        </div>
+      )
+    }
     </div>
   );
 }

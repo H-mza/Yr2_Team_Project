@@ -11,7 +11,7 @@ export async function getAllCategories() {
       throw new Error(`HTTP error! status: ${response.status}`);
     }
     const data = await response.json();
-    return data;
+    return data.sort((a, b) => Number(a.displayOrder) - Number(b.displayOrder));
   } catch (error) {
     console.error('Error fetching menu categories:', error);
     throw error;
@@ -29,7 +29,7 @@ export async function getAllMenuItems() {
       throw new Error(`HTTP error! status: ${response.status}`);
     }
     const data = await response.json();
-    return data;
+    return data.sort((a, b) => a.name.localeCompare(b.name));
   } catch (error) {
     console.error('Error fetching menu items:', error);
     throw error;
@@ -47,7 +47,7 @@ export async function getAllAllergens() {
       throw new Error(`HTTP error! status: ${response.status}`);
     }
     const data = await response.json();
-    return data;
+    return data.sort((a, b) => a.name.localeCompare(b.name));
   } catch (error) {
     console.error('Error fetching allergens:', error);
     throw error;
@@ -65,7 +65,7 @@ export async function getAllDietaryRestrictions() {
       throw new Error(`HTTP error! status: ${response.status}`);
     }
     const data = await response.json();
-    return data;
+    return data.sort((a, b) => a.name.localeCompare(b.name));
   } catch (error) {
     console.error('Error fetching dietary restrictions:', error);
     throw error;

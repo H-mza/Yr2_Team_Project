@@ -18,6 +18,7 @@ public record OrderDto(
     Long id,
     LocalDateTime creationTime,
     Long tableNumber,
+    Boolean paidFor,
     OrderStatus status,
     CustomerDto customer,
     StaffDto waiter,

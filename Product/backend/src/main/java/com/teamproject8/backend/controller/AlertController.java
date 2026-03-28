@@ -1,7 +1,7 @@
 package com.teamproject8.backend.controller;
 
+import com.teamproject8.backend.dto.request.AlertRequest;
 import com.teamproject8.backend.models.Alert;
-import com.teamproject8.backend.models.AlertRequest;
 import com.teamproject8.backend.service.AlertService;
 import java.util.List;
 import org.springframework.http.HttpStatus;

@@ -1,4 +1,4 @@
-package com.teamproject8.backend.models;
+package com.teamproject8.backend.dto.request;
 
 /**
  * Request object used when creating a new alert.

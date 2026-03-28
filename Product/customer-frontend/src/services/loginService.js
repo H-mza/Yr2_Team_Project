@@ -102,7 +102,9 @@ export async function registerUser(name, email, password, roles = 'ROLE_USER') {
  * @param {Function} navigate - React Router navigate function
  */
 export async function handleLogin(e, email, password, setError, navigate) {
-  e.preventDefault();
+  if (e != null) {
+    e.preventDefault();
+  }
   setError('');
 
   try {
@@ -138,7 +140,9 @@ export async function handleLogin(e, email, password, setError, navigate) {
  * @param {Function} setName - Function to clear name
  */
 export async function handleRegister(e, name, email, password, confirmPassword, setError, setIsRegistering, setPassword, setConfirmPassword, setName) {
-  e.preventDefault();
+  if (e != null) {
+    e.preventDefault();
+  }
   setError('');
 
   if (password !== confirmPassword) {
@@ -152,7 +156,8 @@ export async function handleRegister(e, name, email, password, confirmPassword, 
     setPassword('');
     setConfirmPassword('');
     setName('');
-    setError('✓ Account created successfully! Please log in.');
+    setError('');
+    return true;
   } catch (err) {
     setError(err.message);
   }

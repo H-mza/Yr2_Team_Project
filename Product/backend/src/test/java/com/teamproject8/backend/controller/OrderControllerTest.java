@@ -20,6 +20,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import com.teamproject8.backend.service.OrderService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -64,6 +65,8 @@ public class OrderControllerTest {
 
   @Autowired
   private JwtService jwtService;
+  @Autowired
+  private OrderService orderService;
   @Autowired
   private UserFactory userFactory;
 
@@ -139,28 +142,27 @@ public class OrderControllerTest {
 
     Order order1 = new Order();
     order1.setTableNumber(1L);
-    order1.addItem(menuItem1);
     order1.setStatus(OrderStatus.ORDERED);
     order1.setCustomer(customer1);
     order1 = orderRepository.save(order1);
+    order1 = orderService.setItem(order1.getId(), menuItem1.getId(), 1L);
     storedOrders.add(order1);
 
     Order order2 = new Order();
     order2.setTableNumber(2L);
-    order2.addItem(menuItem1);
-    order2.addItem(menuItem1);
     order2.setStatus(OrderStatus.ORDERED);
     order2.setCustomer(customer2);
     order2 = orderRepository.save(order2);
+    order2 = orderService.setItem(order2.getId(), menuItem1.getId(), 2L);
     storedOrders.add(order2);
 
     Order order3 = new Order();
     order3.setTableNumber(3L);
-    order3.addItem(menuItem1);
-    order3.addItem(menuItem3);
     order3.setStatus(OrderStatus.ORDERED);
     order3.setCustomer(customer3);
     order3 = orderRepository.save(order3);
+    order3 = orderService.setItem(order3.getId(), menuItem1.getId(), 1L);
+    order3 = orderService.setItem(order3.getId(), menuItem3.getId(), 1L);
     storedOrders.add(order3);
   }
 

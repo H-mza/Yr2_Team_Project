@@ -13,9 +13,19 @@ import {
     getOpenAlerts,
     resolveAlert,
     updateMenuItemAvailability,
+    updateMenuItem,
     updateOrderItem,
+    updateMenuItemImage,
     updateOrderStatus,
+    updateMenuItemCategory,
+    addMenuItemAllergen,
+    removeMenuItemAllergen,
+    addMenuItemDietaryRestriction,
+    removeMenuItemDietaryRestriction,
+    deleteMenuItem,
+    addNewMenuItem
 } from '../services/waiterDashboardService';
+import {getAllMenuItems, getAllCategories, getAllDietaryRestrictions, getAllAllergens} from '../services/menuService';
 
 // Waiter dashboard page component
 function WaiterDashboard() {
@@ -34,18 +44,32 @@ function WaiterDashboard() {
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState('');
 
+    const [menuItems, setMenuItems] = useState([]);
+    const [menuCategories, setMenuCategories] = useState([]);
+    const [allergens, setAllergens] = useState([]);
+    const [dietaryRestrictions, setDietaryRestrictions] = useState([]);
+
     const loadDashboardData = async () => {
         try {
             setError('');
-            const [ordersData, alertsData, menuAvailability] = await Promise.all([
+            const [ordersData, alertsData] = await Promise.all([
                 getDashboardOrders(),
                 getOpenAlerts(),
-                getMenuAvailability(),
+            ]);
+
+            const [items, cats, dietaryList, allergenList] = await Promise.all([
+                getAllMenuItems(),
+                getAllCategories(),
+                getAllDietaryRestrictions(),
+                getAllAllergens()
             ]);
 
             setOrders(ordersData);
             setAlerts(alertsData);
-            setMenuData(menuAvailability);
+            setMenuItems(items);
+            setMenuCategories(cats);
+            setDietaryRestrictions(dietaryList);
+            setAllergens(allergenList);
         } catch (err) {
             setError(err.message || 'Failed to load dashboard data.');
         } finally {
@@ -86,17 +110,23 @@ function WaiterDashboard() {
     );
 
     const completedOrders = useMemo(
-        () => orders.filter((order) => ['delivered', 'cancelled', 'complete'].includes(order.status)).map((order) => ({
+        () => orders.filter((order) => ['delivered', 'cancelled', 'complete'].includes(order.status) && order.paid).map((order) => ({
             id: `#${order.id}`,
             table: `#${order.table}`,
             timePlaced: new Date(order.timeOrdered).toLocaleTimeString('en-GB', {
                 hour: '2-digit',
                 minute: '2-digit',
+                day: '2-digit',
+                month: '2-digit',
+                year: 'numeric'
             }),
             timeDelivered: ['delivered', 'complete'].includes(order.status)
                 ? new Date(order.timeOrdered).toLocaleTimeString('en-GB', {
                     hour: '2-digit',
                     minute: '2-digit',
+                    day: '2-digit',
+                    month: '2-digit',
+                    year: 'numeric'
                 })
                 : '-',
             total: (order.items || []).reduce((sum, item) => sum + (item.price * item.quantity), 0),
@@ -146,10 +176,6 @@ function WaiterDashboard() {
         localStorage.removeItem('userRoles');
         localStorage.removeItem('userName');
         navigate('/waiter-login');
-    };
-
-    const handleBack = () => {
-        navigate(-1); // Go back to previous page
     };
 
     const handleEdit = (orderId) => {
@@ -245,14 +271,49 @@ function WaiterDashboard() {
     };
 
     const handleSaveMenuAvailability = async (nextMenuData) => {
-        const updates = nextMenuData.flatMap((category) => category.items);
-
-        for (const item of updates) {
-            await updateMenuItemAvailability(item.id, item.status);
+        for (const item of nextMenuData) {
+            await updateMenuItem(item);
         }
-
         await loadDashboardData();
     };
+
+    const setItemImage = async (itemId, file) => {
+        await updateMenuItemImage(itemId, file);
+        await loadDashboardData();
+    }
+
+    const setItemCategory = async (itemId, categoryId) => {
+        await updateMenuItemCategory(itemId, categoryId);
+        await loadDashboardData();
+    }
+
+    const addItemAllergen = async (itemId, allergenId) => {
+        await addMenuItemAllergen(itemId, allergenId);
+        await loadDashboardData();
+    }
+    const removeItemAllergen = async (itemId, allergenId) => {
+        await removeMenuItemAllergen(itemId, allergenId);
+        await loadDashboardData();
+    }
+
+    const addItemDietaryRestriction = async (itemId, dietaryRestrictionId) => {
+        await addMenuItemDietaryRestriction(itemId, dietaryRestrictionId);
+        await loadDashboardData();
+    }
+    const removeItemDietaryRestriction = async (itemId, dietaryRestrictionId) => {
+        await removeMenuItemDietaryRestriction(itemId, dietaryRestrictionId);
+        await loadDashboardData();
+    }
+
+    const deleteItem = async (itemId) => {
+        await deleteMenuItem(itemId);
+        await loadDashboardData();
+    }
+
+    const addNewItem = async (menuItem) => {
+        await addNewMenuItem(menuItem)
+        await loadDashboardData();
+    }
 
     const getStatusClass = (status) => {
         switch (status) {
@@ -277,7 +338,7 @@ function WaiterDashboard() {
             <header className="waiter-dashboard-header">
                 <div className="waiter-header-left">
                     <img src={`${import.meta.env.BASE_URL}yumlogo.png`} alt="YUM Logo" className="waiter-dashboard-restaurant-logo" />
-                    <button className="waiter-back-btn" onClick={handleBack}>←</button>
+                    <button className="waiter-back-btn" onClick={handleLogout}>←</button>
                 </div>
                 <div className="waiter-header-center">
                     <span className="waiter-welcome-text">Welcome, {waiterName}</span>
@@ -299,7 +360,8 @@ function WaiterDashboard() {
                                 <tr>
                                     <th>Table</th>
                                     <th>Order ID</th>
-                                    <th>Time</th>
+                                    <th>Order Time</th>
+                                    <th>Paid</th>
                                     <th>Status</th>
                                     <th>Action</th>
                                 </tr>
@@ -310,6 +372,7 @@ function WaiterDashboard() {
                                         <td>#{order.table}</td>
                                         <td>[{order.id}]</td>
                                         <td>{order.time}</td>
+                                        <td>{order.paid ? "Yes" : "No"}</td>
                                         <td>
                                             <button
                                                 className="waiter-btn-edit"
@@ -374,7 +437,7 @@ function WaiterDashboard() {
                                 className="waiter-action-btn"
                                 onClick={() => setIsMenuAvailabilityOpen(true)}
                             >
-                                Update Menu Availability ({menuData.reduce((sum, category) => sum + category.items.length, 0)} items)
+                               Edit menu ({menuItems.length} items)
                             </button>
                             <button
                                 className="waiter-action-btn"
@@ -421,14 +484,25 @@ function WaiterDashboard() {
             <MenuAvailabilityModal
                 isOpen={isMenuAvailabilityOpen}
                 onClose={() => setIsMenuAvailabilityOpen(false)}
-                menu={menuData}
+                menu={menuItems}
+                c={menuCategories}
+                a={allergens}
+                d={dietaryRestrictions}
                 onSave={handleSaveMenuAvailability}
+                setItemImage={setItemImage}
+                setItemCategory={setItemCategory}
+                addItemAllergen={addItemAllergen}
+                removeItemAllergen={removeItemAllergen}
+                addItemDietaryRestriction={addItemDietaryRestriction}
+                removeItemDietaryRestriction={removeItemDietaryRestriction}
+                deleteItem={deleteItem}
+                addNewMenuItem={addNewItem}
             />
             <CompletedOrdersModal
                 isOpen={isCompletedOrdersOpen}
                 onClose={() => setIsCompletedOrdersOpen(false)}
-                waiterName={waiterName}
                 orders={completedOrders}
+                waiterName={waiterName}
             />
         </div>
     );

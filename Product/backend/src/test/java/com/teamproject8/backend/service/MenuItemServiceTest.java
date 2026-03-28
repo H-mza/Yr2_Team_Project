@@ -288,7 +288,7 @@ public class MenuItemServiceTest {
 
     MockMultipartFile file = new MockMultipartFile(
         "image", "test.png", "image/png", "test image".getBytes());
-    String imageUrl = "/images/menu-item/" + file.getOriginalFilename();
+    String imageUrl = "/target/images/menu-item/" + file.getOriginalFilename();
 
     MenuItem updated = menuItemService.uploadImage(menuItem.getId(), file);
     assertEquals(imageUrl, updated.getImageUrl());

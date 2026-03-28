@@ -4,9 +4,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
 import com.teamproject8.backend.models.Alert;
-import com.teamproject8.backend.models.AlertRequest;
+import com.teamproject8.backend.dto.request.AlertRequest;
 import com.teamproject8.backend.repository.AlertRepository;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

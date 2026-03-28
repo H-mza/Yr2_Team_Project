@@ -112,11 +112,9 @@ export async function processPayment(orderId, stripeToken, amount, email, token)
       orderId: orderId,
       amount: Math.round(amount * 100), // Convert pounds to pence
       stripeToken: stripeToken,
-      stripeEmail: email,
-      currency: 'gbp'
     })
   });
-
+  
   if (!response.ok) {
     const errorData = await response.json().catch(() => ({}));
     throw new Error(errorData.message || 'Payment processing failed');

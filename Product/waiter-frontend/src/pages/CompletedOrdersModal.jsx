@@ -1,26 +1,10 @@
 import React, { useState, useMemo } from 'react';
 import './CompletedOrdersModal.css';
 
-const DEMO_ORDERS = [
-    { id: '#1026', table: '#7', timePlaced: '12:42 pm', timeDelivered: '18:42', total: 22.00, status: 'delivered' },
-    { id: '#1025', table: '#3', timePlaced: '11:30 am', timeDelivered: '11:55', total: 15.50, status: 'delivered' },
-    { id: '#1024', table: '#5', timePlaced: '11:10 am', timeDelivered: '11:38', total: 31.00, status: 'delivered' },
-    { id: '#1023', table: '#2', timePlaced: '10:55 am', timeDelivered: '11:20', total: 18.75, status: 'delivered' },
-    { id: '#1022', table: '#8', timePlaced: '10:30 am', timeDelivered: '10:58', total: 42.00, status: 'delivered' },
-    { id: '#1021', table: '#1', timePlaced: '10:15 am', timeDelivered: '10:44', total: 9.50,  status: 'delivered' },
-    { id: '#1020', table: '#4', timePlaced: '09:50 am', timeDelivered: '10:20', total: 27.25, status: 'delivered' },
-    { id: '#1019', table: '#6', timePlaced: '09:30 am', timeDelivered: '10:05', total: 13.00, status: 'delivered' },
-    { id: '#1018', table: '#9', timePlaced: '09:10 am', timeDelivered: '09:45', total: 55.00, status: 'delivered' },
-    { id: '#1017', table: '#2', timePlaced: '08:55 am', timeDelivered: '09:30', total: 20.00, status: 'delivered' },
-    { id: '#1016', table: '#3', timePlaced: '08:40 am', timeDelivered: '09:10', total: 11.50, status: 'delivered' },
-];
-
 const PAGE_SIZE = 8;
 
-function CompletedOrdersModal({ isOpen, onClose, orders: initialOrders, waiterName, onViewOrder }) {
+function CompletedOrdersModal({ isOpen, onClose, orders, waiterName, onViewOrder }) {
     if (!isOpen) return null;
-
-    const orders = initialOrders && initialOrders.length > 0 ? initialOrders : DEMO_ORDERS;
 
     const [dateFilter, setDateFilter] = useState('today');
     const [tableFilter, setTableFilter] = useState('');

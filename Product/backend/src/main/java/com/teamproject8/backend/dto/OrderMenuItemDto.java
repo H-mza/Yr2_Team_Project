@@ -11,6 +11,7 @@ public record OrderMenuItemDto(
     Long id,
     MenuItemDto menuItem,
     Long quanity,
-    String customisation
+    String customisation,
+    Long unitPrice
 ) {
 }
