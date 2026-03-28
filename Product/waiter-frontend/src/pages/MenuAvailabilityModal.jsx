@@ -339,6 +339,9 @@ function MenuAvailabilityModal({
                                     ))}
                                 </React.Fragment>
                             ))}
+                            <tr className="menu-availability-category-row">
+                                <td colSpan={12}>Add New Item</td>
+                            </tr>
                             <tr className="menu-availability-item-row-create">
                                 <td>
                                     <input
