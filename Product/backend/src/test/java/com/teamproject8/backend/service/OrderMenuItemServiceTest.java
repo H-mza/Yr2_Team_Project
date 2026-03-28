@@ -86,7 +86,6 @@ public class OrderMenuItemServiceTest {
     toUpdate.setOrder(orderMenuItem.getOrder());
     toUpdate.setMenuItem(orderMenuItem.getMenuItem());
     toUpdate.setQuantity(123131L);
-    toUpdate.setCustomisation("144134124141");
 
     OrderMenuItem updated = orderMenuItemService.update(
         orderMenuItem.getId(),
@@ -97,7 +96,6 @@ public class OrderMenuItemServiceTest {
     assertEquals(toUpdate.getQuantity(), updated.getQuantity());
     assertEquals(toUpdate.getMenuItem().getId(), updated.getMenuItem().getId());
     assertEquals(toUpdate.getOrder().getId(), updated.getOrder().getId());
-    assertEquals(toUpdate.getCustomisation(), updated.getCustomisation());
   }
 
   @Test
@@ -108,34 +106,6 @@ public class OrderMenuItemServiceTest {
     orderMenuItemService.delete(orderMenuItem);
 
     assertTrue(orderMenuItemRepository.findById(orderMenuItem.getId()).isEmpty());
-  }
-
-  @Test
-  void testUpdateCustomisation() {
-    OrderMenuItem orderMenuItem = createOrderMenuItem();
-    orderMenuItem = orderMenuItemRepository.save(orderMenuItem);
-
-    String customisation = "1452352523523";
-
-    OrderMenuItem updated = orderMenuItemService.updateCustomisation(
-        orderMenuItem.getId(),
-        customisation
-    );
-
-    assertEquals(orderMenuItem.getId(), updated.getId());
-    assertEquals(customisation, updated.getCustomisation());
-  }
-
-  @Test
-  void testGetCustomisation() {
-    OrderMenuItem orderMenuItem = createOrderMenuItem();
-    orderMenuItem.setCustomisation("1231321313131");
-    orderMenuItem = orderMenuItemRepository.save(orderMenuItem);
-
-    String customisation = orderMenuItemService.getCustomisation(
-        orderMenuItem.getId());
-
-    assertEquals(orderMenuItem.getCustomisation(), customisation);
   }
 
   private Customer insertCustomer() {

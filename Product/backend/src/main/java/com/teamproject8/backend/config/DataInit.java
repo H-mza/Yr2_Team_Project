@@ -33,6 +33,7 @@ public class DataInit {
   private final String adminEmail = "admin@example.com";
   private final String waiterEmail = "waiter@example.com";
   private final String kitchenEmail = "kitchen@example.com";
+  private final String customerEmail = "customer@example.com";
 
   private final List<String> menuCategories = List.of("PIZZA", "SIDES", "DRINKS");
   private final List<String> allergens = List.of("Dairy", "Gluten");
@@ -40,7 +41,7 @@ public class DataInit {
 
   @Bean
   @Order(1)
-  CommandLineRunner insertStaff(
+  CommandLineRunner insertUsers(
       UserInfoService userInfoService,
       UserFactory userFactory
   ) {
@@ -66,7 +67,15 @@ public class DataInit {
       } catch (ResourceNotFoundException e) {
         userInfoService.registerKitchenStaff(
             new RegisterRequest(
-              "Kitchen Name", kitchenEmail, "Password123"));
+                "Kitchen Name", kitchenEmail, "Password123"));
+      }
+
+      try {
+        userInfoService.get(customerEmail);
+      } catch (ResourceNotFoundException e) {
+        userInfoService.registerCustomer(
+            new RegisterRequest(
+                "Customer Name", customerEmail, "Password123"));
       }
     };
   }

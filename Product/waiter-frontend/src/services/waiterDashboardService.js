@@ -93,14 +93,8 @@ function mapOrder(order) {
   return {
     id: order.id,
     table: order.tableNumber,
-    timeOrdered: order.creationTime,
-    time: new Date(order.creationTime).toLocaleTimeString('en-GB', {
-      hour: '2-digit',
-      minute: '2-digit',
-      day: '2-digit',
-      month: '2-digit',
-      year: 'numeric'
-    }),
+    creationTime: order.creationTime,
+    completedTime: order.completedTime,
     status: normalizeStatus(order.status),
     paid: order.paidFor,
     items,
@@ -114,6 +108,7 @@ function mapOrder(order) {
       name: order.waiter.name,
       email: order.waiter.email
     },
+    note: order.note
   };
 }
 
@@ -508,4 +503,23 @@ export async function assignWaiter(orderId) {
   if (!response.ok) {
     throw new Error('Failed to assign waiter.');
   }
+}
+
+/**
+ * Update note of o rder.
+ * 
+ * @param {number} orderId The order ID.
+ * @param {string} note The note.
+ * @returns {Promise<void>} Resolves when note is updated.
+ */
+export async function updateNote(orderId, note) {
+    const response = await fetch(`${API_BASE_URL}/order/${orderId}/note`, {
+    method: 'PATCH',
+    headers: getAuthHeaders(),
+    body: JSON.stringify({ note: note })
+  });
+
+  if (!response.ok) {
+    throw new Error('Failed to update note.');
   }
+}

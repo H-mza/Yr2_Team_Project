@@ -60,30 +60,6 @@ public class OrderMenuItemService {
   }
 
   /**
-   * Update the customisation note of an OrderMenuItem.
-   *
-   * @param id The OrderMenuItem's ID.
-   * @param customisation The customisation note.
-   * @return The updated OrderMenuItem.
-   */
-  public OrderMenuItem updateCustomisation(Long id, String customisation) {
-    OrderMenuItem orderMenuItem = get(id);
-    orderMenuItem.setCustomisation(customisation);
-    return orderMenuItemRepository.save(orderMenuItem);
-  }
-
-  /**
-   * Get the customisation note of an OrderMenuItem.
-   *
-   * @param id The OrderMenuItem's ID.
-   * @return The customisation note.
-   */
-  public String getCustomisation(Long id) {
-    OrderMenuItem orderMenuItem = get(id);
-    return orderMenuItem.getCustomisation();
-  }
-
-  /**
    * Update an OrderMenuItem's attributes.
    *
    * @param id The OrderMenuItem's ID.
@@ -98,7 +74,6 @@ public class OrderMenuItemService {
     orderMenuItem.setOrder(updatedOrderMenuItem.getOrder());
     orderMenuItem.setMenuItem(updatedOrderMenuItem.getMenuItem());
     orderMenuItem.setQuantity(updatedOrderMenuItem.getQuantity());
-    orderMenuItem.setCustomisation(updatedOrderMenuItem.getCustomisation());
     return orderMenuItemRepository.save(orderMenuItem);
   }
 

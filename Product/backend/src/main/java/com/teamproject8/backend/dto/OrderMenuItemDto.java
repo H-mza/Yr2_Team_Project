@@ -6,12 +6,12 @@ package com.teamproject8.backend.dto;
  * @param id        Id of OrderMenuItem.
  * @param menuItem  MenuItemDto instance.
  * @param quanity   Quantity of item in order.
+ * @param unitPrice Price of a single MenuItem when the order was placed.
  */
 public record OrderMenuItemDto(
     Long id,
     MenuItemDto menuItem,
     Long quanity,
-    String customisation,
     Long unitPrice
 ) {
 }

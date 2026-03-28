@@ -46,12 +46,14 @@ public class OrderMapper {
     return new OrderDto(
         order.getId(),
         order.getCreationTime(),
+        order.getCompletedTime(),
         order.getTableNumber(),
         order.isPaidFor(),
         order.getStatus(),
         order.getCustomer() != null ? customerMapper.toDto(order.getCustomer()) : null,
         order.getWaiter() != null ? staffMapper.toDto(order.getWaiter()) : null,
-        items
+        items,
+        order.getNote()
     );
   }
 }

@@ -33,7 +33,6 @@ public class OrderMenuItemMapper {
         menuItemMapper.toDto(
             orderMenuItem.getMenuItem()),
             orderMenuItem.getQuantity(),
-            orderMenuItem.getCustomisation(),
             orderMenuItem.getUnitPrice()
         );
   }

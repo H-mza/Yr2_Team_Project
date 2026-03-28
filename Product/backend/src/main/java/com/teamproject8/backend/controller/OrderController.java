@@ -1,6 +1,7 @@
 package com.teamproject8.backend.controller;
 
 import com.teamproject8.backend.dto.OrderDto;
+import com.teamproject8.backend.dto.OrderMenuItemDto;
 import com.teamproject8.backend.mapper.OrderMapper;
 import com.teamproject8.backend.models.Customer;
 import com.teamproject8.backend.models.Order;
@@ -10,6 +11,7 @@ import com.teamproject8.backend.service.EndpointAccessService;
 import com.teamproject8.backend.service.OrderService;
 import java.util.List;
 import java.util.Map;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -147,5 +149,29 @@ public class OrderController {
     WaiterStaff waiter = endpointAccessService.getWaiter(authentication);
     return ResponseEntity.ok(orderMapper.toDto(
         orderService.assignWaiter(orderId, waiter.getId())));
+  }
+
+  /**
+   * This is the endpoint used to update the note attached to an Order.
+   *
+   * @param id This is the id of the Order being updated.
+   * @param params This contains the new String for the attribute to be updated to.
+   * @return Response Status.
+   */
+  @PatchMapping("/{id}/note")
+  public ResponseEntity<OrderDto> updateNote(
+      @PathVariable Long id,
+      @RequestBody Map<String, String> params,
+      Authentication authentication
+  ) {
+    Order order = orderService.get(id);
+    if (!endpointAccessService.isStaff(authentication)) {
+      Customer customer = endpointAccessService.getCustomer(authentication);
+      if (!order.getCustomer().getEmail().equals(customer.getEmail())) {
+        return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+      }
+    }
+    return ResponseEntity.ok(orderMapper.toDto(
+        orderService.updateNote(id, params.get("note"))));
   }
 }

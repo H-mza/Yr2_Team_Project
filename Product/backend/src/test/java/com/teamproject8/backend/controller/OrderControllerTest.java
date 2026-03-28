@@ -352,7 +352,7 @@ public class OrderControllerTest {
     WaiterStaff waiter = (WaiterStaff) storedUsers.get(3);
     String token = jwtService.generateToken(waiter.getEmail());
 
-    Order existingOrder = storedOrders.get(0);
+    Order existingOrder = storedOrders.getFirst();
 
     MvcResult action = mockMvc.perform(MockMvcRequestBuilders
             .patch("/order/" + existingOrder.getId() + "/waiter/" + waiter.getId())
@@ -374,7 +374,7 @@ public class OrderControllerTest {
     WaiterStaff waiter = (WaiterStaff) storedUsers.get(3);
     String token = jwtService.generateToken(waiter.getEmail());
 
-    Order existingOrder = storedOrders.get(0);
+    Order existingOrder = storedOrders.getFirst();
 
     MvcResult action = mockMvc.perform(MockMvcRequestBuilders
             .patch("/order/" + existingOrder.getId() + "/waiter/99999")
@@ -383,5 +383,31 @@ public class OrderControllerTest {
         .andReturn();
 
     assertEquals(HttpStatus.NOT_FOUND.value(), action.getResponse().getStatus());
+  }
+
+  @Test
+  void updateNoteTest() throws Exception {
+    WaiterStaff waiter = (WaiterStaff) storedUsers.get(3);
+    String token = jwtService.generateToken(waiter.getEmail());
+
+    Order existingOrder = storedOrders.getFirst();
+
+    String newNote = "141rfwa";
+    Map<String, String> request = new HashMap<>();
+    request.put("note", newNote);
+
+    MvcResult action = mockMvc.perform(MockMvcRequestBuilders
+            .patch("/order/" + existingOrder.getId() + "/note")
+            .header("Authorization", "Bearer " + token)
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(objectMapper.writeValueAsString(request))
+            .accept(MediaType.APPLICATION_JSON))
+        .andReturn();
+
+    assertEquals(HttpStatus.OK.value(), action.getResponse().getStatus());
+
+    OrderDto orderDto = objectMapper.readValue(
+        action.getResponse().getContentAsString(), OrderDto.class);
+    assertEquals(newNote, orderDto.note());
   }
 }

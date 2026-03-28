@@ -10,6 +10,7 @@ import com.teamproject8.backend.models.WaiterStaff;
 import com.teamproject8.backend.models.enums.OrderStatus;
 import com.teamproject8.backend.repository.OrderRepository;
 import com.teamproject8.backend.repository.WaiterStaffRepository;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import org.aspectj.weaver.ast.Or;
@@ -72,7 +73,6 @@ public class OrderService {
    * Notifies all relevant listeners for an update on an order.
    *
    * @param order The order that has been updated.
-   * @param name The name of the event.
    * @param event The event object containing relevant data.
    */
   private void notifyOrder(Order order, SseDto event) {
@@ -234,7 +234,11 @@ public class OrderService {
    */
   public Order updateOrderStatus(Order order, OrderStatus status) {
     order.setStatus(status);
+    if (status == OrderStatus.COMPLETE) {
+      order.setCompletedTime(LocalDateTime.now());
+    }
     order = orderRepository.save(order);
+
     notifyOrderStatusChanged(order, status);
     return order;
   }
@@ -288,6 +292,19 @@ public class OrderService {
       orderMenuItemService.update(
           orderMenuItem.getId(), orderMenuItem);
     }
+    return orderRepository.save(order);
+  }
+
+  /**
+   * Update the note on an Order.
+   *
+   * @param orderId The Order's ID.
+   * @param note The note to set.
+   * @return The updated Order.
+   */
+  public Order updateNote(Long orderId, String note) {
+    Order order = get(orderId);
+    order.setNote(note);
     return orderRepository.save(order);
   }
 }

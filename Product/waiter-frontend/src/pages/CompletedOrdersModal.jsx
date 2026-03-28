@@ -50,6 +50,15 @@ function CompletedOrdersModal({ isOpen, onClose, orders, waiterName, onViewOrder
 
     // Pennies to pounds - div by 100
     const formatPrice = (p) => `£${Number(p/100).toFixed(2)}`;
+    const formatTime = (t) => {
+        return new Date(t).toLocaleTimeString('en-GB', {
+            hour: '2-digit',
+            minute: '2-digit',
+            day: '2-digit',
+            month: '2-digit',
+            year: 'numeric'
+        })
+    }
 
     const uniqueTables = [...new Set(orders.map((o) => o.table))].sort();
 
@@ -160,8 +169,8 @@ function CompletedOrdersModal({ isOpen, onClose, orders, waiterName, onViewOrder
                                     <tr key={order.id}>
                                         <td>{order.id}</td>
                                         <td>{order.table}</td>
-                                        <td>{order.timePlaced}</td>
-                                        <td>{order.timeDelivered}</td>
+                                        <td>{formatTime(order.creationTime)}</td>
+                                        <td>{formatTime(order.completedTime)}</td>
                                         <td>{formatPrice(order.total)}</td>
                                         <td>
                                             <span className={`completed-orders-status-badge ${order.status}`}>

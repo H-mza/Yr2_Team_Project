@@ -23,6 +23,7 @@ function Menu() {
     const [orderItems, setOrderItems] = useState([]);
     const [isOrderOpen, setIsOrderOpen] = useState(false);
     const [tableNumber, setTableNumber] = useState('1');
+    const [customerNote, setCustomerNote] = useState('');
     const [selectedImage, setSelectedImage] = useState(null);
 
     // NEW: dropdown image state
@@ -210,6 +211,7 @@ function Menu() {
     // Clear all items from order and close the drawer
     const clearOrder = () => {
         setOrderItems([]);
+        setCustomerNote('');
         setIsOrderOpen(false);
     };
 
@@ -236,7 +238,7 @@ function Menu() {
         }
         try {
             setOrderLoading(true);
-            const order = await createOrder(parseInt(tableNumber), token);
+            const order = await createOrder(parseInt(tableNumber), customerNote, token);
             for (const item of orderItems) {
                 await setOrderItem(order.id, item.id, item.quantity, token);
             }
@@ -614,6 +616,19 @@ function Menu() {
                     <div className="order-summary-row">
                         <span>Calories:</span>
                         <span>{orderTotalCalories} kcal</span>
+                    </div>
+
+                    <div className="order-note-row">
+                        <input
+                            id="order-note"
+                            type="text"
+                            value={customerNote}
+                            onChange={(e) => {
+                                setCustomerNote(e.target.value);
+                            }}
+                            placeholder="Enter note"
+                        >
+                        </input>
                     </div>
 
                     <div className="order-footer-actions">

@@ -67,27 +67,20 @@ function mapOrder(order) {
     const quantity = Number(item.quanity ?? item.quantity ?? 0);
     const name = item.menuItem?.name || 'Item';
     return {
-      name: quantity > 0 ? `${quantity} x ${name}` : name,
-      note: ''
+      name: quantity > 0 ? `${quantity} x ${name}` : name
     };
   });
-
-  const createdAt = order.creationTime ? new Date(order.creationTime) : new Date();
 
   return {
     id: order.id,
     table: order.tableNumber,
-    time: createdAt.toLocaleTimeString([], { 
-      hour: '2-digit',
-      minute: '2-digit',
-      day: '2-digit',
-      month: '2-digit',
-      year: 'numeric' }
-    ),
-    timeOrdered: createdAt.toISOString(),
+    timeOrdered: new Date(order.creationTime).toISOString(),
+    timeCompleted: new Date(order.completedTime).toISOString(),
+    creationTime: order.creationTime,
+    completedTime: order.completedTime,
     status: toKitchenStatus(order.status),
     items,
-    notes: ''
+    note: order.note
   };
 }
 

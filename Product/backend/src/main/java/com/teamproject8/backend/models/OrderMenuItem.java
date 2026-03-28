@@ -33,7 +33,6 @@ public class OrderMenuItem {
   private MenuItem menuItem;
 
   private Long quantity;
-  private String customisation;
   private Long unitPrice;
 
   /**
@@ -96,14 +95,6 @@ public class OrderMenuItem {
 
   public void setQuantity(Long quantity) {
     this.quantity = quantity;
-  }
-
-  public String getCustomisation() {
-    return customisation;
-  }
-
-  public void setCustomisation(String customisation) {
-    this.customisation = customisation;
   }
 
   public Long getUnitPrice() {

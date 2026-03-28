@@ -15,8 +15,13 @@ function ManagerDashboard() {
         { id: 3, name: 'Kitchen Name', email: 'kitchen@example.com', role: 'Kitchen', onShift: true },
     ];
 
+    const logout = () => {
+        setIsProfileOpen(false);
+        navigate('/manager-login');
+    }
+
     const handleBack = () => {
-        navigate(-1);
+        logout();
     };
 
     const handleCreateAccount = (role) => {
@@ -109,10 +114,7 @@ function ManagerDashboard() {
                 isOpen={isProfileOpen}
                 onClose={() => setIsProfileOpen(false)}
                 user={{ name: managerName, role: 'Manager / Admin Account' }}
-                onLogout={() => {
-                    setIsProfileOpen(false);
-                    navigate('/manager-login');
-                }}
+                onLogout={logout}
             />
         </div>
     );

@@ -129,6 +129,7 @@
 
 .edit-order-form-group select,
 .edit-order-form-group textarea {
+    box-sizing: border-box;
     width: 100%;
     padding: 10px 12px;
     font-size: 0.9rem;
@@ -286,6 +287,19 @@
 .edit-order-btn-add-items:hover {
     background-color: #FFF9E5;
     color: #2D1810;
+}
+
+.edit-order-btn-add-items-dropdown {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    margin-top: 3px;
+}
+
+.edit-order-btn-add-items-dropdown button {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
 }
 
 .edit-order-footer {

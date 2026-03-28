@@ -24,7 +24,8 @@ import {
     removeMenuItemDietaryRestriction,
     deleteMenuItem,
     addNewMenuItem,
-    assignWaiter
+    assignWaiter,
+    updateNote
 } from '../services/waiterDashboardService';
 import {getAllMenuItems, getAllCategories, getAllDietaryRestrictions, getAllAllergens} from '../services/menuService';
 
@@ -78,6 +79,16 @@ function WaiterDashboard() {
         }
     };
 
+    const formatTime = (t) => {
+        return new Date(t).toLocaleTimeString('en-GB', {
+            hour: '2-digit',
+            minute: '2-digit',
+            day: '2-digit',
+            month: '2-digit',
+            year: 'numeric'
+        })
+    }
+
     useEffect(() => {
         loadDashboardData();
 
@@ -114,21 +125,9 @@ function WaiterDashboard() {
         () => orders.filter((order) => ['delivered', 'cancelled', 'complete'].includes(order.status) && order.paid).map((order) => ({
             id: `#${order.id}`,
             table: `#${order.table}`,
-            timePlaced: new Date(order.timeOrdered).toLocaleTimeString('en-GB', {
-                hour: '2-digit',
-                minute: '2-digit',
-                day: '2-digit',
-                month: '2-digit',
-                year: 'numeric'
-            }),
+            timePlaced: formatTime(order.creationTime),
             timeDelivered: ['delivered', 'complete'].includes(order.status)
-                ? new Date(order.timeOrdered).toLocaleTimeString('en-GB', {
-                    hour: '2-digit',
-                    minute: '2-digit',
-                    day: '2-digit',
-                    month: '2-digit',
-                    year: 'numeric'
-                })
+                ? formatTime(order.creationTime)
                 : '-',
             total: (order.items || []).reduce((sum, item) => sum + (item.price * item.quantity), 0),
             status: order.status === 'complete' ? 'delivered' : order.status,
@@ -255,6 +254,10 @@ function WaiterDashboard() {
             await updateOrderStatus(orderId, changes.status);
         }
 
+        if (changes.customerNote !== order.customerNote) {
+            await updateNote(orderId, changes.customerNote);
+        }
+
         const nextItems = changes.orderItems || [];
         const nextMap = new Map(nextItems.map((item) => [item.id, item.quantity]));
 
@@ -377,7 +380,7 @@ function WaiterDashboard() {
                                     <tr key={order.id}>
                                         <td>#{order.table}</td>
                                         <td>[{order.id}]</td>
-                                        <td>{order.time}</td>
+                                        <td>{formatTime(order.creationTime)}</td>
                                         <td>{order.paid ? "Yes" : "No"}</td>
                                         <td>
                                             <button
@@ -472,6 +475,8 @@ function WaiterDashboard() {
             )}
 
             <EditOrderModal 
+                categories={menuCategories}
+                menu={menuItems}
                 isOpen={isModalOpen}
                 onClose={handleCloseModal}
                 order={selectedOrder}

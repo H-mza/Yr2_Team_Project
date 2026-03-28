@@ -34,6 +34,8 @@ public class Order {
   @CreationTimestamp
   private LocalDateTime creationTime;
 
+  private LocalDateTime completedTime;
+
   private Long tableNumber;
 
   private Boolean paidFor = false;
@@ -52,6 +54,8 @@ public class Order {
   @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
   @JsonManagedReference("order-omi")
   private List<OrderMenuItem> orderMenuItems = new ArrayList<>();
+
+  private String note;
 
   /**
    * Constructs an order with null attributes.
@@ -121,6 +125,14 @@ public class Order {
     this.creationTime = creationTime;
   }
 
+  public LocalDateTime getCompletedTime() {
+    return completedTime;
+  }
+
+  public void setCompletedTime(LocalDateTime completedTime) {
+    this.completedTime = completedTime;
+  }
+
   public Long getTableNumber() {
     return tableNumber;
   }
@@ -159,6 +171,14 @@ public class Order {
 
   public void setWaiter(WaiterStaff waiter) {
     this.waiter = waiter;
+  }
+
+  public String getNote() {
+    return note;
+  }
+
+  public void setNote(String note) {
+    this.note = note;
   }
 
   /**

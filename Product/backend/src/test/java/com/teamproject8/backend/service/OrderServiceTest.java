@@ -305,6 +305,16 @@ public class OrderServiceTest {
     assertEquals(0, updatedOrder.getOrderMenuItems().size());
   }
 
+  @Test
+  void testUpdateNote() {
+    Order testOrder = insertOrders().getFirst();
+
+    String newNote = "145134134q3tegeg";
+    Order updatedOrder = orderService.updateNote(testOrder.getId(), newNote);
+
+    assertEquals(newNote, updatedOrder.getNote());
+  }
+
   private List<Order> insertOrders() {
     List<Order> orders = new ArrayList<>();
     for (int i = 0; i < 10; i++) {

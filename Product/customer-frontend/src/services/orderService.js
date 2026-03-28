@@ -3,17 +3,21 @@ const API_BASE_URL = import.meta.env.VITE_API_URL || (import.meta.env.DEV ? 'htt
 /**
  * Create a new order
  * @param {number} tableNumber - Table number for the order
+ * @param {string} customerNote - Customer note for order
  * @param {string} token - JWT auth token
  * @returns {Promise<Object>} Created order
  */
-export async function createOrder(tableNumber, token) {
+export async function createOrder(tableNumber, customerNote, token) {
   const response = await fetch(`${API_BASE_URL}/order`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
       'Authorization': `Bearer ${token}`
     },
-    body: JSON.stringify({ tableNumber })
+    body: JSON.stringify({ 
+      tableNumber: tableNumber,
+      note: customerNote
+    })
   });
 
   if (!response.ok) {

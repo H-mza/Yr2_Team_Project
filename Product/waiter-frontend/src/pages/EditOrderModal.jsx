@@ -2,16 +2,26 @@ import React, { useEffect, useState } from 'react';
 import './EditOrderModal.css';
 
 // Edit Order Modal component
-function EditOrderModal({ isOpen, onClose, order, onSave, onCancel, onMarkDelivered }) {
+function EditOrderModal({ menu, categories, isOpen, onClose, order, onSave, onCancel, onMarkDelivered }) {
     const [status, setStatus] = useState('preparing');
-    const [customerNotes, setCustomerNotes] = useState('');
+    const [customerNote, setCustomerNote] = useState('');
     const [orderItems, setOrderItems] = useState([]);
-
+    const [showAddItems, setShowAddItems] = useState(false);
+    const [menuCategories, setMenuCategories] = useState([]);
+    const [menuItems, setMenuItems] = useState([]);
+    
     useEffect(() => {
         setStatus(order?.status || 'preparing');
-        setCustomerNotes(order?.notes || '');
+        setCustomerNote(order?.note || '');
         setOrderItems(order?.items || []);
     }, [order]);
+
+    useEffect(() => {
+        setMenuCategories(categories);
+    }, [categories]);
+    useEffect(() => {
+        setMenuItems(menu);
+    }, [menu]);
 
     if (!isOpen) return null;
 
@@ -23,7 +33,7 @@ function EditOrderModal({ isOpen, onClose, order, onSave, onCancel, onMarkDelive
                     return { ...item, quantity: newQty };
                 }
                 return item;
-            })
+            }).filter(item => item.quantity > 0) // Remove if changed quantity to 0
         );
     };
 
@@ -33,7 +43,11 @@ function EditOrderModal({ isOpen, onClose, order, onSave, onCancel, onMarkDelive
 
     const handleSaveChanges = async () => {
         if (onSave && order?.id) {
-            await onSave(order.id, { status, customerNotes, orderItems });
+            await onSave(order.id, {
+                status: status, 
+                customerNote: customerNote, 
+                orderItems: orderItems 
+            });
         }
         onClose();
     };
@@ -69,6 +83,20 @@ function EditOrderModal({ isOpen, onClose, order, onSave, onCancel, onMarkDelive
         });
     };
 
+    const handleAddItem = (menuItem) => {
+        setOrderItems(items => {
+            return [
+                ...items,
+                {
+                    id: menuItem.id,
+                    name: menuItem.name,
+                    price: menuItem.price,
+                    quantity: 1
+                }
+            ];
+        });
+    }
+
     return (
         <div className="edit-order-overlay" onClick={onClose}>
             <div className="edit-order-container" onClick={(e) => e.stopPropagation()}>
@@ -88,7 +116,7 @@ function EditOrderModal({ isOpen, onClose, order, onSave, onCancel, onMarkDelive
                         <div className="edit-order-info-right">
                             <span className="edit-order-time">{formatTime(new Date())}</span>
                             <span className="edit-order-timestamp">
-                                Time Ordered: {formatTime(order?.timeOrdered)}
+                                Time Ordered: {formatTime(order?.creationTime)}
                             </span>
                         </div>
                     </div>
@@ -110,13 +138,13 @@ function EditOrderModal({ isOpen, onClose, order, onSave, onCancel, onMarkDelive
                         </div>
 
                         <div className="edit-order-form-group">
-                            <label htmlFor="customer-notes">Customer Notes:</label>
+                            <label htmlFor="customer-notes">Customer Note:</label>
                             <textarea 
                                 id="customer-notes" 
                                 name="notes" 
                                 rows="3"
-                                value={customerNotes}
-                                onChange={(e) => setCustomerNotes(e.target.value)}
+                                value={customerNote}
+                                onChange={(e) => setCustomerNote(e.target.value)}
                                 placeholder="Add customer notes here..."
                             ></textarea>
                         </div>
@@ -177,9 +205,43 @@ function EditOrderModal({ isOpen, onClose, order, onSave, onCancel, onMarkDelive
                             </tbody>
                         </table>
 
-                        <button className="edit-order-btn-add-items">
-                            + ADD ITEMS
-                        </button>
+                        <div className="edit-order-btn-add-items-container">
+                            <button
+                                className="edit-order-btn-add-items"
+                                onClick={() => setShowAddItems(prev => !prev)}
+                            >
+                                + ADD ITEMS
+                            </button>
+
+                            {showAddItems && (
+                                <div className="edit-order-btn-add-items-dropdown">
+                                    {menuItems.length > 0 ? (
+                                        [...menuItems]
+                                            .filter(menuItem =>
+                                                !orderItems.some(orderItem => orderItem.id == menuItem.id)
+                                            )
+                                            .sort((a, b) => {
+                                                const catA = menuCategories.find(c => c.id == a.menuCategory.id);
+                                                const catB = menuCategories.find(c => c.id == b.menuCategory.id);
+                                                return Number(catA.displayOrder || 0) - Number(catB.displayOrder || 0);
+                                            }).map(item => (
+                                                <button
+                                                    key={item.id}
+                                                    className="edit-order-add-item edit-order-btn-primary"
+                                                    onClick={() => handleAddItem(item)}
+                                                >
+                                                    <span>{item.name}</span>
+                                                    <span>{formatPrice(item.price)}</span>
+                                                </button>
+                                            ))
+                                    ) : (
+                                        <div className="edit-order-add-item-empty">
+                                            No menu items available
+                                        </div>
+                                    )}
+                                </div>
+                            )}
+                        </div>
                     </div>
                 </div>
 

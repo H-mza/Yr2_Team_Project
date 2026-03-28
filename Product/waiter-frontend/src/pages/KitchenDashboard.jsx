@@ -33,6 +33,25 @@ function KitchenDashboard() {
         }
     }, []);
 
+    const formatTime = (t) => {
+        return new Date(t).toLocaleTimeString('en-GB', {
+            hour: '2-digit',
+            minute: '2-digit',
+            day: '2-digit',
+            month: '2-digit',
+            year: 'numeric'
+        })
+    }
+
+    const logout = () => {
+        localStorage.removeItem('token');
+        localStorage.removeItem('userEmail');
+        localStorage.removeItem('userRoles');
+        localStorage.removeItem('userName');
+        setIsProfileOpen(false);
+        navigate('/kitchen-login');
+    }
+
     useEffect(() => {
         const updateLiveTime = () => {
             const now = new Date();
@@ -133,7 +152,7 @@ function KitchenDashboard() {
     );
 
     const handleBack = () => {
-        navigate(-1);
+        logout();
     };
 
     const renderOrderCard = (order) => {
@@ -144,19 +163,18 @@ function KitchenDashboard() {
                 <div className="kitchen-order-card-meta">
                     <span>#{order.table}</span>
                     <span>[{order.id}]</span>
-                    <span>{order.time}</span>
+                    <span>{formatTime(order.creationTime)}</span>
                 </div>
 
                 <div className="kitchen-order-card-items">
                     {order.items.map((item, index) => (
                         <div key={`${order.id}-${index}`} className="kitchen-order-item-row">
                             <p className="kitchen-order-item-name">{item.name}</p>
-                            {item.note ? <p className="kitchen-order-item-note">{item.note}</p> : null}
                         </div>
                     ))}
                 </div>
 
-                {order.notes ? <p className="kitchen-order-free-notes">{order.notes}</p> : null}
+                {order.note ? <p className="kitchen-order-free-notes">{order.note}</p> : null}
 
                 {isNew && <button className="kitchen-order-action-btn" onClick={() => handleConfirmNewOrder(order.id)}>Confirm &gt;</button>}
                 {isPreparing && <button className="kitchen-order-action-btn" onClick={() => handleOpenMarkReady(order.id)}>Mark Ready</button>}
@@ -236,14 +254,7 @@ function KitchenDashboard() {
                 isOpen={isProfileOpen}
                 onClose={() => setIsProfileOpen(false)}
                 user={{ name: kitchenName, role: 'Kitchen Staff Account' }}
-                onLogout={() => {
-                    localStorage.removeItem('token');
-                    localStorage.removeItem('userEmail');
-                    localStorage.removeItem('userRoles');
-                    localStorage.removeItem('userName');
-                    setIsProfileOpen(false);
-                    navigate('/kitchen-login');
-                }}
+                onLogout={logout}
             />
         </div>
     );
