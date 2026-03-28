@@ -61,8 +61,11 @@ function EditOrderModal({ isOpen, onClose, order, onSave, onCancel, onMarkDelive
     const formatTime = (date) => {
         if (!date) return '(Live Time)';
         return new Date(date).toLocaleTimeString('en-GB', { 
-            hour: '2-digit', 
-            minute: '2-digit' 
+            hour: '2-digit',
+            minute: '2-digit',
+            day: '2-digit',
+            month: '2-digit',
+            year: 'numeric'
         });
     };
 
@@ -136,7 +139,7 @@ function EditOrderModal({ isOpen, onClose, order, onSave, onCancel, onMarkDelive
                                     orderItems.map((item) => (
                                         <tr key={item.id}>
                                             <td>{item.name || '(Item)'}</td>
-                                            <td>{formatPrice(item.price || 0)}</td>
+                                            <td>{formatPrice(item.price*item.quantity || 0)}</td>
                                             <td>
                                                 <div className="edit-order-quantity-control">
                                                     <button 
@@ -160,12 +163,6 @@ function EditOrderModal({ isOpen, onClose, order, onSave, onCancel, onMarkDelive
                                                     onClick={() => handleRemoveItem(item.id)}
                                                 >
                                                     Remove
-                                                </button>
-                                                <button 
-                                                    className="edit-order-btn-delete"
-                                                    onClick={() => handleRemoveItem(item.id)}
-                                                >
-                                                    X
                                                 </button>
                                             </td>
                                         </tr>

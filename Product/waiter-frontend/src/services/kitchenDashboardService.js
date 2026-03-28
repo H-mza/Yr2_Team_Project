@@ -77,7 +77,13 @@ function mapOrder(order) {
   return {
     id: order.id,
     table: order.tableNumber,
-    time: createdAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+    time: createdAt.toLocaleTimeString([], { 
+      hour: '2-digit',
+      minute: '2-digit',
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric' }
+    ),
     timeOrdered: createdAt.toISOString(),
     status: toKitchenStatus(order.status),
     items,

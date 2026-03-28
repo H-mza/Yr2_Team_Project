@@ -86,7 +86,7 @@ function mapOrder(order) {
   const items = (order.items || []).map((orderItem) => ({
     id: orderItem.menuItem?.id,
     name: orderItem.menuItem?.name || 'Item',
-    price: Number(orderItem.menuItem?.price || 0),
+    price: Number(orderItem.unitPrice || 0),
     quantity: Number(orderItem.quanity ?? orderItem.quantity ?? 0)
   }));
 
@@ -96,11 +96,24 @@ function mapOrder(order) {
     timeOrdered: order.creationTime,
     time: new Date(order.creationTime).toLocaleTimeString('en-GB', {
       hour: '2-digit',
-      minute: '2-digit'
+      minute: '2-digit',
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric'
     }),
     status: normalizeStatus(order.status),
     paid: order.paidFor,
-    items
+    items,
+    customer: order.customer && {
+      id: order.customer.id,
+      name: order.customer.name,
+      email: order.customer.email
+    },
+    waiter: order.waiter && {
+      id: order.waiter.id,
+      name: order.waiter.name,
+      email: order.waiter.email
+    },
   };
 }
 
@@ -155,7 +168,10 @@ export async function updateOrderItem(orderId, itemId, quantity) {
   const response = await fetch(`${API_BASE_URL}/order/${orderId}/item`, {
     method: 'POST',
     headers: getAuthHeaders(),
-    body: JSON.stringify({ itemId, quantity })
+    body: JSON.stringify({
+      itemId: itemId, 
+      quantity: quantity 
+    })
   });
 
   if (!response.ok) {
@@ -476,3 +492,20 @@ export async function createAlert(tableNumber, description) {
     throw new Error('Failed to create alert.');
   }
 }
+
+/**
+ * Assign logged in waiter to order.
+ * 
+ * @param {number} orderId The order ID.
+ * @returns {Promise<void>} Resolves when waiter is assigned.
+ */
+export async function assignWaiter(orderId) {
+    const response = await fetch(`${API_BASE_URL}/order/${orderId}/waiter`, {
+    method: 'PATCH',
+    headers: getAuthHeaders()
+  });
+
+  if (!response.ok) {
+    throw new Error('Failed to assign waiter.');
+  }
+  }

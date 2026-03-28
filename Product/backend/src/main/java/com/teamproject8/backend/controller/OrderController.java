@@ -4,6 +4,7 @@ import com.teamproject8.backend.dto.OrderDto;
 import com.teamproject8.backend.mapper.OrderMapper;
 import com.teamproject8.backend.models.Customer;
 import com.teamproject8.backend.models.Order;
+import com.teamproject8.backend.models.WaiterStaff;
 import com.teamproject8.backend.models.enums.OrderStatus;
 import com.teamproject8.backend.service.EndpointAccessService;
 import com.teamproject8.backend.service.OrderService;
@@ -132,4 +133,19 @@ public class OrderController {
         orderService.assignWaiter(orderId, waiterId)));
   }
 
+  /**
+   * API endpoint to assign a waiter to an order based on user of endpoint.
+   *
+   * @param orderId ID of the order.
+   * @return Response with updated order.
+   */
+  @PatchMapping("/{orderId}/waiter")
+  public ResponseEntity<OrderDto> assignWaiter(
+      @PathVariable Long orderId,
+      Authentication authentication
+  ) {
+    WaiterStaff waiter = endpointAccessService.getWaiter(authentication);
+    return ResponseEntity.ok(orderMapper.toDto(
+        orderService.assignWaiter(orderId, waiter.getId())));
+  }
 }

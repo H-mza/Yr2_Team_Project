@@ -20,7 +20,7 @@ function mapOrderDto(order) {
   });
 
   const created = order.creationTime ? new Date(order.creationTime) : new Date();
-  const paid = order.paidFor //order.status === 'COMPLETE';
+  const paid = order.paidFor;
 
   return {
     id: order.id,
@@ -154,7 +154,7 @@ export default function OrderSummary({ tableNumber = 1, onPayNow }) {
   }, [table]);
 
   const pastOrders = useMemo(
-    () => allOrders.filter((o) => o.paid), 
+    () => allOrders.filter((o) => o.paid || o.status == 'COMPLETE'), 
     [allOrders]
   );
   const unpaidOrders = useMemo(

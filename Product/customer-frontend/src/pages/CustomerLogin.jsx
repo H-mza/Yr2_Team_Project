@@ -18,9 +18,11 @@ function CustomerLogin() {
     };
 
     const onRegisterSubmit = (e) => {
+        const emailTemp = email;
+        const passwordTemp = password;
         var result = handleRegisterService(e, name, email, password, confirmPassword, setError, setIsRegistering, setPassword, setConfirmPassword, setName);
         if (result) {
-            handleLoginService(e, email, password, setError, navigate);
+            handleLoginService(e, emailTemp, passwordTemp, setError, navigate);
         }
     };
 

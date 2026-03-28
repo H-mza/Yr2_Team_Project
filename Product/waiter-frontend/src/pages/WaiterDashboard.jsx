@@ -23,7 +23,8 @@ import {
     addMenuItemDietaryRestriction,
     removeMenuItemDietaryRestriction,
     deleteMenuItem,
-    addNewMenuItem
+    addNewMenuItem,
+    assignWaiter
 } from '../services/waiterDashboardService';
 import {getAllMenuItems, getAllCategories, getAllDietaryRestrictions, getAllAllergens} from '../services/menuService';
 
@@ -199,6 +200,11 @@ function WaiterDashboard() {
             setError(err.message || 'Failed to mark order as delivered.');
         }
     };
+
+    const handleClaimOrder = async (orderId) => {
+        await assignWaiter(orderId);
+        await loadDashboardData();
+    }
 
     const handleResolveAlert = async (alertId) => {
         try {
@@ -385,14 +391,17 @@ function WaiterDashboard() {
                                             </span>
                                         </td>
                                         <td>
-                                            {order.status === 'ready' && (
+                                            {
+                                            order.waiter ?
+                                                "Claimed by " + order.waiter.name
+                                            :
                                                 <button
                                                     className="waiter-btn-action"
-                                                    onClick={() => handleMarkDelivered(order.id)}
+                                                    onClick={() => handleClaimOrder(order.id)}
                                                 >
-                                                    Mark Delivered
+                                                    Claim Order
                                                 </button>
-                                            )}
+                                            }
                                         </td>
                                     </tr>
                                 ))}
