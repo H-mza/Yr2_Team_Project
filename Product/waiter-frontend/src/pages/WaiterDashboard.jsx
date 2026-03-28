@@ -21,7 +21,8 @@ import {
     addMenuItemAllergen,
     removeMenuItemAllergen,
     addMenuItemDietaryRestriction,
-    removeMenuItemDietaryRestriction
+    removeMenuItemDietaryRestriction,
+    deleteMenuItem
 } from '../services/waiterDashboardService';
 import {getAllMenuItems, getAllCategories, getAllDietaryRestrictions, getAllAllergens} from '../services/menuService';
 
@@ -303,6 +304,11 @@ function WaiterDashboard() {
         await loadDashboardData();
     }
 
+    const deleteItem = async (itemId) => {
+        await deleteMenuItem(itemId);
+        await loadDashboardData();
+    }
+
     const getStatusClass = (status) => {
         switch (status) {
             case 'ready': return 'waiter-status-ready';
@@ -483,6 +489,7 @@ function WaiterDashboard() {
                 removeItemAllergen={removeItemAllergen}
                 addItemDietaryRestriction={addItemDietaryRestriction}
                 removeItemDietaryRestriction={removeItemDietaryRestriction}
+                deleteItem={deleteItem}
             />
             <CompletedOrdersModal
                 isOpen={isCompletedOrdersOpen}

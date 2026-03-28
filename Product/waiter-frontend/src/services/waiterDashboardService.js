@@ -267,6 +267,22 @@ export async function updateMenuItem(item) {
 }
 
 /**
+ * Delete menu item.
+ *
+ * @param {number} itemId Menu item id.
+ * @returns {Promise<void>} Resolves when update succeeds.
+ */
+export async function deleteMenuItem(itemId) {
+  const response = await fetch(`${API_BASE_URL}/menu-item/${itemId}`, {
+    method: 'DELETE',
+    headers: getAuthHeaders(),
+  });
+  if (!response.ok) {
+    throw new Error('Failed to delete menu item.');
+  }
+}
+
+/**
  * Update menu item image.
  *
  * @param {number} itemId Menu item id.

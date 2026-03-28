@@ -11,7 +11,8 @@ function MenuAvailabilityModal({
     addItemAllergen,
     removeItemAllergen,
     addItemDietaryRestriction,
-    removeItemDietaryRestriction
+    removeItemDietaryRestriction,
+    deleteItem
 }) {
     const [menuData, setMenuData] = useState([]);
     const [categories, setCategories] = useState([]);
@@ -92,13 +93,14 @@ function MenuAvailabilityModal({
                                 <th>Category</th>
                                 <th>Allergens</th>
                                 <th>Dietary</th>
+                                <th></th>
                             </tr>
                         </thead>
                         <tbody>
                             {groupedMenu.map((category) => (
                                 <React.Fragment key={category.category}>
                                     <tr className="menu-availability-category-row">
-                                        <td colSpan={10}>{category.category}</td>
+                                        <td colSpan={12}>{category.category}</td>
                                     </tr>
 
                                     {(category.items || []).map((item) => (
@@ -279,6 +281,13 @@ function MenuAvailabilityModal({
                                                             ))}
                                                     </select>
                                                 </div>
+                                            </td>
+                                            <td className="menu-availability-item-actions">
+                                                <button
+                                                    onClick={(e) => {
+                                                        deleteItem(item.id)
+                                                    }}
+                                                >🗑️</button>
                                             </td>
                                         </tr>
                                     ))}
