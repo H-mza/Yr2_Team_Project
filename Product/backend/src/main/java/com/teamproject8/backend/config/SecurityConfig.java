@@ -69,6 +69,10 @@ public class SecurityConfig {
             // Protected: Token verification (any authenticated user)
             .requestMatchers("/auth/verify").authenticated()
 
+            // Public: Image resources
+            .requestMatchers(HttpMethod.GET, "/images/**").permitAll()
+            .requestMatchers(HttpMethod.GET, "/static/images/**").permitAll()
+
             // Public: Menu browsing (GET only)
             .requestMatchers(
                 HttpMethod.GET,

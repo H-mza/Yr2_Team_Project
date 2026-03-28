@@ -20,7 +20,6 @@ function CustomerLogin() {
     const onRegisterSubmit = (e) => {
         var result = handleRegisterService(e, name, email, password, confirmPassword, setError, setIsRegistering, setPassword, setConfirmPassword, setName);
         if (result) {
-            print(result);
             handleLoginService(e, email, password, setError, navigate);
         }
     };

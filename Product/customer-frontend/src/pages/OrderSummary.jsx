@@ -142,13 +142,7 @@ export default function OrderSummary({ tableNumber = 1, onPayNow }) {
       try {
         setError('');
         const data = await getOrders(token, customerId);
-        const mapped = data.map(mapOrderDto);
-        const filtered = mapped.filter((order) => {
-          const isSameTable = Number(order.tableNumber) === Number(table);
-          const isSameCustomer = !activeEmail || !order.customerEmail || order.customerEmail === activeEmail;
-          return isSameTable && isSameCustomer;
-        });
-        setAllOrders(filtered);
+        setAllOrders(data.map(mapOrderDto));
       } catch (err) {
         setError(err.message || 'Failed to load orders.');
       } finally {

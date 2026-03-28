@@ -189,8 +189,24 @@ export async function getMenuAvailability() {
     acc[category].push({
       id: item.id,
       name: item.name,
-      stock: Number(item.stock || 0),
-      status: Number(item.stock || 0) > 0 ? 'available' : 'unavailable'
+      description: item.description,
+      imageUrl: item.imageUrl,
+      price: Number(item.price),
+      costToCreate: Number(item.costToCreate),
+      calories: Number(item.calories),
+      stock: Number(item.stock),
+      menuCategory: {
+        id: item.menuCategory.id,
+        name: item.menuCategory.name
+      },
+      allergens: item.allergens?.map(a => ({
+        id: a.id,
+        name: a.name
+      })),
+      dietaryRestrictions: item.allergens?.map(d => ({
+        id: d.id,
+        name: d.name
+      }))
     });
 
     return acc;
@@ -220,6 +236,142 @@ export async function updateMenuItemAvailability(itemId, status) {
 
   if (!response.ok) {
     throw new Error('Failed to update menu item availability.');
+  }
+}
+
+/**
+ * Update menu item.
+ *
+ * @param {number} item Menu item.
+ * @returns {Promise<void>} Resolves when update succeeds.
+ */
+export async function updateMenuItem(item) {
+  const response = await fetch(`${API_BASE_URL}/menu-item/${item.id}`, {
+    method: 'PUT',
+    headers: getAuthHeaders(),
+    body: JSON.stringify({ 
+      id: item.id,
+      name: item.name,
+      description: item.description,
+      price: item.price,
+      costToCreate: item.costToCreate,
+      calories: item.calories,
+      stock: item.stock,
+      imageUrl: item.imageUrl,
+    })
+  });
+
+  if (!response.ok) {
+    throw new Error('Failed to update menu item.');
+  }
+}
+
+/**
+ * Update menu item image.
+ *
+ * @param {number} itemId Menu item id.
+ * @param {File} file Image file.
+ * @returns {Promise<void>} Resolves when update succeeds.
+ */
+export async function updateMenuItemImage(itemId, file) {
+  const formData = new FormData();
+  formData.append('image', file);
+
+  const response = await fetch(`${API_BASE_URL}/menu-item/${itemId}/image`, {
+    method: 'POST',
+    headers: {
+        Authorization: `Bearer ${getAuthToken()}`
+    },
+    body: formData
+  });
+
+  if (!response.ok) {
+    throw new Error('Failed to update menu item image.');
+  }
+}
+
+/**
+ * Update menu item category.
+ *
+ * @param {number} itemId Menu item id.
+ * @param {number} categoryId MenuCategory id.
+ * @returns {Promise<void>} Resolves when update succeeds.
+ */
+export async function updateMenuItemCategory(itemId, categoryId) {
+  const response = await fetch(`${API_BASE_URL}/menu-item/${itemId}/menu-category/${categoryId}`, {
+    method: 'POST',
+    headers: getAuthHeaders()
+  });
+  if (!response.ok) {
+    throw new Error('Failed to update menu category.');
+  }
+}
+
+/**
+ * Add allergen to menu item.
+ *
+ * @param {number} itemId Menu item id.
+ * @param {number} categoryId Allergen id.
+ * @returns {Promise<void>} Resolves when update succeeds.
+ */
+export async function addMenuItemAllergen(itemId, allergenId) {
+  const response = await fetch(`${API_BASE_URL}/menu-item/${itemId}/allergen/${allergenId}`, {
+    method: 'POST',
+    headers: getAuthHeaders()
+  });
+  if (!response.ok) {
+    throw new Error('Failed to add allergen.');
+  }
+}
+
+/**
+ * Remove allergen from menu item.
+ *
+ * @param {number} itemId Menu item id.
+ * @param {number} categoryId Allergen id.
+ * @returns {Promise<void>} Resolves when update succeeds.
+ */
+export async function removeMenuItemAllergen(itemId, allergenId) {
+  const response = await fetch(`${API_BASE_URL}/menu-item/${itemId}/allergen/${allergenId}`, {
+    method: 'DELETE',
+    headers: getAuthHeaders()
+  });
+  if (!response.ok) {
+    throw new Error('Failed to add allergen.');
+  }
+}
+
+/**
+ * Add dietary restriction to menu item.
+ *
+ * @param {number} itemId Menu item id.
+ * @param {number} categoryId Dietary restriction id.
+ * @returns {Promise<void>} Resolves when update succeeds.
+ */
+export async function addMenuItemDietaryRestriction(itemId, dietaryRestrictionId) {
+  const response = await fetch(`${API_BASE_URL}/menu-item/${itemId}/dietary-restriction/${dietaryRestrictionId}`, {
+    method: 'POST',
+    headers: getAuthHeaders()
+  });
+  if (!response.ok) {
+    throw new Error('Failed to add dietary restriction.');
+  }
+}
+
+/**
+ * Remove dietary restriction from menu item.
+ *
+ * @param {number} itemId Menu item id.
+ * @param {number} categoryId Dietary restriction id.
+ * @returns {Promise<void>} Resolves when update succeeds.
+ */
+export async function removeMenuItemDietaryRestriction(itemId, dietaryRestrictionId) {
+  const response = await fetch(`${API_BASE_URL}/menu-item/${itemId}/dietary-restriction/${dietaryRestrictionId}`, {
+    method: 'DELETE',
+    headers: getAuthHeaders()
+  });
+  if (!response.ok) {
+    throw new Error('Failed to add dietary restriction.');
   }
 }
 

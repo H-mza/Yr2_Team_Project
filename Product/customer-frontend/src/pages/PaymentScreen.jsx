@@ -50,7 +50,7 @@ export default function PaymentScreen({
   const paymentOrderId     = location.state?.orderId || location.state?.selectedIds?.[0] || null;
   const customerEmail      = location.state?.email || localStorage.getItem('userEmail') || 'guest@yum.local';
   const authToken          = location.state?.token || getAuthToken();
-
+  
   const subtotal      = parseFloat(paymentTotal.toFixed(2));
 
   const [fields, setFields] = useState({ name: '', number: '', expiry: '', cvc: '' });
@@ -64,7 +64,7 @@ export default function PaymentScreen({
       && (window.location.hostname === 'localhost' || window.location.protocol === 'http:');
     return forceTest || isDevMode || isLocalOrHttp;
   }, []);
-
+  
   const handleChange = (field) => (e) => {
     let val = e.target.value;
 

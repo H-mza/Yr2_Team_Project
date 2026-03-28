@@ -281,8 +281,11 @@ public class MenuItemService {
         .findById(id)
         .orElseThrow(() -> new ResourceNotFoundException("MenuItem doesn't exist."));
     try {
+      if (menuItem.getImageUrl() != null) {
+        fileService.deleteFile(menuItem.getImageUrl());
+      }
       menuItem.setImageUrl(
-          this.fileService.uploadImage(file, "menu-item"));
+          fileService.uploadImage(file, "menu-item"));
     } catch (IOException e) {
       throw new RuntimeException("Failed to upload image");
     }

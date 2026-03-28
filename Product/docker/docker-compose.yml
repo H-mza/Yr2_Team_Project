@@ -24,6 +24,7 @@ services:
       - POSTGRES_PASSWORD=password
     volumes:
       - db_data:/var/lib/postgresql/data
+      - ./images:/app/images
 
 volumes:
   db_data:

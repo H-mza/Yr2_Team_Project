@@ -1,85 +1,77 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useMemo } from 'react';
 import './MenuAvailabilityModal.css';
 
-const DEFAULT_MENU = [
-    {
-        category: 'Mains',
-        items: [
-            { id: 1, name: 'Chicken Taco', status: 'available' },
-            { id: 2, name: 'Item', status: null },
-            { id: 3, name: 'Item', status: null },
-        ],
-    },
-    {
-        category: 'Drinks',
-        items: [
-            { id: 4, name: 'Water', status: 'unavailable' },
-            { id: 5, name: 'Item', status: null },
-            { id: 6, name: 'Item', status: null },
-        ],
-    },
-    {
-        category: 'Desserts',
-        items: [
-            { id: 7, name: 'Ice Cream', status: 'available' },
-            { id: 8, name: 'Item', status: null },
-            { id: 9, name: 'Item', status: null },
-        ],
-    },
-];
-
-function MenuAvailabilityModal({ isOpen, onClose, menu: initialMenu, onSave }) {
-    const [menuData, setMenuData] = useState(
-        initialMenu && initialMenu.length > 0 ? initialMenu : DEFAULT_MENU
-    );
+function MenuAvailabilityModal({ 
+    isOpen, 
+    onClose, 
+    menu, c, a, d, 
+    onSave, 
+    setItemImage, 
+    setItemCategory,
+    addItemAllergen,
+    removeItemAllergen,
+    addItemDietaryRestriction,
+    removeItemDietaryRestriction
+}) {
+    const [menuData, setMenuData] = useState([]);
+    const [categories, setCategories] = useState([]);
+    const [allergens, setAllergens] = useState([]);
+    const [dietaryRestrictions, setDietaryRestrictions] = useState([]);
+    
+    useEffect(() => {
+        setCategories(c);
+    }, [c]);
 
     useEffect(() => {
-        if (initialMenu && initialMenu.length > 0) {
-            setMenuData(initialMenu);
+        setAllergens(a);
+    }, [a]);
+
+    useEffect(() => {
+        setDietaryRestrictions(d);
+    }, [d]);
+
+    useEffect(() => {
+        setMenuData(menu);
+    }, [menu]);
+
+    const groupedMenu = useMemo(() => {
+    if (!Array.isArray(menuData)) return [];
+    if (menuData[0]?.items) return menuData;
+    const grouped = [];
+    const map = new Map();
+    for (const item of menuData) {
+        const cat = typeof item.menuCategory === 'object'
+            ? item.menuCategory
+            : { id: item.menuCategory || 0, name: String(item.menuCategory || 'Uncategorized'), displayOrder: 0 };
+        if (!map.has(cat.id)) {
+            const group = { category: cat.name, items: [], displayOrder: Number(cat.displayOrder) || 0 };
+            grouped.push(group);
+            map.set(cat.id, group);
         }
-    }, [initialMenu]);
+        map.get(cat.id).items.push(item);
+    }
+    return grouped.sort((a, b) => a.displayOrder - b.displayOrder);
+}, [menuData]);
+    
+    const handleSave = (newMenuData) => {
+        if (onSave) onSave(newMenuData);
+        else console.log('Saving menu availability:', newMenuData);
+    };
+
+    const setMenuDataAndSave = (newMenuData) => {
+        setMenuData(newMenuData);
+        handleSave(newMenuData);
+    }
 
     if (!isOpen) return null;
-
-    const handleStatusChange = (itemId, newStatus) => {
-        setMenuData((prev) =>
-            prev.map((category) => ({
-                ...category,
-                items: category.items.map((item) =>
-                    item.id === itemId ? { ...item, status: newStatus } : item
-                ),
-            }))
-        );
-    };
-
-    const handleSave = () => {
-        if (onSave) onSave(menuData);
-        else console.log('Saving menu availability:', menuData);
-        onClose();
-    };
-
-    const getStatusLabel = (status) => {
-        if (status === 'available') return 'Available';
-        if (status === 'unavailable') return 'Unavailable';
-        return 'Current Status';
-    };
-
-    const getStatusClass = (status) => {
-        if (status === 'available') return 'menu-availability-status-available';
-        if (status === 'unavailable') return 'menu-availability-status-unavailable';
-        return 'menu-availability-status-unknown';
-    };
 
     return (
         <div className="menu-availability-overlay" onClick={onClose}>
             <div className="menu-availability-container" onClick={(e) => e.stopPropagation()}>
 
                 <header className="menu-availability-header">
-                    <h2>Update Menu Availability</h2>
+                    <h2>Edit Menu</h2>
                     <div className="menu-availability-header-actions">
-                        <button className="menu-availability-btn-primary" onClick={handleSave}>
-                            Save Changes
-                        </button>
                         <button className="menu-availability-btn-secondary" onClick={onClose}>
                             Close
                         </button>
@@ -90,37 +82,202 @@ function MenuAvailabilityModal({ isOpen, onClose, menu: initialMenu, onSave }) {
                     <table className="menu-availability-table">
                         <thead>
                             <tr>
-                                <th>Item</th>
-                                <th>Availability Status</th>
-                                <th>Update</th>
+                                <th>Image</th>
+                                <th>Name</th>
+                                <th>Description</th>
+                                <th>Price</th>
+                                <th>Production cost</th>
+                                <th>Calories</th>
+                                <th>Stock</th>
+                                <th>Category</th>
+                                <th>Allergens</th>
+                                <th>Dietary</th>
                             </tr>
                         </thead>
                         <tbody>
-                            {menuData.map((category) => (
+                            {groupedMenu.map((category) => (
                                 <React.Fragment key={category.category}>
                                     <tr className="menu-availability-category-row">
-                                        <td colSpan={3}>{category.category}</td>
+                                        <td colSpan={10}>{category.category}</td>
                                     </tr>
-                                    {category.items.map((item) => (
+
+                                    {(category.items || []).map((item) => (
                                         <tr key={item.id} className="menu-availability-item-row">
-                                            <td className="menu-availability-item-name">{item.name}</td>
-                                            <td className={`menu-availability-item-status ${getStatusClass(item.status)}`}>
-                                                {getStatusLabel(item.status)}
+                                            <td className="menu-availability-item-image">
+                                                <img src={item.imageUrl} />
+                                                <input
+                                                    type="file"
+                                                    accept="image/*"
+                                                    onChange={(e) => {
+                                                        const file = e.target.files[0];
+                                                        if (file) {
+                                                            setItemImage(item.id, file)};
+                                                        }
+                                                    }
+                                                />
+                                                </td>
+                                            <td className="menu-availability-item-name">
+                                                <input
+                                                    type="text"
+                                                    value={item.name}
+                                                    onBlur={(e) => {
+                                                        const newMenuData = menuData.map((i) =>
+                                                            i.id === item.id ? { ...i, name: e.target.value } : i
+                                                        );
+                                                        setMenuDataAndSave(newMenuData);
+                                                    }}
+                                                    placeholder="Item name"
+                                                >
+                                                </input>
                                             </td>
-                                            <td className="menu-availability-update-cell">
-                                                <div className="menu-availability-update-buttons">
-                                                    <button
-                                                        className={`menu-availability-btn-available${item.status === 'available' ? ' menu-availability-btn-active' : ''}`}
-                                                        onClick={() => handleStatusChange(item.id, 'available')}
+                                            <td className="menu-availability-item-description">
+                                                <input
+                                                    type="text"
+                                                    value={item.description}
+                                                    onBlur={(e) => {
+                                                        const newMenuData = menuData.map((i) =>
+                                                            i.id === item.id ? { ...i, description: e.target.value } : i
+                                                        );
+                                                        setMenuDataAndSave(newMenuData);
+                                                    }}
+                                                    placeholder="Item description"
+                                                >
+                                                </input>
+                                            </td>
+                                            <td className="menu-availability-item-price">
+                                                <input
+                                                    type="number"
+                                                    min="0"
+                                                    value={item.price / 100}
+                                                    onBlur={(e) => {
+                                                        const value = e.target.value;
+                                                        if (value === '' || (!isNaN(value) && parseInt(value) >= 0)) {
+                                                            const newMenuData = menuData.map((i) =>
+                                                                i.id === item.id ? { ...i, price: parseInt(value) * 100 } : i
+                                                            );
+                                                            setMenuDataAndSave(newMenuData);
+                                                        }
+                                                    }}
+                                                    placeholder="Price"
+                                                />
+                                            </td>
+                                            <td className="menu-availability-item-cost-to-create">
+                                                <input
+                                                    type="number"
+                                                    min="0"
+                                                    value={item.costToCreate / 100}
+                                                    onBlur={(e) => {
+                                                        const value = e.target.value;
+                                                        if (value === '' || (!isNaN(value) && parseInt(value) >= 0)) {
+                                                            const newMenuData = menuData.map((i) =>
+                                                                i.id === item.id ? { ...i, costToCreate: parseInt(value) * 100 } : i
+                                                            );
+                                                            setMenuDataAndSave(newMenuData);
+                                                        }
+                                                    }}
+                                                    placeholder="Cost to create"
+                                                />
+                                            </td>
+                                            <td className="menu-availability-item-calories">
+                                                <input
+                                                    type="number"
+                                                    min="0"
+                                                    value={item.calories}
+                                                    onBlur={(e) => {
+                                                        const value = e.target.value;
+                                                        if (value === '' || (!isNaN(value) && parseInt(value) >= 0)) {
+                                                            const newMenuData = menuData.map((i) =>
+                                                                i.id === item.id ? { ...i, calories: parseInt(value) } : i
+                                                            );
+                                                            setMenuDataAndSave(newMenuData);
+                                                        }
+                                                    }}
+                                                    placeholder="Calories"
+                                                />
+                                            </td>
+                                            <td className="menu-availability-item-stock">
+                                                <input
+                                                    type="number"
+                                                    min="0"
+                                                    value={item.stock}
+                                                    onBlur={(e) => {
+                                                        const value = e.target.value;
+                                                        if (value === '' || (!isNaN(value) && parseInt(value) >= 0)) {
+                                                            const newMenuData = menuData.map((i) =>
+                                                                i.id === item.id ? { ...i, stock: parseInt(value) } : i
+                                                            );
+                                                            setMenuDataAndSave(newMenuData);
+                                                        }
+                                                    }}
+                                                    placeholder="Stock"
+                                                />
+                                            </td>
+                                            <td className="menu-availability-item-menu-category">
+                                                <select
+                                                    value={item.menuCategory.id}
+                                                    onChange={(e) => setItemCategory(item.id, e.target.value)}
+                                                >
+                                                    {(categories || []).map(cat => (
+                                                        <option key={cat.id} value={cat.id}>
+                                                            {cat.name}
+                                                        </option>
+                                                    ))}
+                                                </select>
+                                            </td>
+                                            <td className="menu-availability-item-allergens">
+                                                <div className="menu-availability-item-list-container">
+                                                    {(item.allergens || []).map(a => (
+                                                        <div key={a.id}>
+                                                            <button onClick={() => removeItemAllergen(item.id, a.id)}>{a.name}🗑️</button>
+                                                        </div>
+                                                    ))}
+
+                                                    <select
+                                                        value=""
+                                                        onChange={(e) => {
+                                                            const id = Number(e.target.value)
+                                                            const selected = allergens.find(a => a.id === Number(id));
+                                                            if (selected) {
+                                                                addItemAllergen(item.id, id);
+                                                            }
+                                                        }}
+                                                        defaultValue=""
                                                     >
-                                                        Available
-                                                    </button>
-                                                    <button
-                                                        className={`menu-availability-btn-unavailable${item.status === 'unavailable' ? ' menu-availability-btn-active' : ''}`}
-                                                        onClick={() => handleStatusChange(item.id, 'unavailable')}
+                                                        <option value="" disabled>Add</option>
+                                                        {allergens
+                                                            .filter(a => !item.allergens.some(x => x.id === a.id))
+                                                            .map(a => (
+                                                                <option key={a.id} value={a.id}>{a.name}</option>
+                                                            ))}
+                                                    </select>
+                                                </div>
+                                            </td>
+                                            <td className="menu-availability-item-dietary-restrictions">
+                                                <div className="menu-availability-item-list-container">
+                                                    {(item.dietaryRestrictions || []).map(d => (
+                                                        <div key={d.id}>
+                                                            <button onClick={() => removeItemDietaryRestriction(item.id, d.id)}>{d.name}🗑️</button>
+                                                        </div>
+                                                    ))}
+
+                                                    <select
+                                                        value=""
+                                                        onChange={(e) => {
+                                                            const id = Number(e.target.value)
+                                                            const selected = dietaryRestrictions.find(d => d.id === Number(id));
+                                                            if (selected) {
+                                                                addItemDietaryRestriction(item.id, id);
+                                                            }
+                                                        }}
+                                                        defaultValue=""
                                                     >
-                                                        Unavailable
-                                                    </button>
+                                                        <option value="" disabled>Add</option>
+                                                        {dietaryRestrictions
+                                                            .filter(d => !item.dietaryRestrictions.some(x => x.id === d.id))
+                                                            .map(d => (
+                                                                <option key={d.id} value={d.id}>{d.name}</option>
+                                                            ))}
+                                                    </select>
                                                 </div>
                                             </td>
                                         </tr>

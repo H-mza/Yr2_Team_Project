@@ -26,22 +26,19 @@ public class ChargeController {
 
   private final StripeService stripeService;
   private final OrderService orderService;
-  private final OrderRepository orderRepository;
 
   /**
    * Construct with dependencies.
    *
    * @param stripeService   StripeService dependency.
    * @param orderService    OrderService dependency.
-   * @param orderRepository OrderRepository dependency.
    */
   public ChargeController(
       StripeService stripeService,
-      OrderService orderService,
-      OrderRepository orderRepository) {
+      OrderService orderService
+  ) {
     this.stripeService = stripeService;
     this.orderService = orderService;
-    this.orderRepository = orderRepository;
   }
 
   /**
