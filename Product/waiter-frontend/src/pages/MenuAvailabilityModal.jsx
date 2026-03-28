@@ -12,12 +12,58 @@ function MenuAvailabilityModal({
     removeItemAllergen,
     addItemDietaryRestriction,
     removeItemDietaryRestriction,
-    deleteItem
+    deleteItem,
+    addNewMenuItem
 }) {
     const [menuData, setMenuData] = useState([]);
     const [categories, setCategories] = useState([]);
     const [allergens, setAllergens] = useState([]);
     const [dietaryRestrictions, setDietaryRestrictions] = useState([]);
+
+    const [newItem, setNewItem] = useState({
+        name: '',
+        description: '',
+        price: '',
+        costToCreate: '',
+        calories: '',
+        stock: '',
+        imageFile: null,
+        menuCategory: null,
+        allergens: [],
+        dietaryRestrictions: [],
+    });
+    const isNewItemValid = () => {
+        return (
+            newItem.name &&
+            newItem.description &&
+            newItem.price &&
+            newItem.costToCreate &&
+            newItem.calories &&
+            newItem.stock &&
+            newItem.menuCategory
+        );
+    };
+    const changeNewItem = (field, value) => {
+        setNewItem(prev => ({ ...prev, [field]: value }));
+    };
+    const addNewItem = () => {
+        if (!isNewItemValid) {
+            return;
+        }
+        addNewMenuItem(newItem);
+        setNewItem({
+            name: '',
+            description: '',
+            price: '',
+            costToCreate: '',
+            calories: '',
+            stock: '',
+            imageFile: null,
+            menuCategory: null,
+            allergens: [],
+            dietaryRestrictions: [],
+        })
+    }
     
     useEffect(() => {
         setCategories(c);
@@ -293,6 +339,155 @@ function MenuAvailabilityModal({
                                     ))}
                                 </React.Fragment>
                             ))}
+                            <tr className="menu-availability-item-row-create">
+                                <td>
+                                    <input
+                                        type="file"
+                                        accept="image/*"
+                                        onChange={(e) => changeNewItem('imageFile', e.target.files[0])}
+                                    />
+                                </td>
+                                <td>
+                                    <input
+                                        type="text"
+                                        value={newItem.name}
+                                        onChange={(e) => changeNewItem('name', e.target.value)}
+                                        placeholder="Name"
+                                    />
+                                </td>
+                                <td>
+                                    <input
+                                        type="text"
+                                        value={newItem.description}
+                                        onChange={(e) => changeNewItem('description', e.target.value)}
+                                        placeholder="Description"
+                                    />
+                                </td>
+                                <td>
+                                    <input
+                                        type="number"
+                                        min="0"
+                                        value={newItem.price}
+                                        onChange={(e) => changeNewItem('price', e.target.value)}
+                                        placeholder="Price"
+                                    />
+                                </td>
+                                <td>
+                                    <input
+                                        type="number"
+                                        min="0"
+                                        value={newItem.costToCreate}
+                                        onChange={(e) => changeNewItem('costToCreate', e.target.value)}
+                                        placeholder="Cost to create"
+                                    />
+                                </td>
+                                <td>
+                                    <input
+                                        type="number"
+                                        min="0"
+                                        value={newItem.calories}
+                                        onChange={(e) => changeNewItem('calories', e.target.value)}
+                                        placeholder="Calories"
+                                    />
+                                </td>
+                                <td>
+                                    <input
+                                        type="number"
+                                        min="0"
+                                        value={newItem.stock}
+                                        onChange={(e) => changeNewItem('stock', e.target.value)}
+                                        placeholder="Stock"
+                                    />
+                                </td>
+                                <td>
+                                    <select
+                                        value={newItem.menuCategory?.id || ''}
+                                        onChange={(e) => {
+                                            const selected = categories.find(c => c.id === Number(e.target.value));
+                                            if (selected) {
+                                                changeNewItem('menuCategory', selected);
+                                            }
+                                        }}
+                                    >
+                                        <option value="" disabled>Category</option>
+                                        {categories.map(c => (
+                                            <option key={c.id} value={c.id}>{c.name}</option>
+                                        ))}
+                                    </select>
+                                </td>
+                                <td>
+                                    <div>
+                                        {newItem.allergens.map(a => (
+                                            <button
+                                                key={a.id}
+                                                onClick={() => changeNewItem(
+                                                    'allergens',
+                                                    newItem.allergens.filter(x => x.id !== a.id)
+                                                )}
+                                            >
+                                                {a.name} 🗑️
+                                            </button>
+                                        ))}
+                                    </div>
+                                    <select
+                                        value=""
+                                        onChange={(e) => {
+                                            const id = Number(e.target.value);
+                                            const selected = allergens.find(a => a.id === id);
+                                            if (selected) {
+                                                changeNewItem('allergens', [...newItem.allergens, selected]);
+                                            }
+                                        }}
+                                    >
+                                        <option value="" disabled>Add</option>
+                                        {allergens
+                                            .filter(a => !newItem.allergens.some(x => x.id === a.id))
+                                            .map(a => (
+                                                <option key={a.id} value={a.id}>{a.name}</option>
+                                            ))}
+                                    </select>
+                                </td>
+                                <td>
+                                    <div>
+                                        {newItem.dietaryRestrictions.map(d => (
+                                            <button
+                                                key={d.id}
+                                                onClick={() => changeNewItem(
+                                                    'dietaryRestrictions',
+                                                    newItem.dietaryRestrictions.filter(x => x.id !== d.id)
+                                                )}
+                                            >
+                                                {d.name} 🗑️
+                                            </button>
+                                        ))}
+                                    </div>
+                                    <select
+                                        value=""
+                                        onChange={(e) => {
+                                            const id = Number(e.target.value);
+                                            const selected = dietaryRestrictions.find(d => d.id === id);
+                                            if (selected) {
+                                                changeNewItem('dietaryRestrictions', [...newItem.dietaryRestrictions, selected]);
+                                            }
+                                        }}
+                                    >
+                                        <option value="" disabled>Add</option>
+                                        {dietaryRestrictions
+                                            .filter(d => !newItem.dietaryRestrictions.some(x => x.id === d.id))
+                                            .map(d => (
+                                                <option key={d.id} value={d.id}>{d.name}</option>
+                                            ))}
+                                    </select>
+                                </td>
+                                <td colSpan={3}>
+                                    <button
+                                        disabled={!isNewItemValid()}
+                                        onClick={addNewItem}
+                                    >
+                                        Add Item
+                                    </button>
+                                </td>
+                            </tr>
                         </tbody>
                     </table>
                 </div>

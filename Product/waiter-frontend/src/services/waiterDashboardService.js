@@ -283,6 +283,37 @@ export async function deleteMenuItem(itemId) {
 }
 
 /**
+ * Create new menu item.
+ *
+ * @param {} item New menu item.
+ * @returns {Promise<void>} Resolves when update succeeds.
+ */
+export async function addNewMenuItem(item) {
+  const response = await fetch(`${API_BASE_URL}/menu-item`, {
+    method: 'POST',
+    headers: getAuthHeaders(),
+    body: JSON.stringify({ 
+      name: item.name,
+      description: item.description,
+      price: item.price,
+      costToCreate: item.costToCreate,
+      calories: item.calories,
+      stock: item.stock,
+      menuCategory: item.menuCategory,
+      allergens: item.allergens,
+      dietaryRestrictions: item.dietaryRestrictions
+    })
+  });
+  if (!response.ok) {
+    throw new Error('Failed to delete menu item.');
+  }
+  if (item.imageFile) {
+    const data = await response.json();
+    updateMenuItemImage(data.id, item.imageFile);
+  }
+}
+
+/**
  * Update menu item image.
  *
  * @param {number} itemId Menu item id.
