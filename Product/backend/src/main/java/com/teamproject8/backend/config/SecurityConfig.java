@@ -70,7 +70,7 @@ public class SecurityConfig {
             .requestMatchers("/auth/verify").authenticated()
 
             // Public: Image resources
-            .requestMatchers(HttpMethod.GET, "/images/**").permitAll()
+            .requestMatchers(HttpMethod.GET, "/target/images/**").permitAll()
             .requestMatchers(HttpMethod.GET, "/static/images/**").permitAll()
 
             // Public: Menu browsing (GET only)

@@ -11,9 +11,7 @@ import org.springframework.web.multipart.MultipartFile;
 @Service
 public class FileService {
 
-  private static String staticDir = "src/main/resources/static/";
-  private static String imagesDir = staticDir + "/images/";
-  private final String baseDir = "/app/images/";
+  private final String baseDir = System.getProperty("user.dir") + "/target/images/";
 
   /**
    * Upload an image file.
@@ -30,7 +28,7 @@ public class FileService {
     }
     File destination = new File(uploadDir, file.getOriginalFilename());
     file.transferTo(destination);
-    return "/images/" + subDir + "/" + file.getOriginalFilename();
+    return "/target/images/" + subDir + "/" + file.getOriginalFilename();
   }
 
   /**

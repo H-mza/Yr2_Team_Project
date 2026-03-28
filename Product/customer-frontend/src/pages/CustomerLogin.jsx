@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { handleLogin as handleLoginService, handleRegister as handleRegisterService } from '../services/loginService';
+import { logout, handleLogin as handleLoginService, handleRegister as handleRegisterService } from '../services/loginService';
 import './CustomerLogin.css';
 
 // Customer login/register page component
@@ -23,6 +23,10 @@ function CustomerLogin() {
             handleLoginService(e, email, password, setError, navigate);
         }
     };
+
+    useEffect(() => {
+        logout();
+    }, []);
 
     return (
         <div className="customer-login-container">

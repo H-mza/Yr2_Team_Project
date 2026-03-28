@@ -10,7 +10,7 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 @Configuration
 public class WebConfig implements WebMvcConfigurer {
 
-  private final String imagesDir = "/app/images/";
+  private final String imagesDir = "/app/target/images/";
 
   /**
    * Add resource handlers for static resource URLs.
@@ -20,7 +20,7 @@ public class WebConfig implements WebMvcConfigurer {
   @Override
   public void addResourceHandlers(ResourceHandlerRegistry registry) {
     // Images created at runtime.
-    registry.addResourceHandler("/images/**")
+    registry.addResourceHandler("/target/images/**")
         .addResourceLocations("file:" + imagesDir);
     // Images packaged in JAR.
     registry.addResourceHandler("/static/images/**")
