@@ -2,7 +2,7 @@ import React, { useRef, useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import './Menu.css';
 import { getAllMenuItems, getAllCategories, getAllDietaryRestrictions, getAllAllergens } from '../services/menuService';
-import { verifyToken, getAuthToken, hasCustomerAccess, logout } from '../services/loginService';
+import { isAuthenticated, verifyToken, getAuthToken, hasCustomerAccess, logout } from '../services/loginService';
 import { createOrder, setOrderItem } from '../services/orderService';
 
 // Menu page component displaying menu items with category navigation
@@ -160,15 +160,17 @@ function Menu() {
         return `(${calories} kcal)`;
     };
 
+    const isLoggedIn = async () => {
+        const isValid = await verifyToken();
+        return isValid && hasCustomerAccess()
+    }
+
     // Add item to order or increment quantity if already in order
     const addToOrder = async (item) => {
         // Check if user is authenticated by verifying token with backend
-        const isValid = await verifyToken();
-        
-        if (!isValid || !hasCustomerAccess()) {
+        if (!isLoggedIn()) {
             // Redirect to customer login page if token is invalid/expired
-            logout();
-            navigate('/customer-login');
+            logoutPage();
             return;
         }
 
@@ -187,7 +189,7 @@ function Menu() {
                 {
                     id: item.id,
                     name: item.name,
-                    price: Number(item.price) / 100,
+                    price: Number(item.price),
                     calories: Number(item.calories) || 0,
                     quantity: 1
                 }
@@ -211,6 +213,17 @@ function Menu() {
         setIsOrderOpen(false);
     };
 
+    const logoutPage = () => {
+        logout();
+        navigate('/customer-login');
+    }
+
+    const navigateOrderSummary = () => {
+        navigate('/order-summary', {
+            state: { tableNumber: parseInt(tableNumber) }
+        });
+    }
+
     // Place order by creating it on the backend and adding items
     const [orderLoading, setOrderLoading] = useState(false);
     const placeOrder = async () => {
@@ -218,8 +231,7 @@ function Menu() {
         const isValid = await verifyToken();
 
         if (!token || !isValid || !hasCustomerAccess()) {
-            logout();
-            navigate('/customer-login');
+            logoutPage();
             return;
         }
         try {
@@ -230,9 +242,7 @@ function Menu() {
             }
             setOrderItems([]);
             setIsOrderOpen(false);
-            navigate('/order-summary', {
-                state: { tableNumber: parseInt(tableNumber) }
-            });
+            navigateOrderSummary();
         } catch (err) {
             console.error('Error placing order:', err);
             alert('Failed to place order. Please try again.');
@@ -365,9 +375,20 @@ function Menu() {
             </div>
         );
     }
-
+    
     return (
         <div className={`menu-container ${orderItemCount > 0 ? 'has-order-bar' : ''}`}>
+            <div className="topbar">
+                {
+                    isAuthenticated() ? 
+                        <>
+                            <button onClick={navigateOrderSummary}>Your orders</button>
+                            <button onClick={logoutPage}>Log out</button>
+                        </>
+                        :
+                        <button onClick={logoutPage}>Log in</button>
+                }
+            </div>
             <div className="menu-content">
                 <div className="menu-header">
                     <div className="menu-title">

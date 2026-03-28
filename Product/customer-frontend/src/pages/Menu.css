@@ -48,6 +48,29 @@
     padding-bottom: 0px;
 }
 
+.topbar {
+    max-width: 500px;
+    height: 100vh;
+    max-height: 60px;
+    width: 100%;
+    background-color: var(--green);
+    border: 3px solid #FFF9E5;
+    padding: 10px;
+    box-sizing: border-box;
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    margin-bottom: 1rem
+}
+
+.topbar > * {
+    max-height: 40px;
+    font-size: 0.8rem;
+}
+
 /* Menu header section */
 .menu-header {
     text-align: center;

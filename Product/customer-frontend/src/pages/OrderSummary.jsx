@@ -186,6 +186,13 @@ export default function OrderSummary({ tableNumber = 1, onPayNow }) {
     });
   };
 
+  const navigateMenu = () => {
+    navigate('/menu', {});
+  }
+  const navigateLogout = () => {
+    navigate('/customer-login');
+  }
+
   const selectedOrders   = unpaidOrders.filter(o => selectedIds.has(o.id));
   const selectedSubtotal = selectedOrders.flatMap(o => o.items).reduce((s, i) => s + i.qty * i.unitPrice, 0);
   const total            = parseFloat(selectedSubtotal.toFixed(2));
@@ -210,13 +217,21 @@ export default function OrderSummary({ tableNumber = 1, onPayNow }) {
       error ? (
         <div className="order-summary-screen">
           <div className="order-summary-totals-card">
-            <p className="order-summary-totals-none">{error}</p>
+            <button 
+              className="order-summary-totals-none"
+              onClick={navigateLogout}
+              >{error}
+            </button>
           </div>
         </div>
       )
       :
       (
         <div className="order-summary-screen">
+          <div className="topbar">
+              <button onClick={navigateMenu}>Menu</button>
+              <button onClick={navigateLogout}>Log out</button>
+          </div>
           <header className="order-summary-header">
             <div className="order-summary-header-eyebrow">
               <span className="order-summary-header-rule" />
