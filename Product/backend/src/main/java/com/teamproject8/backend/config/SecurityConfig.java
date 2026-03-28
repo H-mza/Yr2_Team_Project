@@ -204,7 +204,7 @@ public class SecurityConfig {
             // Protected: Customer creates alert (call waiter)
             .requestMatchers(
                 HttpMethod.POST,
-                "/alerts").hasAuthority("ROLE_CUSTOMER")
+                "/alerts").authenticated()
 
             // Protected: Waiter operations (alerts)
             .requestMatchers(
