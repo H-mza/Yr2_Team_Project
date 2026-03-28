@@ -31,7 +31,7 @@ public class JwtService {
     return Jwts.builder()
         .claims(claims)
         .subject(email)
-        .issuedAt(new Date())
+        .issuedAt(new Date(System.currentTimeMillis()))
         .expiration(new Date(System.currentTimeMillis() + 1000 * EXPIRATION_SECONDS))
         .signWith(getSignKey())
         .compact();

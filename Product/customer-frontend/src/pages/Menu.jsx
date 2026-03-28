@@ -258,14 +258,15 @@ function Menu() {
     const orderTotalPrice = orderItems.reduce((sum, item) => sum + item.price * item.quantity, 0);
     const orderTotalCalories = orderItems.reduce((sum, item) => sum + item.calories * item.quantity, 0);
 
-    // Filter items by category ID, dietary restrictions, allergens, and search term
+    // Filter items by category ID, dietary restrictions, allergens, search term, and stock
     const getItemsByCategory = (categoryId) => {
         return menuItems.filter(item => {
             const matchesCategory = item.menuCategory && item.menuCategory.id === categoryId;
             const matchesDietary = itemMatchesDietaryFilter(item);
             const matchesAllergen = itemMatchesAllergenFilter(item);
             const matchesSearch = item.name.toLowerCase().includes(searchTerm.toLowerCase());
-            return matchesCategory && matchesDietary && matchesAllergen && matchesSearch;
+            const inStock = item.stock > 0;
+            return matchesCategory && matchesDietary && matchesAllergen && matchesSearch && inStock;
         });
     };
     
