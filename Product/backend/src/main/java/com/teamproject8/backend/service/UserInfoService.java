@@ -1,9 +1,9 @@
 package com.teamproject8.backend.service;
 
+import com.teamproject8.backend.dto.request.AuthRequest;
 import com.teamproject8.backend.dto.request.RegisterRequest;
 import com.teamproject8.backend.factory.UserFactory;
 import com.teamproject8.backend.models.AdminStaff;
-import com.teamproject8.backend.dto.request.AuthRequest;
 import com.teamproject8.backend.models.Customer;
 import com.teamproject8.backend.models.KitchenStaff;
 import com.teamproject8.backend.models.UserInfo;

@@ -79,7 +79,7 @@ public class DataInit {
     return args -> {
       for (int i = 0; i < menuCategories.size(); i++) {
         String name = menuCategories.get(i);
-        if (menuCategoryRepository.findById((long) i+1).isEmpty()) {
+        if (menuCategoryRepository.findById((long) i + 1).isEmpty()) {
           menuCategoryRepository.save(
               new MenuCategory(null, name, (long) i));
         }
@@ -95,7 +95,7 @@ public class DataInit {
     return args -> {
       for (int i = 0; i < allergens.size(); i++) {
         String name = allergens.get(i);
-        if (allergenRepository.findById((long) i+1).isEmpty()) {
+        if (allergenRepository.findById((long) i + 1).isEmpty()) {
           allergenRepository.save(
               new Allergen(null, name));
         }
@@ -111,7 +111,7 @@ public class DataInit {
     return args -> {
       for (int i = 0; i < dietaryRestrictions.size(); i++) {
         String name = dietaryRestrictions.get(i);
-        if (dietaryRestrictionRepository.findById((long) i+1).isEmpty()) {
+        if (dietaryRestrictionRepository.findById((long) i + 1).isEmpty()) {
           dietaryRestrictionRepository.save(
               new DietaryRestriction(null, name));
         }
