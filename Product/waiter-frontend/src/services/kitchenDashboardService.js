@@ -137,7 +137,7 @@ export function subscribeToOrderReadyEvents(onOrderReady) {
     throw new Error('Please log in again.');
   }
 
-  const streamUrl = `${API_BASE_URL}/notifications/subscribe?token=${encodeURIComponent(token)}`;
+  const streamUrl = `${API_BASE_URL}/notifications/subscribe/kitchen?token=${encodeURIComponent(token)}`;
   const source = new EventSource(streamUrl);
 
   source.addEventListener('order-ready', (event) => {

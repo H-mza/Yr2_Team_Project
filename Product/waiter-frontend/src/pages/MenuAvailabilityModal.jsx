@@ -16,10 +16,17 @@ function MenuAvailabilityModal({
     addNewMenuItem
 }) {
     const [menuData, setMenuData] = useState([]);
+    const [displayMenuData, setDisplayMenuData] = useState([]);
     const [categories, setCategories] = useState([]);
     const [allergens, setAllergens] = useState([]);
     const [dietaryRestrictions, setDietaryRestrictions] = useState([]);
 
+    const [changedImages, setChangedImages] = useState({});
+    const [changedMenuCategories, setChangedMenuCategories] = useState({})
+    const [addedAllergens, setAddedAllergens] = useState({});
+    const [addedDietaryRestrictions, setAddedDietaryRestrictions] = useState({});
+    const [removedAllergens, setRemovedAllergens] = useState({});
+    const [removedDietaryRestrictions, setRemovedDietaryRestrictions] = useState({});
     const [newItem, setNewItem] = useState({
         name: '',
         description: '',
@@ -47,7 +54,7 @@ function MenuAvailabilityModal({
         setNewItem(prev => ({ ...prev, [field]: value }));
     };
     const addNewItem = () => {
-        if (!isNewItemValid) {
+        if (!isNewItemValid()) {
             return;
         }
         addNewMenuItem(newItem);
@@ -78,37 +85,158 @@ function MenuAvailabilityModal({
     }, [d]);
 
     useEffect(() => {
-        setMenuData(menu);
-    }, [menu]);
+        setMenuData(prevMenuData => {
+            const prevMenuDataMap = new Map(prevMenuData.map(i => [i.id, i]));
+            return menu.map(item => {
+                const prev = prevMenuDataMap.get(item.id) || {};
+                return {
+                    ...item,
+                    ...prev
+                };
+            });
+        });
+    }, [menu, changedImages, changedMenuCategories, addedAllergens, addedDietaryRestrictions, removedAllergens, removedDietaryRestrictions, allergens, dietaryRestrictions]);
+
+    useEffect(() => {
+        setDisplayMenuData(_prevMenuData => {
+            return menuData.map(item => {
+                let itemAllergens = [...item.allergens];
+                let itemDietaryRestrictions = [...item.dietaryRestrictions];
+
+                if (removedAllergens[item.id]) {
+                    itemAllergens = itemAllergens.filter(a => !removedAllergens[item.id].has(a.id));
+                }
+                if (removedDietaryRestrictions[item.id]) {
+                    itemDietaryRestrictions = itemDietaryRestrictions.filter(d => !removedDietaryRestrictions[item.id].has(d.id));
+                }
+                if (addedAllergens[item.id]) {
+                    for (a of allergens) {
+                        if (addedAllergens[item.id].has(a.id)) itemAllergens.push(a);
+                    }
+                }
+                if (addedDietaryRestrictions[item.id]) {
+                    for (a of dietaryRestrictions) {
+                        if (addedDietaryRestrictions[item.id].has(a.id)) itemDietaryRestrictions.push(a);
+                    }
+                }
+                return {
+                    ...item,
+                    menuCategory: changedMenuCategories[item.id] || item.menuCategory,
+                    allergens: itemAllergens,
+                    dietaryRestrictions: itemDietaryRestrictions
+                };
+            });
+        });
+    }, [menuData]);
 
     const groupedMenu = useMemo(() => {
-    if (!Array.isArray(menuData)) return [];
-    if (menuData[0]?.items) return menuData;
-    const grouped = [];
-    const map = new Map();
-    for (const item of menuData) {
-        const cat = typeof item.menuCategory === 'object'
-            ? item.menuCategory
-            : { id: item.menuCategory || 0, name: String(item.menuCategory || 'Uncategorized'), displayOrder: 0 };
-        if (!map.has(cat.id)) {
-            const group = { category: cat.name, items: [], displayOrder: Number(cat.displayOrder) || 0 };
-            grouped.push(group);
-            map.set(cat.id, group);
+        if (!Array.isArray(displayMenuData)) return [];
+        if (displayMenuData[0]?.items) return displayMenuData;
+        const grouped = [];
+        const map = new Map();
+        for (const item of displayMenuData) {
+            const cat = typeof item.menuCategory === 'object'
+                ? item.menuCategory
+                : { id: item.menuCategory || 0, name: String(item.menuCategory || 'Uncategorized'), displayOrder: 0 };
+            if (!map.has(cat.id)) {
+                const group = { category: cat.name, items: [], displayOrder: Number(cat.displayOrder) || 0 };
+                grouped.push(group);
+                map.set(cat.id, group);
+            }
+            map.get(cat.id).items.push(item);
         }
-        map.get(cat.id).items.push(item);
-    }
-    return grouped.sort((a, b) => a.displayOrder - b.displayOrder);
-}, [menuData]);
+        return grouped.sort((a, b) => a.displayOrder - b.displayOrder);
+    }, [displayMenuData]);
     
-    const handleSave = (newMenuData) => {
-        if (onSave) onSave(newMenuData);
-        else console.log('Saving menu availability:', newMenuData);
+    const handleSave = () => {
+        if (onSave) onSave(menuData, changedImages, changedMenuCategories, addedAllergens, addedDietaryRestrictions, removedAllergens, removedDietaryRestrictions);
+        else console.log('Saving menu availability:', menuData);
+        setChangedImages({});
+        setChangedMenuCategories({});
+        setAddedAllergens({});
+        setAddedDietaryRestrictions({});
+        setRemovedAllergens({});
+        setRemovedDietaryRestrictions({});
+        setMenuData(displayMenuData);
+        onClose();
     };
 
-    const setMenuDataAndSave = (newMenuData) => {
-        setMenuData(newMenuData);
-        handleSave(newMenuData);
+    const changeItemCategory = (itemId, categoryId) => {
+        const category = categories.find(c => c.id === Number(categoryId));
+        setChangedMenuCategories((prev) => ({
+            ...prev,
+            [itemId]: category
+        }));
     }
+
+    const changeRemoveItemAllergen = (itemId, allergenId) => {
+        setRemovedAllergens((prev) => {
+            const newSet = new Set(prev[itemId] || []);
+            newSet.add(allergenId);
+            return { ...prev, [itemId]: newSet };
+        });
+        setAddedAllergens((prev) => {
+            const newSet = new Set(prev[itemId] || []);
+            newSet.delete(allergenId);
+            if (newSet.size === 0) {
+                const { [itemId]: _, ...rest } = prev;
+                return rest;
+            }
+            return { ...prev, [itemId]: newSet };
+        });
+    }
+
+    const changeRemoveItemDietaryRestriction = (itemId, dietaryRestrictionId) => {
+        setRemovedDietaryRestrictions((prev) => {
+            const newSet = new Set(prev[itemId] || []);
+            newSet.add(dietaryRestrictionId);
+            return { ...prev, [itemId]: newSet };
+        });
+        setAddedDietaryRestrictions((prev) => {
+            const newSet = new Set(prev[itemId] || []);
+            newSet.delete(dietaryRestrictionId);
+            if (newSet.size === 0) {
+                const { [itemId]: _, ...rest } = prev;
+                return rest;
+            }
+            return { ...prev, [itemId]: newSet };
+        });
+    }
+
+    const changeAddItemAllergen = (itemId, allergenId) => {
+        setAddedAllergens((prev) => {
+            const newSet = new Set(prev[itemId] || []);
+            newSet.add(allergenId);
+            return { ...prev, [itemId]: newSet };
+        });
+        setRemovedAllergens((prev) => {
+            const newSet = new Set(prev[itemId] || []);
+            newSet.delete(allergenId);
+            if (newSet.size === 0) {
+                const { [itemId]: _, ...rest } = prev;
+                return rest;
+            }
+            return { ...prev, [itemId]: newSet };
+        });
+    }
+
+    const changeAddItemDietaryRestriction = (itemId, dietaryRestrictionId) => {
+        setAddedDietaryRestrictions((prev) => {
+            const newSet = new Set(prev[itemId] || []);
+            newSet.add(dietaryRestrictionId);
+            return { ...prev, [itemId]: newSet };
+        });
+        setRemovedDietaryRestrictions((prev) => {
+            const newSet = new Set(prev[itemId] || []);
+            newSet.delete(dietaryRestrictionId);
+            if (newSet.size === 0) {
+                const { [itemId]: _, ...rest } = prev;
+                return rest;
+            }
+            return { ...prev, [itemId]: newSet };
+        });
+    }
+
 
     if (!isOpen) return null;
 
@@ -119,6 +247,9 @@ function MenuAvailabilityModal({
                 <header className="menu-availability-header">
                     <h2>Edit Menu</h2>
                     <div className="menu-availability-header-actions">
+                        <button className="menu-availability-btn-primary" onClick={handleSave}>
+                            Save Changes
+                        </button>
                         <button className="menu-availability-btn-secondary" onClick={onClose}>
                             Close
                         </button>
@@ -152,27 +283,30 @@ function MenuAvailabilityModal({
                                     {(category.items || []).map((item) => (
                                         <tr key={item.id} className="menu-availability-item-row">
                                             <td className="menu-availability-item-image">
-                                                <img src={item.imageUrl} />
+                                                <img src={changedImages[item.id] ? URL.createObjectURL(changedImages[item.id]) : item.imageUrl} />
                                                 <input
                                                     type="file"
                                                     accept="image/*"
                                                     onChange={(e) => {
                                                         const file = e.target.files[0];
                                                         if (file) {
-                                                            setItemImage(item.id, file)};
+                                                            setChangedImages(prev => ({
+                                                                ...prev,
+                                                                [item.id]: file
+                                                            }));
                                                         }
-                                                    }
+                                                    }}
                                                 />
-                                                </td>
+                                            </td>
                                             <td className="menu-availability-item-name">
                                                 <input
                                                     type="text"
                                                     value={item.name}
-                                                    onBlur={(e) => {
+                                                    onChange={(e) => {
                                                         const newMenuData = menuData.map((i) =>
                                                             i.id === item.id ? { ...i, name: e.target.value } : i
                                                         );
-                                                        setMenuDataAndSave(newMenuData);
+                                                        setMenuData(newMenuData);
                                                     }}
                                                     placeholder="Item name"
                                                 >
@@ -182,11 +316,11 @@ function MenuAvailabilityModal({
                                                 <input
                                                     type="text"
                                                     value={item.description}
-                                                    onBlur={(e) => {
+                                                    onChange={(e) => {
                                                         const newMenuData = menuData.map((i) =>
                                                             i.id === item.id ? { ...i, description: e.target.value } : i
                                                         );
-                                                        setMenuDataAndSave(newMenuData);
+                                                        setMenuData(newMenuData);
                                                     }}
                                                     placeholder="Item description"
                                                 >
@@ -197,13 +331,13 @@ function MenuAvailabilityModal({
                                                     type="number"
                                                     min="0"
                                                     value={item.price / 100}
-                                                    onBlur={(e) => {
+                                                    onChange={(e) => {
                                                         const value = e.target.value;
-                                                        if (value === '' || (!isNaN(value) && parseInt(value) >= 0)) {
+                                                        if (!isNaN(value) && parseInt(value) >= 0) {
                                                             const newMenuData = menuData.map((i) =>
                                                                 i.id === item.id ? { ...i, price: parseInt(value) * 100 } : i
                                                             );
-                                                            setMenuDataAndSave(newMenuData);
+                                                            setMenuData(newMenuData);
                                                         }
                                                     }}
                                                     placeholder="Price"
@@ -214,13 +348,13 @@ function MenuAvailabilityModal({
                                                     type="number"
                                                     min="0"
                                                     value={item.costToCreate / 100}
-                                                    onBlur={(e) => {
+                                                    onChange={(e) => {
                                                         const value = e.target.value;
-                                                        if (value === '' || (!isNaN(value) && parseInt(value) >= 0)) {
+                                                        if (!isNaN(value) && parseInt(value) >= 0) {
                                                             const newMenuData = menuData.map((i) =>
                                                                 i.id === item.id ? { ...i, costToCreate: parseInt(value) * 100 } : i
                                                             );
-                                                            setMenuDataAndSave(newMenuData);
+                                                            setMenuData(newMenuData);
                                                         }
                                                     }}
                                                     placeholder="Cost to create"
@@ -231,13 +365,13 @@ function MenuAvailabilityModal({
                                                     type="number"
                                                     min="0"
                                                     value={item.calories}
-                                                    onBlur={(e) => {
+                                                    onChange={(e) => {
                                                         const value = e.target.value;
-                                                        if (value === '' || (!isNaN(value) && parseInt(value) >= 0)) {
+                                                        if (!isNaN(value) && parseInt(value) >= 0) {
                                                             const newMenuData = menuData.map((i) =>
                                                                 i.id === item.id ? { ...i, calories: parseInt(value) } : i
                                                             );
-                                                            setMenuDataAndSave(newMenuData);
+                                                            setMenuData(newMenuData);
                                                         }
                                                     }}
                                                     placeholder="Calories"
@@ -248,13 +382,13 @@ function MenuAvailabilityModal({
                                                     type="number"
                                                     min="0"
                                                     value={item.stock}
-                                                    onBlur={(e) => {
+                                                    onChange={(e) => {
                                                         const value = e.target.value;
-                                                        if (value === '' || (!isNaN(value) && parseInt(value) >= 0)) {
+                                                        if (!isNaN(value) && parseInt(value) >= 0) {
                                                             const newMenuData = menuData.map((i) =>
                                                                 i.id === item.id ? { ...i, stock: parseInt(value) } : i
                                                             );
-                                                            setMenuDataAndSave(newMenuData);
+                                                            setMenuData(newMenuData);
                                                         }
                                                     }}
                                                     placeholder="Stock"
@@ -263,7 +397,7 @@ function MenuAvailabilityModal({
                                             <td className="menu-availability-item-menu-category">
                                                 <select
                                                     value={item.menuCategory.id}
-                                                    onChange={(e) => setItemCategory(item.id, e.target.value)}
+                                                    onChange={(e) => changeItemCategory(item.id, e.target.value)}
                                                 >
                                                     {(categories || []).map(cat => (
                                                         <option key={cat.id} value={cat.id}>
@@ -276,7 +410,7 @@ function MenuAvailabilityModal({
                                                 <div className="menu-availability-item-list-container">
                                                     {(item.allergens || []).map(a => (
                                                         <div key={a.id}>
-                                                            <button onClick={() => removeItemAllergen(item.id, a.id)}>{a.name}🗑️</button>
+                                                            <button onClick={() => changeRemoveItemAllergen(item.id, a.id)}>{a.name}🗑️</button>
                                                         </div>
                                                     ))}
 
@@ -286,7 +420,7 @@ function MenuAvailabilityModal({
                                                             const id = Number(e.target.value)
                                                             const selected = allergens.find(a => a.id === Number(id));
                                                             if (selected) {
-                                                                addItemAllergen(item.id, id);
+                                                                changeAddItemAllergen(item.id, id);
                                                             }
                                                         }}
                                                         defaultValue=""
@@ -304,7 +438,7 @@ function MenuAvailabilityModal({
                                                 <div className="menu-availability-item-list-container">
                                                     {(item.dietaryRestrictions || []).map(d => (
                                                         <div key={d.id}>
-                                                            <button onClick={() => removeItemDietaryRestriction(item.id, d.id)}>{d.name}🗑️</button>
+                                                            <button onClick={() => changeRemoveItemDietaryRestriction(item.id, d.id)}>{d.name}🗑️</button>
                                                         </div>
                                                     ))}
 
@@ -314,7 +448,7 @@ function MenuAvailabilityModal({
                                                             const id = Number(e.target.value)
                                                             const selected = dietaryRestrictions.find(d => d.id === Number(id));
                                                             if (selected) {
-                                                                addItemDietaryRestriction(item.id, id);
+                                                                changeAddItemDietaryRestriction(item.id, id);
                                                             }
                                                         }}
                                                         defaultValue=""

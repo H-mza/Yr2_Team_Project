@@ -27,6 +27,10 @@ function KitchenDashboard() {
             const data = await getKitchenOrders();
             setOrders(data);
         } catch (err) {
+            if (err.message == 'Please log in again.') {
+                logout();
+                return;
+            }
             setError(err.message || 'Failed to load kitchen orders.');
         } finally {
             setIsLoading(false);
@@ -188,7 +192,7 @@ function KitchenDashboard() {
             <header className="kitchen-dashboard-header">
                 <div className="kitchen-header-top-row">
                     <img src={`${import.meta.env.BASE_URL}yumlogo.png`} alt="YUM Logo" className="kitchen-restaurant-brand-logo" />
-                    <span className="kitchen-welcome-text">Welcome, ({kitchenName})</span>
+                    <span className="kitchen-welcome-text">Welcome, {kitchenName}</span>
                     <button className="kitchen-profile-btn" aria-label="Open profile" onClick={() => setIsProfileOpen(true)}>👤</button>
                 </div>
 

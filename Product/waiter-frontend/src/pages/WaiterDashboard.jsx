@@ -73,6 +73,10 @@ function WaiterDashboard() {
             setDietaryRestrictions(dietaryList);
             setAllergens(allergenList);
         } catch (err) {
+            if (err.message == 'Please log in again.') {
+                handleLogout();
+                return;
+            }
             setError(err.message || 'Failed to load dashboard data.');
         } finally {
             setIsLoading(false);
@@ -277,9 +281,43 @@ function WaiterDashboard() {
         await loadDashboardData();
     };
 
-    const handleSaveMenuAvailability = async (nextMenuData) => {
+    const handleSaveMenuAvailability = async (
+        nextMenuData, 
+        changedImages, 
+        changedMenuCategories, 
+        addedAllergens, 
+        addedDietaryRestrictions, 
+        removedAllergens,
+        removedDietaryRestrictions
+    ) => {
         for (const item of nextMenuData) {
             await updateMenuItem(item);
+        }
+        for (const itemId in changedImages) {
+            await updateMenuItemImage(Number(itemId), changedImages[itemId]);
+        }
+        for (const itemId in changedMenuCategories) {
+            await setItemCategory(itemId, changedMenuCategories[itemId].id);
+        }
+        for (const itemId in addedAllergens) {
+            for (const allergenId of addedAllergens[itemId]) {
+                await addItemAllergen(itemId, allergenId);
+            }
+        }
+        for (const itemId in addedDietaryRestrictions) {
+            for (const dietaryRestrictionId of addedDietaryRestrictions[itemId]) {
+                await addItemDietaryRestriction(itemId, dietaryRestrictionId);
+            }
+        }
+        for (const itemId in removedAllergens) {
+            for (const allergenId of removedAllergens[itemId]) {
+                await removeItemAllergen(itemId, allergenId);
+            }
+        }
+        for (const itemId in removedDietaryRestrictions) {
+            for (const dietaryRestrictionId of removedDietaryRestrictions[itemId]) {
+                await removeItemDietaryRestriction(itemId, dietaryRestrictionId);
+            }
         }
         await loadDashboardData();
     };
