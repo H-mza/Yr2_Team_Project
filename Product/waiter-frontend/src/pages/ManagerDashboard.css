@@ -475,3 +475,21 @@
     background-color: #FFF9E5;
     color: #2D1810;
 }
+
+/* Stacked above main profile modal (z-index 1000 in ProfileModal.css) */
+.manager-profile-sub-overlay {
+    z-index: 1100;
+}
+
+.manager-profile-settings-hint {
+    font-family: Arial, sans-serif;
+    font-size: 0.85rem;
+    margin: 0 0 16px;
+    opacity: 0.95;
+    line-height: 1.4;
+}
+
+.manager-profile-readonly-input {
+    opacity: 0.85;
+    cursor: not-allowed;
+}

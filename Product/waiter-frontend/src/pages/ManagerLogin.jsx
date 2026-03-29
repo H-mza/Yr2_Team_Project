@@ -37,6 +37,14 @@ function ManagerLogin() {
                     localStorage.setItem('managerToken', data.token);
                     const managerName = data?.userInfoDto?.name || 'Manager';
                     localStorage.setItem('managerName', managerName);
+                    const uid = data?.userInfoDto?.id;
+                    if (uid != null && uid !== '') {
+                        localStorage.setItem('managerUserId', String(uid));
+                    }
+                    const email = data?.userInfoDto?.email;
+                    if (email) {
+                        localStorage.setItem('managerEmail', email);
+                    }
                 }
 
                 navigate('/manager-dashboard');

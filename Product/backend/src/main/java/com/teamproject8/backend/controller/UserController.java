@@ -3,6 +3,7 @@ package com.teamproject8.backend.controller;
 import com.teamproject8.backend.dto.StaffDto;
 import com.teamproject8.backend.dto.UserInfoDto;
 import com.teamproject8.backend.dto.request.UpdatePasswordRequest;
+import com.teamproject8.backend.dto.request.UpdateProfileRequest;
 import com.teamproject8.backend.mapper.StaffMapper;
 import com.teamproject8.backend.mapper.UserInfoMapper;
 import com.teamproject8.backend.models.UserInfo;
@@ -19,6 +20,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -122,5 +124,42 @@ public class UserController {
 
     return ResponseEntity.ok(userInfoMapper.toDto(
             userInfoService.updatePassword(user, password.getPassword())));
+  }
+
+  /**
+   * Update display name (admin can update any user; others only themselves).
+   *
+   * @param id ID of user.
+   * @param body New name.
+   * @param authentication Authentication instance.
+   * @return Updated user.
+   */
+  @PatchMapping("/{id}/profile")
+  public ResponseEntity<UserInfoDto> updateProfile(
+      @PathVariable Long id,
+      @RequestBody @Valid UpdateProfileRequest body,
+      Authentication authentication
+  ) {
+
+    Optional<UserInfo> optionalUser = userInfoRepository.findById(id);
+
+    if (optionalUser.isEmpty()) {
+      return ResponseEntity.notFound().build();
+    }
+
+    UserInfo user = optionalUser.get();
+
+    boolean isAdmin = authentication.getAuthorities().stream()
+        .anyMatch(a -> Objects.equals("ROLE_ADMIN", a.getAuthority()));
+
+    if (!isAdmin) {
+      UserDetails userDetails = (UserDetails) authentication.getPrincipal();
+      if (!user.getEmail().equals(userDetails.getUsername())) {
+        return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+      }
+    }
+
+    return ResponseEntity.ok(userInfoMapper.toDto(
+        userInfoService.updateDisplayName(user, body.getName())));
   }
 }

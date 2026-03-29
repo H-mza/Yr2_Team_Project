@@ -2,6 +2,8 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import './ManagerDashboard.css';
 import ProfileModal from './ProfileModal';
+import ManagerProfileSettingsModal from './ManagerProfileSettingsModal';
+import ManagerChangePasswordModal from './ManagerChangePasswordModal';
 
 const API_BASE_URL = 'http://localhost:8080';
 
@@ -18,8 +20,17 @@ function mapStaffDtoToRow(dto) {
 
 function ManagerDashboard() {
     const navigate = useNavigate();
-    const [managerName] = useState(() => localStorage.getItem('managerName') || 'Manager');
+    const [managerName, setManagerName] = useState(() => localStorage.getItem('managerName') || 'Manager');
+    const [managerUserId] = useState(() => {
+        const raw = localStorage.getItem('managerUserId');
+        if (raw == null || raw === '') return null;
+        const n = Number(raw);
+        return Number.isFinite(n) ? n : null;
+    });
+    const [managerEmail] = useState(() => localStorage.getItem('managerEmail') || '');
     const [isProfileOpen, setIsProfileOpen] = useState(false);
+    const [isProfileSettingsOpen, setIsProfileSettingsOpen] = useState(false);
+    const [isChangePasswordOpen, setIsChangePasswordOpen] = useState(false);
 
     const [employees, setEmployees] = useState([]);
     const [staffLoading, setStaffLoading] = useState(true);
@@ -366,12 +377,42 @@ function ManagerDashboard() {
                 isOpen={isProfileOpen}
                 onClose={() => setIsProfileOpen(false)}
                 user={{ name: managerName, role: 'Manager / Admin Account' }}
+                onProfileSettings={() => {
+                    setIsProfileOpen(false);
+                    setIsProfileSettingsOpen(true);
+                }}
+                onChangePassword={() => {
+                    setIsProfileOpen(false);
+                    setIsChangePasswordOpen(true);
+                }}
                 onLogout={() => {
                     setIsProfileOpen(false);
                     localStorage.removeItem('managerToken');
                     localStorage.removeItem('managerName');
+                    localStorage.removeItem('managerUserId');
+                    localStorage.removeItem('managerEmail');
                     navigate('/manager-login');
                 }}
+            />
+
+            <ManagerProfileSettingsModal
+                isOpen={isProfileSettingsOpen}
+                onClose={() => setIsProfileSettingsOpen(false)}
+                apiBaseUrl={API_BASE_URL}
+                userId={managerUserId}
+                initialName={managerName}
+                initialEmail={managerEmail}
+                onSaved={(newName) => {
+                    setManagerName(newName);
+                    localStorage.setItem('managerName', newName);
+                }}
+            />
+
+            <ManagerChangePasswordModal
+                isOpen={isChangePasswordOpen}
+                onClose={() => setIsChangePasswordOpen(false)}
+                apiBaseUrl={API_BASE_URL}
+                userId={managerUserId}
             />
         </div>
     );
