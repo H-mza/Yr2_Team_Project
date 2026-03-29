@@ -135,12 +135,13 @@ function Menu() {
 
         const restrictionNames = dietaryRestrictions.map(r => r.name.toLowerCase());
 
+        let emojiString = '';
         for (const name of restrictionNames) {
             if (dietaryEmojiMap[name]) {
-                return dietaryEmojiMap[name];
+                emojiString += dietaryEmojiMap[name];
             }
         }
-        return null;
+        return emojiString;
     };
 
     // Helper function to format allergens
@@ -510,13 +511,13 @@ function Menu() {
                                     {dietary
                                         .filter(d => selectedDietaryRestrictions.includes(d.id))
                                         .map(diet => (
-                                            <span key={diet.id} className='filter-tag'>
+                                            <button key={diet.id} className='filter-tag' onClick={() => handleDietaryToggle(diet.id)}>
                                                 <span className='diet-emoji'>{dietaryEmojiMap[diet.name.toLowerCase()] || '🍽️'}</span>
                                                 {diet.name}
-                                                <button onClick={() => handleDietaryToggle(diet.id)}>
+                                                <button>
                                                     ×
                                                 </button>
-                                            </span>
+                                            </button>
                                         ))}
                                 </>
                             )}
@@ -526,13 +527,13 @@ function Menu() {
                                     {allergens
                                         .filter(a => selectedAllergens.includes(a.id))
                                         .map(allergen => (
-                                            <span key={allergen.id} className='filter-tag'>
+                                            <button key={allergen.id} className='filter-tag' onClick={() => handleAllergenToggle(allergen.id)}>
                                                 <span>🚫</span>
                                                 {allergen.name}
-                                                <button onClick={() => handleAllergenToggle(allergen.id)}>
+                                                <button>
                                                     ×
                                                 </button>
-                                            </span>
+                                            </button>
                                         ))}
                                 </>
                             )}
