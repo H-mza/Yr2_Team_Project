@@ -288,7 +288,8 @@ function WaiterDashboard() {
         addedAllergens, 
         addedDietaryRestrictions, 
         removedAllergens,
-        removedDietaryRestrictions
+        removedDietaryRestrictions,
+        deletedItemIds
     ) => {
         for (const item of nextMenuData) {
             await updateMenuItem(item);
@@ -318,6 +319,9 @@ function WaiterDashboard() {
             for (const dietaryRestrictionId of removedDietaryRestrictions[itemId]) {
                 await removeItemDietaryRestriction(itemId, dietaryRestrictionId);
             }
+        }
+        for (const itemId of deletedItemIds) {
+            await deleteItem(itemId);
         }
         await loadDashboardData();
     };
@@ -545,13 +549,6 @@ function WaiterDashboard() {
                 a={allergens}
                 d={dietaryRestrictions}
                 onSave={handleSaveMenuAvailability}
-                setItemImage={setItemImage}
-                setItemCategory={setItemCategory}
-                addItemAllergen={addItemAllergen}
-                removeItemAllergen={removeItemAllergen}
-                addItemDietaryRestriction={addItemDietaryRestriction}
-                removeItemDietaryRestriction={removeItemDietaryRestriction}
-                deleteItem={deleteItem}
                 addNewMenuItem={addNewItem}
             />
             <CompletedOrdersModal

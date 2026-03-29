@@ -6,13 +6,6 @@ function MenuAvailabilityModal({
     onClose, 
     menu, c, a, d, 
     onSave, 
-    setItemImage, 
-    setItemCategory,
-    addItemAllergen,
-    removeItemAllergen,
-    addItemDietaryRestriction,
-    removeItemDietaryRestriction,
-    deleteItem,
     addNewMenuItem
 }) {
     const [menuData, setMenuData] = useState([]);
@@ -27,6 +20,8 @@ function MenuAvailabilityModal({
     const [addedDietaryRestrictions, setAddedDietaryRestrictions] = useState({});
     const [removedAllergens, setRemovedAllergens] = useState({});
     const [removedDietaryRestrictions, setRemovedDietaryRestrictions] = useState({});
+    const [deletedItemIds, setDeletedItemIds] = useState(new Set());
+
     const [newItem, setNewItem] = useState({
         name: '',
         description: '',
@@ -95,39 +90,41 @@ function MenuAvailabilityModal({
                 };
             });
         });
-    }, [menu, changedImages, changedMenuCategories, addedAllergens, addedDietaryRestrictions, removedAllergens, removedDietaryRestrictions, allergens, dietaryRestrictions]);
+    }, [menu, allergens, dietaryRestrictions]);
 
     useEffect(() => {
         setDisplayMenuData(_prevMenuData => {
-            return menuData.map(item => {
-                let itemAllergens = [...item.allergens];
-                let itemDietaryRestrictions = [...item.dietaryRestrictions];
+            return menuData
+                .filter(item => !deletedItemIds.has(item.id))
+                .map(item => {
+                    let itemAllergens = [...item.allergens];
+                    let itemDietaryRestrictions = [...item.dietaryRestrictions];
 
-                if (removedAllergens[item.id]) {
-                    itemAllergens = itemAllergens.filter(a => !removedAllergens[item.id].has(a.id));
-                }
-                if (removedDietaryRestrictions[item.id]) {
-                    itemDietaryRestrictions = itemDietaryRestrictions.filter(d => !removedDietaryRestrictions[item.id].has(d.id));
-                }
-                if (addedAllergens[item.id]) {
-                    for (a of allergens) {
-                        if (addedAllergens[item.id].has(a.id)) itemAllergens.push(a);
+                    if (removedAllergens[item.id]) {
+                        itemAllergens = itemAllergens.filter(a => !removedAllergens[item.id].has(a.id));
                     }
-                }
-                if (addedDietaryRestrictions[item.id]) {
-                    for (a of dietaryRestrictions) {
-                        if (addedDietaryRestrictions[item.id].has(a.id)) itemDietaryRestrictions.push(a);
+                    if (removedDietaryRestrictions[item.id]) {
+                        itemDietaryRestrictions = itemDietaryRestrictions.filter(d => !removedDietaryRestrictions[item.id].has(d.id));
                     }
-                }
-                return {
-                    ...item,
-                    menuCategory: changedMenuCategories[item.id] || item.menuCategory,
-                    allergens: itemAllergens,
-                    dietaryRestrictions: itemDietaryRestrictions
-                };
-            });
+                    if (addedAllergens[item.id]) {
+                        for (a of allergens) {
+                            if (addedAllergens[item.id].has(a.id)) itemAllergens.push(a);
+                        }
+                    }
+                    if (addedDietaryRestrictions[item.id]) {
+                        for (a of dietaryRestrictions) {
+                            if (addedDietaryRestrictions[item.id].has(a.id)) itemDietaryRestrictions.push(a);
+                        }
+                    }
+                    return {
+                        ...item,
+                        menuCategory: changedMenuCategories[item.id] || item.menuCategory,
+                        allergens: itemAllergens,
+                        dietaryRestrictions: itemDietaryRestrictions
+                    };
+                });
         });
-    }, [menuData]);
+    }, [menuData, changedImages, changedMenuCategories, addedAllergens, addedDietaryRestrictions, removedAllergens, removedDietaryRestrictions, deletedItemIds]);
 
     const groupedMenu = useMemo(() => {
         if (!Array.isArray(displayMenuData)) return [];
@@ -148,17 +145,31 @@ function MenuAvailabilityModal({
         return grouped.sort((a, b) => a.displayOrder - b.displayOrder);
     }, [displayMenuData]);
     
-    const handleSave = () => {
-        if (onSave) onSave(menuData, changedImages, changedMenuCategories, addedAllergens, addedDietaryRestrictions, removedAllergens, removedDietaryRestrictions);
-        else console.log('Saving menu availability:', menuData);
+    const handleClose = () => {
         setChangedImages({});
         setChangedMenuCategories({});
         setAddedAllergens({});
         setAddedDietaryRestrictions({});
         setRemovedAllergens({});
         setRemovedDietaryRestrictions({});
-        setMenuData(displayMenuData);
+        setDeletedItemIds(new Set());
         onClose();
+    }
+
+    const handleSave = () => {
+        if (onSave) onSave(
+            menuData, 
+            changedImages, 
+            changedMenuCategories, 
+            addedAllergens, 
+            addedDietaryRestrictions, 
+            removedAllergens, 
+            removedDietaryRestrictions, 
+            deletedItemIds
+        );
+        else console.log('Saving menu availability:', menuData);
+        setMenuData(displayMenuData);
+        handleClose();
     };
 
     const changeItemCategory = (itemId, categoryId) => {
@@ -241,7 +252,7 @@ function MenuAvailabilityModal({
     if (!isOpen) return null;
 
     return (
-        <div className="menu-availability-overlay" onClick={onClose}>
+        <div className="menu-availability-overlay" onClick={handleClose}>
             <div className="menu-availability-container" onClick={(e) => e.stopPropagation()}>
 
                 <header className="menu-availability-header">
@@ -250,7 +261,7 @@ function MenuAvailabilityModal({
                         <button className="menu-availability-btn-primary" onClick={handleSave}>
                             Save Changes
                         </button>
-                        <button className="menu-availability-btn-secondary" onClick={onClose}>
+                        <button className="menu-availability-btn-secondary" onClick={handleClose}>
                             Close
                         </button>
                     </div>
@@ -410,7 +421,7 @@ function MenuAvailabilityModal({
                                                 <div className="menu-availability-item-list-container">
                                                     {(item.allergens || []).map(a => (
                                                         <div key={a.id}>
-                                                            <button onClick={() => changeRemoveItemAllergen(item.id, a.id)}>{a.name}🗑️</button>
+                                                            <button onClick={() => changeRemoveItemAllergen(item.id, a.id)}>{a.name}</button>
                                                         </div>
                                                     ))}
 
@@ -438,7 +449,7 @@ function MenuAvailabilityModal({
                                                 <div className="menu-availability-item-list-container">
                                                     {(item.dietaryRestrictions || []).map(d => (
                                                         <div key={d.id}>
-                                                            <button onClick={() => changeRemoveItemDietaryRestriction(item.id, d.id)}>{d.name}🗑️</button>
+                                                            <button onClick={() => changeRemoveItemDietaryRestriction(item.id, d.id)}>{d.name}</button>
                                                         </div>
                                                     ))}
 
@@ -465,7 +476,7 @@ function MenuAvailabilityModal({
                                             <td className="menu-availability-item-actions">
                                                 <button
                                                     onClick={(e) => {
-                                                        deleteItem(item.id)
+                                                        setDeletedItemIds(prev => new Set(prev).add(item.id));
                                                     }}
                                                 >🗑️</button>
                                             </td>
@@ -562,7 +573,7 @@ function MenuAvailabilityModal({
                                                     newItem.allergens.filter(x => x.id !== a.id)
                                                 )}
                                             >
-                                                {a.name} 🗑️
+                                                {a.name}
                                             </button>
                                         ))}
                                     </div>
@@ -594,7 +605,7 @@ function MenuAvailabilityModal({
                                                     newItem.dietaryRestrictions.filter(x => x.id !== d.id)
                                                 )}
                                             >
-                                                {d.name} 🗑️
+                                                {d.name}
                                             </button>
                                         ))}
                                     </div>
