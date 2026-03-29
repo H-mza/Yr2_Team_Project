@@ -34,7 +34,7 @@ function KitchenDashboard() {
     }, []);
 
     const formatTime = (t) => {
-        return new Date(t).toLocaleTimeString('en-GB', {
+        return new Date(t).toLocaleString('en-GB', {
             hour: '2-digit',
             minute: '2-digit',
             day: '2-digit',
@@ -55,7 +55,7 @@ function KitchenDashboard() {
     useEffect(() => {
         const updateLiveTime = () => {
             const now = new Date();
-            setLiveTime(now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
+            setLiveTime(now.toLocaleString([], { hour: '2-digit', minute: '2-digit' }));
         };
 
         updateLiveTime();

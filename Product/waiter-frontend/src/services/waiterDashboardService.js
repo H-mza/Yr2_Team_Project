@@ -60,6 +60,7 @@ function normalizeStatus(status) {
 function toBackendStatus(status) {
   switch (status) {
     case 'new':
+    case 'ordered':
       return 'ORDERED';
     case 'preparing':
       return 'PREPARING';

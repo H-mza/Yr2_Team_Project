@@ -80,7 +80,7 @@ function WaiterDashboard() {
     };
 
     const formatTime = (t) => {
-        return new Date(t).toLocaleTimeString('en-GB', {
+        return new Date(t).toLocaleString('en-GB', {
             hour: '2-digit',
             minute: '2-digit',
             day: '2-digit',
@@ -117,18 +117,16 @@ function WaiterDashboard() {
     }, []);
 
     const liveOrders = useMemo(
-        () => orders.filter((order) => !['delivered', 'cancelled', 'complete'].includes(order.status)),
+        () => orders.filter((order) => !['cancelled', 'complete'].includes(order.status)),
         [orders]
     );
 
     const completedOrders = useMemo(
-        () => orders.filter((order) => ['delivered', 'cancelled', 'complete'].includes(order.status) && order.paid).map((order) => ({
+        () => orders.filter((order) => ['cancelled', 'complete'].includes(order.status)).map((order) => ({
             id: `#${order.id}`,
             table: `#${order.table}`,
-            timePlaced: formatTime(order.creationTime),
-            timeDelivered: ['delivered', 'complete'].includes(order.status)
-                ? formatTime(order.creationTime)
-                : '-',
+            creationTime: order.creationTime,
+            completedTime: order.completedTime,
             total: (order.items || []).reduce((sum, item) => sum + (item.price * item.quantity), 0),
             status: order.status === 'complete' ? 'delivered' : order.status,
         })),
@@ -142,7 +140,7 @@ function WaiterDashboard() {
             title: `Alert: Table #${alert.tableNumber}`,
             description: alert.description || 'Customer needs assistance',
             time: alert.createdAt
-                ? new Date(alert.createdAt).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })
+                ? new Date(alert.createdAt).toLocaleString('en-GB', { hour: '2-digit', minute: '2-digit' })
                 : 'Now',
             unread: true,
         })),
@@ -326,18 +324,24 @@ function WaiterDashboard() {
 
     const getStatusClass = (status) => {
         switch (status) {
-            case 'ready': return 'waiter-status-ready';
             case 'new': return 'waiter-status-new';
             case 'preparing': return 'waiter-status-preparing';
+            case 'ready': return 'waiter-status-ready';
+            case 'dellivered': return 'waiter-status-delivered';
+            case 'complete': return 'waiter-status-completed';
+            case 'cancelled': return 'waiter-status-cancelled';
             default: return '';
         }
     };
 
     const getStatusText = (status) => {
         switch (status) {
-            case 'ready': return 'Ready';
-            case 'new': return 'New';
+            case 'new': return 'Ordered';
             case 'preparing': return 'Preparing';
+            case 'ready': return 'Ready';
+            case 'delivered': return 'Delivered';
+            case 'complete': return 'Completed';
+            case 'cancelled': return 'Cancelled';
             default: return status;
         }
     };

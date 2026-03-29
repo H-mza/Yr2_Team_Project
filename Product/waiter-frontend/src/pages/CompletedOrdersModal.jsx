@@ -14,10 +14,34 @@ function CompletedOrdersModal({ isOpen, onClose, orders, waiterName, onViewOrder
     const [pendingSearch, setPendingSearch] = useState('');
     const [currentPage, setCurrentPage] = useState(1);
 
+    const dateFilterTime = () => {
+        switch (dateFilter) {
+            case 'today': {
+                const d = new Date();
+                d.setHours(0, 0, 0, 0);
+                return [d.getTime(), Infinity];
+            };
+            case 'yesterday': {
+                const d = new Date();
+                d.setDate(d.getDate() - 1);
+                d.setHours(0, 0, 0, 0);
+                return [d.getTime(), d.getTime() + 86400 * 1000];
+            };
+            case 'last7days': {
+                const d = new Date();
+                d.setDate(d.getDate() - 7);
+                d.setHours(0, 0, 0, 0);
+                return [d.getTime(), Infinity];
+            };
+            default: return [0, Infinity];
+        }
+    }
+
     const filtered = useMemo(() => {
         return orders.filter((o) => {
             if (tableFilter && o.table !== tableFilter) return false;
             if (statusFilter && o.status !== statusFilter) return false;
+            if (paymentFilter && o.paid !== (paymentFilter == 'paid')) return false;
             if (searchQuery) {
                 const q = searchQuery.toLowerCase();
                 if (
@@ -25,9 +49,26 @@ function CompletedOrdersModal({ isOpen, onClose, orders, waiterName, onViewOrder
                     !o.table.toLowerCase().includes(q)
                 ) return false;
             }
+            if (dateFilter) {
+                const selectedDateFilterTime = dateFilterTime();
+                const orderCreationTime = new Date(o.creationTime).getTime()
+                console.log(orderCreationTime, selectedDateFilterTime);
+                if (selectedDateFilterTime[0] > orderCreationTime) return false;
+                if (selectedDateFilterTime[1] < orderCreationTime) return false;
+            }
             return true;
         });
-    }, [orders, tableFilter, statusFilter, searchQuery]);
+    }, [orders, tableFilter, statusFilter, searchQuery, dateFilter]);
+
+    const avgServiceTimeMins = useMemo(() => {
+        if (!filtered.length) return 0;
+        const totalMilliseconds = filtered.reduce((totalServiceTime, o) => {
+            const creationTimeMilliseconds = new Date(o.creationTime).getTime();
+            const completedTimeMilliseconds = new Date(o.completedTime).getTime();
+            return totalServiceTime + (completedTimeMilliseconds - creationTimeMilliseconds);
+        }, 0);
+        return Math.floor(totalMilliseconds / 1000 / 60 / filtered.length);
+    }, [filtered]);
 
     const totalPages = Math.ceil(filtered.length / PAGE_SIZE);
     const paginated = filtered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
@@ -51,7 +92,7 @@ function CompletedOrdersModal({ isOpen, onClose, orders, waiterName, onViewOrder
     // Pennies to pounds - div by 100
     const formatPrice = (p) => `£${Number(p/100).toFixed(2)}`;
     const formatTime = (t) => {
-        return new Date(t).toLocaleTimeString('en-GB', {
+        return new Date(t).toLocaleString('en-GB', {
             hour: '2-digit',
             minute: '2-digit',
             day: '2-digit',
@@ -69,7 +110,7 @@ function CompletedOrdersModal({ isOpen, onClose, orders, waiterName, onViewOrder
                 <header className="completed-orders-header">
                     <div className="completed-orders-header-left">
                         <span className="completed-orders-notification-icon">🔔</span>
-                        <h2>Welcome, ({waiterName || 'Waiter Name'})</h2>
+                        <h2>View Completed Orders</h2>
                     </div>
                     <button className="completed-orders-btn-secondary" onClick={onClose}>
                         Back to Dashboard
@@ -77,18 +118,16 @@ function CompletedOrdersModal({ isOpen, onClose, orders, waiterName, onViewOrder
                 </header>
 
                 <div className="completed-orders-body">
-                    <h1 className="completed-orders-page-title">View Completed Orders</h1>
-
                     {/* Date + Search row */}
                     <div className="completed-orders-filters-row">
                         <div className="completed-orders-date-filters">
-                            {['today', 'yesterday', 'last7days'].map((val, i) => (
+                            {['today', 'yesterday', 'last7days', 'all'].map((val, i) => (
                                 <button
                                     key={val}
                                     className={`completed-orders-date-btn${dateFilter === val ? ' active' : ''}`}
                                     onClick={() => handleDateFilter(val)}
                                 >
-                                    {['Today', 'Yesterday', 'Last 7 Days'][i]}
+                                    {['Today', 'Yesterday', 'Last 7 Days', 'All'][i]}
                                 </button>
                             ))}
                         </div>
@@ -96,7 +135,7 @@ function CompletedOrdersModal({ isOpen, onClose, orders, waiterName, onViewOrder
                             <input
                                 type="text"
                                 className="completed-orders-search-input"
-                                placeholder="Search Orders..."
+                                placeholder="Search by ID/Table"
                                 value={pendingSearch}
                                 onChange={(e) => setPendingSearch(e.target.value)}
                                 onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
@@ -145,7 +184,7 @@ function CompletedOrdersModal({ isOpen, onClose, orders, waiterName, onViewOrder
                     <div className="completed-orders-stats-bar">
                         <span className="completed-orders-stat-item">Orders Completed: <strong>{filtered.length}</strong></span>
                         <span className="completed-orders-stat-divider">|</span>
-                        <span className="completed-orders-stat-item">Avg Service Time: <strong>26 mins</strong></span>
+                        <span className="completed-orders-stat-item">Avg Service Time: <strong>{avgServiceTimeMins.toString() + " min" + (avgServiceTimeMins != 1 && "s")}</strong></span>
                         <span className="completed-orders-stat-divider">|</span>
                         <span className="completed-orders-stat-item">Revenue: <strong>{formatPrice(totalRevenue)}</strong></span>
                     </div>
@@ -170,7 +209,7 @@ function CompletedOrdersModal({ isOpen, onClose, orders, waiterName, onViewOrder
                                         <td>{order.id}</td>
                                         <td>{order.table}</td>
                                         <td>{formatTime(order.creationTime)}</td>
-                                        <td>{formatTime(order.completedTime)}</td>
+                                        <td>{order.completedTime ? formatTime(order.completedTime) : '-'}</td>
                                         <td>{formatPrice(order.total)}</td>
                                         <td>
                                             <span className={`completed-orders-status-badge ${order.status}`}>

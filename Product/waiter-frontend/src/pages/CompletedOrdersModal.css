@@ -106,7 +106,7 @@
 
 .completed-orders-date-filters {
     display: flex;
-    gap: 0;
+    gap: 6px;
 }
 
 .completed-orders-date-btn {

@@ -30,7 +30,7 @@ export default function ReceiptScreen() {
       month: 'short',
       year: 'numeric'
     }),
-    time: now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+    time: now.toLocaleString([], { hour: '2-digit', minute: '2-digit' }),
     items: [],
     subtotal: fallbackSubtotal,
     total: fallbackTotal,

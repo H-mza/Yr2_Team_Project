@@ -25,7 +25,7 @@ function mapOrderDto(order) {
   return {
     id: order.id,
     paid,
-    paidAt: created.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+    paidAt: created.toLocaleString([], { hour: '2-digit', minute: '2-digit' }),
     tableNumber: Number(order.tableNumber || 0),
     customerEmail: order.customer?.email || '',
     status: order.status,
@@ -65,9 +65,11 @@ function PastOrderBatch({ order, label }) {
       >
         <div className="order-summary-past-toggle-left">
           <span className="order-summary-past-toggle-label">{label}</span>
-          <span className="order-summary-past-toggle-badge">Paid • {order.paidAt}</span>
         </div>
         <div className="order-summary-past-toggle-right">
+          <span className={`waiter-status-badge ${getStatusClass(order.status)}`}>
+            {getStatusText(order.status)}
+          </span>
           <span className="order-summary-past-toggle-amount">£{subtotal.toFixed(2)}</span>
           <span className={`order-summary-chevron ${expanded ? 'order-summary-chevron--open' : ''}`}>▾</span>
         </div>
@@ -81,6 +83,30 @@ function PastOrderBatch({ order, label }) {
     </div>
   );
 }
+
+const getStatusClass = (status) => {
+  switch (status) {
+    case 'ORDERED': return 'waiter-status-new';
+    case 'PREPARING': return 'waiter-status-preparing';
+    case 'READY': return 'waiter-status-ready';
+    case 'DELIVERED': return 'waiter-status-delivered';
+    case 'COMPLETE': return 'waiter-status-completed';
+    case 'CANCELLED': return 'waiter-status-cancelled';
+    default: return '';
+  }
+};
+
+const getStatusText = (status) => {
+  switch (status) {
+    case 'ORDERED': return 'Ordered';
+    case 'PREPARING': return 'Preparing';
+    case 'READY': return 'Ready';
+    case 'DELIVERED': return 'Delivered';
+    case 'COMPLETE': return 'Completed';
+    case 'CANCELLED': return 'Cancelled';
+    default: return status;
+  }
+};
 
 /* Selectable unpaid order */
 function UnpaidOrderBatch({ order, label, selected, onToggle }) {
@@ -107,6 +133,9 @@ function UnpaidOrderBatch({ order, label, selected, onToggle }) {
           </div>
           <span className="order-summary-unpaid-header-label">{label}</span>
         </div>
+        <span className={`waiter-status-badge ${getStatusClass(order.status)}`}>
+          {getStatusText(order.status)}
+        </span>
         <span className="order-summary-unpaid-header-subtotal">£{subtotal.toFixed(2)}</span>
       </div>
 
@@ -158,7 +187,7 @@ export default function OrderSummary({ tableNumber = 1, onPayNow }) {
     [allOrders]
   );
   const unpaidOrders = useMemo(
-    () => allOrders.filter((o) => !o.paid && o.status !== 'CANCELLED'),
+    () => allOrders.filter((o) => !o.paid && o.status !== 'CANCELLED' && o.status !== 'COMPLETE'),
     [allOrders]
   );
   const cancellledOrders = useMemo(

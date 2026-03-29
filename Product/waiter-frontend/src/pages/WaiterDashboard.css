@@ -250,6 +250,12 @@
     border-color: #FF9800;
 }
 
+.waiter-status-delivered {
+    background-color: #a425ee;
+    color: #FFF9E5;
+    border-color: #a425ee;
+}
+
 .waiter-btn-action {
     background-color: transparent;
     color: #FFF9E5;

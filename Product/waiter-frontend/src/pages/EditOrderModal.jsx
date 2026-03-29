@@ -74,7 +74,7 @@ function EditOrderModal({ menu, categories, isOpen, onClose, order, onSave, onCa
 
     const formatTime = (date) => {
         if (!date) return '(Live Time)';
-        return new Date(date).toLocaleTimeString('en-GB', { 
+        return new Date(date).toLocaleString('en-GB', { 
             hour: '2-digit',
             minute: '2-digit',
             day: '2-digit',
@@ -130,10 +130,12 @@ function EditOrderModal({ menu, categories, isOpen, onClose, order, onSave, onCa
                                 value={status}
                                 onChange={(e) => setStatus(e.target.value)}
                             >
-                                <option value="new">New</option>
+                                <option value="ordered">Ordered</option>
                                 <option value="preparing">Preparing</option>
                                 <option value="ready">Ready</option>
                                 <option value="delivered">Delivered</option>
+                                <option value="complete">Completed</option>
+                                <option value="cancelled">Cancelled</option>
                             </select>
                         </div>
 

@@ -38,6 +38,51 @@
     font-size: 0.8rem;
 }
 
+.waiter-status-badge {
+    display: inline-block;
+    padding: 6px 12px;
+    border: 2px solid #FFF9E5;
+    font-size: 0.75rem;
+    letter-spacing: 1px;
+    font-family: 'Bakbak One', sans-serif;
+}
+
+.waiter-status-ready {
+    background-color: #4CAF50;
+    color: #FFF9E5;
+    border-color: #4CAF50;
+}
+
+.waiter-status-new {
+    background-color: #2196F3;
+    color: #FFF9E5;
+    border-color: #2196F3;
+}
+
+.waiter-status-preparing {
+    background-color: #FF9800;
+    color: #FFF9E5;
+    border-color: #FF9800;
+}
+
+.waiter-status-delivered {
+    background-color: #a425ee;
+    color: #FFF9E5;
+    border-color: #a425ee;
+}
+
+.waiter-status-completed {
+    background-color: #35ac17;
+    color: #FFF9E5;
+    border-color: #35ac17;
+}
+
+.waiter-status-cancelled {
+    background-color: #e93c4a;
+    color: #FFF9E5;
+    border-color: #e93c4a;
+}
+
 /* Header section */
 .order-summary-header {
   text-align: center;
