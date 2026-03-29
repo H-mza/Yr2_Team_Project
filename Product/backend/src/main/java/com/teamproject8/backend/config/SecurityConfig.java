@@ -63,6 +63,10 @@ public class SecurityConfig {
         .headers(headers -> headers.frameOptions(frame -> frame.sameOrigin()))
         .authorizeHttpRequests(auth -> auth
 
+            // Allow CORS preflight requests across the app.
+            // Browsers will send OPTIONS before POSTs that include headers like Authorization.
+            .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+
             // Public: Authentication endpoints (specific first)
             .requestMatchers("/auth/login", "/auth/register").permitAll()
             
@@ -185,6 +189,11 @@ public class SecurityConfig {
             .requestMatchers(
                 HttpMethod.GET,
                 "/notifications/subscribe").authenticated()
+
+            // Protected: List staff - admin
+            .requestMatchers(
+                HttpMethod.GET,
+                "/user/staff").hasAuthority("ROLE_ADMIN")
 
             // Protected: Delete user - admin
             .requestMatchers(

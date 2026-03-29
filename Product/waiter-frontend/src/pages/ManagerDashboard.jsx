@@ -1,32 +1,199 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import './ManagerDashboard.css';
 import ProfileModal from './ProfileModal';
 
+const API_BASE_URL = 'http://localhost:8080';
+
+function mapStaffDtoToRow(dto) {
+    const rawRole = Array.isArray(dto.roles) && dto.roles.length > 0 ? dto.roles[0] : '';
+    const role = String(rawRole).replace(/^ROLE_/, '') || '';
+    return {
+        id: dto.id,
+        name: dto.name || '',
+        email: dto.email || '',
+        role,
+    };
+}
+
 function ManagerDashboard() {
     const navigate = useNavigate();
-    const [managerName] = useState('Manager'); // TODO: Get from auth context
+    const [managerName] = useState(() => localStorage.getItem('managerName') || 'Manager');
     const [isProfileOpen, setIsProfileOpen] = useState(false);
 
-    // Placeholder employee data - TODO: Replace with API call
-    const employees = [
-        { id: 1, name: 'Admin Name', email: 'admin@example.com', role: 'Admin', onShift: false },
-        { id: 2, name: 'Waiter Name', email: 'waiter@example.com', role: 'Waiter', onShift: true },
-        { id: 3, name: 'Kitchen Name', email: 'kitchen@example.com', role: 'Kitchen', onShift: true },
-    ];
+    const [employees, setEmployees] = useState([]);
+    const [staffLoading, setStaffLoading] = useState(true);
+    const [staffLoadError, setStaffLoadError] = useState('');
+
+    const [isCreateAccountOpen, setIsCreateAccountOpen] = useState(false);
+    const [createAccountRole, setCreateAccountRole] = useState(null);
+    const [isCreatingAccount, setIsCreatingAccount] = useState(false);
+    const [accountError, setAccountError] = useState('');
+    const [accountForm, setAccountForm] = useState({
+        name: '',
+        email: '',
+        password: '',
+    });
+
+    const fetchStaffList = useCallback(async () => {
+        const token = localStorage.getItem('managerToken');
+        if (!token) {
+            setEmployees([]);
+            setStaffLoadError('Please log in again.');
+            setStaffLoading(false);
+            return;
+        }
+        setStaffLoading(true);
+        setStaffLoadError('');
+        try {
+            const response = await fetch(`${API_BASE_URL}/user/staff`, {
+                headers: {
+                    Authorization: `Bearer ${token}`,
+                },
+            });
+            if (response.status === 401 || response.status === 403) {
+                setStaffLoadError('Session expired or not authorized.');
+                setEmployees([]);
+                return;
+            }
+            if (!response.ok) {
+                setStaffLoadError('Could not load employees.');
+                return;
+            }
+            const data = await response.json();
+            setEmployees(Array.isArray(data) ? data.map(mapStaffDtoToRow) : []);
+        } catch {
+            setStaffLoadError('Could not connect to backend.');
+        } finally {
+            setStaffLoading(false);
+        }
+    }, []);
+
+    useEffect(() => {
+        fetchStaffList();
+    }, [fetchStaffList]);
 
     const handleBack = () => {
         navigate(-1);
     };
 
     const handleCreateAccount = (role) => {
-        // TODO: Open create-account modal for role (admin, waiter, kitchen, customer)
-        console.log('Create account:', role);
+        setAccountError('');
+        setCreateAccountRole(role);
+        setAccountForm({
+            name: '',
+            email: '',
+            password: '',
+        });
+        setIsCreateAccountOpen(true);
     };
 
-    const handleDeleteAccount = (id) => {
-        // TODO: Confirm and call delete API
-        console.log('Delete account:', id);
+    const handleDeleteAccount = async (id) => {
+        if (!window.confirm('Delete this account? This cannot be undone.')) {
+            return;
+        }
+        const token = localStorage.getItem('managerToken');
+        if (!token) {
+            setStaffLoadError('Your session expired. Please log in again.');
+            return;
+        }
+        try {
+            const response = await fetch(`${API_BASE_URL}/user/${id}`, {
+                method: 'DELETE',
+                headers: {
+                    Authorization: `Bearer ${token}`,
+                },
+            });
+            if (!response.ok) {
+                const text = await response.text().catch(() => '');
+                setStaffLoadError(text || 'Failed to delete account.');
+                return;
+            }
+            await fetchStaffList();
+        } catch {
+            setStaffLoadError('Could not connect to backend.');
+        }
+    };
+
+    const createAccountRoleLabel = (() => {
+        if (!createAccountRole) return 'Account';
+        if (createAccountRole === 'admin') return 'Admin';
+        if (createAccountRole === 'waiter') return 'Waiter';
+        if (createAccountRole === 'kitchen') return 'Kitchen';
+        if (createAccountRole === 'customer') return 'Customer';
+        return 'Account';
+    })();
+
+    const isStaffRole =
+        createAccountRole === 'admin'
+        || createAccountRole === 'waiter'
+        || createAccountRole === 'kitchen';
+
+    const staffEndpoint = (() => {
+        switch (createAccountRole) {
+            case 'admin':
+                return `${API_BASE_URL}/auth/register/staff/admin`;
+            case 'waiter':
+                return `${API_BASE_URL}/auth/register/staff/waiter`;
+            case 'kitchen':
+                return `${API_BASE_URL}/auth/register/staff/kitchen`;
+            default:
+                return null;
+        }
+    })();
+
+    const customerEndpoint = `${API_BASE_URL}/auth/register/customer`;
+
+    const handleCreateAccountSubmit = async (e) => {
+        e.preventDefault();
+        setAccountError('');
+        setIsCreatingAccount(true);
+
+        try {
+            if (!createAccountRole) return;
+
+            const token = localStorage.getItem('managerToken');
+
+            if (isStaffRole && !token) {
+                setAccountError('Your session expired. Please log in again.');
+                return;
+            }
+
+            const body = {
+                name: accountForm.name,
+                email: accountForm.email,
+                password: accountForm.password,
+            };
+
+            const endpoint = isStaffRole ? staffEndpoint : customerEndpoint;
+            const headers = {
+                'Content-Type': 'application/json',
+            };
+            if (isStaffRole) {
+                headers.Authorization = `Bearer ${token}`;
+            }
+
+            const response = await fetch(endpoint, {
+                method: 'POST',
+                headers,
+                body: JSON.stringify(body),
+            });
+
+            if (!response.ok) {
+                const text = await response.text().catch(() => '');
+                setAccountError(text || 'Failed to create account.');
+                return;
+            }
+
+            setIsCreateAccountOpen(false);
+            if (isStaffRole) {
+                await fetchStaffList();
+            }
+        } catch {
+            setAccountError('Could not connect to backend.');
+        } finally {
+            setIsCreatingAccount(false);
+        }
     };
 
     return (
@@ -52,16 +219,16 @@ function ManagerDashboard() {
                     <div className="manager-accounts-actions">
                         <h3>Create account</h3>
                         <div className="manager-create-buttons">
-                            <button className="manager-action-btn" onClick={() => handleCreateAccount('admin')}>
+                            <button type="button" className="manager-action-btn" onClick={() => handleCreateAccount('admin')}>
                                 Create Admin
                             </button>
-                            <button className="manager-action-btn" onClick={() => handleCreateAccount('waiter')}>
+                            <button type="button" className="manager-action-btn" onClick={() => handleCreateAccount('waiter')}>
                                 Create Waiter
                             </button>
-                            <button className="manager-action-btn" onClick={() => handleCreateAccount('kitchen')}>
+                            <button type="button" className="manager-action-btn" onClick={() => handleCreateAccount('kitchen')}>
                                 Create Kitchen
                             </button>
-                            <button className="manager-action-btn" onClick={() => handleCreateAccount('customer')}>
+                            <button type="button" className="manager-action-btn" onClick={() => handleCreateAccount('customer')}>
                                 Create Customer
                             </button>
                         </div>
@@ -70,6 +237,10 @@ function ManagerDashboard() {
 
                 <section className="manager-employee-section">
                     <h2>Employee data</h2>
+                    <p className="manager-section-desc">Staff accounts in the system (customers are not listed here).</p>
+                    {staffLoadError ? (
+                        <p className="manager-staff-error" role="alert">{staffLoadError}</p>
+                    ) : null}
                     <div className="manager-employee-table-container">
                         <table className="manager-employee-table">
                             <thead>
@@ -77,33 +248,119 @@ function ManagerDashboard() {
                                     <th>Name</th>
                                     <th>Email</th>
                                     <th>Role</th>
-                                    <th>On shift</th>
                                     <th>Action</th>
                                 </tr>
                             </thead>
                             <tbody>
-                                {employees.map((emp) => (
-                                    <tr key={emp.id}>
-                                        <td>{emp.name}</td>
-                                        <td>{emp.email}</td>
-                                        <td>{emp.role}</td>
-                                        <td>{emp.onShift ? 'Yes' : 'No'}</td>
-                                        <td>
-                                            <button
-                                                type="button"
-                                                className="manager-btn-delete"
-                                                onClick={() => handleDeleteAccount(emp.id)}
-                                            >
-                                                Delete
-                                            </button>
-                                        </td>
+                                {staffLoading ? (
+                                    <tr>
+                                        <td colSpan={4}>Loading…</td>
                                     </tr>
-                                ))}
+                                ) : employees.length === 0 ? (
+                                    <tr>
+                                        <td colSpan={4}>No staff accounts yet.</td>
+                                    </tr>
+                                ) : (
+                                    employees.map((emp) => (
+                                        <tr key={emp.id}>
+                                            <td>{emp.name}</td>
+                                            <td>{emp.email}</td>
+                                            <td>{emp.role}</td>
+                                            <td>
+                                                <button
+                                                    type="button"
+                                                    className="manager-btn-delete"
+                                                    onClick={() => handleDeleteAccount(emp.id)}
+                                                >
+                                                    Delete
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    ))
+                                )}
                             </tbody>
                         </table>
                     </div>
                 </section>
             </main>
+
+            {isCreateAccountOpen && (
+                <div
+                    className="manager-account-modal-overlay"
+                    onClick={() => setIsCreateAccountOpen(false)}
+                >
+                    <div
+                        className="manager-account-modal-container"
+                        onClick={(e) => e.stopPropagation()}
+                    >
+                        <header className="manager-account-modal-header">
+                            <h2 className="manager-account-modal-title">
+                                Create {createAccountRoleLabel} account
+                            </h2>
+                            <button
+                                type="button"
+                                className="manager-account-modal-close-btn"
+                                onClick={() => setIsCreateAccountOpen(false)}
+                                aria-label="Close"
+                            >
+                                ×
+                            </button>
+                        </header>
+
+                        <form className="manager-account-modal-form" onSubmit={handleCreateAccountSubmit}>
+                            <div className="manager-account-form-group">
+                                <label htmlFor="accountName">Name:</label>
+                                <input
+                                    id="accountName"
+                                    type="text"
+                                    value={accountForm.name}
+                                    onChange={(e) => setAccountForm((p) => ({ ...p, name: e.target.value }))}
+                                    required
+                                />
+                            </div>
+
+                            <div className="manager-account-form-group">
+                                <label htmlFor="accountEmail">Email:</label>
+                                <input
+                                    id="accountEmail"
+                                    type="email"
+                                    value={accountForm.email}
+                                    onChange={(e) => setAccountForm((p) => ({ ...p, email: e.target.value }))}
+                                    required
+                                />
+                            </div>
+
+                            <div className="manager-account-form-group">
+                                <label htmlFor="accountPassword">Password:</label>
+                                <input
+                                    id="accountPassword"
+                                    type="password"
+                                    value={accountForm.password}
+                                    onChange={(e) => setAccountForm((p) => ({ ...p, password: e.target.value }))}
+                                    required
+                                />
+                            </div>
+
+                            {accountError ? (
+                                <p className="manager-account-modal-error">{accountError}</p>
+                            ) : null}
+
+                            <div className="manager-account-modal-actions">
+                                <button type="submit" className="manager-account-btn-primary" disabled={isCreatingAccount}>
+                                    {isCreatingAccount ? 'Creating...' : 'Create'}
+                                </button>
+                                <button
+                                    type="button"
+                                    className="manager-account-btn-secondary"
+                                    onClick={() => setIsCreateAccountOpen(false)}
+                                >
+                                    Cancel
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            )}
 
             <ProfileModal
                 isOpen={isProfileOpen}
@@ -111,6 +368,8 @@ function ManagerDashboard() {
                 user={{ name: managerName, role: 'Manager / Admin Account' }}
                 onLogout={() => {
                     setIsProfileOpen(false);
+                    localStorage.removeItem('managerToken');
+                    localStorage.removeItem('managerName');
                     navigate('/manager-login');
                 }}
             />

@@ -96,6 +96,37 @@ public class UserControllerTest {
   }
 
   @Test
+  void listStaff_Admin_ReturnsOk() throws Exception {
+
+    String token = jwtService.generateToken(admin.getEmail());
+
+    MvcResult action = mockMvc
+        .perform(MockMvcRequestBuilders.get("/user/staff")
+            .header("Authorization", "Bearer " + token)
+            .accept(MediaType.APPLICATION_JSON))
+        .andReturn();
+
+    assertEquals(HttpStatus.OK.value(), action.getResponse().getStatus());
+    String body = action.getResponse().getContentAsString();
+    assertTrue(body.contains(admin.getEmail()));
+    assertTrue(body.contains(waiter.getEmail()));
+  }
+
+  @Test
+  void listStaff_Waiter_ReturnsForbidden() throws Exception {
+
+    String token = jwtService.generateToken(waiter.getEmail());
+
+    MvcResult action = mockMvc
+        .perform(MockMvcRequestBuilders.get("/user/staff")
+            .header("Authorization", "Bearer " + token)
+            .accept(MediaType.APPLICATION_JSON))
+        .andReturn();
+
+    assertEquals(HttpStatus.FORBIDDEN.value(), action.getResponse().getStatus());
+  }
+
+  @Test
   void deleteUser_Admin_ReturnsNoContent() throws Exception {
 
     String token = jwtService.generateToken(admin.getEmail());

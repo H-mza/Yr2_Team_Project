@@ -147,6 +147,13 @@
     opacity: 0.95;
 }
 
+.manager-staff-error {
+    font-family: Arial, sans-serif;
+    font-size: 0.9rem;
+    margin: 0 0 12px;
+    color: #ffb4b4;
+}
+
 .manager-accounts-actions h3 {
     font-size: 1.1rem;
     letter-spacing: 1px;
@@ -294,4 +301,177 @@
         padding: 8px 5px;
         font-size: 0.75rem;
     }
+}
+
+/* Account creation modal */
+.manager-account-modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 1000;
+    box-sizing: border-box;
+}
+
+.manager-account-modal-container {
+    background-color: #4A9782;
+    border: 3px solid #FFF9E5;
+    max-width: 720px;
+    width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    font-family: 'Bakbak One', sans-serif;
+}
+
+.manager-account-modal-header {
+    background-color: #2D1810;
+    color: #FFF9E5;
+    padding: 15px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 2px solid #FFF9E5;
+    gap: 15px;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+.manager-account-modal-title {
+    font-size: 1.4rem;
+    letter-spacing: 1px;
+    margin: 0;
+    color: #FFF9E5;
+    font-family: 'Bakbak One', sans-serif;
+}
+
+.manager-account-modal-close-btn {
+    background-color: transparent;
+    color: #FFF9E5;
+    border: 2px solid #FFF9E5;
+    font-size: 1.5rem;
+    width: 40px;
+    height: 40px;
+    cursor: pointer;
+    font-family: Arial, sans-serif;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+}
+
+.manager-account-modal-close-btn:hover {
+    background-color: #FFF9E5;
+    color: #2D1810;
+}
+
+.manager-account-modal-form {
+    padding: 18px 20px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.manager-account-form-group {
+    text-align: left;
+}
+
+.manager-account-form-group label {
+    display: block;
+    font-size: 1.05rem;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+    color: #FFF9E5;
+    font-family: 'Bakbak One', sans-serif;
+}
+
+.manager-account-form-group input {
+    width: 100%;
+    padding: 12px 15px;
+    font-size: 0.9rem;
+    background-color: transparent;
+    border: 2px solid #FFF9E5;
+    color: #FFF9E5;
+    font-family: Arial, sans-serif;
+    transition: all 0.3s ease;
+    box-sizing: border-box;
+}
+
+.manager-account-form-group input::placeholder {
+    color: rgba(255, 249, 229, 0.5);
+    font-style: italic;
+}
+
+.manager-account-form-group input:focus {
+    outline: none;
+    background-color: rgba(255, 249, 229, 0.1);
+    border-color: #FFF9E5;
+}
+
+.manager-account-checkbox-row input {
+    width: auto;
+}
+
+.manager-account-modal-error {
+    margin: 0;
+    color: #FFD6D6;
+    font-family: Arial, sans-serif;
+    font-size: 0.9rem;
+}
+
+.manager-account-modal-actions {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    justify-content: flex-end;
+    margin-top: 6px;
+}
+
+.manager-account-btn-primary {
+    background-color: #FFF9E5;
+    color: #2D1810;
+    padding: 10px 18px;
+    border: 2px solid #FFF9E5;
+    cursor: pointer;
+    font-size: 0.95rem;
+    font-family: 'Bakbak One', sans-serif;
+    letter-spacing: 1px;
+    transition: all 0.3s ease;
+}
+
+.manager-account-btn-primary:hover:enabled {
+    background-color: #2D1810;
+    color: #FFF9E5;
+    border-color: #2D1810;
+}
+
+.manager-account-btn-primary:disabled {
+    opacity: 0.65;
+    cursor: default;
+}
+
+.manager-account-btn-secondary {
+    background-color: transparent;
+    color: #FFF9E5;
+    padding: 10px 18px;
+    border: 2px solid #FFF9E5;
+    cursor: pointer;
+    font-size: 0.95rem;
+    font-family: 'Bakbak One', sans-serif;
+    letter-spacing: 1px;
+    transition: all 0.3s ease;
+}
+
+.manager-account-btn-secondary:hover:enabled {
+    background-color: #FFF9E5;
+    color: #2D1810;
 }
