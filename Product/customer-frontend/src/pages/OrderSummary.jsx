@@ -294,7 +294,7 @@ export default function OrderSummary({ tableNumber = 1, onPayNow }) {
             <section className="order-summary-section">
               <div className="order-summary-section-heading">
                 <span className="order-summary-section-heading-line" />
-                <span className="order-summary-section-heading-text">Past Orders</span>
+                <span className="order-summary-section-heading-text">Paid Orders</span>
                 <span className="order-summary-section-heading-line" />
               </div>
               {pastOrders.map((order, i) => (
