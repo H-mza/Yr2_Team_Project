@@ -35,9 +35,12 @@ public class DataInit {
   private final String kitchenEmail = "kitchen@example.com";
   private final String customerEmail = "customer@example.com";
 
-  private final List<String> menuCategories = List.of("PIZZA", "SIDES", "DRINKS");
-  private final List<String> allergens = List.of("Dairy", "Gluten");
-  private final List<String> dietaryRestrictions = List.of("Vegetarian", "Vegan", "Non-Veg");
+  private final List<String> menuCategories = List.of(
+      "STARTERS", "PIZZA", "SALADS", "SIDES", "DESSERTS", "DRINKS");
+  private final List<String> allergens = List.of(
+      "Dairy", "Gluten");
+  private final List<String> dietaryRestrictions = List.of(
+      "Vegetarian", "Vegan", "Non-Veg");
 
   @Bean
   @Order(1)
@@ -246,6 +249,51 @@ public class DataInit {
         menuItem.setStock(5L);
         menuItem.setMenuCategory(menuCategoryMap.get("DRINKS"));
         menuItem.setImageUrl("/static/images/menu-item/sparklingwater.png");
+        menuItemRepository.save(menuItem);
+      }
+
+      if (menuItemRepository.findByName("Caesar Salad").isEmpty()) {
+        MenuItem menuItem = new MenuItem();
+        menuItem.setName("Caesar Salad");
+        menuItem.setDescription("Low calorie, filling salad");
+        menuItem.setPrice(500L);
+        menuItem.setCostToCreate(50L);
+        menuItem.setCalories(125L);
+        menuItem.setStock(5L);
+        menuItem.setMenuCategory(menuCategoryMap.get("SALADS"));
+        menuItem.setAllergens(List.of(allergenMap.get("Gluten")));
+        menuItem.setDietaryRestrictions(List.of(dietaryRestrictionMap.get("Vegan")));
+        menuItem.setImageUrl("/images/menu-item/caesarsalad.png");
+        menuItemRepository.save(menuItem);
+      }
+
+      if (menuItemRepository.findByName("Bread Sticks").isEmpty()) {
+        MenuItem menuItem = new MenuItem();
+        menuItem.setName("Bread Sticks");
+        menuItem.setDescription("The perfect crunch");
+        menuItem.setPrice(100L);
+        menuItem.setCostToCreate(50L);
+        menuItem.setCalories(200L);
+        menuItem.setStock(5L);
+        menuItem.setMenuCategory(menuCategoryMap.get("STARTERS"));
+        menuItem.setAllergens(List.of(allergenMap.get("Gluten")));
+        menuItem.setDietaryRestrictions(List.of(dietaryRestrictionMap.get("Vegan")));
+        menuItem.setImageUrl("/images/menu-item/breadsticks.png");
+        menuItemRepository.save(menuItem);
+      }
+
+      if (menuItemRepository.findByName("Toffee Pudding").isEmpty()) {
+        MenuItem menuItem = new MenuItem();
+        menuItem.setName("Toffee Pudding");
+        menuItem.setDescription("Soft, spongy cake covered in hot toffee");
+        menuItem.setPrice(800L);
+        menuItem.setCostToCreate(50L);
+        menuItem.setCalories(500L);
+        menuItem.setStock(5L);
+        menuItem.setMenuCategory(menuCategoryMap.get("DESSERTS"));
+        menuItem.setAllergens(List.of(allergenMap.get("Gluten")));
+        menuItem.setDietaryRestrictions(List.of(dietaryRestrictionMap.get("Vegan")));
+        menuItem.setImageUrl("/images/menu-item/toffeepudding.png");
         menuItemRepository.save(menuItem);
       }
     };
