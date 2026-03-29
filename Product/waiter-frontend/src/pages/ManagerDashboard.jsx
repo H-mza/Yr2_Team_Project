@@ -33,7 +33,7 @@ function ManagerDashboard() {
         <div className="manager-dashboard-container">
             <header className="manager-dashboard-header">
                 <div className="manager-header-left">
-                    <img src="/yumlogo.png" alt="YUM Logo" className="manager-dashboard-restaurant-logo" />
+                    <img src={`${import.meta.env.BASE_URL}yumlogo.png`} alt="YUM Logo" className="manager-dashboard-restaurant-logo" />
                     <button className="manager-back-btn" onClick={handleBack} aria-label="Go back">←</button>
                 </div>
                 <div className="manager-header-center">

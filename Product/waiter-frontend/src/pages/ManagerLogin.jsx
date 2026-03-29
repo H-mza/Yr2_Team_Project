@@ -55,7 +55,7 @@ function ManagerLogin() {
             <div className="manager-login-wrapper">
                 <div className="manager-login-box">
                     <div className="manager-logo-container">
-                        <img src="/yumlogo.png" alt="YUM Logo" className="manager-login-restaurant-logo" />
+                        <img src={`${import.meta.env.BASE_URL}yumlogo.png`} alt="YUM Logo" className="manager-login-restaurant-logo" />
                     </div>
 
                     <h2 className="manager-login-page-title">Manager / Admin Login</h2>
