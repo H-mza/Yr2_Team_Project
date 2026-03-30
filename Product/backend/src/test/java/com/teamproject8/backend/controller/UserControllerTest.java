@@ -1,6 +1,7 @@
 package com.teamproject8.backend.controller;
 
 import com.teamproject8.backend.dto.request.UpdatePasswordRequest;
+import com.teamproject8.backend.dto.request.UpdateProfileRequest;
 import com.teamproject8.backend.factory.UserFactory;
 import com.teamproject8.backend.mapper.UserInfoMapper;
 import com.teamproject8.backend.models.AdminStaff;
@@ -99,6 +100,67 @@ public class UserControllerTest {
   }
 
   @Test
+  void listStaff_Admin_ReturnsOk() throws Exception {
+
+    String token = jwtService.generateToken(admin.getEmail());
+
+    MvcResult action = mockMvc
+        .perform(MockMvcRequestBuilders.get("/user/staff")
+            .header("Authorization", "Bearer " + token)
+            .accept(MediaType.APPLICATION_JSON))
+        .andReturn();
+
+    assertEquals(HttpStatus.OK.value(), action.getResponse().getStatus());
+    String body = action.getResponse().getContentAsString();
+    assertTrue(body.contains(admin.getEmail()));
+    assertTrue(body.contains(waiter.getEmail()));
+  }
+
+  @Test
+  void listStaff_Waiter_ReturnsForbidden() throws Exception {
+
+    String token = jwtService.generateToken(waiter.getEmail());
+
+    MvcResult action = mockMvc
+        .perform(MockMvcRequestBuilders.get("/user/staff")
+            .header("Authorization", "Bearer " + token)
+            .accept(MediaType.APPLICATION_JSON))
+        .andReturn();
+
+    assertEquals(HttpStatus.FORBIDDEN.value(), action.getResponse().getStatus());
+  }
+
+  @Test
+  void listCustomers_Admin_ReturnsOk() throws Exception {
+
+    String token = jwtService.generateToken(admin.getEmail());
+
+    MvcResult action = mockMvc
+        .perform(MockMvcRequestBuilders.get("/user/customers")
+            .header("Authorization", "Bearer " + token)
+            .accept(MediaType.APPLICATION_JSON))
+        .andReturn();
+
+    assertEquals(HttpStatus.OK.value(), action.getResponse().getStatus());
+    String body = action.getResponse().getContentAsString();
+    assertTrue(body.contains(customer.getEmail()));
+  }
+
+  @Test
+  void listCustomers_Waiter_ReturnsForbidden() throws Exception {
+
+    String token = jwtService.generateToken(waiter.getEmail());
+
+    MvcResult action = mockMvc
+        .perform(MockMvcRequestBuilders.get("/user/customers")
+            .header("Authorization", "Bearer " + token)
+            .accept(MediaType.APPLICATION_JSON))
+        .andReturn();
+
+    assertEquals(HttpStatus.FORBIDDEN.value(), action.getResponse().getStatus());
+  }
+
+  @Test
   void deleteUser_Admin_ReturnsNoContent() throws Exception {
 
     String token = jwtService.generateToken(admin.getEmail());
@@ -191,5 +253,43 @@ public class UserControllerTest {
 
     assertTrue(passwordEncoder.matches(password.getPassword(),
         userInfoRepository.findById(customer.getId()).get().getPassword()));
+  }
+
+  @Test
+  void updateProfile_AdminSelf_ReturnsOk() throws Exception {
+
+    UpdateProfileRequest body = new UpdateProfileRequest("Renamed Admin");
+
+    String token = jwtService.generateToken(admin.getEmail());
+
+    MvcResult action = mockMvc.perform(
+            MockMvcRequestBuilders.patch("/user/" + admin.getId() + "/profile")
+                .header("Authorization", "Bearer " + token)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(body))
+                .accept(MediaType.APPLICATION_JSON))
+        .andReturn();
+
+    assertEquals(HttpStatus.OK.value(), action.getResponse().getStatus());
+    assertEquals("Renamed Admin",
+        userInfoRepository.findById(admin.getId()).get().getName());
+  }
+
+  @Test
+  void updateProfile_WaiterOtherUser_ReturnsForbidden() throws Exception {
+
+    UpdateProfileRequest body = new UpdateProfileRequest("Not Allowed");
+
+    String token = jwtService.generateToken(waiter.getEmail());
+
+    MvcResult action = mockMvc.perform(
+            MockMvcRequestBuilders.patch("/user/" + customer.getId() + "/profile")
+                .header("Authorization", "Bearer " + token)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(body))
+                .accept(MediaType.APPLICATION_JSON))
+        .andReturn();
+
+    assertEquals(HttpStatus.FORBIDDEN.value(), action.getResponse().getStatus());
   }
 }

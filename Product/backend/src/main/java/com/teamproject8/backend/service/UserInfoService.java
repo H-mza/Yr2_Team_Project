@@ -6,9 +6,13 @@ import com.teamproject8.backend.factory.UserFactory;
 import com.teamproject8.backend.models.AdminStaff;
 import com.teamproject8.backend.models.Customer;
 import com.teamproject8.backend.models.KitchenStaff;
+import com.teamproject8.backend.models.Staff;
 import com.teamproject8.backend.models.UserInfo;
 import com.teamproject8.backend.models.WaiterStaff;
+import com.teamproject8.backend.repository.CustomerRepository;
+import com.teamproject8.backend.repository.StaffRepository;
 import com.teamproject8.backend.repository.UserInfoRepository;
+import java.util.List;
 import java.util.Optional;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -30,6 +34,8 @@ import org.springframework.stereotype.Service;
 public class UserInfoService implements UserDetailsService {
 
   private final UserInfoRepository userInfoRepository;
+  private final CustomerRepository customerRepository;
+  private final StaffRepository staffRepository;
   private final PasswordEncoder passwordEncoder;
   private final AuthenticationManager authenticationManager;
   private final UserFactory userFactory;
@@ -38,17 +44,23 @@ public class UserInfoService implements UserDetailsService {
    * Construct with dependencies.
    *
    * @param userInfoRepository UserInfoRepository dependency.
+   * @param customerRepository CustomerRepository dependency.
+   * @param staffRepository StaffRepository dependency.
    * @param passwordEncoder PasswordEncoder dependency.
    * @param authenticationManager AuthenticationManager dependency.
    * @param userFactory UserFactory dependency.
    */
   public UserInfoService(
       UserInfoRepository userInfoRepository,
+      CustomerRepository customerRepository,
+      StaffRepository staffRepository,
       @Lazy PasswordEncoder passwordEncoder,
       @Lazy AuthenticationManager authenticationManager,
       UserFactory userFactory
   ) {
     this.userInfoRepository = userInfoRepository;
+    this.customerRepository = customerRepository;
+    this.staffRepository = staffRepository;
     this.passwordEncoder = passwordEncoder;
     this.authenticationManager = authenticationManager;
     this.userFactory = userFactory;
@@ -81,6 +93,21 @@ public class UserInfoService implements UserDetailsService {
       throw new UsernameNotFoundException("Email not registered: " + user.getEmail());
     }
     user.setPassword(passwordEncoder.encode(password));
+    return userInfoRepository.save(user);
+  }
+
+  /**
+   * Update display name for an existing user.
+   *
+   * @param user The user to update (must be managed / loaded from DB).
+   * @param name The new display name.
+   * @return The saved user.
+   */
+  public <T extends UserInfo> T updateDisplayName(T user, String name) {
+    if (userInfoRepository.findById(user.getId()).isEmpty()) {
+      throw new UsernameNotFoundException("User not found: " + user.getId());
+    }
+    user.setName(name);
     return userInfoRepository.save(user);
   }
 
@@ -127,6 +154,24 @@ public class UserInfoService implements UserDetailsService {
     return userInfoRepository
         .findByEmail(email)
         .orElseThrow(() -> new ResourceNotFoundException("User doesn't exist"));
+  }
+
+  /**
+   * Get all Users with ROLE_CUSTOMER role.
+   *
+   * @return List of all Users with ROLE_CUSTOMER role.
+   */
+  public List<Customer> getAllCustomers() {
+    return customerRepository.findAll();
+  }
+
+  /**
+   * Get all Users with staff role (ROLE_ADMIN, ROLE_WAITER, ROLE_KITCHEN).
+   *
+   * @return List of all Users with staff role.
+   */
+  public List<Staff> getAllStaff() {
+    return staffRepository.findAll();
   }
 
   /**
