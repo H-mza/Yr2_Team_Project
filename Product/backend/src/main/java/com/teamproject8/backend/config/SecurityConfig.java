@@ -194,6 +194,9 @@ public class SecurityConfig {
             .requestMatchers(
                 HttpMethod.GET,
                 "/user/staff").hasAuthority("ROLE_ADMIN")
+            .requestMatchers(
+                HttpMethod.GET,
+                "/user/customers").hasAuthority("ROLE_ADMIN")
 
             // Protected: Delete user - admin
             .requestMatchers(

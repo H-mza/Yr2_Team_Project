@@ -1,12 +1,15 @@
 package com.teamproject8.backend.controller;
 
+import com.teamproject8.backend.dto.CustomerDto;
 import com.teamproject8.backend.dto.StaffDto;
 import com.teamproject8.backend.dto.UserInfoDto;
 import com.teamproject8.backend.dto.request.UpdatePasswordRequest;
 import com.teamproject8.backend.dto.request.UpdateProfileRequest;
+import com.teamproject8.backend.mapper.CustomerMapper;
 import com.teamproject8.backend.mapper.StaffMapper;
 import com.teamproject8.backend.mapper.UserInfoMapper;
 import com.teamproject8.backend.models.UserInfo;
+import com.teamproject8.backend.repository.CustomerRepository;
 import com.teamproject8.backend.repository.StaffRepository;
 import com.teamproject8.backend.repository.UserInfoRepository;
 import com.teamproject8.backend.service.UserInfoService;
@@ -35,31 +38,39 @@ import org.springframework.web.bind.annotation.RestController;
 public class UserController {
 
   private final UserInfoRepository userInfoRepository;
+  private final CustomerRepository customerRepository;
   private final StaffRepository staffRepository;
   private final UserInfoService userInfoService;
   private final UserInfoMapper userInfoMapper;
+  private final CustomerMapper customerMapper;
   private final StaffMapper staffMapper;
 
   /**
    * Construct controller with injected dependencies.
    *
    * @param userInfoRepository UserInfoRepository dependency.
+   * @param customerRepository CustomerRepository dependency.
    * @param staffRepository StaffRepository dependency.
    * @param userInfoService UserInfoService dependency.
    * @param userInfoMapper UserInfoMapper dependency.
+   * @param customerMapper CustomerMapper dependency.
    * @param staffMapper StaffMapper dependency.
    */
   public UserController(
       UserInfoRepository userInfoRepository,
+      CustomerRepository customerRepository,
       StaffRepository staffRepository,
       UserInfoService userInfoService,
       UserInfoMapper userInfoMapper,
+      CustomerMapper customerMapper,
       StaffMapper staffMapper
   ) {
     this.userInfoRepository = userInfoRepository;
+    this.customerRepository = customerRepository;
     this.staffRepository = staffRepository;
     this.userInfoService = userInfoService;
     this.userInfoMapper = userInfoMapper;
+    this.customerMapper = customerMapper;
     this.staffMapper = staffMapper;
   }
 
@@ -73,6 +84,18 @@ public class UserController {
     List<StaffDto> staff =
         staffRepository.findAll().stream().map(staffMapper::toDto).toList();
     return ResponseEntity.ok(staff);
+  }
+
+  /**
+   * List all customer accounts (admin only; enforced in security config).
+   *
+   * @return Customers as DTOs.
+   */
+  @GetMapping("/customers")
+  public ResponseEntity<List<CustomerDto>> listCustomers() {
+    List<CustomerDto> customers =
+        customerRepository.findAll().stream().map(customerMapper::toDto).toList();
+    return ResponseEntity.ok(customers);
   }
 
   /**

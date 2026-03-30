@@ -133,6 +133,18 @@
     min-width: 0;
 }
 
+.manager-data-sections {
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+    display: flex;
+    gap: 20px;
+}
+
+.manager-customer-section {
+    flex: 1;
+}
+
 .manager-accounts-section h2,
 .manager-employee-section h2 {
     font-size: 1.5rem;
@@ -274,6 +286,13 @@
         max-width: 100%;
         align-self: stretch;
     }
+
+    .manager-data-sections {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        align-self: stretch;
+    }
 }
 
 @media (max-width: 768px) {
@@ -287,6 +306,11 @@
 
     .manager-header-center {
         min-width: 0;
+    }
+
+    .manager-data-sections {
+        flex-direction: column;
+        gap: 15px;
     }
 }
 

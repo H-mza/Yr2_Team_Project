@@ -18,6 +18,17 @@ function mapStaffDtoToRow(dto) {
     };
 }
 
+function mapCustomerDtoToRow(dto) {
+    const rawRole = Array.isArray(dto.roles) && dto.roles.length > 0 ? dto.roles[0] : 'ROLE_CUSTOMER';
+    const role = String(rawRole).replace(/^ROLE_/, '') || 'CUSTOMER';
+    return {
+        id: dto.id,
+        name: dto.name || '',
+        email: dto.email || '',
+        role,
+    };
+}
+
 function ManagerDashboard() {
     const navigate = useNavigate();
     const [managerName, setManagerName] = useState(() => localStorage.getItem('managerName') || 'Manager');
@@ -33,8 +44,11 @@ function ManagerDashboard() {
     const [isChangePasswordOpen, setIsChangePasswordOpen] = useState(false);
 
     const [employees, setEmployees] = useState([]);
+    const [customers, setCustomers] = useState([]);
     const [staffLoading, setStaffLoading] = useState(true);
+    const [customerLoading, setCustomerLoading] = useState(true);
     const [staffLoadError, setStaffLoadError] = useState('');
+    const [customerLoadError, setCustomerLoadError] = useState('');
 
     const [isCreateAccountOpen, setIsCreateAccountOpen] = useState(false);
     const [createAccountRole, setCreateAccountRole] = useState(null);
@@ -80,9 +94,47 @@ function ManagerDashboard() {
         }
     }, []);
 
+    const fetchCustomerList = useCallback(async () => {
+        const token = localStorage.getItem('managerToken');
+        if (!token) {
+            setCustomers([]);
+            setCustomerLoadError('Please log in again.');
+            setCustomerLoading(false);
+            return;
+        }
+        setCustomerLoading(true);
+        setCustomerLoadError('');
+        try {
+            const response = await fetch(`${API_BASE_URL}/user/customers`, {
+                headers: {
+                    Authorization: `Bearer ${token}`,
+                },
+            });
+            if (response.status === 401 || response.status === 403) {
+                setCustomerLoadError('Session expired or not authorized.');
+                setCustomers([]);
+                return;
+            }
+            if (!response.ok) {
+                setCustomerLoadError('Could not load customers.');
+                return;
+            }
+            const data = await response.json();
+            setCustomers(Array.isArray(data) ? data.map(mapCustomerDtoToRow) : []);
+        } catch {
+            setCustomerLoadError('Could not connect to backend.');
+        } finally {
+            setCustomerLoading(false);
+        }
+    }, []);
+
+    const fetchAccountData = useCallback(async () => {
+        await Promise.all([fetchStaffList(), fetchCustomerList()]);
+    }, [fetchStaffList, fetchCustomerList]);
+
     useEffect(() => {
-        fetchStaffList();
-    }, [fetchStaffList]);
+        fetchAccountData();
+    }, [fetchAccountData]);
 
     const handleBack = () => {
         navigate(-1);
@@ -120,7 +172,7 @@ function ManagerDashboard() {
                 setStaffLoadError(text || 'Failed to delete account.');
                 return;
             }
-            await fetchStaffList();
+            await fetchAccountData();
         } catch {
             setStaffLoadError('Could not connect to backend.');
         }
@@ -199,6 +251,8 @@ function ManagerDashboard() {
             setIsCreateAccountOpen(false);
             if (isStaffRole) {
                 await fetchStaffList();
+            } else {
+                await fetchCustomerList();
             }
         } catch {
             setAccountError('Could not connect to backend.');
@@ -246,53 +300,103 @@ function ManagerDashboard() {
                     </div>
                 </section>
 
-                <section className="manager-employee-section">
-                    <h2>Employee data</h2>
-                    <p className="manager-section-desc">Staff accounts in the system (customers are not listed here).</p>
-                    {staffLoadError ? (
-                        <p className="manager-staff-error" role="alert">{staffLoadError}</p>
-                    ) : null}
-                    <div className="manager-employee-table-container">
-                        <table className="manager-employee-table">
-                            <thead>
-                                <tr>
-                                    <th>Name</th>
-                                    <th>Email</th>
-                                    <th>Role</th>
-                                    <th>Action</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {staffLoading ? (
+                <div className="manager-data-sections">
+                    <section className="manager-employee-section">
+                        <h2>Employee data</h2>
+                        <p className="manager-section-desc">Staff accounts in the system.</p>
+                        {staffLoadError ? (
+                            <p className="manager-staff-error" role="alert">{staffLoadError}</p>
+                        ) : null}
+                        <div className="manager-employee-table-container">
+                            <table className="manager-employee-table">
+                                <thead>
                                     <tr>
-                                        <td colSpan={4}>Loading…</td>
+                                        <th>Name</th>
+                                        <th>Email</th>
+                                        <th>Role</th>
+                                        <th>Action</th>
                                     </tr>
-                                ) : employees.length === 0 ? (
-                                    <tr>
-                                        <td colSpan={4}>No staff accounts yet.</td>
-                                    </tr>
-                                ) : (
-                                    employees.map((emp) => (
-                                        <tr key={emp.id}>
-                                            <td>{emp.name}</td>
-                                            <td>{emp.email}</td>
-                                            <td>{emp.role}</td>
-                                            <td>
-                                                <button
-                                                    type="button"
-                                                    className="manager-btn-delete"
-                                                    onClick={() => handleDeleteAccount(emp.id)}
-                                                >
-                                                    Delete
-                                                </button>
-                                            </td>
+                                </thead>
+                                <tbody>
+                                    {staffLoading ? (
+                                        <tr>
+                                            <td colSpan={4}>Loading…</td>
                                         </tr>
-                                    ))
-                                )}
-                            </tbody>
-                        </table>
-                    </div>
-                </section>
+                                    ) : employees.length === 0 ? (
+                                        <tr>
+                                            <td colSpan={4}>No staff accounts yet.</td>
+                                        </tr>
+                                    ) : (
+                                        employees.map((emp) => (
+                                            <tr key={emp.id}>
+                                                <td>{emp.name}</td>
+                                                <td>{emp.email}</td>
+                                                <td>{emp.role}</td>
+                                                <td>
+                                                    <button
+                                                        type="button"
+                                                        className="manager-btn-delete"
+                                                        onClick={() => handleDeleteAccount(emp.id)}
+                                                    >
+                                                        Delete
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                        ))
+                                    )}
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+
+                    <section className="manager-employee-section manager-customer-section">
+                        <h2>Customer data</h2>
+                        <p className="manager-section-desc">Customer accounts in the system.</p>
+                        {customerLoadError ? (
+                            <p className="manager-staff-error" role="alert">{customerLoadError}</p>
+                        ) : null}
+                        <div className="manager-employee-table-container">
+                            <table className="manager-employee-table">
+                                <thead>
+                                    <tr>
+                                        <th>Name</th>
+                                        <th>Email</th>
+                                        <th>Role</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {customerLoading ? (
+                                        <tr>
+                                            <td colSpan={4}>Loading…</td>
+                                        </tr>
+                                    ) : customers.length === 0 ? (
+                                        <tr>
+                                            <td colSpan={4}>No customer accounts yet.</td>
+                                        </tr>
+                                    ) : (
+                                        customers.map((cust) => (
+                                            <tr key={cust.id}>
+                                                <td>{cust.name}</td>
+                                                <td>{cust.email}</td>
+                                                <td>{cust.role}</td>
+                                                <td>
+                                                    <button
+                                                        type="button"
+                                                        className="manager-btn-delete"
+                                                        onClick={() => handleDeleteAccount(cust.id)}
+                                                    >
+                                                        Delete
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                        ))
+                                    )}
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+                </div>
             </main>
 
             {isCreateAccountOpen && (
