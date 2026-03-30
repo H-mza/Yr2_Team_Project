@@ -37,6 +37,7 @@ class CustomerServiceTest {
     order.setTableNumber(1L);
     order.setCustomer(customer);
     order = orderRepository.save(order);
+    customer.getOrders().add(order);
 
     List<Order> orders = customerService.getOrdersByCustomerId(customer.getId());
 
