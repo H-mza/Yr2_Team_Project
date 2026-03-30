@@ -1,6 +1,7 @@
 package com.teamproject8.backend.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -8,8 +9,10 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
 import com.teamproject8.backend.models.Customer;
 import com.teamproject8.backend.models.Order;
+import com.teamproject8.backend.models.WaiterStaff;
 import com.teamproject8.backend.repository.CustomerRepository;
 import com.teamproject8.backend.repository.OrderRepository;
+import com.teamproject8.backend.repository.WaiterStaffRepository;
 import jakarta.transaction.Transactional;
 
 @SpringBootTest
@@ -24,6 +27,10 @@ class CustomerServiceTest {
 
   @Autowired
   private OrderRepository orderRepository;
+
+  @Autowired
+  private WaiterStaffRepository waiterStaffRepository;
+
 //returns orders for valid customer
   @Test
   void getOrdersByCustomerId_success() {
@@ -55,5 +62,31 @@ class CustomerServiceTest {
 
     List<Order> orders = customerService.getOrdersByCustomerId(customer.getId());
     assertEquals(0, orders.size());
+  }
+
+  // throws when customer does not exist
+  @Test
+  void getOrdersByCustomerId_notFound() {
+    assertThrows(RuntimeException.class, () -> {
+      customerService.getOrdersByCustomerId(999L);
+    });
+  }
+
+  // throws when user is not a customer
+  @Test
+  void getOrdersByCustomerId_notCustomer() {
+    WaiterStaff waiter = new WaiterStaff();
+    waiter.setName("Waiter");
+    waiter.setEmail("waiter@test.com");
+    waiter.setPassword("Password123");
+    waiter.setOnShift(true);
+
+    waiter = waiterStaffRepository.save(waiter);
+
+    Long waiterId = waiter.getId();
+
+    assertThrows(RuntimeException.class, () -> {
+        customerService.getOrdersByCustomerId(waiterId);
+    });
   }
 }
