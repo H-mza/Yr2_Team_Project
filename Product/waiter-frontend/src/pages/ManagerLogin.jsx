@@ -37,6 +37,14 @@ function ManagerLogin() {
                     localStorage.setItem('managerToken', data.token);
                     const managerName = data?.userInfoDto?.name || 'Manager';
                     localStorage.setItem('managerName', managerName);
+                    const uid = data?.userInfoDto?.id;
+                    if (uid != null && uid !== '') {
+                        localStorage.setItem('managerUserId', String(uid));
+                    }
+                    const email = data?.userInfoDto?.email;
+                    if (email) {
+                        localStorage.setItem('managerEmail', email);
+                    }
                 }
 
                 navigate('/manager-dashboard');
@@ -55,7 +63,7 @@ function ManagerLogin() {
             <div className="manager-login-wrapper">
                 <div className="manager-login-box">
                     <div className="manager-logo-container">
-                        <img src="/yumlogo.png" alt="YUM Logo" className="manager-login-restaurant-logo" />
+                        <img src={`${import.meta.env.BASE_URL}yumlogo.png`} alt="YUM Logo" className="manager-login-restaurant-logo" />
                     </div>
 
                     <h2 className="manager-login-page-title">Manager / Admin Login</h2>
