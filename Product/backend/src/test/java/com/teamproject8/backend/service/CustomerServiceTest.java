@@ -40,8 +40,20 @@ class CustomerServiceTest {
     customer.getOrders().add(order);
 
     List<Order> orders = customerService.getOrdersByCustomerId(customer.getId());
-
     assertEquals(1, orders.size());
     assertEquals(order.getId(), orders.get(0).getId());
-}
+  }
+
+  // returns empty list when customer has no orders
+  @Test
+  void getOrdersByCustomerId_empty() {
+    Customer customer = new Customer();
+    customer.setName("Test");
+    customer.setEmail("empty@test.com");
+    customer.setPassword("Empty123");
+    customer = customerRepository.save(customer);
+
+    List<Order> orders = customerService.getOrdersByCustomerId(customer.getId());
+    assertEquals(0, orders.size());
+  }
 }
