@@ -252,8 +252,18 @@ function ManagerDashboard() {
             });
 
             if (!response.ok) {
-                const text = await response.text().catch(() => '');
-                setAccountError(text || 'Failed to create account.');
+                let message = 'Failed to create account.';
+                try {
+                    const data = await response.json();
+                    if (data.fieldErrors) {
+                        const firstField = Object.keys(data.fieldErrors)[0];
+                        const firstError = data.fieldErrors[firstField];
+                        if (firstError) message = firstError;
+                    } else if (data.error) {
+                        message = data.error;
+                    }
+                } catch (e) { }
+                setAccountError(message);
                 return;
             }
 
