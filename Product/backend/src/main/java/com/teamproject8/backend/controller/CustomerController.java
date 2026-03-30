@@ -5,6 +5,7 @@ import com.teamproject8.backend.mapper.OrderMapper;
 import com.teamproject8.backend.models.Customer;
 import com.teamproject8.backend.models.UserInfo;
 import com.teamproject8.backend.repository.UserInfoRepository;
+import com.teamproject8.backend.service.CustomerService;
 import com.teamproject8.backend.service.EndpointAccessService;
 import java.util.List;
 import java.util.Optional;
@@ -23,9 +24,9 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/customer")
 public class CustomerController {
 
-  private final UserInfoRepository userInfoRepository;
   private final OrderMapper orderMapper;
   private final EndpointAccessService endpointAccessService;
+  private final CustomerService customerService;
 
   /**
    * Construct controller with injected dependencies.
@@ -35,13 +36,11 @@ public class CustomerController {
    * @param endpointAccessService EndpointAccessService dependency.
    */
   public CustomerController(
-      UserInfoRepository userInfoRepository,
       OrderMapper orderMapper,
-      EndpointAccessService endpointAccessService
-  ) {
-    this.userInfoRepository = userInfoRepository;
+      EndpointAccessService endpointAccessService, CustomerService customerService) {
     this.orderMapper = orderMapper;
     this.endpointAccessService = endpointAccessService;
+    this.customerService = customerService;
   }
 
   /**
@@ -56,28 +55,18 @@ public class CustomerController {
       @PathVariable Long id,
       Authentication authentication
   ) {
-    Optional<UserInfo> user = userInfoRepository.findById(id);
+    Customer customer = endpointAccessService.getCustomer(authentication);
 
-    // User doesn't exist.
-    if (user.isEmpty()) {
-      return ResponseEntity.notFound().build();
-    }
-    // User is not a customer.
-    if (!(user.get() instanceof Customer customer)) {
-      return ResponseEntity.badRequest().build();
-    }
-
-    if (
-        !endpointAccessService.isStaff(authentication)
-            && !endpointAccessService.isMatchingCustomer(authentication, customer)
-    ) {
+    if (!endpointAccessService.isStaff(authentication)
+        && !endpointAccessService.isMatchingCustomer(authentication, customer)) {
       return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
     }
 
-    return ResponseEntity.ok(customer.getOrders()
-        .stream()
-        .map(orderMapper::toDto)
-        .toList()
+    return ResponseEntity.ok(
+        customerService.getOrdersByCustomerId(id)
+            .stream()
+            .map(orderMapper::toDto)
+            .toList()
     );
   }
 }
