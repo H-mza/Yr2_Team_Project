@@ -6,7 +6,7 @@ const API_BASE_URL = import.meta.env.VITE_API_URL || '';
  * @returns {string|null} JWT token if available.
  */
 function getAuthToken() {
-  return localStorage.getItem('token');
+  return sessionStorage.getItem('token');
 }
 
 /**

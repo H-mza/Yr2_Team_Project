@@ -48,7 +48,7 @@ export default function PaymentScreen({
   const selectedOrders     = location.state?.selectedOrders || [];
   const paymentItemCount   = selectedOrders.length || location.state?.selectedIds?.length || itemCount;
   const paymentOrderId     = location.state?.orderId || location.state?.selectedIds?.[0] || null;
-  const customerEmail      = location.state?.email || localStorage.getItem('userEmail') || 'guest@yum.local';
+  const customerEmail      = location.state?.email || sessionStorage.getItem('userEmail') || 'guest@yum.local';
   const authToken          = location.state?.token || getAuthToken();
   
   const subtotal      = parseFloat(paymentTotal.toFixed(2));

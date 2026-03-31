@@ -7,7 +7,7 @@ const API_BASE_URL = import.meta.env.VITE_API_URL || (import.meta.env.DEV ? 'htt
  * @throws {Error} If user is not authenticated.
  */
 function getAuthHeaders() {
-  const token = localStorage.getItem('token');
+  const token = sessionStorage.getItem('token');
   if (!token) {
     throw new Error('Please log in again.');
   }
@@ -132,7 +132,7 @@ export async function updateKitchenOrderStatus(orderId, status) {
  * @returns {EventSource} Active EventSource instance.
  */
 export function subscribeToOrderReadyEvents(onOrderReady) {
-  const token = localStorage.getItem('token');
+  const token = sessionStorage.getItem('token');
   if (!token) {
     throw new Error('Please log in again.');
   }

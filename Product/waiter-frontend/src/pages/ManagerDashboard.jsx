@@ -31,14 +31,14 @@ function mapCustomerDtoToRow(dto) {
 
 function ManagerDashboard() {
     const navigate = useNavigate();
-    const [managerName, setManagerName] = useState(() => localStorage.getItem('managerName') || 'Manager');
+    const [managerName, setManagerName] = useState(() => sessionStorage.getItem('managerName') || 'Manager');
     const [managerUserId] = useState(() => {
-        const raw = localStorage.getItem('managerUserId');
+        const raw = sessionStorage.getItem('managerUserId');
         if (raw == null || raw === '') return null;
         const n = Number(raw);
         return Number.isFinite(n) ? n : null;
     });
-    const [managerEmail] = useState(() => localStorage.getItem('managerEmail') || '');
+    const [managerEmail] = useState(() => sessionStorage.getItem('managerEmail') || '');
     const [isProfileOpen, setIsProfileOpen] = useState(false);
     const [isProfileSettingsOpen, setIsProfileSettingsOpen] = useState(false);
     const [isChangePasswordOpen, setIsChangePasswordOpen] = useState(false);
@@ -61,7 +61,7 @@ function ManagerDashboard() {
     });
 
     const fetchStaffList = useCallback(async () => {
-        const token = localStorage.getItem('managerToken');
+        const token = sessionStorage.getItem('managerToken');
         if (!token) {
             setEmployees([]);
             setStaffLoadError('Please log in again.');
@@ -95,7 +95,7 @@ function ManagerDashboard() {
     }, []);
 
     const fetchCustomerList = useCallback(async () => {
-        const token = localStorage.getItem('managerToken');
+        const token = sessionStorage.getItem('managerToken');
         if (!token) {
             setCustomers([]);
             setCustomerLoadError('Please log in again.');
@@ -138,10 +138,10 @@ function ManagerDashboard() {
 
     const logout = () => {
         setIsProfileOpen(false);
-        localStorage.removeItem('managerToken');
-        localStorage.removeItem('managerName');
-        localStorage.removeItem('managerUserId');
-        localStorage.removeItem('managerEmail');
+        sessionStorage.removeItem('managerToken');
+        sessionStorage.removeItem('managerName');
+        sessionStorage.removeItem('managerUserId');
+        sessionStorage.removeItem('managerEmail');
         navigate('/manager-login');
     }
 
@@ -164,7 +164,7 @@ function ManagerDashboard() {
         if (!window.confirm('Delete this account? This cannot be undone.')) {
             return;
         }
-        const token = localStorage.getItem('managerToken');
+        const token = sessionStorage.getItem('managerToken');
         if (!token) {
             setStaffLoadError('Your session expired. Please log in again.');
             return;
@@ -224,7 +224,7 @@ function ManagerDashboard() {
         try {
             if (!createAccountRole) return;
 
-            const token = localStorage.getItem('managerToken');
+            const token = sessionStorage.getItem('managerToken');
 
             if (isStaffRole && !token) {
                 setAccountError('Your session expired. Please log in again.');
@@ -520,7 +520,7 @@ function ManagerDashboard() {
                 initialEmail={managerEmail}
                 onSaved={(newName) => {
                     setManagerName(newName);
-                    localStorage.setItem('managerName', newName);
+                    sessionStorage.setItem('managerName', newName);
                 }}
             />
 

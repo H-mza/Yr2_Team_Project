@@ -33,7 +33,7 @@ import {getAllMenuItems, getAllCategories, getAllDietaryRestrictions, getAllAlle
 function WaiterDashboard() {
     const DASHBOARD_REFRESH_MS = 5000;
     const navigate = useNavigate();
-    const [waiterName] = useState(localStorage.getItem('userName') || localStorage.getItem('userEmail') || 'Waiter');
+    const [waiterName] = useState(sessionStorage.getItem('userName') || sessionStorage.getItem('userEmail') || 'Waiter');
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
     const [isProfileOpen, setIsProfileOpen] = useState(false);
@@ -154,7 +154,7 @@ function WaiterDashboard() {
     const profileUser = useMemo(() => {
         let roleLabel = 'Waiter Account';
         try {
-            const roles = JSON.parse(localStorage.getItem('userRoles') || '[]');
+            const roles = JSON.parse(sessionStorage.getItem('userRoles') || '[]');
             if (roles.includes('ROLE_ADMIN')) {
                 roleLabel = 'Admin Account';
             } else if (roles.includes('ROLE_WAITER')) {
@@ -173,10 +173,10 @@ function WaiterDashboard() {
     }, [waiterName]);
 
     const handleLogout = () => {
-        localStorage.removeItem('token');
-        localStorage.removeItem('userEmail');
-        localStorage.removeItem('userRoles');
-        localStorage.removeItem('userName');
+        sessionStorage.removeItem('token');
+        sessionStorage.removeItem('userEmail');
+        sessionStorage.removeItem('userRoles');
+        sessionStorage.removeItem('userName');
         navigate('/waiter-login');
     };
 

@@ -159,14 +159,14 @@ export default function OrderSummary({ tableNumber = 1, onPayNow }) {
 
   useEffect(() => {
     const token = getAuthToken();
-    const customerId = localStorage.getItem('userId');
+    const customerId = sessionStorage.getItem('userId');
     if (!token) {
       setError('Please log in to view your orders.');
       setLoading(false);
       return;
     }
 
-    const activeEmail = localStorage.getItem('userEmail') || '';
+    const activeEmail = sessionStorage.getItem('userEmail') || '';
 
     const loadOrders = async () => {
       try {

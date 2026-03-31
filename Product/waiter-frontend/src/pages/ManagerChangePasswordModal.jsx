@@ -63,7 +63,7 @@ function ManagerChangePasswordModal({ isOpen, onClose, apiBaseUrl, userId, onSav
             setError('Passwords do not match.');
             return;
         }
-        const token = localStorage.getItem('managerToken');
+        const token = sessionStorage.getItem('managerToken');
         if (!token || userId == null) {
             setError('Session expired. Please log in again.');
             return;

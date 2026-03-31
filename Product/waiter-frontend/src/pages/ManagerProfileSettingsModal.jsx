@@ -65,7 +65,7 @@ function ManagerProfileSettingsModal({
     const handleSubmit = async (e) => {
         e.preventDefault();
         setError('');
-        const token = localStorage.getItem('managerToken');
+        const token = sessionStorage.getItem('managerToken');
         if (!token || userId == null) {
             setError('Session expired. Please log in again.');
             return;

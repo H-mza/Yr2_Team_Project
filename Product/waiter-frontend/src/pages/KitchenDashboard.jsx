@@ -11,7 +11,7 @@ import {
 
 function KitchenDashboard() {
     const navigate = useNavigate();
-    const [kitchenName] = useState(localStorage.getItem('userName') || localStorage.getItem('userEmail') || 'Kitchen Staff');
+    const [kitchenName] = useState(sessionStorage.getItem('userName') || sessionStorage.getItem('userEmail') || 'Kitchen Staff');
     const [liveTime, setLiveTime] = useState('00:00');
     const [selectedOrderId, setSelectedOrderId] = useState(null);
     const [isReadyModalOpen, setIsReadyModalOpen] = useState(false);
@@ -48,10 +48,10 @@ function KitchenDashboard() {
     }
 
     const logout = () => {
-        localStorage.removeItem('token');
-        localStorage.removeItem('userEmail');
-        localStorage.removeItem('userRoles');
-        localStorage.removeItem('userName');
+        sessionStorage.removeItem('token');
+        sessionStorage.removeItem('userEmail');
+        sessionStorage.removeItem('userRoles');
+        sessionStorage.removeItem('userName');
         setIsProfileOpen(false);
         navigate('/kitchen-login');
     }
