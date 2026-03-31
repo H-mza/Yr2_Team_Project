@@ -60,7 +60,12 @@ public class SecurityConfig {
     http
         .cors(cors -> cors.configurationSource(corsConfigurationSource()))
         .csrf(csrf -> csrf.disable())
+        .headers(headers -> headers.frameOptions(frame -> frame.sameOrigin()))
         .authorizeHttpRequests(auth -> auth
+
+            // Allow CORS preflight requests across the app.
+            // Browsers will send OPTIONS before POSTs that include headers like Authorization.
+            .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
 
             // Public: Authentication endpoints (specific first)
             .requestMatchers("/auth/login", "/auth/register").permitAll()
@@ -145,18 +150,83 @@ public class SecurityConfig {
                 "/allergen/**").hasAnyAuthority("ROLE_WAITER", "ROLE_KITCHEN", "ROLE_ADMIN")
             .requestMatchers(
                 HttpMethod.DELETE,
-                "/allergen/**").hasAnyAuthority("ROLE_WAITER", "ROLE_KITCHEN", "ROLE_ADMIN")
-                
+                "/allergen/**").hasAuthority("ROLE_WAITER")
+
+            // Protected: Assign waiter to order
+            .requestMatchers(
+                HttpMethod.PATCH,
+                "/order/*/waiter/*").hasAuthority("ROLE_WAITER")
+
+            // Protected: Write operations (orderMenuItem)
+            .requestMatchers(
+                HttpMethod.PATCH, "/order-menu-item/**").hasAuthority("ROLE_WAITER")
+
             // Protected: GET orders
             .requestMatchers(
                 HttpMethod.GET,
                 "/api/customer/**").authenticated()
 
-            // Public: Frontend
+            // Public: Frontend static files and SPA routes
             .requestMatchers(
-                "/customer/**").permitAll()
+                "/customer/**",
+                "/waiter/**",
+                "/assets/**",
+                "/",
+                "/index.html",
+                "/*.js",
+                "/*.css",
+                "/*.ico",
+                "/*.png",
+                "/*.svg",
+                "/*.json").permitAll()
+
             .requestMatchers(
                 "/waiter/**").permitAll()
+
+            // Protected: GET checkout
+            .requestMatchers(
+                HttpMethod.GET,
+                "/checkout/**").hasAuthority("ROLE_CUSTOMER")
+
+            // Protected: SSE subscription for waiters and kitchen staff
+            .requestMatchers(
+                HttpMethod.GET,
+                "/notifications/subscribe").authenticated()
+
+            // Protected: List staff - admin
+            .requestMatchers(
+                HttpMethod.GET,
+                "/user/staff").hasAuthority("ROLE_ADMIN")
+            .requestMatchers(
+                HttpMethod.GET,
+                "/user/customers").hasAuthority("ROLE_ADMIN")
+
+            // Protected: Delete user - admin
+            .requestMatchers(
+                HttpMethod.DELETE,
+                "/user/**").hasAuthority("ROLE_ADMIN")
+
+            // Public: Image resources
+            .requestMatchers(
+                HttpMethod.GET,
+                "/images/**"
+            ).permitAll()
+            
+            // Protected: Customer creates alert (call waiter)
+            .requestMatchers(
+                HttpMethod.POST,
+                "/alerts").hasAuthority("ROLE_CUSTOMER")
+
+            // Protected: Waiter operations (alerts)
+            .requestMatchers(
+                HttpMethod.GET,
+                "/alerts/open").hasAuthority("ROLE_WAITER")
+            .requestMatchers(
+                HttpMethod.PUT,
+                "/alerts/*/resolve").hasAuthority("ROLE_WAITER")
+            .requestMatchers(
+                HttpMethod.PUT,
+                "/alerts/*/notifyOthers").hasAuthority("ROLE_WAITER")
 
             // All other endpoints require authentication
             .anyRequest().authenticated()

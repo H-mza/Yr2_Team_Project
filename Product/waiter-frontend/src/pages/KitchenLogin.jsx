@@ -1,19 +1,38 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import './KitchenLogin.css';
+import { loginKitchen } from '../services/kitchenAuthService';
 
 // Kitchen login page component
 function KitchenLogin() {
     const navigate = useNavigate();
-    const [username, setUsername] = useState('');
+    const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
+    const [error, setError] = useState('');
+    const [isLoading, setIsLoading] = useState(false);
 
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault();
-        // TODO: Add authentication logic here
-        console.log('Login attempt:', { username, password });
-        // Temporarily navigate to kitchen dashboard (authentication not implemented yet)
-        navigate('/kitchen-dashboard');
+        setError('');
+
+        if (!email.trim() || !password) {
+            setError('Please enter your email and password.');
+            return;
+        }
+
+        try {
+            setIsLoading(true);
+            const data = await loginKitchen(email, password);
+            localStorage.setItem('token', data.token);
+            localStorage.setItem('userEmail', data.userInfoDto?.email || email.trim());
+            localStorage.setItem('userName', data.userInfoDto?.name || 'Kitchen User');
+            localStorage.setItem('userRoles', JSON.stringify(data.userInfoDto?.roles || []));
+            navigate('/kitchen-dashboard');
+        } catch (err) {
+            setError(err.message || 'Login failed.');
+        } finally {
+            setIsLoading(false);
+        }
     };
 
     return (
@@ -21,20 +40,21 @@ function KitchenLogin() {
             <div className="kitchen-login-wrapper">
                 <div className="kitchen-login-box">
                 <div className="kitchen-logo-container">
-                    <img src="yumlogo.png" alt="YUM Logo" className="kitchen-restaurant-logo" />
+                    <img src={`${import.meta.env.BASE_URL}yumlogo.png`} alt="YUM Logo" className="kitchen-restaurant-logo" />
                 </div>
                 <h2 className="kitchen-login-page-title">Kitchen Login</h2>
 
                 <form className="kitchen-login-form" onSubmit={handleSubmit}>
                     <div className="kitchen-form-group">
-                        <label htmlFor="username">Username:</label>
+                        <label htmlFor="email">Email:</label>
                         <input
-                            type="text"
-                            id="username"
-                            name="username"
-                            placeholder="Enter full username here"
-                            value={username}
-                            onChange={(e) => setUsername(e.target.value)}
+                            type="email"
+                            id="email"
+                            name="email"
+                            placeholder="Enter email"
+                            value={email}
+                            onChange={(e) => setEmail(e.target.value)}
+                            required
                         />
                     </div>
 
@@ -44,13 +64,18 @@ function KitchenLogin() {
                             type="password"
                             id="password"
                             name="password"
-                            placeholder="Enter full password here"
+                            placeholder="Enter password"
                             value={password}
                             onChange={(e) => setPassword(e.target.value)}
+                            required
                         />
                     </div>
 
-                    <button type="submit" className="kitchen-login-btn">LOG IN</button>
+                    {error && <p className="kitchen-form-message kitchen-form-error">{error}</p>}
+
+                    <button type="submit" className="kitchen-login-btn" disabled={isLoading}>
+                        {isLoading ? 'PLEASE WAIT...' : 'LOG IN'}
+                    </button>
                 </form>
                 </div>
             </div>

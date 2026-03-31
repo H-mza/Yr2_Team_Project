@@ -10,6 +10,7 @@ package com.teamproject8.backend.dto;
 public record OrderMenuItemDto(
     Long id,
     MenuItemDto menuItem,
-    Long quanity
+    Long quanity,
+    String customisation
 ) {
 }

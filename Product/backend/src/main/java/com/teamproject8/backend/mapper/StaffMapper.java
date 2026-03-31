@@ -23,6 +23,7 @@ public class StaffMapper {
     staffDto.setName(staff.getName());
     staffDto.setEmail(staff.getEmail());
     staffDto.setRoles(List.of(staff.getRoles().split(",")));
+    staffDto.setOnShift(staff.isOnShift());
     return staffDto;
   }
 

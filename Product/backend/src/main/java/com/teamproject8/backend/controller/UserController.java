@@ -1,182 +1,188 @@
 package com.teamproject8.backend.controller;
 
 import com.teamproject8.backend.dto.CustomerDto;
-import com.teamproject8.backend.dto.LoginResponseDto;
 import com.teamproject8.backend.dto.StaffDto;
 import com.teamproject8.backend.dto.UserInfoDto;
-import com.teamproject8.backend.factory.UserFactory;
+import com.teamproject8.backend.dto.request.UpdatePasswordRequest;
+import com.teamproject8.backend.dto.request.UpdateProfileRequest;
+import com.teamproject8.backend.mapper.CustomerMapper;
+import com.teamproject8.backend.mapper.StaffMapper;
 import com.teamproject8.backend.mapper.UserInfoMapper;
-import com.teamproject8.backend.models.AdminStaff;
-import com.teamproject8.backend.models.AuthRequest;
-import com.teamproject8.backend.models.Customer;
-import com.teamproject8.backend.models.KitchenStaff;
-import com.teamproject8.backend.models.WaiterStaff;
+import com.teamproject8.backend.models.UserInfo;
+import com.teamproject8.backend.repository.CustomerRepository;
+import com.teamproject8.backend.repository.StaffRepository;
 import com.teamproject8.backend.repository.UserInfoRepository;
-import com.teamproject8.backend.service.JwtService;
 import com.teamproject8.backend.service.UserInfoService;
 import jakarta.validation.Valid;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
-import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * API endpoints controller for authentication.
+ * API endpoints controller for user operations.
  */
 @RestController
-@RequestMapping("/auth")
+@RequestMapping("/user")
 public class UserController {
 
-  private final UserInfoService userInfoService;
-  private final JwtService jwtService;
-  private final AuthenticationManager authenticationManager;
   private final UserInfoRepository userInfoRepository;
+  private final CustomerRepository customerRepository;
+  private final StaffRepository staffRepository;
+  private final UserInfoService userInfoService;
   private final UserInfoMapper userInfoMapper;
-  private final UserFactory userFactory;
+  private final CustomerMapper customerMapper;
+  private final StaffMapper staffMapper;
 
   /**
    * Construct controller with injected dependencies.
    *
-   * @param userInfoService UserInfoService dependency.
-   * @param jwtService JwtService dependency.
-   * @param authenticationManager AuthenticationManager dependency.
    * @param userInfoRepository UserInfoRepository dependency.
+   * @param customerRepository CustomerRepository dependency.
+   * @param staffRepository StaffRepository dependency.
+   * @param userInfoService UserInfoService dependency.
    * @param userInfoMapper UserInfoMapper dependency.
-   * @param userFactory UserFactory dependency.
+   * @param customerMapper CustomerMapper dependency.
+   * @param staffMapper StaffMapper dependency.
    */
   public UserController(
-      UserInfoService userInfoService,
-      JwtService jwtService,
-      AuthenticationManager authenticationManager,
       UserInfoRepository userInfoRepository,
+      CustomerRepository customerRepository,
+      StaffRepository staffRepository,
+      UserInfoService userInfoService,
       UserInfoMapper userInfoMapper,
-      UserFactory userFactory
+      CustomerMapper customerMapper,
+      StaffMapper staffMapper
   ) {
-    this.userInfoService = userInfoService;
-    this.jwtService = jwtService;
-    this.authenticationManager = authenticationManager;
     this.userInfoRepository = userInfoRepository;
+    this.customerRepository = customerRepository;
+    this.staffRepository = staffRepository;
+    this.userInfoService = userInfoService;
     this.userInfoMapper = userInfoMapper;
-    this.userFactory = userFactory;
+    this.customerMapper = customerMapper;
+    this.staffMapper = staffMapper;
   }
 
   /**
-   * Add new customer to database.
+   * List all staff accounts (admin only; enforced in security config).
    *
-   * @param customer Customer details.
-   * @return Response status.
+   * @return Staff members as DTOs.
    */
-  @PostMapping("/register/customer")
-  public ResponseEntity<CustomerDto> registerCustomer(
-      @Valid @RequestBody Customer customer) {
-    customer = userFactory.customer(
-      customer.getId(),
-      customer.getName(),
-      customer.getEmail(),
-      customer.getPassword()
-    );
-    customer = userInfoService.addUser(customer);
-    return ResponseEntity.ok(userInfoMapper.toDto(customer));
+  @GetMapping("/staff")
+  public ResponseEntity<List<StaffDto>> listStaff() {
+    List<StaffDto> staff =
+        staffRepository.findAll().stream().map(staffMapper::toDto).toList();
+    return ResponseEntity.ok(staff);
   }
 
   /**
-   * Add new waiter staff to database.
+   * List all customer accounts (admin only; enforced in security config).
    *
-   * @param waiter WaiterStaff details.
-   * @return Response status.
+   * @return Customers as DTOs.
    */
-  @PostMapping("/register/staff/waiter")
-  public ResponseEntity<StaffDto> registerWaiterStaff(
-      @Valid @RequestBody WaiterStaff waiter) {
-    waiter = userFactory.waiter(
-        waiter.getId(),
-        waiter.getName(),
-        waiter.getEmail(),
-        waiter.getPassword(),
-        waiter.isOnShift()
-    );
-    waiter = userInfoService.addUser(waiter);
-    return ResponseEntity.ok(userInfoMapper.toDto(waiter));
+  @GetMapping("/customers")
+  public ResponseEntity<List<CustomerDto>> listCustomers() {
+    List<CustomerDto> customers =
+        customerRepository.findAll().stream().map(customerMapper::toDto).toList();
+    return ResponseEntity.ok(customers);
   }
 
   /**
-   * Add new kitchen staff to database.
+   * Endpoint to delete users.
    *
-   * @param kitchen KitchenStaff details.
-   * @return Response status.
+   * @param id ID of user.
+   * @return No content.
    */
-  @PostMapping("/register/staff/kitchen")
-  public ResponseEntity<StaffDto> registerKitchenStaff(
-      @Valid @RequestBody KitchenStaff kitchen) {
-    kitchen = userFactory.kitchen(
-        kitchen.getId(),
-        kitchen.getName(),
-        kitchen.getEmail(),
-        kitchen.getPassword(),
-        kitchen.isOnShift()
-    );
-    kitchen = userInfoService.addUser(kitchen);
-    return ResponseEntity.ok(userInfoMapper.toDto(kitchen));
+  @DeleteMapping("/{id}")
+  public ResponseEntity<Void> delete(@PathVariable Long id) {
+    userInfoRepository.deleteById(id);
+    return ResponseEntity.noContent().build();
   }
 
   /**
-   * Add new admin to database.
+   * Endpoint to update user password.
    *
-   * @param admin AdminStaff details.
-   * @return Response status.
+   * @param id ID of user.
+   * @param password Request params contains password = "...".
+   * @param authentication Authentication instance.
+   * @return Updated user.
    */
-  @PostMapping("/register/staff/admin")
-  public ResponseEntity<StaffDto> registerAdminStaff(
-      @Valid @RequestBody AdminStaff admin) {
-    admin = userFactory.admin(
-        admin.getId(),
-        admin.getName(),
-        admin.getEmail(),
-        admin.getPassword(),
-        admin.isOnShift()
-    );
-    admin = userInfoService.addUser(admin);
-    return ResponseEntity.ok(userInfoMapper.toDto(admin));
-  }
+  @PostMapping("/{id}/password")
+  public ResponseEntity<UserInfoDto> updatePassword(
+      @PathVariable Long id,
+      @RequestBody @Valid UpdatePasswordRequest password,
+      Authentication authentication
+  ) {
 
-  /**
-   * Get session token from existing user details.
-   *
-   * @param authRequest Authentication information.
-   * @return Response status.
-   */
-  @PostMapping("/login")
-  public ResponseEntity<LoginResponseDto> loginUser(
-      @Valid @RequestBody AuthRequest authRequest) {
-    Authentication authentication = authenticationManager.authenticate(
-        new UsernamePasswordAuthenticationToken(
-            authRequest.getUsername(), authRequest.getPassword())
-    );
-    if (authentication.isAuthenticated()) {
-      UserInfoDto userInfoDto = userInfoMapper.toDto(
-          userInfoRepository.findByEmail(authRequest.getUsername()).get());
-      String token = jwtService.generateToken(authRequest.getUsername());
-      return ResponseEntity.ok(new LoginResponseDto(userInfoDto, token));
-    } else {
-      throw new UsernameNotFoundException("Invalid user request");
+    Optional<UserInfo> optionalUser = userInfoRepository.findById(id);
+
+    // User doesn't exist.
+    if (optionalUser.isEmpty()) {
+      return ResponseEntity.notFound().build();
     }
+
+    UserInfo user = optionalUser.get();
+
+    // Admin can change any user's password.
+    boolean isAdmin = authentication.getAuthorities().stream()
+        .anyMatch(a -> Objects.equals("ROLE_ADMIN", a.getAuthority()));
+
+    if (!isAdmin) {
+      UserDetails userDetails = (UserDetails) authentication.getPrincipal();
+      if (!user.getEmail().equals(userDetails.getUsername())) {
+        return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+      }
+    }
+
+    return ResponseEntity.ok(userInfoMapper.toDto(
+            userInfoService.updatePassword(user, password.getPassword())));
   }
 
   /**
-   * Verify if user's token is valid.
-   * This endpoint is protected, so if the request reaches here, the token is valid.
+   * Update display name (admin can update any user; others only themselves).
    *
-   * @return Response status indicating token is valid.
+   * @param id ID of user.
+   * @param body New name.
+   * @param authentication Authentication instance.
+   * @return Updated user.
    */
-  @GetMapping("/verify")
-  public ResponseEntity<String> verifyToken() {
-    // If the JWT filter allowed this request through, the token is valid
-    return ResponseEntity.ok("Token is valid");
+  @PatchMapping("/{id}/profile")
+  public ResponseEntity<UserInfoDto> updateProfile(
+      @PathVariable Long id,
+      @RequestBody @Valid UpdateProfileRequest body,
+      Authentication authentication
+  ) {
+
+    Optional<UserInfo> optionalUser = userInfoRepository.findById(id);
+
+    if (optionalUser.isEmpty()) {
+      return ResponseEntity.notFound().build();
+    }
+
+    UserInfo user = optionalUser.get();
+
+    boolean isAdmin = authentication.getAuthorities().stream()
+        .anyMatch(a -> Objects.equals("ROLE_ADMIN", a.getAuthority()));
+
+    if (!isAdmin) {
+      UserDetails userDetails = (UserDetails) authentication.getPrincipal();
+      if (!user.getEmail().equals(userDetails.getUsername())) {
+        return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+      }
+    }
+
+    return ResponseEntity.ok(userInfoMapper.toDto(
+        userInfoService.updateDisplayName(user, body.getName())));
   }
 }

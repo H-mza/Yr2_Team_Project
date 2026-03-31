@@ -1,11 +1,15 @@
 package com.teamproject8.backend.controller;
 
-import java.util.Optional;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import com.teamproject8.backend.dto.request.UpdatePasswordRequest;
+import com.teamproject8.backend.dto.request.UpdateProfileRequest;
+import com.teamproject8.backend.factory.UserFactory;
+import com.teamproject8.backend.mapper.UserInfoMapper;
+import com.teamproject8.backend.models.AdminStaff;
+import com.teamproject8.backend.models.Customer;
+import com.teamproject8.backend.models.WaiterStaff;
+import com.teamproject8.backend.repository.UserInfoRepository;
+import com.teamproject8.backend.service.JwtService;
+import com.teamproject8.backend.service.UserInfoService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -17,26 +21,15 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
-
-import com.teamproject8.backend.dto.CustomerDto;
-import com.teamproject8.backend.dto.LoginResponseDto;
-import com.teamproject8.backend.dto.StaffDto;
-import com.teamproject8.backend.dto.UserInfoDto;
-import com.teamproject8.backend.models.AdminStaff;
-import com.teamproject8.backend.models.AuthRequest;
-import com.teamproject8.backend.models.Customer;
-import com.teamproject8.backend.models.KitchenStaff;
-import com.teamproject8.backend.models.UserInfo;
-import com.teamproject8.backend.models.WaiterStaff;
-import com.teamproject8.backend.repository.UserInfoRepository;
-
 import tools.jackson.databind.ObjectMapper;
+
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Unit tests for UserController.
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.MOCK)
-@AutoConfigureMockMvc(addFilters = false)
+@AutoConfigureMockMvc()
 public class UserControllerTest {
 
   @Autowired
@@ -48,167 +41,252 @@ public class UserControllerTest {
   private UserInfoRepository userInfoRepository;
 
   @Autowired
+  private UserInfoMapper userInfoMapper;
+  @Autowired
+  private UserFactory userFactory;
+  @Autowired
+  private UserInfoService userInfoService;
+
+  @Autowired
   private PasswordEncoder passwordEncoder;
+  @Autowired
+  private JwtService jwtService;
+
+  private Customer customer;
+  private WaiterStaff waiter;
+  private AdminStaff admin;
 
   @BeforeEach
   void beforeEach() {
     userInfoRepository.deleteAll();
-  }
 
-  @Test
-  void registerCustomerTest() throws Exception {
-    Customer customer = new Customer();
-    customer.setName("Kevin");
-    customer.setEmail("kevin@example.com");
-    customer.setPassword("Password123");
-
-    MvcResult action = mockMvc.perform(
-            MockMvcRequestBuilders
-                .post("/auth/register/customer")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsString(customer))
-                .accept(MediaType.APPLICATION_JSON))
-        .andReturn();
-
-    assertEquals(HttpStatus.OK.value(), action.getResponse().getStatus());
-
-    CustomerDto customerDto = objectMapper.readValue(
-        action.getResponse().getContentAsString(), CustomerDto.class);
-    assertEquals(customer.getName(), customerDto.getName());
-    assertEquals(customer.getEmail(), customerDto.getEmail());
-
-    Optional<UserInfo> saved = userInfoRepository.findByEmail("kevin@example.com");
-    assertFalse(saved.isEmpty());
-
-    UserInfo user = saved.get();
-    assertEquals("ROLE_CUSTOMER", user.getRoles());
-    assertTrue(passwordEncoder.matches("Password123", user.getPassword()));
-  }
-
-  @Test
-  void registerWaiterTest() throws Exception {
-    WaiterStaff waiter = new WaiterStaff();
-    waiter.setName("Kevin");
-    waiter.setEmail("waiter@example.com");
-    waiter.setPassword("Password123");
-
-    MvcResult action = mockMvc.perform(
-            MockMvcRequestBuilders
-                .post("/auth/register/staff/waiter")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsString(waiter))
-                .accept(MediaType.APPLICATION_JSON))
-        .andReturn();
-
-    assertEquals(HttpStatus.OK.value(), action.getResponse().getStatus());
-
-    StaffDto staffDto = objectMapper.readValue(
-        action.getResponse().getContentAsString(), StaffDto.class);
-    assertEquals(waiter.getName(), staffDto.getName());
-    assertEquals(waiter.getEmail(), staffDto.getEmail());
-
-    Optional<UserInfo> saved = userInfoRepository.findByEmail("waiter@example.com");
-    assertFalse(saved.isEmpty());
-
-    UserInfo user = saved.get();
-    assertEquals("ROLE_WAITER", user.getRoles());
-    assertTrue(passwordEncoder.matches("Password123", user.getPassword()));
-  }
-
-  @Test
-  void registerKitchenTest() throws Exception {
-    KitchenStaff kitchen = new KitchenStaff();
-    kitchen.setName("Kevin");
-    kitchen.setEmail("kitchen@example.com");
-    kitchen.setPassword("Password123");
-
-    MvcResult action = mockMvc.perform(
-            MockMvcRequestBuilders
-                .post("/auth/register/staff/kitchen")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsString(kitchen))
-                .accept(MediaType.APPLICATION_JSON))
-        .andReturn();
-
-    assertEquals(HttpStatus.OK.value(), action.getResponse().getStatus());
-
-    StaffDto staffDto = objectMapper.readValue(
-        action.getResponse().getContentAsString(), StaffDto.class);
-    assertEquals(kitchen.getName(), staffDto.getName());
-    assertEquals(kitchen.getEmail(), staffDto.getEmail());
-
-    Optional<UserInfo> saved = userInfoRepository.findByEmail("kitchen@example.com");
-    assertFalse(saved.isEmpty());
-
-    UserInfo user = saved.get();
-    assertEquals("ROLE_KITCHEN", user.getRoles());
-    assertTrue(passwordEncoder.matches("Password123", user.getPassword()));
-  }
-
-  @Test
-  void registerAdminTest() throws Exception {
-    AdminStaff admin = new AdminStaff();
-    admin.setName("Kevin");
+    admin = userFactory.admin();
+    admin.setName("Admin Name");
     admin.setEmail("admin@example.com");
     admin.setPassword("Password123");
+    admin = userInfoService.addUser(admin);
+
+    waiter = userFactory.waiter();
+    waiter.setName("User Name");
+    waiter.setEmail("user@example.com");
+    waiter.setPassword("Password123");
+    waiter = userInfoService.addUser(waiter);
+
+    customer = userFactory.customer();
+    customer.setName("Customer Name");
+    customer.setEmail("customer@example.com");
+    customer.setPassword("Password123");
+    customer = userInfoService.addUser(customer);
+  }
+
+  @Test
+  void deleteUser_NotAdmin_ReturnsForbidden() throws Exception {
+
+    String token = jwtService.generateToken(waiter.getEmail());
+
+    MvcResult action = mockMvc
+        .perform(MockMvcRequestBuilders.delete("/user/" + waiter.getId())
+            .header("Authorization", "Bearer " + token)
+            .contentType(MediaType.APPLICATION_JSON)
+            .accept(MediaType.APPLICATION_JSON))
+        .andReturn();
+
+    assertTrue(userInfoRepository.findByEmail(waiter.getEmail()).isPresent());
+
+    assertEquals(HttpStatus.FORBIDDEN.value(), action.getResponse().getStatus());
+  }
+
+  @Test
+  void listStaff_Admin_ReturnsOk() throws Exception {
+
+    String token = jwtService.generateToken(admin.getEmail());
+
+    MvcResult action = mockMvc
+        .perform(MockMvcRequestBuilders.get("/user/staff")
+            .header("Authorization", "Bearer " + token)
+            .accept(MediaType.APPLICATION_JSON))
+        .andReturn();
+
+    assertEquals(HttpStatus.OK.value(), action.getResponse().getStatus());
+    String body = action.getResponse().getContentAsString();
+    assertTrue(body.contains(admin.getEmail()));
+    assertTrue(body.contains(waiter.getEmail()));
+  }
+
+  @Test
+  void listStaff_Waiter_ReturnsForbidden() throws Exception {
+
+    String token = jwtService.generateToken(waiter.getEmail());
+
+    MvcResult action = mockMvc
+        .perform(MockMvcRequestBuilders.get("/user/staff")
+            .header("Authorization", "Bearer " + token)
+            .accept(MediaType.APPLICATION_JSON))
+        .andReturn();
+
+    assertEquals(HttpStatus.FORBIDDEN.value(), action.getResponse().getStatus());
+  }
+
+  @Test
+  void listCustomers_Admin_ReturnsOk() throws Exception {
+
+    String token = jwtService.generateToken(admin.getEmail());
+
+    MvcResult action = mockMvc
+        .perform(MockMvcRequestBuilders.get("/user/customers")
+            .header("Authorization", "Bearer " + token)
+            .accept(MediaType.APPLICATION_JSON))
+        .andReturn();
+
+    assertEquals(HttpStatus.OK.value(), action.getResponse().getStatus());
+    String body = action.getResponse().getContentAsString();
+    assertTrue(body.contains(customer.getEmail()));
+  }
+
+  @Test
+  void listCustomers_Waiter_ReturnsForbidden() throws Exception {
+
+    String token = jwtService.generateToken(waiter.getEmail());
+
+    MvcResult action = mockMvc
+        .perform(MockMvcRequestBuilders.get("/user/customers")
+            .header("Authorization", "Bearer " + token)
+            .accept(MediaType.APPLICATION_JSON))
+        .andReturn();
+
+    assertEquals(HttpStatus.FORBIDDEN.value(), action.getResponse().getStatus());
+  }
+
+  @Test
+  void deleteUser_Admin_ReturnsNoContent() throws Exception {
+
+    String token = jwtService.generateToken(admin.getEmail());
+
+    MvcResult action = mockMvc
+        .perform(MockMvcRequestBuilders.delete("/user/" + waiter.getId())
+            .header("Authorization", "Bearer " + token)
+            .contentType(MediaType.APPLICATION_JSON)
+            .accept(MediaType.APPLICATION_JSON))
+        .andReturn();
+
+    assertTrue(userInfoRepository.findByEmail(waiter.getEmail()).isEmpty());
+
+    assertEquals(HttpStatus.NO_CONTENT.value(), action.getResponse().getStatus());
+  }
+
+  @Test
+  void updatePassword_ValidPassword_ReturnsOk() throws Exception {
+
+    UpdatePasswordRequest password = new UpdatePasswordRequest("NewPassword123456");
+
+    String token = jwtService.generateToken(customer.getEmail());
 
     MvcResult action = mockMvc.perform(
-            MockMvcRequestBuilders
-                .post("/auth/register/staff/admin")
+            MockMvcRequestBuilders.post("/user/" + customer.getId() + "/password")
+                .header("Authorization", "Bearer " + token)
                 .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsString(admin))
+                .content(objectMapper.writeValueAsString(password))
                 .accept(MediaType.APPLICATION_JSON))
         .andReturn();
 
     assertEquals(HttpStatus.OK.value(), action.getResponse().getStatus());
 
-    StaffDto staffDto = objectMapper.readValue(
-        action.getResponse().getContentAsString(), StaffDto.class);
-    assertEquals(admin.getName(), staffDto.getName());
-    assertEquals(admin.getEmail(), staffDto.getEmail());
-
-    Optional<UserInfo> saved = userInfoRepository.findByEmail("admin@example.com");
-    assertFalse(saved.isEmpty());
-
-    UserInfo user = saved.get();
-    assertEquals("ROLE_ADMIN", user.getRoles());
-    assertTrue(passwordEncoder.matches("Password123", user.getPassword()));
+    assertTrue(passwordEncoder.matches(password.getPassword(),
+        userInfoRepository.findById(customer.getId()).get().getPassword()));
   }
 
   @Test
-  void loginUserTest() throws Exception {
+  void updatePassword_InvalidPassword_ReturnsOk() throws Exception {
 
-    // Register customer before logging in.
-    UserInfo customer = new UserInfo();
-    customer.setName("Kevin");
-    customer.setEmail("kevin@example.com");
-    customer.setPassword("Password123");
+    UpdatePasswordRequest password = new UpdatePasswordRequest("onlylowercase");
 
-    mockMvc.perform(
-        MockMvcRequestBuilders.post("/auth/register/customer")
-            .contentType(MediaType.APPLICATION_JSON)
-            .content(objectMapper.writeValueAsString(customer))
-    );
-
-    AuthRequest authRequest = new AuthRequest();
-    authRequest.setUsername("kevin@example.com");
-    authRequest.setPassword("Password123");
+    String token = jwtService.generateToken(customer.getEmail());
 
     MvcResult action = mockMvc.perform(
-            MockMvcRequestBuilders.post("/auth/login").contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsString(authRequest)).accept(MediaType.APPLICATION_JSON))
+            MockMvcRequestBuilders.post("/user/" + customer.getId() + "/password")
+                .header("Authorization", "Bearer " + token)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(password))
+                .accept(MediaType.APPLICATION_JSON))
+        .andReturn();
+
+    assertEquals(HttpStatus.BAD_REQUEST.value(), action.getResponse().getStatus());
+  }
+
+  @Test
+  void updatePassword_InvalidUser_ReturnsForbidden() throws Exception {
+
+    UpdatePasswordRequest password = new UpdatePasswordRequest("NewPassword123456");
+
+    String token = jwtService.generateToken(waiter.getEmail());
+
+    MvcResult action = mockMvc.perform(
+            MockMvcRequestBuilders.post("/user/" + customer.getId() + "/password")
+                .header("Authorization", "Bearer " + token)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(password))
+                .accept(MediaType.APPLICATION_JSON))
+        .andReturn();
+
+    assertEquals(HttpStatus.FORBIDDEN.value(), action.getResponse().getStatus());
+  }
+
+  @Test
+  void updatePassword_AdminUser_ReturnsOk() throws Exception {
+
+    UpdatePasswordRequest password = new UpdatePasswordRequest("NewPassword123456");
+
+    String token = jwtService.generateToken(admin.getEmail());
+
+    MvcResult action = mockMvc.perform(
+            MockMvcRequestBuilders.post("/user/" + customer.getId() + "/password")
+                .header("Authorization", "Bearer " + token)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(password))
+                .accept(MediaType.APPLICATION_JSON))
         .andReturn();
 
     assertEquals(HttpStatus.OK.value(), action.getResponse().getStatus());
 
-    LoginResponseDto loginResponseDto = objectMapper.readValue(
-        action.getResponse().getContentAsString(), LoginResponseDto.class);
+    assertTrue(passwordEncoder.matches(password.getPassword(),
+        userInfoRepository.findById(customer.getId()).get().getPassword()));
+  }
 
-    UserInfoDto userInfoDto = loginResponseDto.getUserInfoDto();
-    assertEquals(customer.getName(), userInfoDto.getName());
-    assertEquals(customer.getEmail(), userInfoDto.getEmail());
+  @Test
+  void updateProfile_AdminSelf_ReturnsOk() throws Exception {
 
-    String token = loginResponseDto.getToken();
-    assertNotNull(token);
+    UpdateProfileRequest body = new UpdateProfileRequest("Renamed Admin");
+
+    String token = jwtService.generateToken(admin.getEmail());
+
+    MvcResult action = mockMvc.perform(
+            MockMvcRequestBuilders.patch("/user/" + admin.getId() + "/profile")
+                .header("Authorization", "Bearer " + token)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(body))
+                .accept(MediaType.APPLICATION_JSON))
+        .andReturn();
+
+    assertEquals(HttpStatus.OK.value(), action.getResponse().getStatus());
+    assertEquals("Renamed Admin",
+        userInfoRepository.findById(admin.getId()).get().getName());
+  }
+
+  @Test
+  void updateProfile_WaiterOtherUser_ReturnsForbidden() throws Exception {
+
+    UpdateProfileRequest body = new UpdateProfileRequest("Not Allowed");
+
+    String token = jwtService.generateToken(waiter.getEmail());
+
+    MvcResult action = mockMvc.perform(
+            MockMvcRequestBuilders.patch("/user/" + customer.getId() + "/profile")
+                .header("Authorization", "Bearer " + token)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(body))
+                .accept(MediaType.APPLICATION_JSON))
+        .andReturn();
+
+    assertEquals(HttpStatus.FORBIDDEN.value(), action.getResponse().getStatus());
   }
 }
