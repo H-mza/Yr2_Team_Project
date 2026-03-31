@@ -198,6 +198,15 @@
         <groupId>org.jacoco</groupId>
         <artifactId>jacoco-maven-plugin</artifactId>
         <version>0.8.12</version>
+        <configuration>
+          <excludes>
+            <exclude>com/teamproject8/backend/config/**</exclude>
+            <exclude>com/teamproject8/backend/models/**</exclude>
+            <exclude>com/teamproject8/backend/dto/**</exclude>
+            <exclude>com/teamproject8/backend/filter/**</exclude>
+            <exclude>com/teamproject8/backend/BackendApplication*</exclude>
+          </excludes>
+        </configuration>
         <executions>
           <execution>
             <goals>
@@ -224,7 +233,7 @@
                     <limit>
                       <counter>LINE</counter>
                       <value>COVEREDRATIO</value>
-                      <minimum>0.0</minimum>
+                      <minimum>0.8</minimum>
                     </limit>
                   </limits>
                 </rule>
