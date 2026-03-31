@@ -6,6 +6,7 @@ import com.teamproject8.backend.models.AdminStaff;
 import com.teamproject8.backend.dto.request.AuthRequest;
 import com.teamproject8.backend.models.Customer;
 import com.teamproject8.backend.models.KitchenStaff;
+import com.teamproject8.backend.models.Staff;
 import com.teamproject8.backend.models.UserInfo;
 import com.teamproject8.backend.models.WaiterStaff;
 import com.teamproject8.backend.repository.UserInfoRepository;
@@ -18,6 +19,11 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -141,6 +147,7 @@ public class UserInfoServiceTest {
     AdminStaff user = userInfoService.registerAdminStaff(registerRequest);
     UserInfo get = userInfoService.get(user.getId());
     assertEquals(get.getId(), user.getId());
+    assertEquals(get.getEmail(), user.getEmail());
   }
 
   @Test
@@ -153,6 +160,7 @@ public class UserInfoServiceTest {
     AdminStaff user = userInfoService.registerAdminStaff(registerRequest);
     UserInfo get = userInfoService.get(user.getEmail());
     assertEquals(get.getId(), user.getId());
+    assertEquals(get.getEmail(), user.getEmail());
   }
 
   @Test
@@ -180,6 +188,58 @@ public class UserInfoServiceTest {
     String newPassword = "MyNewPassword";
     UserInfo updated = userInfoService.updatePassword(user, newPassword);
     assertTrue(passwordEncoder.matches(newPassword, updated.getPassword()));
+  }
+
+  @Test
+  void testGetAllCustomers() {
+    Map<Long, String> idEmailMap = new HashMap<>();
+    int num = 10;
+    for (int i = 0; i < num; i++) {
+      RegisterRequest registerRequest = new RegisterRequest(
+          "My name",
+          "email" + i + "@example.com",
+          "Password123"
+      );
+      Customer customer = userInfoService.registerCustomer(registerRequest);
+      idEmailMap.put(customer.getId(), customer.getEmail());
+    }
+
+    List<Customer> allCustomers = userInfoService.getAllCustomers();
+    assertEquals(num, allCustomers.size());
+
+    for (Customer customer : allCustomers) {
+      assertEquals(customer.getEmail(), idEmailMap.get(customer.getId()));
+    }
+  }
+
+  @Test
+  void testGetAllStaff() {
+    Map<Long, String> idEmailMap = new HashMap<>();
+    Map<Long, String> idRolesMap = new HashMap<>();
+    int num = 10;
+    for (int i = 0; i < num; i++) {
+      RegisterRequest registerRequest = new RegisterRequest(
+          "My name",
+          "email" + i + "@example.com",
+          "Password123"
+      );
+      Staff staff = switch (i % 3) {
+        case 0 -> userInfoService.registerWaiterStaff(registerRequest);
+        case 1 -> userInfoService.registerKitchenStaff(registerRequest);
+        default -> userInfoService.registerAdminStaff(registerRequest);
+      };
+
+      idEmailMap.put(staff.getId(), staff.getEmail());
+      idRolesMap.put(staff.getId(), staff.getRoles());
+    }
+
+    List<Staff> allStaff = userInfoService.getAllStaff();
+    assertEquals(num, allStaff.size());
+
+    for (Staff staff : allStaff) {
+      assertEquals(staff.getEmail(), idEmailMap.get(staff.getId()));
+      assertEquals(staff.getRoles(), idRolesMap.get(staff.getId()));
+    }
   }
 
   private void assertEqualsRegisterRequest(

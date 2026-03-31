@@ -23,7 +23,6 @@ public class CustomerService {
    *
    * @param customerId the ID of the customer
    * @return list of orders
-   * @throws NoSuchElementException if user not found or not a customer
    */
   public List<Order> getOrdersByCustomerId(Long customerId) {
     UserInfo user = userInfoRepository.findById(customerId).orElseThrow();
