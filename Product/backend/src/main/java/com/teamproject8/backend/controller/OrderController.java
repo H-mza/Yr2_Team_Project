@@ -81,6 +81,7 @@ public class OrderController {
    * @param authentication Authentication information.
    * @return Response status.
    */
+  @PostMapping
   public ResponseEntity<OrderDto> create(
       @RequestBody Order order,
       Authentication authentication
