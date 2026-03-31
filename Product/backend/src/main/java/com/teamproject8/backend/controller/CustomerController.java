@@ -32,13 +32,12 @@ public class CustomerController {
   /**
    * Construct controller with injected dependencies.
    *
-   * @param userInfoRepository    UserInfoRepository dependency.
-   * @param orderMapper           OrderMapper dependency.
+   * @param customerService customerService dependency.
+   * @param orderMapper OrderMapper dependency.
    * @param endpointAccessService EndpointAccessService dependency.
    */
-  public CustomerController(
-      OrderMapper orderMapper,
-      EndpointAccessService endpointAccessService, CustomerService customerService) {
+  public CustomerController(OrderMapper orderMapper, EndpointAccessService endpointAccessService,
+      CustomerService customerService) {
     this.orderMapper = orderMapper;
     this.endpointAccessService = endpointAccessService;
     this.customerService = customerService;
@@ -47,15 +46,13 @@ public class CustomerController {
   /**
    * Get all orders for a customer by ID.
    *
-   * @param id             ID of customer.
+   * @param id ID of customer.
    * @param authentication Authentication information.
    * @return List of customer's orders.
    */
   @GetMapping("/{id}/orders")
-  public ResponseEntity<List<OrderDto>> getOrders(
-      @PathVariable Long id,
-      Authentication authentication
-  ) {
+  public ResponseEntity<List<OrderDto>> getOrders(@PathVariable Long id,
+      Authentication authentication) {
     if (!endpointAccessService.isStaff(authentication)) {
       Customer authCustomer = endpointAccessService.getCustomer(authentication);
 
@@ -65,14 +62,10 @@ public class CustomerController {
     }
 
     try {
-      return ResponseEntity.ok(
-          customerService.getOrdersByCustomerId(id)
-              .stream()
-              .map(orderMapper::toDto)
-              .toList()
-      );
-  } catch (NoSuchElementException e) {
+      return ResponseEntity
+          .ok(customerService.getOrdersByCustomerId(id).stream().map(orderMapper::toDto).toList());
+    } catch (NoSuchElementException e) {
       return ResponseEntity.notFound().build();
+    }
   }
-}
 }

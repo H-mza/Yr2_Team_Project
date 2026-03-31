@@ -31,7 +31,7 @@ class CustomerServiceTest {
   @Autowired
   private WaiterStaffRepository waiterStaffRepository;
 
-//returns orders for valid customer
+  // returns orders for valid customer
   @Test
   void getOrdersByCustomerId_success() {
     Customer customer = new Customer();
@@ -86,7 +86,7 @@ class CustomerServiceTest {
     Long waiterId = waiter.getId();
 
     assertThrows(RuntimeException.class, () -> {
-        customerService.getOrdersByCustomerId(waiterId);
+      customerService.getOrdersByCustomerId(waiterId);
     });
   }
 }
