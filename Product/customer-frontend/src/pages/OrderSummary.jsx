@@ -16,7 +16,7 @@ function mapOrderDto(order) {
       kcal: Number(menuItem.calories || 0),
       allergens: allergens || null,
       qty: Number(item.quanity ?? item.quantity ?? 0),
-      unitPrice: Number(item.unitPrice || 0) / 100
+      unitPrice: Number(item.unitPrice || 0) / 100,
     };
   });
 
@@ -274,7 +274,7 @@ export default function OrderSummary({ tableNumber = 1, onPayNow }) {
 
           <div className="order-summary-table-tag">
             <span className="order-summary-table-tag-label">Table</span>
-            <strong className="order-summary-table-tag-value">{table}</strong>
+            <strong className="order-summary-table-tag-value">{unpaidOrders.length > 0 ? unpaidOrders[0].tableNumber : table}</strong>
           </div>
 
           {unpaidOrders.length > 0 && (
