@@ -264,18 +264,16 @@ public class OrderService {
   /**
    * Update the quantity for an item in the order.
    *
-   * @param orderId The Order's ID.
+   * @param order The Order instance.
    * @param menuItemId The MenuItem's ID.
    * @param quantity The new quantity (0 = remove item from order).
    * @return The updated Order.
    */
-  public Order setItem(Long orderId, Long menuItemId, Long quantity) {
-    Order order = get(orderId);
+  public Order setItem(Order order, Long menuItemId, Long quantity) {
     MenuItem menuItem = menuItemService.get(menuItemId);
-
     OrderMenuItem orderMenuItem;
     try {
-      orderMenuItem = orderMenuItemService.get(orderId, menuItemId);
+      orderMenuItem = orderMenuItemService.get(order.getId(), menuItemId);
     } catch (ResourceNotFoundException e) {
       orderMenuItem = new OrderMenuItem(order, menuItem, quantity);
       orderMenuItem.setUnitPrice(menuItem.getPrice());
@@ -292,7 +290,21 @@ public class OrderService {
       orderMenuItemService.update(
           orderMenuItem.getId(), orderMenuItem);
     }
-    return orderRepository.save(order);
+    return order;
+  }
+
+  /**
+   * Update the quantity for an item in the order and save it.
+   *
+   * @param orderId The Order's ID.
+   * @param menuItemId The MenuItem's ID.
+   * @param quantity The new quantity (0 = remove item from order).
+   * @return The updated Order.
+   */
+  public Order setItem(Long orderId, Long menuItemId, Long quantity) {
+    Order order = get(orderId);
+    return orderRepository.save(
+        setItem(order, menuItemId, quantity));
   }
 
   /**

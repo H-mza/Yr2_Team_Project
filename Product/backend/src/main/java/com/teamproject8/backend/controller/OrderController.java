@@ -7,7 +7,9 @@ import com.teamproject8.backend.models.Order;
 import com.teamproject8.backend.models.WaiterStaff;
 import com.teamproject8.backend.models.enums.OrderStatus;
 import com.teamproject8.backend.service.EndpointAccessService;
+import com.teamproject8.backend.service.MenuItemService;
 import com.teamproject8.backend.service.OrderService;
+import com.teamproject8.backend.service.UserInfoService;
 import java.util.List;
 import java.util.Map;
 import org.springframework.http.HttpStatus;
@@ -30,6 +32,8 @@ public class OrderController {
 
   private final OrderMapper orderMapper;
   private final OrderService orderService;
+  private final UserInfoService userInfoService;
+  private final MenuItemService menuItemService;
   private final EndpointAccessService endpointAccessService;
 
   /**
@@ -37,15 +41,21 @@ public class OrderController {
    *
    * @param orderMapper OrderMapper dependency.
    * @param orderService OrderService dependency.
+   * @param userInfoService UserInfoService dependency.
+   * @param menuItemService MenuItemService dependency.
    * @param endpointAccessService EndpointAccessService dependency.
    */
   public OrderController(
       OrderMapper orderMapper,
       OrderService orderService,
+      UserInfoService userInfoService,
+      MenuItemService menuItemService,
       EndpointAccessService endpointAccessService
   ) {
     this.orderMapper = orderMapper;
     this.orderService = orderService;
+    this.userInfoService = userInfoService;
+    this.menuItemService = menuItemService;
     this.endpointAccessService = endpointAccessService;
   }
 
@@ -61,11 +71,13 @@ public class OrderController {
       @RequestBody Order order,
       Authentication authentication
   ) {
-    Customer customer = endpointAccessService.getCustomer(authentication);
-    order = orderService.add(order, customer);
-    order = orderService.updateOrderStatus(order, OrderStatus.ORDERED);
-    return ResponseEntity.ok(orderMapper.toDto(
-        orderService.updateOrderStatus(order, OrderStatus.ORDERED)));
+    if (!endpointAccessService.isStaff(authentication)) {
+      Customer customer = endpointAccessService.getCustomer(authentication);
+      order.setCustomer(customer);
+    }
+    orderService.updateOrderStatus(order, OrderStatus.ORDERED);
+    return ResponseEntity.ok(
+        orderMapper.toDto(orderService.add(order)));
   }
 
   /**
@@ -116,6 +128,45 @@ public class OrderController {
     Long quantity = params.get("quantity");
     return ResponseEntity.ok(orderMapper.toDto(
         orderService.setItem(orderId, menuItemId, quantity)));
+  }
+
+  /**
+   * API endpoint to create a new order for a specific customer.
+   *
+   * @param customerId ID of the customer
+   * @param body Request body containing items and optional table number
+   * @param authentication Authentication object of the current user
+   * @return Response status containing the created order
+   */
+  @PostMapping("/{customerId}")
+  public ResponseEntity<OrderDto> createForCustomer(
+      @PathVariable Long customerId,
+      @RequestBody Map<String, Object> body,
+      Authentication authentication
+  ) {
+    if (!endpointAccessService.isStaff(authentication)) {
+      Customer customer = endpointAccessService.getCustomer(authentication);
+      if (!customer.getId().equals(customerId)) {
+        return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+      }
+    }
+
+    Customer customer = (Customer) userInfoService.get(customerId);
+
+    Order order = new Order();
+    order.setCustomer(customer);
+    if (body.containsKey("tableNumber")) {
+      order.setTableNumber(Long.valueOf(body.get("tableNumber").toString()));
+    }
+    List<Map<String, Object>> items = (List<Map<String, Object>>) body.get("items");
+    for (Map<String, Object> itemMap : items) {
+      Long itemId = Long.valueOf(itemMap.get("itemId").toString());
+      Long quantity = Long.valueOf(itemMap.get("quantity").toString());
+      order = orderService.setItem(order, itemId, quantity);
+    }
+
+    return ResponseEntity.ok(orderMapper.toDto(
+        orderService.add(order)));
   }
 
   /**

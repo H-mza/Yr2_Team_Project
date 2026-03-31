@@ -14,13 +14,10 @@ import com.teamproject8.backend.service.EndpointAccessService;
 import com.teamproject8.backend.service.UserInfoService;
 import jakarta.validation.Valid;
 import java.util.List;
-import java.util.Objects;
-import java.util.Optional;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.core.Authentication;
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -160,8 +157,7 @@ public class UserController {
     try {
       endpointAccessService.getAdmin(authentication);
     } catch (UsernameNotFoundException e) {
-      UserDetails userDetails = (UserDetails) authentication.getPrincipal();
-      if (!user.getEmail().equals(userDetails.getUsername())) {
+      if (!user.getEmail().equals(endpointAccessService.getEmail(authentication))) {
         return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
       }
     }

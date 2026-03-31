@@ -18,15 +18,25 @@ import org.springframework.stereotype.Service;
 @Service
 public class EndpointAccessService {
 
-  private final UserInfoRepository userInfoRepository;
+  private final UserInfoService userInfoService;
 
   /**
    * Construct with dependencies.
    *
-   * @param userInfoRepository UserInfoRepository dependency.
+   * @param userInfoService UserInfoService dependency.
    */
-  public EndpointAccessService(UserInfoRepository userInfoRepository) {
-    this.userInfoRepository = userInfoRepository;
+  public EndpointAccessService(UserInfoService userInfoService) {
+    this.userInfoService = userInfoService;
+  }
+
+  /**
+   * Get the email from an Authentication object.
+   *
+   * @param authentication The Authentication object.
+   * @return The email.
+   */
+  public String getEmail(Authentication authentication) {
+    return ((UserDetails) authentication.getPrincipal()).getUsername().toLowerCase();
   }
 
   /**
@@ -53,8 +63,7 @@ public class EndpointAccessService {
       Authentication authentication,
       Customer customer
   ) {
-    UserDetails userDetails = (UserDetails) authentication.getPrincipal();
-    return customer.getEmail().equals(userDetails.getUsername());
+    return customer.getEmail().equals(getEmail(authentication));
   }
 
   private <T extends UserInfo> T getUser(
@@ -68,8 +77,7 @@ public class EndpointAccessService {
     if (!isUser) {
       throw new UsernameNotFoundException("User is not a " + type.getName());
     }
-    UserDetails userDetails = (UserDetails) authentication.getPrincipal();
-    UserInfo user = userInfoRepository.findByEmail(userDetails.getUsername()).get();
+    UserInfo user = userInfoService.get(getEmail(authentication));
     return type.cast(user);
   }
 

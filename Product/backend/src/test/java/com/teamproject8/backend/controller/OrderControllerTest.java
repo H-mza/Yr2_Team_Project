@@ -6,7 +6,6 @@ import com.teamproject8.backend.factory.UserFactory;
 import com.teamproject8.backend.models.Customer;
 import com.teamproject8.backend.models.MenuItem;
 import com.teamproject8.backend.models.Order;
-import com.teamproject8.backend.models.OrderMenuItem;
 import com.teamproject8.backend.models.UserInfo;
 import com.teamproject8.backend.models.WaiterStaff;
 import com.teamproject8.backend.models.enums.OrderStatus;
@@ -61,7 +60,7 @@ public class OrderControllerTest {
   @Autowired
   private OrderMenuItemRepository omiRepository;
   @Autowired
-  private UserInfoRepository userRepository;
+  private UserInfoRepository userInfoRepository;
 
   @Autowired
   private JwtService jwtService;
@@ -72,14 +71,12 @@ public class OrderControllerTest {
 
   private List<Order> storedOrders;
   private List<MenuItem> storedMenuItems;
-  private List<OrderMenuItem> storedOmis;
   private List<UserInfo> storedUsers;
 
   @BeforeEach
   void beforeEach() {
     storedOrders = new ArrayList<>();
     storedMenuItems = new ArrayList<>();
-    storedOmis = new ArrayList<>();
     storedUsers = new ArrayList<>();
 
     MenuItem menuItem1 = new MenuItem();
@@ -114,30 +111,30 @@ public class OrderControllerTest {
 
     Customer customer1 = userFactory.customer();
     customer1.setName("Customer One");
-    customer1.setEmail("FakeEmail@place.com");
+    customer1.setEmail("fakeemail@place.com");
     customer1.setPassword("Password123");
-    customer1 = userRepository.save(customer1);
+    customer1 = userInfoRepository.save(customer1);
     storedUsers.add(customer1);
 
     Customer customer2 = userFactory.customer();
     customer2.setName("Customer Two");
-    customer2.setEmail("FakeEmail2@place.com");
+    customer2.setEmail("fakeemail2@place.com");
     customer2.setPassword("Password123");
-    customer2 = userRepository.save(customer2);
+    customer2 = userInfoRepository.save(customer2);
     storedUsers.add(customer2);
 
     Customer customer3 = userFactory.customer();
     customer3.setName("Customer Three");
-    customer3.setEmail("FakeEmail3@place.com");
+    customer3.setEmail("fakeemail3@place.com");
     customer3.setPassword("Password123");
-    customer3 = userRepository.save(customer3);
+    customer3 = userInfoRepository.save(customer3);
     storedUsers.add(customer3);
 
     WaiterStaff waiter = userFactory.waiter();
     waiter.setName("Waiter One");
-    waiter.setEmail("FakeEmail4@place.com");
+    waiter.setEmail("fakeemail4@place.com");
     waiter.setPassword("Password123");
-    waiter = userRepository.save(waiter);
+    waiter = userInfoRepository.save(waiter);
     storedUsers.add(waiter);
 
     Order order1 = new Order();
