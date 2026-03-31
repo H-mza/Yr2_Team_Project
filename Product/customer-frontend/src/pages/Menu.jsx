@@ -4,6 +4,7 @@ import './Menu.css';
 import { getAllMenuItems, getAllCategories, getAllDietaryRestrictions, getAllAllergens } from '../services/menuService';
 import { isAuthenticated, verifyToken, getAuthToken, hasCustomerAccess, logout } from '../services/loginService';
 import { createOrder, setOrderItem } from '../services/orderService';
+import { promptAlert } from '../services/alertService';
 
 // Menu page component displaying menu items with category navigation
 function Menu() {
@@ -225,6 +226,12 @@ function Menu() {
         });
     }
 
+    const topbarPromptAlert = () => {
+        promptAlert((e) => {
+            alert(e);
+        });
+    }
+
     // Place order by creating it on the backend and adding items
     const [orderLoading, setOrderLoading] = useState(false);
     const placeOrder = async () => {
@@ -384,6 +391,7 @@ function Menu() {
                 {
                     isAuthenticated() ? 
                         <>
+                            <button onClick={topbarPromptAlert}>Request assistance</button>
                             <button onClick={navigateOrderSummary}>Your orders</button>
                             <button onClick={logoutPage}>Log out</button>
                         </>

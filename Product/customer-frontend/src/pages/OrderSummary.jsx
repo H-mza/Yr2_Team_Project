@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { getAuthToken } from '../services/loginService';
 import { getOrders } from '../services/orderService';
+import { promptAlert } from '../services/alertService';
 import './OrderSummary.css';
 
 function mapOrderDto(order) {
@@ -216,6 +217,12 @@ export default function OrderSummary({ tableNumber = 1, onPayNow }) {
     navigate('/customer-login');
   }
 
+  const topbarPromptAlert = () => {
+    promptAlert((e) => {
+      alert(e);
+    });
+  }
+
   const selectedOrders   = unpaidOrders.filter(o => selectedIds.has(o.id));
   const selectedSubtotal = selectedOrders.flatMap(o => o.items).reduce((s, i) => s + i.qty * i.unitPrice, 0);
   const total            = parseFloat(selectedSubtotal.toFixed(2));
@@ -252,6 +259,7 @@ export default function OrderSummary({ tableNumber = 1, onPayNow }) {
       (
         <div className="order-summary-screen">
           <div className="topbar">
+              <button onClick={topbarPromptAlert}>Request assistance</button>
               <button onClick={navigateMenu}>Menu</button>
               <button onClick={navigateLogout}>Log out</button>
           </div>
