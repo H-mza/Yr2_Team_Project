@@ -26,8 +26,6 @@ function Menu() {
     const [customerNote, setCustomerNote] = useState('');
     const [selectedImage, setSelectedImage] = useState(null);
 
-    // NEW: dropdown image state
-    const [expandedItemId, setExpandedItemId] = useState(null);
     const [missingImageIds, setMissingImageIds] = useState(new Set());
 
     // Dynamic refs for each category section (keyed by category ID)
