@@ -105,28 +105,6 @@ public class OrderMenuItem {
     this.unitPrice = unitPrice;
   }
 
-  /**
-   * This increases the quantity of an item in an order by one.
-   */
-  public void incrementQuantity() {
-    if (this.quantity != null) {
-      this.quantity++;
-    } else {
-      this.quantity = 1L;
-    }
-  }
-
-  /**
-   * This decreases the quantity of an item in an order by one.
-   */
-  public void decrementQuantity() {
-    if (this.quantity != null && this.quantity > 0) {
-      this.quantity--;
-    } else {
-      this.quantity = 0L;
-    }
-  }
-
   public Long getId() {
     return id;
   }
