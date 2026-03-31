@@ -204,6 +204,7 @@
             <exclude>com/teamproject8/backend/models/**</exclude>
             <exclude>com/teamproject8/backend/dto/**</exclude>
             <exclude>com/teamproject8/backend/filter/**</exclude>
+            <exclude>com/teamproject8/backend/validation/**</exclude>
             <exclude>com/teamproject8/backend/BackendApplication*</exclude>
           </excludes>
         </configuration>

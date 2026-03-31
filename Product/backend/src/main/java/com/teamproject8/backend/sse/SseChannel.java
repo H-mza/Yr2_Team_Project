@@ -17,7 +17,7 @@ public class SseChannel<T extends UserInfo> {
 
   private final Map<String, List<SseEmitter>> emitters = new ConcurrentHashMap<>();
 
-  private void send(SseEmitter emitter, SseDto event) throws IOException {
+  protected void send(SseEmitter emitter, SseDto event) throws IOException {
     emitter.send(event, MediaType.APPLICATION_JSON);
   }
 
@@ -113,5 +113,9 @@ public class SseChannel<T extends UserInfo> {
     if (list.isEmpty()) {
       emitters.remove(key);
     }
+  }
+
+  public Map<String, List<SseEmitter>> getEmitters() {
+    return emitters;
   }
 }
