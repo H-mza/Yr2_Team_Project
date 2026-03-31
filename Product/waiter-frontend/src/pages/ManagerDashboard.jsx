@@ -64,7 +64,7 @@ function ManagerDashboard() {
         const token = sessionStorage.getItem('managerToken');
         if (!token) {
             setEmployees([]);
-            setStaffLoadError('Please log in again.');
+            logout();
             setStaffLoading(false);
             return;
         }

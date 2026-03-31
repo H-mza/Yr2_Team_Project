@@ -173,6 +173,9 @@ public class SecurityConfig {
             .requestMatchers(
                 "/customer/**",
                 "/waiter/**",
+                "/kitchen/**",
+                "/admin/**",
+                "/manager/**",
                 "/assets/**",
                 "/",
                 "/index.html",
@@ -182,9 +185,6 @@ public class SecurityConfig {
                 "/*.png",
                 "/*.svg",
                 "/*.json").permitAll()
-
-            .requestMatchers(
-                "/waiter/**").permitAll()
 
             // Protected: GET checkout
             .requestMatchers(
