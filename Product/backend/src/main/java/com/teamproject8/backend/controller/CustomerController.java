@@ -8,6 +8,7 @@ import com.teamproject8.backend.repository.UserInfoRepository;
 import com.teamproject8.backend.service.CustomerService;
 import com.teamproject8.backend.service.EndpointAccessService;
 import java.util.List;
+import java.util.NoSuchElementException;
 import java.util.Optional;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -55,18 +56,23 @@ public class CustomerController {
       @PathVariable Long id,
       Authentication authentication
   ) {
-    Customer customer = endpointAccessService.getCustomer(authentication);
+    if (!endpointAccessService.isStaff(authentication)) {
+      Customer authCustomer = endpointAccessService.getCustomer(authentication);
 
-    if (!endpointAccessService.isStaff(authentication)
-        && !endpointAccessService.isMatchingCustomer(authentication, customer)) {
-      return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+      if (!authCustomer.getId().equals(id)) {
+        return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+      }
     }
 
-    return ResponseEntity.ok(
-        customerService.getOrdersByCustomerId(id)
-            .stream()
-            .map(orderMapper::toDto)
-            .toList()
-    );
+    try {
+      return ResponseEntity.ok(
+          customerService.getOrdersByCustomerId(id)
+              .stream()
+              .map(orderMapper::toDto)
+              .toList()
+      );
+  } catch (NoSuchElementException e) {
+      return ResponseEntity.notFound().build();
   }
+}
 }
