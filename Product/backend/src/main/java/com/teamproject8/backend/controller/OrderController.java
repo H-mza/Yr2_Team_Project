@@ -33,7 +33,6 @@ public class OrderController {
   private final OrderMapper orderMapper;
   private final OrderService orderService;
   private final UserInfoService userInfoService;
-  private final MenuItemService menuItemService;
   private final EndpointAccessService endpointAccessService;
 
   /**
@@ -42,20 +41,17 @@ public class OrderController {
    * @param orderMapper OrderMapper dependency.
    * @param orderService OrderService dependency.
    * @param userInfoService UserInfoService dependency.
-   * @param menuItemService MenuItemService dependency.
    * @param endpointAccessService EndpointAccessService dependency.
    */
   public OrderController(
       OrderMapper orderMapper,
       OrderService orderService,
       UserInfoService userInfoService,
-      MenuItemService menuItemService,
       EndpointAccessService endpointAccessService
   ) {
     this.orderMapper = orderMapper;
     this.orderService = orderService;
     this.userInfoService = userInfoService;
-    this.menuItemService = menuItemService;
     this.endpointAccessService = endpointAccessService;
   }
 
