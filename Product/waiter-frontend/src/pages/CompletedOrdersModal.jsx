@@ -80,10 +80,6 @@ function CompletedOrdersModal({ isOpen, onClose, orders, waiterName, onViewOrder
         setCurrentPage(1);
     };
 
-    const handleFilter = () => {
-        setCurrentPage(1);
-    };
-
     const handleDateFilter = (val) => {
         setDateFilter(val);
         setCurrentPage(1);
@@ -176,8 +172,6 @@ function CompletedOrdersModal({ isOpen, onClose, orders, waiterName, onViewOrder
                             <option value="paid">Paid</option>
                             <option value="unpaid">Unpaid</option>
                         </select>
-
-                        <button className="completed-orders-btn-filter" onClick={handleFilter}>Filter</button>
                     </div>
 
                     {/* Stats bar */}

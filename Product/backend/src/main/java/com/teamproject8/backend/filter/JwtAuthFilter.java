@@ -1,6 +1,7 @@
 package com.teamproject8.backend.filter;
 
 import com.teamproject8.backend.service.JwtService;
+import com.teamproject8.backend.service.UserInfoService;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -24,16 +25,23 @@ public class JwtAuthFilter extends OncePerRequestFilter {
 
   private final JwtService jwtService;
   private final UserDetailsService userDetailsService;
+  private final UserInfoService userInfoService;
 
   /**
    * Construct filter with injected dependencies.
    *
-   * @param jwtService JwtService for token operations.
-   * @param userDetailsService UserDetailsService for loading user data.
+   * @param jwtService JwtService dependency.
+   * @param userDetailsService UserDetailsService dependency
+   * @param userInfoService UserInfoService dependency.
    */
-  public JwtAuthFilter(JwtService jwtService, @Lazy UserDetailsService userDetailsService) {
+  public JwtAuthFilter(
+      JwtService jwtService,
+      @Lazy UserDetailsService userDetailsService,
+      UserInfoService userInfoService
+  ) {
     this.jwtService = jwtService;
     this.userDetailsService = userDetailsService;
+    this.userInfoService = userInfoService;
   }
 
   /**
@@ -73,7 +81,7 @@ public class JwtAuthFilter extends OncePerRequestFilter {
     }
 
     if (username != null && SecurityContextHolder.getContext().getAuthentication() == null) {
-      UserDetails userDetails = userDetailsService.loadUserByUsername(username);
+      UserDetails userDetails = userInfoService.loadUserByUsername(username);
 
       if (jwtService.validateToken(token, userDetails)) {
         UsernamePasswordAuthenticationToken authToken = new UsernamePasswordAuthenticationToken(

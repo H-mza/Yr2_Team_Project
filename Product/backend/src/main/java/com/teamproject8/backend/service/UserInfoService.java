@@ -74,11 +74,15 @@ public class UserInfoService implements UserDetailsService {
    * @throws DataIntegrityViolationException if the email is already registered.
    */
   public <T extends UserInfo> T addUser(T user) {
-    if (userInfoRepository.findByEmail(user.getEmail()).isPresent()) {
+    user.setEmail(user.getEmail().toLowerCase());
+    try {
+      get(user.getEmail());
       throw new DataIntegrityViolationException("Email already registered: " + user.getEmail());
+    } catch (ResourceNotFoundException e) {
+      // Register if throws NOT_FOUND.
+      user.setPassword(passwordEncoder.encode(user.getPassword()));
+      return userInfoRepository.save(user);
     }
-    user.setPassword(passwordEncoder.encode(user.getPassword()));
-    return userInfoRepository.save(user);
   }
 
   /**
@@ -89,9 +93,7 @@ public class UserInfoService implements UserDetailsService {
    * @return The updated user.
    */
   public <T extends UserInfo> T updatePassword(T user, String password) {
-    if (userInfoRepository.findByEmail(user.getEmail()).isEmpty()) {
-      throw new UsernameNotFoundException("Email not registered: " + user.getEmail());
-    }
+    get(user.getEmail());
     user.setPassword(passwordEncoder.encode(password));
     return userInfoRepository.save(user);
   }
@@ -104,9 +106,7 @@ public class UserInfoService implements UserDetailsService {
    * @return The saved user.
    */
   public <T extends UserInfo> T updateDisplayName(T user, String name) {
-    if (userInfoRepository.findById(user.getId()).isEmpty()) {
-      throw new UsernameNotFoundException("User not found: " + user.getId());
-    }
+    get(user.getEmail());
     user.setName(name);
     return userInfoRepository.save(user);
   }
@@ -120,11 +120,8 @@ public class UserInfoService implements UserDetailsService {
    */
   @Override
   public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
-    Optional<UserInfo> userInfo = userInfoRepository.findByEmail(email);
-    if (userInfo.isEmpty()) {
-      throw new UsernameNotFoundException("User not found with email: " + email);
-    }
-    UserDetails userDetails = new UserInfoDetails(userInfo.get());
+    UserInfo userInfo = get(email.toLowerCase());
+    UserDetails userDetails = new UserInfoDetails(userInfo);
     return new User(
         userDetails.getUsername(),
         userDetails.getPassword(),
@@ -152,7 +149,7 @@ public class UserInfoService implements UserDetailsService {
    */
   public UserInfo get(String email) {
     return userInfoRepository
-        .findByEmail(email)
+        .findByEmail(email.toLowerCase())
         .orElseThrow(() -> new ResourceNotFoundException("User doesn't exist"));
   }
 

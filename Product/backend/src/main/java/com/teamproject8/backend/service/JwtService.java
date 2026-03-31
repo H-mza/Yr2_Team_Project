@@ -23,11 +23,13 @@ public class JwtService {
   private static final long EXPIRATION_SECONDS = 60 * 60;
 
   public String generateToken(String email) {
+    email = email.toLowerCase();
     Map<String, Object> claims = new HashMap<>();
     return createToken(claims, email);
   }
 
   private String createToken(Map<String, Object> claims, String email) {
+    email = email.toLowerCase();
     return Jwts.builder()
         .claims(claims)
         .subject(email)
