@@ -5,10 +5,10 @@ import com.stripe.model.Charge;
 import com.teamproject8.backend.dto.request.ChargeRequest;
 import com.teamproject8.backend.models.Order;
 import com.teamproject8.backend.models.enums.Currency;
-import com.teamproject8.backend.repository.OrderRepository;
 import com.teamproject8.backend.service.OrderService;
 import com.teamproject8.backend.service.StripeService;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -50,7 +50,7 @@ public class ChargeController {
    * @return UI model template type.
    */
   @PostMapping
-  public String charge(
+  public ResponseEntity<String> charge(
       @RequestBody ChargeRequest chargeRequest,
       Model model,
       Authentication authentication
@@ -83,6 +83,6 @@ public class ChargeController {
       model.addAttribute("error", e.getMessage());
     }
 
-    return "result";
+    return ResponseEntity.ok("result");
   }
 }

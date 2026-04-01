@@ -2,12 +2,10 @@ package com.teamproject8.backend.controller;
 
 import com.teamproject8.backend.models.Order;
 import com.teamproject8.backend.models.enums.Currency;
-import com.teamproject8.backend.models.enums.OrderStatus;
-import com.teamproject8.backend.repository.OrderRepository;
-import com.teamproject8.backend.service.EndpointAccessService;
 import com.teamproject8.backend.service.OrderService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -48,7 +46,7 @@ public class CheckoutController {
    * @return "checkout" form template.
    */
   @GetMapping("/{id}")
-  public String checkout(
+  public ResponseEntity<String> checkout(
       @PathVariable Long id,
       Model model,
       Authentication authentication
@@ -70,6 +68,6 @@ public class CheckoutController {
     model.addAttribute("amount", order.getPrice());
     model.addAttribute("currency", Currency.gbp);
 
-    return "checkout";
+    return ResponseEntity.ok("checkout");
   }
 }
