@@ -120,6 +120,10 @@
     overflow: hidden;
 }
 
+.manager-right-column > * {
+    min-height: 305px !important;
+}
+
 .manager-live-ops-section {
     border: 2px solid #FFF9E5;
     padding: 15px;
