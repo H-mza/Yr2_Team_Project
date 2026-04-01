@@ -181,73 +181,84 @@ function MenuAvailabilityModal({
     }
 
     const changeRemoveItemAllergen = (itemId, allergenId) => {
-        setRemovedAllergens((prev) => {
-            const newSet = new Set(prev[itemId] || []);
-            newSet.add(allergenId);
-            return { ...prev, [itemId]: newSet };
-        });
-        setAddedAllergens((prev) => {
-            const newSet = new Set(prev[itemId] || []);
-            newSet.delete(allergenId);
-            if (newSet.size === 0) {
-                const { [itemId]: _, ...rest } = prev;
-                return rest;
-            }
-            return { ...prev, [itemId]: newSet };
-        });
+        if (addedAllergens[itemId]?.has(allergenId)) {
+            setAddedAllergens((prev) => {
+                const newSet = new Set(prev[itemId] || []);
+                newSet.delete(allergenId);
+                if (newSet.size === 0) {
+                    const { [itemId]: _, ...rest } = prev;
+                    return rest;
+                }
+                return { ...prev, [itemId]: newSet };
+            });
+        } else {
+            setRemovedAllergens((prev) => {
+                const newSet = new Set(prev[itemId] || []);
+                newSet.add(allergenId);
+                return { ...prev, [itemId]: newSet };
+            });
+        }
     }
 
     const changeRemoveItemDietaryRestriction = (itemId, dietaryRestrictionId) => {
-        setRemovedDietaryRestrictions((prev) => {
-            const newSet = new Set(prev[itemId] || []);
-            newSet.add(dietaryRestrictionId);
-            return { ...prev, [itemId]: newSet };
-        });
-        setAddedDietaryRestrictions((prev) => {
-            const newSet = new Set(prev[itemId] || []);
-            newSet.delete(dietaryRestrictionId);
-            if (newSet.size === 0) {
-                const { [itemId]: _, ...rest } = prev;
-                return rest;
-            }
-            return { ...prev, [itemId]: newSet };
-        });
+        if (addedDietaryRestrictions[itemId]?.has(dietaryRestrictionId)) {
+            setAddedDietaryRestrictions((prev) => {
+                const newSet = new Set(prev[itemId] || []);
+                newSet.delete(dietaryRestrictionId);
+                if (newSet.size === 0) {
+                    const { [itemId]: _, ...rest } = prev;
+                    return rest;
+                }
+                return { ...prev, [itemId]: newSet };
+            });
+        } else {
+            setRemovedDietaryRestrictions((prev) => {
+                const newSet = new Set(prev[itemId] || []);
+                newSet.add(dietaryRestrictionId);
+                return { ...prev, [itemId]: newSet };
+            });
+        }
     }
 
     const changeAddItemAllergen = (itemId, allergenId) => {
-        setAddedAllergens((prev) => {
-            const newSet = new Set(prev[itemId] || []);
-            newSet.add(allergenId);
-            return { ...prev, [itemId]: newSet };
-        });
-        setRemovedAllergens((prev) => {
-            const newSet = new Set(prev[itemId] || []);
-            newSet.delete(allergenId);
-            if (newSet.size === 0) {
-                const { [itemId]: _, ...rest } = prev;
-                return rest;
-            }
-            return { ...prev, [itemId]: newSet };
-        });
+        if (removedAllergens[itemId]?.has(allergenId)) {
+            setRemovedAllergens((prev) => {
+                const newSet = new Set(prev[itemId] || []);
+                newSet.delete(allergenId);
+                if (newSet.size === 0) {
+                    const { [itemId]: _, ...rest } = prev;
+                    return rest;
+                }
+                return { ...prev, [itemId]: newSet };
+            });
+        } else {
+            setAddedAllergens((prev) => {
+                const newSet = new Set(prev[itemId] || []);
+                newSet.add(allergenId);
+                return { ...prev, [itemId]: newSet };
+            });
+        }
     }
 
     const changeAddItemDietaryRestriction = (itemId, dietaryRestrictionId) => {
-        setAddedDietaryRestrictions((prev) => {
-            const newSet = new Set(prev[itemId] || []);
-            newSet.add(dietaryRestrictionId);
-            return { ...prev, [itemId]: newSet };
-        });
-        setRemovedDietaryRestrictions((prev) => {
-            const newSet = new Set(prev[itemId] || []);
-            newSet.delete(dietaryRestrictionId);
-            if (newSet.size === 0) {
-                const { [itemId]: _, ...rest } = prev;
-                return rest;
-            }
-            return { ...prev, [itemId]: newSet };
-        });
+        if (removedDietaryRestrictions[itemId]?.has(dietaryRestrictionId)) {
+            setRemovedDietaryRestrictions((prev) => {
+                const newSet = new Set(prev[itemId] || []);
+                newSet.delete(dietaryRestrictionId);
+                if (newSet.size === 0) {
+                    const { [itemId]: _, ...rest } = prev;
+                    return rest;
+                }
+                return { ...prev, [itemId]: newSet };
+            });
+        } else {
+            setAddedDietaryRestrictions((prev) => {
+                const newSet = new Set(prev[itemId] || []);
+                newSet.add(dietaryRestrictionId);
+                return { ...prev, [itemId]: newSet };
+            });
+        }
     }
-
 
     if (!isOpen) return null;
 
@@ -296,6 +307,8 @@ function MenuAvailabilityModal({
                                             <td className="menu-availability-item-image">
                                                 <img src={changedImages[item.id] ? URL.createObjectURL(changedImages[item.id]) : item.imageUrl} />
                                                 <input
+                                                    id={"menu-image-upload-button-" + item.id}
+                                                    style={{display: "none"}}
                                                     type="file"
                                                     accept="image/*"
                                                     onChange={(e) => {
@@ -308,11 +321,16 @@ function MenuAvailabilityModal({
                                                         }
                                                     }}
                                                 />
+                                                <button
+                                                    onClick={() => document.getElementById("menu-image-upload-button-" + item.id).click()}
+                                                >
+                                                    Change
+                                                </button>
                                             </td>
                                             <td className="menu-availability-item-name">
-                                                <input
+                                                <textarea
                                                     type="text"
-                                                    value={item.name}
+                                                    value={item.name || ""}
                                                     onChange={(e) => {
                                                         const newMenuData = menuData.map((i) =>
                                                             i.id === item.id ? { ...i, name: e.target.value } : i
@@ -320,13 +338,12 @@ function MenuAvailabilityModal({
                                                         setMenuData(newMenuData);
                                                     }}
                                                     placeholder="Item name"
-                                                >
-                                                </input>
+                                                />
                                             </td>
                                             <td className="menu-availability-item-description">
-                                                <input
+                                                <textarea
                                                     type="text"
-                                                    value={item.description}
+                                                    value={item.description || ""}
                                                     onChange={(e) => {
                                                         const newMenuData = menuData.map((i) =>
                                                             i.id === item.id ? { ...i, description: e.target.value } : i
@@ -334,8 +351,7 @@ function MenuAvailabilityModal({
                                                         setMenuData(newMenuData);
                                                     }}
                                                     placeholder="Item description"
-                                                >
-                                                </input>
+                                                />
                                             </td>
                                             <td className="menu-availability-item-price">
                                                 <input
@@ -426,6 +442,7 @@ function MenuAvailabilityModal({
                                                     ))}
 
                                                     <select
+                                                        className='option-allergen-dietary'
                                                         value=""
                                                         onChange={(e) => {
                                                             const id = Number(e.target.value)
@@ -454,6 +471,7 @@ function MenuAvailabilityModal({
                                                     ))}
 
                                                     <select
+                                                        className='option-allergen-dietary'
                                                         value=""
                                                         onChange={(e) => {
                                                             const id = Number(e.target.value)
@@ -485,28 +503,44 @@ function MenuAvailabilityModal({
                                 </React.Fragment>
                             ))}
                             <tr className="menu-availability-category-row">
-                                <td colSpan={12}>Add New Item</td>
+                                <td>Add New Item</td>
+                                <td>Name</td>
+                                <td>Description</td>
+                                <td>Price</td>
+                                <td>Production cost</td>
+                                <td>Calories</td>
+                                <td>Stock</td>
+                                <td>Category</td>
+                                <td>Allergens</td>
+                                <td>Dietary</td>
+                                <td />
                             </tr>
-                            <tr className="menu-availability-item-row-create">
+                            <tr className="menu-availability-item-row">
                                 <td>
                                     <input
+                                        id="menu-create-image-upload-button"
+                                        style={{display: "none"}}
                                         type="file"
                                         accept="image/*"
                                         onChange={(e) => changeNewItem('imageFile', e.target.files[0])}
                                     />
+                                    <button
+                                        onClick={() => document.getElementById("menu-create-image-upload-button").click()}
+                                    >
+                                        Change
+                                    </button>
                                 </td>
                                 <td>
-                                    <input
-                                        type="text"
+                                    <textarea
                                         value={newItem.name}
                                         onChange={(e) => changeNewItem('name', e.target.value)}
                                         placeholder="Name"
                                     />
                                 </td>
                                 <td>
-                                    <input
+                                    <textarea
                                         type="text"
-                                        value={newItem.description}
+                                        value={newItem.description || ""}
                                         onChange={(e) => changeNewItem('description', e.target.value)}
                                         placeholder="Description"
                                     />
@@ -515,7 +549,7 @@ function MenuAvailabilityModal({
                                     <input
                                         type="number"
                                         min="0"
-                                        value={newItem.price}
+                                        value={newItem.price || ""}
                                         onChange={(e) => changeNewItem('price', e.target.value)}
                                         placeholder="Price"
                                     />
@@ -549,6 +583,7 @@ function MenuAvailabilityModal({
                                 </td>
                                 <td>
                                     <select
+                                        className='option-allergen-dietary'
                                         value={newItem.menuCategory?.id || ''}
                                         onChange={(e) => {
                                             const selected = categories.find(c => c.id === Number(e.target.value));
@@ -578,6 +613,7 @@ function MenuAvailabilityModal({
                                         ))}
                                     </div>
                                     <select
+                                        className='option-allergen-dietary'
                                         value=""
                                         onChange={(e) => {
                                             const id = Number(e.target.value);
