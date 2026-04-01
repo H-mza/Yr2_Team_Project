@@ -829,6 +829,12 @@
     opacity: 0.9;
 }
 
+.note-char-count {
+    font-size: 0.65rem;
+    opacity: 0.6;
+    margin-left: 5px;
+}
+
 .order-qty-controls {
     display: inline-flex;
     align-items: center;
