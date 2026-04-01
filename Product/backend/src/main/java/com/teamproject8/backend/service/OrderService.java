@@ -116,6 +116,9 @@ public class OrderService {
 
     // Notify all kitchen.
     notificationService.getKitchenChannel().notifyAll(name, event);
+
+    // Notify all connected managers (admin SSE).
+    notificationService.getAdminChannel().notifyAll(name, event);
   }
 
   /**

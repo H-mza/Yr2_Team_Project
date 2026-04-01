@@ -188,10 +188,10 @@ public class SecurityConfig {
                 HttpMethod.GET,
                 "/checkout/**").hasAuthority("ROLE_CUSTOMER")
 
-            // Protected: SSE subscription for waiters and kitchen staff
+            // Protected: SSE subscription (token query param or Bearer header)
             .requestMatchers(
                 HttpMethod.GET,
-                "/notifications/subscribe").authenticated()
+                "/notifications/subscribe/**").authenticated()
 
             // Protected: List staff - admin
             .requestMatchers(
@@ -217,16 +217,16 @@ public class SecurityConfig {
                 HttpMethod.POST,
                 "/alerts").hasAuthority("ROLE_CUSTOMER")
 
-            // Protected: Waiter operations (alerts)
+            // Protected: Waiter or admin (alerts)
             .requestMatchers(
                 HttpMethod.GET,
-                "/alerts/open").hasAuthority("ROLE_WAITER")
+                "/alerts/open").hasAnyAuthority("ROLE_WAITER", "ROLE_ADMIN")
             .requestMatchers(
                 HttpMethod.PUT,
-                "/alerts/*/resolve").hasAuthority("ROLE_WAITER")
+                "/alerts/*/resolve").hasAnyAuthority("ROLE_WAITER", "ROLE_ADMIN")
             .requestMatchers(
                 HttpMethod.PUT,
-                "/alerts/*/notifyOthers").hasAuthority("ROLE_WAITER")
+                "/alerts/*/notifyOthers").hasAnyAuthority("ROLE_WAITER", "ROLE_ADMIN")
 
             // All other endpoints require authentication
             .anyRequest().authenticated()

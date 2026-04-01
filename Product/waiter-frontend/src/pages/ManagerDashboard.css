@@ -99,17 +99,312 @@
     color: #2D1810;
 }
 
+/* Same pattern as .waiter-dashboard-main: fills viewport under header, no page scroll */
 .manager-dashboard-main {
     display: flex;
     padding: 20px;
     gap: 20px;
     flex: 1;
     min-height: 0;
-    min-width: 0;
-    width: 100%;
-    max-width: 100%;
-    box-sizing: border-box;
     overflow: hidden;
+}
+
+.manager-right-column {
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    overflow: hidden;
+}
+
+.manager-live-ops-section {
+    border: 2px solid #FFF9E5;
+    padding: 15px;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+    box-sizing: border-box;
+}
+
+.manager-live-ops-section > .manager-staff-error {
+    flex-shrink: 0;
+}
+
+.manager-live-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px 14px;
+    margin-bottom: 8px;
+    flex-shrink: 0;
+}
+
+.manager-live-top .manager-live-meta {
+    margin-bottom: 0;
+}
+
+.manager-live-hint {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    font-size: 0.72rem;
+    opacity: 0.88;
+    letter-spacing: 0.02em;
+}
+
+.manager-live-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 8px;
+    flex-shrink: 0;
+}
+
+.manager-live-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 11px;
+    border: 2px solid rgba(255, 249, 229, 0.55);
+    background-color: rgba(45, 24, 16, 0.32);
+    color: #FFF9E5;
+    font-family: 'Bakbak One', sans-serif;
+    font-size: 0.78rem;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.manager-live-tab:hover {
+    border-color: #FFF9E5;
+    background-color: rgba(255, 249, 229, 0.1);
+}
+
+.manager-live-tab--active {
+    background-color: #FFF9E5;
+    color: #2D1810;
+    border-color: #FFF9E5;
+}
+
+.manager-live-tab-count {
+    font-family: Arial, sans-serif;
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 8px;
+    background-color: rgba(0, 0, 0, 0.22);
+}
+
+.manager-live-tab--active .manager-live-tab-count {
+    background-color: rgba(45, 24, 16, 0.12);
+    color: #2D1810;
+}
+
+.manager-live-ops-section h2 {
+    font-size: 1.5rem;
+    letter-spacing: 2px;
+    margin: 0 0 15px;
+    background-color: #2D1810;
+    color: #FFF9E5;
+    padding: 10px;
+    text-align: center;
+    margin: -15px -15px 12px -15px;
+    font-family: 'Bakbak One', sans-serif;
+    flex-shrink: 0;
+}
+
+/* One tab panel visible; scroll inside panel only */
+.manager-live-ops-body {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.manager-live-tab-panel {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.manager-live-tab-scroll {
+    flex: 1;
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+.manager-live-tab-table {
+    flex: 1;
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+.manager-live-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+    margin-bottom: 8px;
+    font-family: Arial, sans-serif;
+    font-size: 0.85rem;
+    flex-shrink: 0;
+}
+
+.manager-live-clock {
+    font-variant-numeric: tabular-nums;
+}
+
+.manager-live-last {
+    opacity: 0.9;
+}
+
+.manager-live-pill {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 2px solid #FFF9E5;
+    font-family: 'Bakbak One', sans-serif;
+    font-size: 0.75rem;
+    letter-spacing: 0.5px;
+}
+
+.manager-live-pill--live {
+    background-color: #1b5e20;
+    border-color: #a5d6a7;
+}
+
+.manager-live-pill--connecting {
+    background-color: rgba(0, 0, 0, 0.2);
+}
+
+.manager-live-pill--polling {
+    background-color: rgba(45, 24, 16, 0.5);
+}
+
+.manager-live-pill--error {
+    background-color: #6d1b1b;
+}
+
+.manager-live-empty {
+    font-family: Arial, sans-serif;
+    font-size: 0.9rem;
+    margin: 0 0 8px;
+    opacity: 0.95;
+}
+
+.manager-table-tiles {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 4px;
+}
+
+.manager-table-tile {
+    border: 2px solid rgba(255, 249, 229, 0.5);
+    background-color: rgba(45, 24, 16, 0.35);
+    padding: 10px 12px;
+    min-width: 160px;
+    max-width: 280px;
+    flex: 1 1 160px;
+    box-sizing: border-box;
+}
+
+.manager-table-tile-head {
+    font-family: 'Bakbak One', sans-serif;
+    font-size: 1rem;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+    border-bottom: 1px solid rgba(255, 249, 229, 0.35);
+    padding-bottom: 6px;
+}
+
+.manager-table-tile-list {
+    margin: 0;
+    padding-left: 18px;
+    font-family: Arial, sans-serif;
+    font-size: 0.8rem;
+    line-height: 1.45;
+}
+
+.manager-table-tiles--compact {
+    gap: 6px;
+}
+
+.manager-table-tiles--compact .manager-table-tile {
+    padding: 8px 10px;
+    min-width: 140px;
+    max-width: 100%;
+    flex: 1 1 200px;
+}
+
+.manager-table-tiles--compact .manager-table-tile-head {
+    font-size: 0.88rem;
+    margin-bottom: 6px;
+    padding-bottom: 4px;
+}
+
+.manager-table-tiles--compact .manager-table-tile-list {
+    font-size: 0.74rem;
+    line-height: 1.4;
+    padding-left: 16px;
+}
+
+.manager-tile-label {
+    font-family: 'Bakbak One', sans-serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.5px;
+    opacity: 0.88;
+    margin-right: 4px;
+}
+
+.manager-employee-table--compact th,
+.manager-employee-table--compact td {
+    padding: 8px 10px;
+    font-size: 0.78rem;
+}
+
+.manager-employee-table--compact th {
+    font-size: 0.72rem;
+    padding: 7px 10px;
+}
+
+.manager-btn-resolve--compact {
+    padding: 4px 8px;
+    font-size: 0.68rem;
+    letter-spacing: 0.5px;
+}
+
+.manager-btn-resolve {
+    background-color: transparent;
+    color: #FFF9E5;
+    padding: 6px 12px;
+    border: 2px solid #FFF9E5;
+    cursor: pointer;
+    font-size: 0.75rem;
+    font-family: 'Bakbak One', sans-serif;
+    letter-spacing: 1px;
+    transition: all 0.3s ease;
+}
+
+.manager-btn-resolve:hover {
+    background-color: #2e7d32;
+    border-color: #a5d6a7;
+}
+
+.manager-stock-low {
+    color: #ffcc80;
+    font-weight: bold;
 }
 
 .manager-accounts-section,
@@ -123,14 +418,23 @@
 }
 
 .manager-accounts-section {
-    width: 320px;
+    width: 280px;
     max-width: 100%;
     flex-shrink: 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
 }
 
+/* Bottom half of right column: same idea as waiter live orders + sidebar split */
 .manager-employee-section {
     flex: 1;
     min-width: 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
 }
 
 .manager-data-sections {
@@ -139,6 +443,7 @@
     min-height: 0;
     display: flex;
     gap: 20px;
+    overflow: hidden;
 }
 
 .manager-customer-section {
@@ -268,30 +573,21 @@
 @media (max-width: 1024px) {
     .manager-dashboard-main {
         flex-direction: column;
-        overflow-x: hidden;
         overflow-y: auto;
     }
 
     .manager-accounts-section {
         width: 100%;
-        max-width: 100%;
-        min-width: 0;
-        align-self: stretch;
-        min-height: 240px;
     }
 
-    .manager-employee-section {
-        min-height: 280px;
-        min-width: 0;
-        max-width: 100%;
-        align-self: stretch;
+    .manager-right-column {
+        flex: 1;
+        min-height: 0;
     }
 
+    .manager-live-ops-section,
     .manager-data-sections {
-        width: 100%;
-        max-width: 100%;
-        min-width: 0;
-        align-self: stretch;
+        min-height: 240px;
     }
 }
 
