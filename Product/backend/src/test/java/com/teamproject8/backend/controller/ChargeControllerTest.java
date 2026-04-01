@@ -69,6 +69,8 @@ public class ChargeControllerTest {
   private Customer unallowedCustomer;
   private WaiterStaff storedWaiter;
 
+  private final String URL = "/api/charge";
+
   @BeforeEach
   void beforeEach() {
     storedCustomer = userFactory.customer(
@@ -146,7 +148,7 @@ public class ChargeControllerTest {
     request.setOrderId(123131313L); // ID doesn't exist
 
     MvcResult action = mockMvc
-        .perform(MockMvcRequestBuilders.post("/charge")
+        .perform(MockMvcRequestBuilders.post(URL)
             .header("Authorization", "Bearer " + token)
             .contentType(MediaType.APPLICATION_JSON)
             .content(objectMapper.writeValueAsString(request))
@@ -168,7 +170,7 @@ public class ChargeControllerTest {
     request.setOrderId(storedCancelledOrder.getId());
 
     MvcResult action = mockMvc
-        .perform(MockMvcRequestBuilders.post("/charge")
+        .perform(MockMvcRequestBuilders.post(URL)
             .header("Authorization", "Bearer " + token)
             .contentType(MediaType.APPLICATION_JSON)
             .content(objectMapper.writeValueAsString(request))
@@ -190,7 +192,7 @@ public class ChargeControllerTest {
     request.setOrderId(storedPaidForOrder.getId());
 
     MvcResult action = mockMvc
-        .perform(MockMvcRequestBuilders.post("/charge")
+        .perform(MockMvcRequestBuilders.post(URL)
             .header("Authorization", "Bearer " + token)
             .contentType(MediaType.APPLICATION_JSON)
             .content(objectMapper.writeValueAsString(request))
@@ -212,7 +214,7 @@ public class ChargeControllerTest {
     request.setOrderId(storedOrder.getId());
 
     MvcResult action = mockMvc
-        .perform(MockMvcRequestBuilders.post("/charge")
+        .perform(MockMvcRequestBuilders.post(URL)
             .header("Authorization", "Bearer " + token)
             .contentType(MediaType.APPLICATION_JSON)
             .content(objectMapper.writeValueAsString(request))
@@ -234,7 +236,7 @@ public class ChargeControllerTest {
     request.setOrderId(storedOrder.getId());
 
     MvcResult action = mockMvc
-        .perform(MockMvcRequestBuilders.post("/charge")
+        .perform(MockMvcRequestBuilders.post(URL)
             .header("Authorization", "Bearer " + token)
             .contentType(MediaType.APPLICATION_JSON)
             .content(objectMapper.writeValueAsString(request))
@@ -256,7 +258,7 @@ public class ChargeControllerTest {
     request.setOrderId(storedOrder.getId());
 
     MvcResult action = mockMvc
-        .perform(MockMvcRequestBuilders.post("/charge")
+        .perform(MockMvcRequestBuilders.post(URL)
             .header("Authorization", "Bearer " + token)
             .contentType(MediaType.APPLICATION_JSON)
             .content(objectMapper.writeValueAsString(request))
@@ -283,7 +285,7 @@ public class ChargeControllerTest {
     request.setOrderId(storedOrder.getId());
 
     MvcResult action = mockMvc
-        .perform(MockMvcRequestBuilders.post("/charge")
+        .perform(MockMvcRequestBuilders.post(URL)
             .header("Authorization", "Bearer " + token)
             .contentType(MediaType.APPLICATION_JSON)
             .content(objectMapper.writeValueAsString(request))

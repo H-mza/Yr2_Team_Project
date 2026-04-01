@@ -24,7 +24,7 @@ import org.springframework.web.multipart.MultipartFile;
  * API endpoint controller for MenuItem.
  */
 @RestController
-@RequestMapping("/menu-item")
+@RequestMapping("/api/menu-item")
 @Validated
 public class MenuItemController {
 

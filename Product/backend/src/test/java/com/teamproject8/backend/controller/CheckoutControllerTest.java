@@ -65,6 +65,8 @@ public class CheckoutControllerTest {
   private Customer unallowedCustomer;
   private WaiterStaff storedWaiter;
 
+  private final String URL = "/api/checkout";
+
   @BeforeEach
   void beforeEach() {
     storedCustomer = userFactory.customer(
@@ -136,7 +138,7 @@ public class CheckoutControllerTest {
     String token = jwtService.generateToken(storedCustomer.getEmail());
 
     MvcResult action = mockMvc
-        .perform(MockMvcRequestBuilders.get("/checkout/1234") // ID doesn't exist
+        .perform(MockMvcRequestBuilders.get(URL + "/1234") // ID doesn't exist
             .header("Authorization", "Bearer " + token))
         .andReturn();
 
@@ -149,7 +151,7 @@ public class CheckoutControllerTest {
     String token = jwtService.generateToken(storedCustomer.getEmail());
 
     MvcResult action = mockMvc
-        .perform(MockMvcRequestBuilders.get("/checkout/" + storedCancelledOrder.getId())
+        .perform(MockMvcRequestBuilders.get(URL + "/" + storedCancelledOrder.getId())
             .header("Authorization", "Bearer " + token))
         .andReturn();
 
@@ -162,7 +164,7 @@ public class CheckoutControllerTest {
     String token = jwtService.generateToken(storedCustomer.getEmail());
 
     MvcResult action = mockMvc
-        .perform(MockMvcRequestBuilders.get("/checkout/" + storedPaidForOrder.getId())
+        .perform(MockMvcRequestBuilders.get(URL + "/" + storedPaidForOrder.getId())
             .header("Authorization", "Bearer " + token))
         .andReturn();
 
@@ -175,7 +177,7 @@ public class CheckoutControllerTest {
     String token = jwtService.generateToken(storedWaiter.getEmail());
 
     MvcResult action = mockMvc
-        .perform(MockMvcRequestBuilders.get("/checkout/" + storedOrder.getId())
+        .perform(MockMvcRequestBuilders.get(URL + "/" + storedOrder.getId())
             .header("Authorization", "Bearer " + token))
         .andReturn();
 
@@ -188,7 +190,7 @@ public class CheckoutControllerTest {
     String token = jwtService.generateToken(unallowedCustomer.getEmail());
 
     MvcResult action = mockMvc
-        .perform(MockMvcRequestBuilders.get("/checkout/" + storedOrder.getId())
+        .perform(MockMvcRequestBuilders.get(URL + "/" + storedOrder.getId())
             .header("Authorization", "Bearer " + token))
         .andReturn();
 
@@ -201,7 +203,7 @@ public class CheckoutControllerTest {
     String token = jwtService.generateToken(storedCustomer.getEmail());
 
     MvcResult action = mockMvc
-        .perform(MockMvcRequestBuilders.get("/checkout/" + storedOrder.getId())
+        .perform(MockMvcRequestBuilders.get(URL + "/" + storedOrder.getId())
             .header("Authorization", "Bearer " + token))
         .andReturn();
 

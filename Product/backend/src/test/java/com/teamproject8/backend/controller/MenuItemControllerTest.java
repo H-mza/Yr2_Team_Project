@@ -68,6 +68,8 @@ public class MenuItemControllerTest {
   private DietaryRestriction dietaryRestriction;
   private Allergen allergen;
 
+  private final String URL = "/api/menu-item";
+
   @BeforeEach
   void beforeEach() {
     storedMenuItems = new ArrayList<>();
@@ -139,7 +141,7 @@ public class MenuItemControllerTest {
     menuItem.setStock(stock);
 
     MvcResult action = mockMvc.perform(
-            MockMvcRequestBuilders.post("/menu-item").contentType(MediaType.APPLICATION_JSON)
+            MockMvcRequestBuilders.post(URL).contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(menuItem)).accept(MediaType.APPLICATION_JSON))
         .andReturn();
 
@@ -162,7 +164,7 @@ public class MenuItemControllerTest {
     Map<String, String> params = new HashMap<>();
 
     MvcResult action = mockMvc.perform(
-            MockMvcRequestBuilders.get("/menu-item").contentType(MediaType.APPLICATION_JSON)
+            MockMvcRequestBuilders.get(URL).contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(params)).accept(MediaType.APPLICATION_JSON))
         .andReturn();
 
@@ -193,7 +195,7 @@ public class MenuItemControllerTest {
     MenuItem menuItem = storedMenuItems.getFirst();
 
     MvcResult action = mockMvc.perform(
-            MockMvcRequestBuilders.get("/menu-item/" + menuItem.getId())
+            MockMvcRequestBuilders.get(URL + "/" + menuItem.getId())
                 .accept(MediaType.APPLICATION_JSON))
         .andReturn();
 
@@ -218,7 +220,7 @@ public class MenuItemControllerTest {
     existingMenuItem.setDescription(newDescription);
 
     MvcResult action = mockMvc.perform(
-        MockMvcRequestBuilders.put("/menu-item/" + existingMenuItem.getId())
+        MockMvcRequestBuilders.put(URL + "/" + existingMenuItem.getId())
             .contentType(MediaType.APPLICATION_JSON)
             .content(objectMapper.writeValueAsString(existingMenuItem))
             .accept(MediaType.APPLICATION_JSON)).andReturn();
@@ -248,7 +250,7 @@ public class MenuItemControllerTest {
     params.put("stock", newStock.toString());
 
     MvcResult action = mockMvc.perform(
-            MockMvcRequestBuilders.patch("/menu-item/" + existingMenuItem.getId() + "/stock")
+            MockMvcRequestBuilders.patch(URL + "/" + existingMenuItem.getId() + "/stock")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(params)).accept(MediaType.APPLICATION_JSON))
         .andReturn();
@@ -273,7 +275,7 @@ public class MenuItemControllerTest {
     MenuItem existingMenuItem = storedMenuItems.getFirst();
     Long id = existingMenuItem.getId();
 
-    mockMvc.perform(MockMvcRequestBuilders.delete("/menu-item/" + id)).andReturn();
+    mockMvc.perform(MockMvcRequestBuilders.delete(URL + "/" + id)).andReturn();
 
     assertThrows(RuntimeException.class, () -> menuItemRepository.findById(id).orElseThrow());
   }
@@ -288,7 +290,7 @@ public class MenuItemControllerTest {
     int curSize = existingMenuItem.getDietaryRestrictions().size();
 
     MvcResult action = mockMvc.perform(MockMvcRequestBuilders.post(
-            "/menu-item/" + menuItemId + "/dietary-restriction/" + dietaryRestrictionId)
+            URL + "/" + menuItemId + "/dietary-restriction/" + dietaryRestrictionId)
         .accept(MediaType.APPLICATION_JSON)).andReturn();
 
     MenuItem menuItem = menuItemMapper.toMenuItem(
@@ -321,7 +323,7 @@ public class MenuItemControllerTest {
     Long dietaryRestrictionId = dietaryRestriction.getId();
 
     MvcResult action = mockMvc.perform(MockMvcRequestBuilders.delete(
-            "/menu-item/" + menuItemId + "/dietary-restriction/" + dietaryRestrictionId)
+            URL + "/" + menuItemId + "/dietary-restriction/" + dietaryRestrictionId)
         .accept(MediaType.APPLICATION_JSON)).andReturn();
 
     MenuItem menuItem = menuItemMapper.toMenuItem(
@@ -347,7 +349,7 @@ public class MenuItemControllerTest {
     int curSize = existingMenuItem.getAllergens().size();
 
     MvcResult action = mockMvc.perform(MockMvcRequestBuilders.post(
-            "/menu-item/" + menuItemId + "/allergen/" + allergenId)
+            URL + "/" + menuItemId + "/allergen/" + allergenId)
         .accept(MediaType.APPLICATION_JSON)).andReturn();
 
     MenuItem menuItem = menuItemMapper.toMenuItem(
@@ -380,7 +382,7 @@ public class MenuItemControllerTest {
     int curSize = existingMenuItem.getAllergens().size();
 
     MvcResult action = mockMvc.perform(MockMvcRequestBuilders.delete(
-            "/menu-item/" + menuItemId + "/allergen/" + allergenId)
+            URL + "/" + menuItemId + "/allergen/" + allergenId)
         .accept(MediaType.APPLICATION_JSON)).andReturn();
 
     MenuItem menuItem = menuItemMapper.toMenuItem(
@@ -405,7 +407,7 @@ public class MenuItemControllerTest {
     MvcResult action =
         mockMvc.perform(
                 MockMvcRequestBuilders
-                    .post("/menu-item/" + menuItem.getId() + "/menu-category/" + category.getId()))
+                    .post(URL + "/" + menuItem.getId() + "/menu-category/" + category.getId()))
             .andReturn();
     assertEquals(HttpStatus.OK.value(), action.getResponse().getStatus());
     assertEquals(category.getId(),
@@ -426,7 +428,7 @@ public class MenuItemControllerTest {
     MvcResult action =
         mockMvc.perform(
                 MockMvcRequestBuilders
-                    .delete("/menu-item/" + menuItem.getId() + "/menu-category"))
+                    .delete(URL + "/" + menuItem.getId() + "/menu-category"))
             .andReturn();
     assertEquals(HttpStatus.OK.value(), action.getResponse().getStatus());
     MenuItem updated = menuItemMapper.toMenuItem(
@@ -449,7 +451,7 @@ public class MenuItemControllerTest {
     MockMultipartFile file =
         new MockMultipartFile("image", "test.png", "image/png", "test image".getBytes());
 
-    mockMvc.perform(multipart("/menu-item/" + menuItem.getId() + "/image").file(file))
+    mockMvc.perform(multipart(URL + "/" + menuItem.getId() + "/image").file(file))
         .andExpect(status().isOk());
   }
 
@@ -459,7 +461,7 @@ public class MenuItemControllerTest {
     Long expectedPrice = burger.getRecommendedPrice();
 
     MvcResult action = mockMvc
-        .perform(MockMvcRequestBuilders.get("/menu-item/" + burger.getId() + "/recommended-price")
+        .perform(MockMvcRequestBuilders.get(URL + "/" + burger.getId() + "/recommended-price")
             .contentType(MediaType.APPLICATION_JSON).accept(MediaType.APPLICATION_JSON))
         .andReturn();
 
@@ -476,7 +478,7 @@ public class MenuItemControllerTest {
     long id = 999999L;
 
     MvcResult action = mockMvc
-        .perform(MockMvcRequestBuilders.get("/menu-item/" + id + "/recommended-price")
+        .perform(MockMvcRequestBuilders.get(URL + "/" + id + "/recommended-price")
             .contentType(MediaType.APPLICATION_JSON).accept(MediaType.APPLICATION_JSON))
         .andReturn();
 

@@ -19,7 +19,7 @@ import org.springframework.web.bind.annotation.RestController;
  * API endpoint controller for managing allergens.
  */
 @RestController
-@RequestMapping("/allergen")
+@RequestMapping("/api/allergen")
 public class AllergenController {
 
   private final AllergenMapper allergenMapper;

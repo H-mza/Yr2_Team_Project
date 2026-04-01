@@ -65,6 +65,8 @@ public class CustomerControllerTest {
   private Customer unallowedCustomer;
   private WaiterStaff storedWaiter;
 
+  private final String URL = "/api/customer";
+
   @BeforeEach
   void beforeEach() {
     storedCustomer = userFactory.customer(
@@ -120,7 +122,7 @@ public class CustomerControllerTest {
     String token = jwtService.generateToken(storedWaiter.getEmail());
 
     MvcResult action = mockMvc
-        .perform(MockMvcRequestBuilders.get("/api/customer/1234/orders") // ID doesn't exist
+        .perform(MockMvcRequestBuilders.get(URL + "/1234/orders") // ID doesn't exist
             .header("Authorization", "Bearer " + token)
             .contentType(MediaType.APPLICATION_JSON)
             .accept(MediaType.APPLICATION_JSON))
@@ -135,7 +137,7 @@ public class CustomerControllerTest {
     String token = jwtService.generateToken(storedWaiter.getEmail());
 
     MvcResult action = mockMvc
-        .perform(MockMvcRequestBuilders.get("/api/customer/" + storedCustomer.getId() + "/orders")
+        .perform(MockMvcRequestBuilders.get(URL + "/" + storedCustomer.getId() + "/orders")
             .header("Authorization", "Bearer " + token)
             .contentType(MediaType.APPLICATION_JSON)
             .accept(MediaType.APPLICATION_JSON))
@@ -155,7 +157,7 @@ public class CustomerControllerTest {
     String token = jwtService.generateToken(unallowedCustomer.getEmail());
 
     MvcResult action = mockMvc
-        .perform(MockMvcRequestBuilders.get("/api/customer/" + storedCustomer.getId() + "/orders")
+        .perform(MockMvcRequestBuilders.get(URL + "/" + storedCustomer.getId() + "/orders")
             .header("Authorization", "Bearer " + token)
             .contentType(MediaType.APPLICATION_JSON)
             .accept(MediaType.APPLICATION_JSON))

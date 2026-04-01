@@ -34,7 +34,7 @@ import org.springframework.web.bind.annotation.RestController;
  * API endpoints controller for user operations.
  */
 @RestController
-@RequestMapping("/user")
+@RequestMapping("/api/user")
 public class UserController {
 
   private final UserInfoService userInfoService;

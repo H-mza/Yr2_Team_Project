@@ -20,7 +20,7 @@ import org.springframework.web.bind.annotation.RestController;
  * API endpoint controller for MenuCategory.
  */
 @RestController
-@RequestMapping("/menu-category")
+@RequestMapping("/api/menu-category")
 @Validated
 public class MenuCategoryController {
 

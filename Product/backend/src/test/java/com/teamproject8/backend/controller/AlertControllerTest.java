@@ -37,6 +37,8 @@ public class AlertControllerTest {
 
   private Alert alert;
 
+  private final String URL = "/api/alerts";
+
   @BeforeEach
   void beforeEach() {
     alert = new Alert();
@@ -53,7 +55,7 @@ public class AlertControllerTest {
     request.setTableNumber(5);
     request.setDescription("Need water");
 
-    MvcResult action = mockMvc.perform(post("/alerts").contentType(MediaType.APPLICATION_JSON)
+    MvcResult action = mockMvc.perform(post(URL).contentType(MediaType.APPLICATION_JSON)
         .content(objectMapper.writeValueAsString(request))).andReturn();
     assertEquals(HttpStatus.CREATED.value(), action.getResponse().getStatus());
 
@@ -72,7 +74,7 @@ public class AlertControllerTest {
     alert.setDescription("I would like to put in a new order");
     alertRepository.save(alert);
     MvcResult action = mockMvc
-        .perform(MockMvcRequestBuilders.get("/alerts/open").contentType(MediaType.APPLICATION_JSON))
+        .perform(MockMvcRequestBuilders.get(URL + "/open").contentType(MediaType.APPLICATION_JSON))
         .andReturn();
     assertEquals(HttpStatus.OK.value(), action.getResponse().getStatus());
   }
@@ -86,7 +88,7 @@ public class AlertControllerTest {
     alert.setDescription("I split ketchup can I get tissues please");
     alert = alertRepository.save(alert);
     MvcResult action = mockMvc
-        .perform(MockMvcRequestBuilders.put("/alerts/" + alert.getId() + "/resolve")).andReturn();
+        .perform(MockMvcRequestBuilders.put(URL + "/" + alert.getId() + "/resolve")).andReturn();
     assertEquals(HttpStatus.OK.value(), action.getResponse().getStatus());
   }
 
@@ -95,7 +97,7 @@ public class AlertControllerTest {
   void resolveInvalidAlertTest() throws Exception {
 
     MvcResult action = mockMvc.perform(
-        MockMvcRequestBuilders.put("/alerts/999/resolve")
+        MockMvcRequestBuilders.put(URL + "/999/resolve")
     ).andReturn();
 
     assertEquals(HttpStatus.NOT_FOUND.value(), action.getResponse().getStatus());
@@ -108,7 +110,7 @@ public class AlertControllerTest {
     alert.setTableNumber(1);
     alertRepository.save(alert);
     MvcResult result =
-        mockMvc.perform(MockMvcRequestBuilders.put("/alerts/" + alert.getId() + "/notifyOthers")
+        mockMvc.perform(MockMvcRequestBuilders.put(URL + "/" + alert.getId() + "/notifyOthers")
             .contentType(MediaType.APPLICATION_JSON)).andReturn();
     assertEquals(HttpStatus.OK.value(), result.getResponse().getStatus());
   }
@@ -117,7 +119,7 @@ public class AlertControllerTest {
   @Test
   void notifyOthers_notFound() throws Exception {
 
-    MvcResult result = mockMvc.perform(MockMvcRequestBuilders.put("/alerts/999/notifyOthers")
+    MvcResult result = mockMvc.perform(MockMvcRequestBuilders.put(URL + "/999/notifyOthers")
         .contentType(MediaType.APPLICATION_JSON)).andReturn();
 
     assertEquals(HttpStatus.NOT_FOUND.value(), result.getResponse().getStatus());

@@ -48,6 +48,8 @@ class AllergenControllerTest {
 
   private List<Allergen> storedAllergens;
 
+  private final String URL = "/api/allergen";
+
   @BeforeEach
   void setup() {
     storedAllergens = new ArrayList<>();
@@ -69,7 +71,7 @@ class AllergenControllerTest {
     allergen.setName("Dairy");
 
     MvcResult action = mockMvc
-        .perform(post("/allergen").contentType(MediaType.APPLICATION_JSON)
+        .perform(post(URL).contentType(MediaType.APPLICATION_JSON)
             .content(objectMapper.writeValueAsString(allergen)))
         .andExpect(status().isOk())
         .andReturn();
@@ -84,7 +86,7 @@ class AllergenControllerTest {
   void getAllergensTest() throws Exception {
 
     MvcResult action = mockMvc.perform(
-        MockMvcRequestBuilders.get("/allergen").contentType(MediaType.APPLICATION_JSON)
+        MockMvcRequestBuilders.get(URL).contentType(MediaType.APPLICATION_JSON)
             .accept(MediaType.APPLICATION_JSON)).andReturn();
 
     List<AllergenDto> allergenDtos =
@@ -110,7 +112,7 @@ class AllergenControllerTest {
     existing.setName("UpdatedAllergen");
 
     MvcResult action = mockMvc
-        .perform(put("/allergen/" + existing.getId()).contentType(MediaType.APPLICATION_JSON)
+        .perform(put(URL + "/" + existing.getId()).contentType(MediaType.APPLICATION_JSON)
             .content(objectMapper.writeValueAsString(existing)))
         .andExpect(status().isOk())
         .andReturn();
@@ -126,7 +128,7 @@ class AllergenControllerTest {
     Allergen existing = storedAllergens.getFirst();
     Long id = existing.getId();
 
-    mockMvc.perform(delete("/allergen/" + id)).andExpect(status().isNoContent());
+    mockMvc.perform(delete(URL + "/" + id)).andExpect(status().isNoContent());
 
     assertTrue(allergenRepository.findById(id).isEmpty());
   }
