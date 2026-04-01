@@ -58,7 +58,7 @@ function MenuItemMarginPanel({ pricePounds, costPounds, fallbackCostPence, onApp
             ) : null}
             {belowFloor ? (
                 <p className="manager-menu-margin-line manager-menu-margin-warning" role="status">
-                    Price is below the 60% floor — increase price or reduce cost.
+                    Suggestion: price is below a 60% gross-margin floor — consider raising price or lowering cost.
                 </p>
             ) : null}
             {minPence != null ? (
@@ -203,14 +203,6 @@ function ManagerMenuEditorModal({ isOpen, onClose, apiBaseUrl, onMenuChanged }) 
             setError('Enter a valid price in pounds.');
             return;
         }
-        const effectiveCost = costFromForm != null ? costFromForm : editingRow?.costToCreate ?? null;
-        const minP = minPricePenceForSixtyPercentMargin(effectiveCost);
-        if (minP != null && price < minP) {
-            setError(
-                `Price must be at least £${poundsStrFromPence(minP)} to keep a 60% gross margin on selling price (cost £${poundsStrFromPence(effectiveCost)}).`,
-            );
-            return;
-        }
         setSaving(true);
         setError('');
         try {
@@ -285,13 +277,6 @@ function ManagerMenuEditorModal({ isOpen, onClose, apiBaseUrl, onMenuChanged }) 
         }
         if (cost == null) {
             setError('Enter a valid cost in pounds (or leave blank for an estimate).');
-            return;
-        }
-        const minCreate = minPricePenceForSixtyPercentMargin(cost);
-        if (minCreate != null && price < minCreate) {
-            setError(
-                `Price must be at least £${poundsStrFromPence(minCreate)} to keep a 60% gross margin on selling price (cost £${poundsStrFromPence(cost)}).`,
-            );
             return;
         }
         setSaving(true);
@@ -382,8 +367,8 @@ function ManagerMenuEditorModal({ isOpen, onClose, apiBaseUrl, onMenuChanged }) 
 
                 <div className="manager-menu-modal-body">
                     <p className="manager-menu-modal-hint">
-                        Prices and costs are in pounds (stored as pence).                         The editor shows a 60% gross-margin floor on selling price from cost. Changes apply to the live
-                        menu for customers and staff.
+                        Prices and costs are in pounds (stored as pence). The margin panel is guidance only (60%
+                        gross margin on selling price vs cost). Changes apply to the live menu for customers and staff.
                     </p>
 
                     {error ? <p className="manager-account-modal-error" role="alert">{error}</p> : null}
