@@ -250,7 +250,7 @@ function ManagerDashboard() {
     }
 
     const fetchLiveSnapshot = useCallback(async () => {
-        const token = localStorage.getItem('token');
+        const token = sessionStorage.getItem('token');
         if (!token) {
             setLiveOrders([]);
             setLiveAlerts([]);
@@ -319,7 +319,7 @@ function ManagerDashboard() {
     }, [fetchLiveSnapshot]);
 
     useEffect(() => {
-        const token = localStorage.getItem('token');
+        const token = sessionStorage.getItem('token');
         if (!token || !API_BASE_URL) {
             setLiveConnection('polling');
             return undefined;
@@ -360,7 +360,7 @@ function ManagerDashboard() {
     }, []);
 
     const handleResolveAlert = async (alertId) => {
-        const token = localStorage.getItem('token');
+        const token = sessionStorage.getItem('token');
         if (!token) {
             setLiveError('Please log in again.');
             return;

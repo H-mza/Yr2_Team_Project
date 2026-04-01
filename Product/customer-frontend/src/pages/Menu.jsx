@@ -83,6 +83,110 @@ function Menu() {
         fetchData();
     }, []);
 
+    const scrollToSection = (categoryId) => {
+        const ref = sectionRefs.current[categoryId];
+        if (ref) {
+            ref.scrollIntoView({ behavior: 'smooth' });
+        }
+    };
+
+    // Toggle filter dropdown
+    const toggleFilterDropdown = () => {
+        setShowFilterDropdown(!showFilterDropdown);
+    };
+
+    // Handle dietary restriction checkbox toggle
+    const handleDietaryToggle = (dietaryId) => {
+        setSelectedDietaryRestrictions(prev => {
+            if (prev.includes(dietaryId)) {
+                return prev.filter(id => id !== dietaryId);
+            } else {
+                return [...prev, dietaryId];
+            }
+        });
+    };
+
+    // Handle allergen checkbox toggle
+    const handleAllergenToggle = (allergenId) => {
+        setSelectedAllergens(prev => {
+            if (prev.includes(allergenId)) {
+                return prev.filter(id => id !== allergenId);
+            } else {
+                return [...prev, allergenId];
+            }
+        });
+    };
+
+    // Clear all filters
+    const clearAllFilters = () => {
+        setSelectedDietaryRestrictions([]);
+        setSelectedAllergens([]);
+    };
+
+    // Check if item matches selected dietary restrictions
+    const itemMatchesDietaryFilter = (item) => {
+        if (selectedDietaryRestrictions.length === 0) return true;
+        if (!item.dietaryRestrictions || item.dietaryRestrictions.length === 0) return false;
+
+        const itemDietaryIds = item.dietaryRestrictions.map(restriction => restriction.id);
+        return selectedDietaryRestrictions.every(selectedId => itemDietaryIds.includes(selectedId));
+    };
+
+    // Check if item should be excluded based on allergen filters
+    const itemMatchesAllergenFilter = (item) => {
+        if (selectedAllergens.length === 0) return true;
+        if (!item.allergens || item.allergens.length === 0) return true;
+
+        const itemAllergenIds = item.allergens.map(allergen => allergen.id);
+        return !selectedAllergens.some(selectedId => itemAllergenIds.includes(selectedId));
+    };
+
+    // Emoji mapping for dietary restrictions
+    const dietaryEmojiMap = {
+        'vegetarian': '🌱',
+        'vegan': '🥬',
+        'non-veg': '🍗',
+    };
+
+    // Helper function to get dietary emoji
+    const getDietaryEmoji = (dietaryRestrictions) => {
+        if (!dietaryRestrictions || dietaryRestrictions.length === 0) {
+            return null;
+        }
+
+        const restrictionNames = dietaryRestrictions.map(r => r.name.toLowerCase());
+
+        let emojiString = '';
+        for (const name of restrictionNames) {
+            if (dietaryEmojiMap[name]) {
+                emojiString += dietaryEmojiMap[name];
+            }
+        }
+        return emojiString;
+    };
+
+    // Helper function to format allergens
+    const formatAllergens = (allergens) => {
+        if (!allergens || allergens.length === 0) {
+            return '';
+        }
+        return 'contains: ' + allergens.map(a => a.name.toLowerCase()).join(', ');
+    };
+
+    const formatPrice = (price) => {
+        return `£${Number(price / 100).toFixed(2)}`;
+    };
+
+    // Helper function to format calories
+    const formatCalories = (calories) => {
+        return `(${calories} kcal)`;
+    };
+
+    const isLoggedIn = async () => {
+        const isValid = await verifyToken();
+        return isValid && hasCustomerAccess()
+    }
+
     // Add item to order or increment quantity if already in order
     const addToOrder = async (item) => {
         // Check if user is authenticated by verifying token with backend
