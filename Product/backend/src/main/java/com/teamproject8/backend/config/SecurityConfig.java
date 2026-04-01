@@ -196,6 +196,9 @@ public class SecurityConfig {
             // Protected: List staff - admin
             .requestMatchers(
                 HttpMethod.GET,
+                "/user/staff/sales-summary").hasAuthority("ROLE_ADMIN")
+            .requestMatchers(
+                HttpMethod.GET,
                 "/user/staff").hasAuthority("ROLE_ADMIN")
             .requestMatchers(
                 HttpMethod.GET,

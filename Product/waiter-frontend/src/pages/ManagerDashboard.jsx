@@ -75,15 +75,23 @@ function buildTableOverview(orders, openAlerts) {
     });
 }
 
-function mapStaffDtoToRow(dto) {
+function mapStaffDtoToRow(dto, salesByStaffId) {
     const rawRole = Array.isArray(dto.roles) && dto.roles.length > 0 ? dto.roles[0] : '';
     const role = String(rawRole).replace(/^ROLE_/, '') || '';
+    const sid = dto.id;
+    const sales = sid != null && salesByStaffId ? salesByStaffId.get(sid) : null;
     return {
-        id: dto.id,
+        id: sid,
         name: dto.name || '',
         email: dto.email || '',
         role,
+        completedOrderCount: sales?.completedOrderCount ?? 0,
+        totalSalesPence: sales?.totalSalesPence ?? 0,
     };
+}
+
+function isWaiterRoleForSales(role) {
+    return String(role || '').toUpperCase() === 'WAITER';
 }
 
 function mapCustomerDtoToRow(dto) {
@@ -156,22 +164,33 @@ function ManagerDashboard() {
         setStaffLoading(true);
         setStaffLoadError('');
         try {
-            const response = await fetch(`${API_BASE_URL}/user/staff`, {
-                headers: {
-                    Authorization: `Bearer ${token}`,
-                },
-            });
-            if (response.status === 401 || response.status === 403) {
+            const headers = { Authorization: `Bearer ${token}` };
+            const [staffRes, salesRes] = await Promise.all([
+                fetch(`${API_BASE_URL}/user/staff`, { headers }),
+                fetch(`${API_BASE_URL}/user/staff/sales-summary`, { headers }),
+            ]);
+            if (staffRes.status === 401 || staffRes.status === 403) {
                 setStaffLoadError('Session expired or not authorized.');
                 setEmployees([]);
                 return;
             }
-            if (!response.ok) {
+            if (!staffRes.ok) {
                 setStaffLoadError('Could not load employees.');
                 return;
             }
-            const data = await response.json();
-            setEmployees(Array.isArray(data) ? data.map(mapStaffDtoToRow) : []);
+            const data = await staffRes.json();
+            let salesByStaffId = new Map();
+            if (salesRes.ok) {
+                const salesRows = await salesRes.json();
+                if (Array.isArray(salesRows)) {
+                    salesByStaffId = new Map(
+                        salesRows.map((r) => [r.staffId, r]),
+                    );
+                }
+            }
+            setEmployees(
+                Array.isArray(data) ? data.map((dto) => mapStaffDtoToRow(dto, salesByStaffId)) : [],
+            );
         } catch {
             setStaffLoadError('Could not connect to backend.');
         } finally {
@@ -789,7 +808,6 @@ function ManagerDashboard() {
                 <div className="manager-data-sections">
                     <section className="manager-employee-section">
                         <h2>Employee data</h2>
-                        <p className="manager-section-desc">Staff accounts in the system.</p>
                         {staffLoadError ? (
                             <p className="manager-staff-error" role="alert">{staffLoadError}</p>
                         ) : null}
@@ -800,17 +818,19 @@ function ManagerDashboard() {
                                         <th>Name</th>
                                         <th>Email</th>
                                         <th>Role</th>
+                                        <th>Complete orders</th>
+                                        <th>Menu sales</th>
                                         <th>Action</th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     {staffLoading ? (
                                         <tr>
-                                            <td colSpan={4}>Loading…</td>
+                                            <td colSpan={6}>Loading…</td>
                                         </tr>
                                     ) : employees.length === 0 ? (
                                         <tr>
-                                            <td colSpan={4}>No staff accounts yet.</td>
+                                            <td colSpan={6}>No staff accounts yet.</td>
                                         </tr>
                                     ) : (
                                         employees.map((emp) => (
@@ -818,6 +838,16 @@ function ManagerDashboard() {
                                                 <td>{emp.name}</td>
                                                 <td>{emp.email}</td>
                                                 <td>{emp.role}</td>
+                                                <td>
+                                                    {isWaiterRoleForSales(emp.role)
+                                                        ? emp.completedOrderCount ?? 0
+                                                        : 'N/A'}
+                                                </td>
+                                                <td>
+                                                    {isWaiterRoleForSales(emp.role)
+                                                        ? formatMoneyFromPence(emp.totalSalesPence)
+                                                        : 'N/A'}
+                                                </td>
                                                 <td>
                                                     <button
                                                         type="button"
@@ -837,7 +867,6 @@ function ManagerDashboard() {
 
                     <section className="manager-employee-section manager-customer-section">
                         <h2>Customer data</h2>
-                        <p className="manager-section-desc">Customer accounts in the system.</p>
                         {customerLoadError ? (
                             <p className="manager-staff-error" role="alert">{customerLoadError}</p>
                         ) : null}
