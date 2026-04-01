@@ -173,6 +173,23 @@
     padding: 2px;
 }
 
+.kitchen-status-column-body::-webkit-scrollbar {
+    width: 8px;
+}
+
+.kitchen-status-column-body::-webkit-scrollbar-track {
+    background: rgba(255, 249, 229, 0.05);
+}
+
+.kitchen-status-column-body::-webkit-scrollbar-thumb {
+    background: rgba(255, 249, 229, 0.4);
+    border-radius: 4px;
+}
+
+.kitchen-status-column-body::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 249, 229, 0.6);
+}
+
 .kitchen-order-card {
     background-color: #FFF9E5;
     color: #2D1810;
