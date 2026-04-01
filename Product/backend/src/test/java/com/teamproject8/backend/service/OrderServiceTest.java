@@ -14,6 +14,7 @@ import com.teamproject8.backend.dto.StaffDto;
 import com.teamproject8.backend.dto.events.OrderCreatedEvent;
 import com.teamproject8.backend.factory.UserFactory;
 import com.teamproject8.backend.mapper.OrderMapper;
+import com.teamproject8.backend.models.AdminStaff;
 import com.teamproject8.backend.models.Customer;
 import com.teamproject8.backend.models.KitchenStaff;
 import com.teamproject8.backend.models.WaiterStaff;
@@ -48,6 +49,8 @@ public class OrderServiceTest {
   private SseChannel<WaiterStaff> waiterChannel;
   @Mock
   private SseChannel<KitchenStaff> kitchenChannel;
+  @Mock
+  private SseChannel<AdminStaff> adminChannel;
 
   private UserFactory userFactory = new UserFactory();
 
@@ -87,6 +90,7 @@ public class OrderServiceTest {
     when(notificationService.getCustomerChannel()).thenReturn(customerChannel);
     when(notificationService.getWaiterChannel()).thenReturn(waiterChannel);
     when(notificationService.getKitchenChannel()).thenReturn(kitchenChannel);
+    when(notificationService.getAdminChannel()).thenReturn(adminChannel);
   }
 
   @Test
@@ -100,6 +104,8 @@ public class OrderServiceTest {
     verify(notificationService).getCustomerChannel();
     verify(notificationService).getWaiterChannel();
     verify(notificationService).getKitchenChannel();
+    verify(notificationService).getAdminChannel();
+    verify(adminChannel).notifyAll(eq("order-created"), any());
   }
 
   @Test

@@ -14,6 +14,7 @@ import java.io.File;
 import java.io.IOException;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -99,9 +100,15 @@ public class MenuItemController {
    */
   @GetMapping("/{id}/recommended-price")
   public ResponseEntity<Long> getRecommendedPrice(@PathVariable Long id) {
-    return menuItemRepository.findById(id)
-        .map(item -> ResponseEntity.ok(item.getRecommendedPrice()))
-        .orElse(ResponseEntity.notFound().build());
+    Optional<MenuItem> item = menuItemRepository.findById(id);
+    if (item.isEmpty()) {
+      return ResponseEntity.notFound().build();
+    }
+    Long rec = item.get().getRecommendedPrice();
+    if (rec == null) {
+      return ResponseEntity.badRequest().build();
+    }
+    return ResponseEntity.ok(rec);
   }
 
   /**
@@ -122,8 +129,11 @@ public class MenuItemController {
     existing.setPrice(menuItem.getPrice());
     existing.setCalories(menuItem.getCalories());
     existing.setStock(menuItem.getStock());
+    if (menuItem.getCostToCreate() != null) {
+      existing.setCostToCreate(menuItem.getCostToCreate());
+    }
     return ResponseEntity.ok(menuItemMapper.toDto(
-        menuItemRepository.save(menuItem)));
+        menuItemRepository.save(existing)));
   }
 
   /**
