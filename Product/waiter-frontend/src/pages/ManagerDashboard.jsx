@@ -693,7 +693,7 @@ function ManagerDashboard() {
                                                 <th>Table</th>
                                                 <th>Status</th>
                                                 <th>Customer</th>
-                                                <th>Lines</th>
+                                                <th>Total items</th>
                                             </tr>
                                         </thead>
                                         <tbody>
