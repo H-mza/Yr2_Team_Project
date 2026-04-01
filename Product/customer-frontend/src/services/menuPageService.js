@@ -208,7 +208,10 @@ export const submitMenuOrder = async ({
   try {
     setOrderLoading(true);
     const orderNote = buildOrderNoteFromItems(orderItems);
+    console.log(orderItems);
+    console.log(tableNumber);
     const order = await createOrder(parseInt(tableNumber, 10), orderNote, token);
+    console.log(order);
     for (const item of orderItems) {
       await setOrderItem(order.id, item.id, item.quantity, token);
     }

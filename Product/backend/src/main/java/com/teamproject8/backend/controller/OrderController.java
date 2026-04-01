@@ -71,9 +71,9 @@ public class OrderController {
       Customer customer = endpointAccessService.getCustomer(authentication);
       order.setCustomer(customer);
     }
-    orderService.updateOrderStatus(order, OrderStatus.ORDERED);
-    return ResponseEntity.ok(
-        orderMapper.toDto(orderService.add(order)));
+    Order saved = orderService.add(order);
+    orderService.updateOrderStatus(saved, OrderStatus.ORDERED);
+    return ResponseEntity.ok(orderMapper.toDto(saved));
   }
 
   /**
