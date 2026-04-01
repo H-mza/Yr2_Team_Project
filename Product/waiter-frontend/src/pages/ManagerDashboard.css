@@ -251,12 +251,46 @@
     -webkit-overflow-scrolling: touch;
 }
 
+.manager-live-tab-scroll::-webkit-scrollbar {
+    width: 8px;
+}
+
+.manager-live-tab-scroll::-webkit-scrollbar-track {
+    background: rgba(255, 249, 229, 0.05);
+}
+
+.manager-live-tab-scroll::-webkit-scrollbar-thumb {
+    background: rgba(255, 249, 229, 0.4);
+    border-radius: 4px;
+}
+
+.manager-live-tab-scroll::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 249, 229, 0.6);
+}
+
 .manager-live-tab-table {
     flex: 1;
     min-height: 0;
     overflow-x: hidden;
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
+}
+
+.manager-live-tab-table::-webkit-scrollbar {
+    width: 8px;
+}
+
+.manager-live-tab-table::-webkit-scrollbar-track {
+    background: rgba(255, 249, 229, 0.05);
+}
+
+.manager-live-tab-table::-webkit-scrollbar-thumb {
+    background: rgba(255, 249, 229, 0.4);
+    border-radius: 4px;
+}
+
+.manager-live-tab-table::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 249, 229, 0.6);
 }
 
 .manager-live-meta {
@@ -563,6 +597,23 @@
     -webkit-overflow-scrolling: touch;
 }
 
+.manager-employee-table-container::-webkit-scrollbar {
+    width: 8px;
+}
+
+.manager-employee-table-container::-webkit-scrollbar-track {
+    background: rgba(255, 249, 229, 0.05);
+}
+
+.manager-employee-table-container::-webkit-scrollbar-thumb {
+    background: rgba(255, 249, 229, 0.4);
+    border-radius: 4px;
+}
+
+.manager-employee-table-container::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 249, 229, 0.6);
+}
+
 .manager-employee-table {
     width: 100%;
     border-collapse: collapse;
@@ -831,6 +882,23 @@
     display: flex;
     flex-direction: column;
     font-family: 'Bakbak One', sans-serif;
+}
+
+.manager-account-modal-container::-webkit-scrollbar {
+    width: 8px;
+}
+
+.manager-account-modal-container::-webkit-scrollbar-track {
+    background: rgba(255, 249, 229, 0.05);
+}
+
+.manager-account-modal-container::-webkit-scrollbar-thumb {
+    background: rgba(255, 249, 229, 0.4);
+    border-radius: 4px;
+}
+
+.manager-account-modal-container::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 249, 229, 0.6);
 }
 
 .manager-account-modal-header {

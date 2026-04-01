@@ -156,6 +156,23 @@
     overflow-y: auto;
 }
 
+.waiter-orders-table-container::-webkit-scrollbar {
+    width: 8px;
+}
+
+.waiter-orders-table-container::-webkit-scrollbar-track {
+    background: rgba(255, 249, 229, 0.05);
+}
+
+.waiter-orders-table-container::-webkit-scrollbar-thumb {
+    background: rgba(255, 249, 229, 0.4);
+    border-radius: 4px;
+}
+
+.waiter-orders-table-container::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 249, 229, 0.6);
+}
+
 .waiter-orders-table {
     width: 100%;
     border-collapse: collapse;
@@ -320,10 +337,44 @@
     overflow-y: auto;
 }
 
+.waiter-alerts-content::-webkit-scrollbar {
+    width: 8px;
+}
+
+.waiter-alerts-content::-webkit-scrollbar-track {
+    background: rgba(255, 249, 229, 0.05);
+}
+
+.waiter-alerts-content::-webkit-scrollbar-thumb {
+    background: rgba(255, 249, 229, 0.4);
+    border-radius: 4px;
+}
+
+.waiter-alerts-content::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 249, 229, 0.6);
+}
+
 .waiter-quick-actions-content {
     flex: 1;
     min-height: 0;
     overflow-y: auto;
+}
+
+.waiter-quick-actions-content::-webkit-scrollbar {
+    width: 8px;
+}
+
+.waiter-quick-actions-content::-webkit-scrollbar-track {
+    background: rgba(255, 249, 229, 0.05);
+}
+
+.waiter-quick-actions-content::-webkit-scrollbar-thumb {
+    background: rgba(255, 249, 229, 0.4);
+    border-radius: 4px;
+}
+
+.waiter-quick-actions-content::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 249, 229, 0.6);
 }
 
 .waiter-alert-item {

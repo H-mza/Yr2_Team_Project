@@ -34,9 +34,9 @@
 }
 
 .manager-login-restaurant-logo {
+    height: min(200px, 90vw);
+    width: auto;
     max-width: 100%;
-    width: min(650px, 95vw);
-    height: auto;
     display: block;
 }
 
