@@ -54,7 +54,7 @@ export const formatAllergens = (allergens) => {
   return 'contains: ' + allergens.map((allergen) => allergen.name.toLowerCase()).join(', ');
 };
 
-export const formatPrice = (price) => `£${Number(price).toFixed(2)}`;
+export const formatPrice = (price) => `£${Number(price / 100).toFixed(2)}`;
 
 export const formatCalories = (calories) => `(${calories} kcal)`;
 
