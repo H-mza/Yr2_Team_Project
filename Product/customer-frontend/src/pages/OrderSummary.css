@@ -1,5 +1,12 @@
 .order-summary-page {
-  background-color: #326863;
+  background-color: #4A9782;
+  min-height: 100vh;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 20px;
+  box-sizing: border-box;
 }
 
 /* Order summary screen container */
@@ -7,11 +14,8 @@
   font-family: 'Bakbak One', sans-serif;
   background-color: #4A9782;
   color: #FFF9E5;
-  min-height: 100vh;
   width: 100%;
   max-width: 500px;
-  margin: 0 auto;
-  padding: 20px;
   box-sizing: border-box;
 }
 
