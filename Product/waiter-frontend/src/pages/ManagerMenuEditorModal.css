@@ -66,6 +66,52 @@
     min-width: 120px;
 }
 
+.manager-menu-margin-panel {
+    margin: 10px 0 14px;
+    padding: 10px 12px;
+    border-radius: 6px;
+    background-color: rgba(45, 24, 16, 0.35);
+    border: 1px solid rgba(255, 249, 229, 0.35);
+    font-family: Arial, sans-serif;
+    font-size: 0.78rem;
+    line-height: 1.45;
+    color: #fff4dc;
+}
+
+.manager-menu-margin-panel--below {
+    border-color: #ffb4b4;
+    background-color: rgba(109, 27, 27, 0.25);
+}
+
+.manager-menu-margin-line {
+    margin: 0 0 6px;
+}
+
+.manager-menu-margin-line:last-of-type {
+    margin-bottom: 0;
+}
+
+.manager-menu-margin-warning {
+    color: #ffd0d0;
+    font-weight: 600;
+}
+
+.manager-menu-margin-use-btn {
+    margin-top: 8px;
+    padding: 6px 12px;
+    font-family: 'Bakbak One', sans-serif;
+    font-size: 0.72rem;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    border: 2px solid #fff4dc;
+    background-color: rgba(255, 249, 229, 0.15);
+    color: #fff9e5;
+}
+
+.manager-menu-margin-use-btn:hover {
+    background-color: rgba(255, 249, 229, 0.28);
+}
+
 .manager-menu-table-wrap {
     margin-top: 8px;
     overflow-x: auto;

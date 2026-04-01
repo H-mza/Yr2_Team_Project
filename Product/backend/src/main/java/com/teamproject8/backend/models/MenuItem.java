@@ -205,8 +205,15 @@ public class MenuItem {
     this.imageUrl = imageUrl;
   }
 
+  /**
+   * Minimum selling price (pence) so gross margin on selling price is at least 60%:
+   * (price − cost) / price ≥ 0.6 ⇒ price ≥ cost / 0.4. Uses ceiling so integer pence meets the floor.
+   */
   public Long getRecommendedPrice() {
-    return (long) (this.costToCreate / 0.4);
+    if (costToCreate == null || costToCreate <= 0) {
+      return null;
+    }
+    return (long) Math.ceil(costToCreate / 0.4);
   }
 
 }

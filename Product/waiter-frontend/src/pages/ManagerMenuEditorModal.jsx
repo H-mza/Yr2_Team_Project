@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import './ManagerMenuEditorModal.css';
 
 function penceFromPoundsInput(str) {
@@ -10,6 +10,68 @@ function penceFromPoundsInput(str) {
 function poundsStrFromPence(pence) {
     if (pence == null || Number.isNaN(Number(pence))) return '';
     return (Number(pence) / 100).toFixed(2);
+}
+
+/** Minimum price (pence) for ≥60% gross margin on selling price: (price − cost) / price ≥ 0.6. */
+function minPricePenceForSixtyPercentMargin(costPence) {
+    const c = Number(costPence);
+    if (!Number.isFinite(c) || c <= 0) return null;
+    return Math.ceil(c / 0.4);
+}
+
+function MenuItemMarginPanel({ pricePounds, costPounds, fallbackCostPence, onApplyMinimum }) {
+    const fromForm = costPounds.trim() === '' ? null : penceFromPoundsInput(costPounds);
+    const costPence =
+        fromForm != null ? fromForm : fallbackCostPence != null ? fallbackCostPence : null;
+    const minPence = minPricePenceForSixtyPercentMargin(costPence);
+    const pricePence = penceFromPoundsInput(pricePounds);
+    const belowFloor =
+        minPence != null &&
+        pricePence != null &&
+        pricePence > 0 &&
+        pricePence < minPence;
+    const marginPct =
+        pricePence != null &&
+        pricePence > 0 &&
+        costPence != null &&
+        costPence >= 0
+            ? ((pricePence - costPence) / pricePence) * 100
+            : null;
+
+    if (minPence == null && marginPct == null) return null;
+
+    return (
+        <div
+            className={
+                'manager-menu-margin-panel' +
+                (belowFloor ? ' manager-menu-margin-panel--below' : '')
+            }
+        >
+            {minPence != null ? (
+                <p className="manager-menu-margin-line">
+                    <strong>60% margin floor:</strong> charge at least £{poundsStrFromPence(minPence)}{' '}
+                    (gross margin on selling price vs cost).
+                </p>
+            ) : null}
+            {marginPct != null ? (
+                <p className="manager-menu-margin-line">Current gross margin: {marginPct.toFixed(1)}%</p>
+            ) : null}
+            {belowFloor ? (
+                <p className="manager-menu-margin-line manager-menu-margin-warning" role="status">
+                    Price is below the 60% floor — increase price or reduce cost.
+                </p>
+            ) : null}
+            {minPence != null ? (
+                <button
+                    type="button"
+                    className="manager-menu-margin-use-btn"
+                    onClick={() => onApplyMinimum(minPence)}
+                >
+                    Use floor price (£{poundsStrFromPence(minPence)})
+                </button>
+            ) : null}
+        </div>
+    );
 }
 
 /**
@@ -31,6 +93,17 @@ function ManagerMenuEditorModal({ isOpen, onClose, apiBaseUrl, onMenuChanged }) 
         categoryId: '',
     });
     const [saving, setSaving] = useState(false);
+
+    const marginFallbackCostPence = useMemo(() => {
+        const trimmed = form.costPounds.trim();
+        if (trimmed !== '') return null;
+        if (editingId != null) {
+            return items.find((i) => i.id === editingId)?.costToCreate ?? null;
+        }
+        const pp = penceFromPoundsInput(form.pricePounds);
+        if (pp == null) return null;
+        return Math.max(1, Math.round(pp * 0.5));
+    }, [form.costPounds, form.pricePounds, editingId, items]);
 
     const authHeaders = useCallback(() => {
         const token = localStorage.getItem('managerToken');
@@ -123,9 +196,19 @@ function ManagerMenuEditorModal({ isOpen, onClose, apiBaseUrl, onMenuChanged }) 
         e.preventDefault();
         if (editingId == null) return;
         const price = penceFromPoundsInput(form.pricePounds);
-        const cost = form.costPounds.trim() === '' ? null : penceFromPoundsInput(form.costPounds);
+        const costFromForm =
+            form.costPounds.trim() === '' ? null : penceFromPoundsInput(form.costPounds);
+        const editingRow = items.find((i) => i.id === editingId);
         if (price == null) {
             setError('Enter a valid price in pounds.');
+            return;
+        }
+        const effectiveCost = costFromForm != null ? costFromForm : editingRow?.costToCreate ?? null;
+        const minP = minPricePenceForSixtyPercentMargin(effectiveCost);
+        if (minP != null && price < minP) {
+            setError(
+                `Price must be at least £${poundsStrFromPence(minP)} to keep a 60% gross margin on selling price (cost £${poundsStrFromPence(effectiveCost)}).`,
+            );
             return;
         }
         setSaving(true);
@@ -139,7 +222,7 @@ function ManagerMenuEditorModal({ isOpen, onClose, apiBaseUrl, onMenuChanged }) 
                 calories: form.calories === '' ? null : Number(form.calories),
                 stock: form.stock === '' ? 0 : Number(form.stock),
             };
-            if (cost != null) body.costToCreate = cost;
+            if (costFromForm != null) body.costToCreate = costFromForm;
 
             const res = await fetch(`${apiBaseUrl}/menu-item/${editingId}`, {
                 method: 'PUT',
@@ -153,8 +236,7 @@ function ManagerMenuEditorModal({ isOpen, onClose, apiBaseUrl, onMenuChanged }) 
                 return;
             }
 
-            const current = items.find((i) => i.id === editingId);
-            const oldCatId = current?.menuCategory?.id ?? null;
+            const oldCatId = editingRow?.menuCategory?.id ?? null;
             const newCatId = form.categoryId === '' ? null : Number(form.categoryId);
             const authOnly = { Authorization: authHeaders().Authorization };
 
@@ -203,6 +285,13 @@ function ManagerMenuEditorModal({ isOpen, onClose, apiBaseUrl, onMenuChanged }) 
         }
         if (cost == null) {
             setError('Enter a valid cost in pounds (or leave blank for an estimate).');
+            return;
+        }
+        const minCreate = minPricePenceForSixtyPercentMargin(cost);
+        if (minCreate != null && price < minCreate) {
+            setError(
+                `Price must be at least £${poundsStrFromPence(minCreate)} to keep a 60% gross margin on selling price (cost £${poundsStrFromPence(cost)}).`,
+            );
             return;
         }
         setSaving(true);
@@ -293,7 +382,8 @@ function ManagerMenuEditorModal({ isOpen, onClose, apiBaseUrl, onMenuChanged }) 
 
                 <div className="manager-menu-modal-body">
                     <p className="manager-menu-modal-hint">
-                        Prices and costs are in pounds (stored as pence). Changes apply to the live menu for customers and staff.
+                        Prices and costs are in pounds (stored as pence).                         The editor shows a 60% gross-margin floor on selling price from cost. Changes apply to the live
+                        menu for customers and staff.
                     </p>
 
                     {error ? <p className="manager-account-modal-error" role="alert">{error}</p> : null}
@@ -341,6 +431,14 @@ function ManagerMenuEditorModal({ isOpen, onClose, apiBaseUrl, onMenuChanged }) 
                                     />
                                 </div>
                             </div>
+                            <MenuItemMarginPanel
+                                pricePounds={form.pricePounds}
+                                costPounds={form.costPounds}
+                                fallbackCostPence={marginFallbackCostPence}
+                                onApplyMinimum={(minPence) =>
+                                    setForm((p) => ({ ...p, pricePounds: poundsStrFromPence(minPence) }))
+                                }
+                            />
                             <div className="manager-menu-form-row">
                                 <div className="manager-account-form-group">
                                     <label htmlFor="menu-edit-cal">Calories</label>
@@ -432,6 +530,14 @@ function ManagerMenuEditorModal({ isOpen, onClose, apiBaseUrl, onMenuChanged }) 
                                     />
                                 </div>
                             </div>
+                            <MenuItemMarginPanel
+                                pricePounds={form.pricePounds}
+                                costPounds={form.costPounds}
+                                fallbackCostPence={marginFallbackCostPence}
+                                onApplyMinimum={(minPence) =>
+                                    setForm((p) => ({ ...p, pricePounds: poundsStrFromPence(minPence) }))
+                                }
+                            />
                             <div className="manager-menu-form-row">
                                 <div className="manager-account-form-group">
                                     <label htmlFor="menu-new-cal">Calories</label>
