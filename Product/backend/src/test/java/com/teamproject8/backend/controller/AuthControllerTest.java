@@ -10,15 +10,10 @@ import com.teamproject8.backend.dto.LoginResponseDto;
 import com.teamproject8.backend.dto.StaffDto;
 import com.teamproject8.backend.dto.UserInfoDto;
 import com.teamproject8.backend.dto.request.RegisterRequest;
-import com.teamproject8.backend.models.AdminStaff;
-import com.teamproject8.backend.models.AuthRequest;
-import com.teamproject8.backend.models.Customer;
-import com.teamproject8.backend.models.KitchenStaff;
+import com.teamproject8.backend.dto.request.AuthRequest;
 import com.teamproject8.backend.models.UserInfo;
-import com.teamproject8.backend.models.WaiterStaff;
 import com.teamproject8.backend.repository.UserInfoRepository;
 import java.util.Optional;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -26,9 +21,11 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
+import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.ObjectMapper;
 
 /**
@@ -36,6 +33,8 @@ import tools.jackson.databind.ObjectMapper;
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.MOCK)
 @AutoConfigureMockMvc(addFilters = false)
+@Transactional
+@ActiveProfiles("test")
 public class AuthControllerTest {
 
   @Autowired
@@ -47,11 +46,6 @@ public class AuthControllerTest {
   private UserInfoRepository userInfoRepository;
   @Autowired
   private PasswordEncoder passwordEncoder;
-
-  @BeforeEach
-  void beforeEach() {
-    userInfoRepository.deleteAll();
-  }
 
   @Test
   void registerCustomerTest() throws Exception {

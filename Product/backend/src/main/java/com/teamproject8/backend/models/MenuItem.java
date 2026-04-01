@@ -33,16 +33,16 @@ public class MenuItem {
   private Long stock;
   private String imageUrl;
 
-  @ManyToOne(fetch = FetchType.LAZY)
+  @ManyToOne(fetch = FetchType.EAGER)
   @JoinColumn(name = "menucategory_id")
   private MenuCategory menuCategory;
 
-  @ManyToMany(fetch = FetchType.LAZY)
+  @ManyToMany(fetch = FetchType.EAGER)
   @JoinTable(name = "menuitem_dietaryrestriction", joinColumns = @JoinColumn(name = "menuitem_id"),
       inverseJoinColumns = @JoinColumn(name = "dietaryrestriction_id"))
   private List<DietaryRestriction> dietaryRestrictions;
 
-  @ManyToMany(fetch = FetchType.LAZY)
+  @ManyToMany(fetch = FetchType.EAGER)
   @JoinTable(name = "menuitem_allergen", joinColumns = @JoinColumn(name = "menuitem_id"),
       inverseJoinColumns = @JoinColumn(name = "allergen_id"))
   private List<Allergen> allergens;
@@ -207,7 +207,8 @@ public class MenuItem {
 
   /**
    * Minimum selling price (pence) so gross margin on selling price is at least 60%:
-   * (price − cost) / price ≥ 0.6 ⇒ price ≥ cost / 0.4. Uses ceiling so integer pence meets the floor.
+   * (price − cost) / price ≥ 0.6 ⇒ price ≥ cost / 0.4.
+   * Uses ceiling so integer pence meets the floor.
    */
   public Long getRecommendedPrice() {
     if (costToCreate == null || costToCreate <= 0) {

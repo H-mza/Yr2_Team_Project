@@ -12,20 +12,26 @@ import com.teamproject8.backend.mapper.AllergenMapper;
 import com.teamproject8.backend.models.Allergen;
 import com.teamproject8.backend.repository.AllergenRepository;
 import com.teamproject8.backend.repository.MenuItemRepository;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
+import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.ObjectMapper;
 
 @SpringBootTest
 @AutoConfigureMockMvc(addFilters = false)
+@Transactional
+@ActiveProfiles("test")
 class AllergenControllerTest {
 
   @Autowired
@@ -33,8 +39,6 @@ class AllergenControllerTest {
 
   @Autowired
   private AllergenRepository allergenRepository;
-  @Autowired
-  private MenuItemRepository menuItemRepository;
 
   @Autowired
   private ObjectMapper objectMapper;
@@ -46,9 +50,6 @@ class AllergenControllerTest {
 
   @BeforeEach
   void setup() {
-    menuItemRepository.deleteAll();
-    allergenRepository.deleteAll();
-
     storedAllergens = new ArrayList<>();
 
     Allergen allergen1 = new Allergen();

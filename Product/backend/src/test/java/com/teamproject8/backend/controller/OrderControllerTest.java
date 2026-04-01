@@ -6,7 +6,6 @@ import com.teamproject8.backend.factory.UserFactory;
 import com.teamproject8.backend.models.Customer;
 import com.teamproject8.backend.models.MenuItem;
 import com.teamproject8.backend.models.Order;
-import com.teamproject8.backend.models.OrderMenuItem;
 import com.teamproject8.backend.models.UserInfo;
 import com.teamproject8.backend.models.WaiterStaff;
 import com.teamproject8.backend.models.enums.OrderStatus;
@@ -14,17 +13,13 @@ import com.teamproject8.backend.repository.MenuItemRepository;
 import com.teamproject8.backend.repository.OrderMenuItemRepository;
 import com.teamproject8.backend.repository.OrderRepository;
 import com.teamproject8.backend.repository.UserInfoRepository;
+import com.teamproject8.backend.service.JwtService;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
-import com.teamproject8.backend.service.JwtService;
+import com.teamproject8.backend.service.OrderService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -32,18 +27,25 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
+import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.ObjectMapper;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Unit tests for OrderController.
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.MOCK)
 @AutoConfigureMockMvc()
+@Transactional
+@ActiveProfiles("test")
 public class OrderControllerTest {
 
   @Autowired
@@ -58,28 +60,23 @@ public class OrderControllerTest {
   @Autowired
   private OrderMenuItemRepository omiRepository;
   @Autowired
-  private UserInfoRepository userRepository;
+  private UserInfoRepository userInfoRepository;
 
   @Autowired
   private JwtService jwtService;
+  @Autowired
+  private OrderService orderService;
   @Autowired
   private UserFactory userFactory;
 
   private List<Order> storedOrders;
   private List<MenuItem> storedMenuItems;
-  private List<OrderMenuItem> storedOmis;
   private List<UserInfo> storedUsers;
 
   @BeforeEach
   void beforeEach() {
-    orderRepository.deleteAll();
-    menuItemRepository.deleteAll();
-    omiRepository.deleteAll();
-    userRepository.deleteAll();
-
     storedOrders = new ArrayList<>();
     storedMenuItems = new ArrayList<>();
-    storedOmis = new ArrayList<>();
     storedUsers = new ArrayList<>();
 
     MenuItem menuItem1 = new MenuItem();
@@ -114,58 +111,56 @@ public class OrderControllerTest {
 
     Customer customer1 = userFactory.customer();
     customer1.setName("Customer One");
-    customer1.setEmail("FakeEmail@place.com");
+    customer1.setEmail("fakeemail@place.com");
     customer1.setPassword("Password123");
-    customer1 = userRepository.save(customer1);
+    customer1 = userInfoRepository.save(customer1);
     storedUsers.add(customer1);
 
     Customer customer2 = userFactory.customer();
     customer2.setName("Customer Two");
-    customer2.setEmail("FakeEmail2@place.com");
+    customer2.setEmail("fakeemail2@place.com");
     customer2.setPassword("Password123");
-    customer2 = userRepository.save(customer2);
+    customer2 = userInfoRepository.save(customer2);
     storedUsers.add(customer2);
 
     Customer customer3 = userFactory.customer();
     customer3.setName("Customer Three");
-    customer3.setEmail("FakeEmail3@place.com");
+    customer3.setEmail("fakeemail3@place.com");
     customer3.setPassword("Password123");
-    customer3 = userRepository.save(customer3);
+    customer3 = userInfoRepository.save(customer3);
     storedUsers.add(customer3);
 
     WaiterStaff waiter = userFactory.waiter();
     waiter.setName("Waiter One");
-    waiter.setEmail("FakeEmail4@place.com");
+    waiter.setEmail("fakeemail4@place.com");
     waiter.setPassword("Password123");
-    waiter = userRepository.save(waiter);
+    waiter = userInfoRepository.save(waiter);
     storedUsers.add(waiter);
 
     Order order1 = new Order();
     order1.setTableNumber(1L);
-    order1.addItem(menuItem1);
     order1.setStatus(OrderStatus.ORDERED);
     order1.setCustomer(customer1);
     order1 = orderRepository.save(order1);
+    order1 = orderService.setItem(order1.getId(), menuItem1.getId(), 1L);
     storedOrders.add(order1);
 
     Order order2 = new Order();
     order2.setTableNumber(2L);
-    order2.addItem(menuItem1);
-    order2.addItem(menuItem1);
     order2.setStatus(OrderStatus.ORDERED);
     order2.setCustomer(customer2);
     order2 = orderRepository.save(order2);
+    order2 = orderService.setItem(order2.getId(), menuItem1.getId(), 2L);
     storedOrders.add(order2);
 
     Order order3 = new Order();
     order3.setTableNumber(3L);
-    order3.addItem(menuItem1);
-    order3.addItem(menuItem3);
     order3.setStatus(OrderStatus.ORDERED);
     order3.setCustomer(customer3);
     order3 = orderRepository.save(order3);
+    order3 = orderService.setItem(order3.getId(), menuItem1.getId(), 1L);
+    order3 = orderService.setItem(order3.getId(), menuItem3.getId(), 1L);
     storedOrders.add(order3);
-
   }
 
   @Test
@@ -354,7 +349,7 @@ public class OrderControllerTest {
     WaiterStaff waiter = (WaiterStaff) storedUsers.get(3);
     String token = jwtService.generateToken(waiter.getEmail());
 
-    Order existingOrder = storedOrders.get(0);
+    Order existingOrder = storedOrders.getFirst();
 
     MvcResult action = mockMvc.perform(MockMvcRequestBuilders
             .patch("/order/" + existingOrder.getId() + "/waiter/" + waiter.getId())
@@ -376,7 +371,7 @@ public class OrderControllerTest {
     WaiterStaff waiter = (WaiterStaff) storedUsers.get(3);
     String token = jwtService.generateToken(waiter.getEmail());
 
-    Order existingOrder = storedOrders.get(0);
+    Order existingOrder = storedOrders.getFirst();
 
     MvcResult action = mockMvc.perform(MockMvcRequestBuilders
             .patch("/order/" + existingOrder.getId() + "/waiter/99999")
@@ -385,5 +380,31 @@ public class OrderControllerTest {
         .andReturn();
 
     assertEquals(HttpStatus.NOT_FOUND.value(), action.getResponse().getStatus());
+  }
+
+  @Test
+  void updateNoteTest() throws Exception {
+    WaiterStaff waiter = (WaiterStaff) storedUsers.get(3);
+    String token = jwtService.generateToken(waiter.getEmail());
+
+    Order existingOrder = storedOrders.getFirst();
+
+    String newNote = "141rfwa";
+    Map<String, String> request = new HashMap<>();
+    request.put("note", newNote);
+
+    MvcResult action = mockMvc.perform(MockMvcRequestBuilders
+            .patch("/order/" + existingOrder.getId() + "/note")
+            .header("Authorization", "Bearer " + token)
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(objectMapper.writeValueAsString(request))
+            .accept(MediaType.APPLICATION_JSON))
+        .andReturn();
+
+    assertEquals(HttpStatus.OK.value(), action.getResponse().getStatus());
+
+    OrderDto orderDto = objectMapper.readValue(
+        action.getResponse().getContentAsString(), OrderDto.class);
+    assertEquals(newNote, orderDto.note());
   }
 }

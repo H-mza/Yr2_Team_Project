@@ -1,16 +1,15 @@
 package com.teamproject8.backend.filter;
 
 import com.teamproject8.backend.service.JwtService;
+import com.teamproject8.backend.service.UserInfoService;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
-import org.springframework.context.annotation.Lazy;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
-import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
@@ -23,17 +22,20 @@ import org.springframework.web.filter.OncePerRequestFilter;
 public class JwtAuthFilter extends OncePerRequestFilter {
 
   private final JwtService jwtService;
-  private final UserDetailsService userDetailsService;
+  private final UserInfoService userInfoService;
 
   /**
    * Construct filter with injected dependencies.
    *
-   * @param jwtService JwtService for token operations.
-   * @param userDetailsService UserDetailsService for loading user data.
+   * @param jwtService JwtService dependency.
+   * @param userInfoService UserInfoService dependency.
    */
-  public JwtAuthFilter(JwtService jwtService, @Lazy UserDetailsService userDetailsService) {
+  public JwtAuthFilter(
+      JwtService jwtService,
+      UserInfoService userInfoService
+  ) {
     this.jwtService = jwtService;
-    this.userDetailsService = userDetailsService;
+    this.userInfoService = userInfoService;
   }
 
   /**
@@ -47,8 +49,11 @@ public class JwtAuthFilter extends OncePerRequestFilter {
    * @throws IOException if an I/O error occurs.
    */
   @Override
-  protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response,
-      FilterChain filterChain) throws ServletException, IOException {
+  protected void doFilterInternal(
+      HttpServletRequest request,
+      HttpServletResponse response,
+      FilterChain filterChain
+  ) throws ServletException, IOException {
 
     String authHeader = request.getHeader("Authorization");
     String token = null;
@@ -58,7 +63,8 @@ public class JwtAuthFilter extends OncePerRequestFilter {
       token = authHeader.substring(7);
     } else if ("GET".equalsIgnoreCase(request.getMethod())
         && request.getRequestURI() != null
-        && request.getRequestURI().startsWith("/notifications/subscribe")) {
+        && request.getRequestURI().startsWith("/notifications/subscribe")
+    ) {
       token = request.getParameter("token");
     }
 
@@ -71,7 +77,7 @@ public class JwtAuthFilter extends OncePerRequestFilter {
     }
 
     if (username != null && SecurityContextHolder.getContext().getAuthentication() == null) {
-      UserDetails userDetails = userDetailsService.loadUserByUsername(username);
+      UserDetails userDetails = userInfoService.loadUserByUsername(username);
 
       if (jwtService.validateToken(token, userDetails)) {
         UsernamePasswordAuthenticationToken authToken = new UsernamePasswordAuthenticationToken(

@@ -1,4 +1,4 @@
-package com.teamproject8.backend.models;
+package com.teamproject8.backend.dto.request;
 
 import com.teamproject8.backend.models.enums.Currency;
 

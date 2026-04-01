@@ -3,19 +3,27 @@ import { useNavigate } from 'react-router-dom';
 import './KitchenDashboard.css';
 import ConfirmOrderModal from './ConfirmOrderModal';
 import ProfileModal from './ProfileModal';
+import ManagerProfileSettingsModal from './ManagerProfileSettingsModal';
+import ManagerChangePasswordModal from './ManagerChangePasswordModal';
 import {
     getKitchenOrders,
     subscribeToOrderReadyEvents,
     updateKitchenOrderStatus
 } from '../services/kitchenDashboardService';
 
+const API_BASE_URL = 'http://localhost:8080';
+
 function KitchenDashboard() {
     const navigate = useNavigate();
-    const [kitchenName] = useState(localStorage.getItem('userName') || localStorage.getItem('userEmail') || 'Kitchen Staff');
+    const [kitchenName, setKitchenName] = useState(sessionStorage.getItem('userName') || sessionStorage.getItem('userEmail') || 'Kitchen Staff');
+    const [userId, setUserId] = useState(sessionStorage.getItem('userId'));
+    const [email, setEmail] = useState(sessionStorage.getItem('userEmail'));
+    const [isProfileOpen, setIsProfileOpen] = useState(false);
+    const [isProfileSettingsOpen, setIsProfileSettingsOpen] = useState(false);
+    const [isChangePasswordOpen, setIsChangePasswordOpen] = useState(false);
     const [liveTime, setLiveTime] = useState('00:00');
     const [selectedOrderId, setSelectedOrderId] = useState(null);
     const [isReadyModalOpen, setIsReadyModalOpen] = useState(false);
-    const [isProfileOpen, setIsProfileOpen] = useState(false);
     const [orders, setOrders] = useState([]);
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState('');
@@ -27,16 +35,39 @@ function KitchenDashboard() {
             const data = await getKitchenOrders();
             setOrders(data);
         } catch (err) {
+            if (err.message == 'Please log in again.') {
+                logout();
+                return;
+            }
             setError(err.message || 'Failed to load kitchen orders.');
         } finally {
             setIsLoading(false);
         }
     }, []);
 
+    const formatTime = (t) => {
+        return new Date(t).toLocaleString('en-GB', {
+            hour: '2-digit',
+            minute: '2-digit',
+            day: '2-digit',
+            month: '2-digit',
+            year: 'numeric'
+        })
+    }
+
+    const logout = () => {
+        sessionStorage.removeItem('token');
+        sessionStorage.removeItem('userEmail');
+        sessionStorage.removeItem('userRoles');
+        sessionStorage.removeItem('userName');
+        setIsProfileOpen(false);
+        navigate('/kitchen-login');
+    }
+
     useEffect(() => {
         const updateLiveTime = () => {
             const now = new Date();
-            setLiveTime(now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
+            setLiveTime(now.toLocaleString([], { hour: '2-digit', minute: '2-digit' }));
         };
 
         updateLiveTime();
@@ -46,6 +77,10 @@ function KitchenDashboard() {
 
     useEffect(() => {
         loadOrders();
+
+        setKitchenName(sessionStorage.getItem('userName') || sessionStorage.getItem('userEmail') || 'Kitchen Staff');
+        setUserId(sessionStorage.getItem('userId'));
+        setEmail(sessionStorage.getItem('userEmail'));
 
         const refresh = setInterval(loadOrders, 5000);
 
@@ -133,7 +168,7 @@ function KitchenDashboard() {
     );
 
     const handleBack = () => {
-        navigate(-1);
+        logout();
     };
 
     const renderOrderCard = (order) => {
@@ -144,19 +179,18 @@ function KitchenDashboard() {
                 <div className="kitchen-order-card-meta">
                     <span>#{order.table}</span>
                     <span>[{order.id}]</span>
-                    <span>{order.time}</span>
+                    <span>{formatTime(order.creationTime)}</span>
                 </div>
 
                 <div className="kitchen-order-card-items">
                     {order.items.map((item, index) => (
                         <div key={`${order.id}-${index}`} className="kitchen-order-item-row">
                             <p className="kitchen-order-item-name">{item.name}</p>
-                            {item.note ? <p className="kitchen-order-item-note">{item.note}</p> : null}
                         </div>
                     ))}
                 </div>
 
-                {order.notes ? <p className="kitchen-order-free-notes">{order.notes}</p> : null}
+                {order.note ? <p className="kitchen-order-free-notes">{order.note}</p> : null}
 
                 {isNew && <button className="kitchen-order-action-btn" onClick={() => handleConfirmNewOrder(order.id)}>Confirm &gt;</button>}
                 {isPreparing && <button className="kitchen-order-action-btn" onClick={() => handleOpenMarkReady(order.id)}>Mark Ready</button>}
@@ -170,7 +204,7 @@ function KitchenDashboard() {
             <header className="kitchen-dashboard-header">
                 <div className="kitchen-header-top-row">
                     <img src={`${import.meta.env.BASE_URL}yumlogo.png`} alt="YUM Logo" className="kitchen-restaurant-brand-logo" />
-                    <span className="kitchen-welcome-text">Welcome, ({kitchenName})</span>
+                    <span className="kitchen-welcome-text">Welcome, {kitchenName}</span>
                     <button className="kitchen-profile-btn" aria-label="Open profile" onClick={() => setIsProfileOpen(true)}>👤</button>
                 </div>
 
@@ -235,15 +269,34 @@ function KitchenDashboard() {
             <ProfileModal
                 isOpen={isProfileOpen}
                 onClose={() => setIsProfileOpen(false)}
-                user={{ name: kitchenName, role: 'Kitchen Staff Account' }}
-                onLogout={() => {
-                    localStorage.removeItem('token');
-                    localStorage.removeItem('userEmail');
-                    localStorage.removeItem('userRoles');
-                    localStorage.removeItem('userName');
+                user={{ name: kitchenName, role: 'Kitchen / Kitchen Account' }}
+                onProfileSettings={() => {
                     setIsProfileOpen(false);
-                    navigate('/kitchen-login');
+                    setIsProfileSettingsOpen(true);
                 }}
+                onChangePassword={() => {
+                    setIsProfileOpen(false);
+                    setIsChangePasswordOpen(true);
+                }}
+                onLogout={logout}
+            />
+            <ManagerProfileSettingsModal
+                isOpen={isProfileSettingsOpen}
+                onClose={() => setIsProfileSettingsOpen(false)}
+                apiBaseUrl={API_BASE_URL}
+                userId={userId}
+                initialName={kitchenName}
+                initialEmail={email}
+                onSaved={(newName) => {
+                    setKitchenName(newName);
+                    sessionStorage.setItem('kitchenName', newName);
+                }}
+            />
+            <ManagerChangePasswordModal
+                isOpen={isChangePasswordOpen}
+                onClose={() => setIsChangePasswordOpen(false)}
+                apiBaseUrl={API_BASE_URL}
+                userId={userId}
             />
         </div>
     );

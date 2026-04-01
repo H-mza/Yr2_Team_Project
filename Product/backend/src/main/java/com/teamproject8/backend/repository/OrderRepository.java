@@ -18,7 +18,10 @@ public interface OrderRepository
     extends JpaRepository<Order, Long>, JpaSpecificationExecutor<Order> {
 
   /**
-   * Per-waiter aggregates: menu subtotals (pence) and count of distinct completed orders with lines.
+   * Per-waiter aggregate: menu subtotals (pence) and count of distinct orders with lines.
+   *
+   * @param status Order status to select.
+   * @return List of rows.
    */
   @Query("""
       SELECT o.waiter.id, SUM(omi.quantity * COALESCE(mi.price, 0)), COUNT(DISTINCT o.id)

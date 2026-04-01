@@ -1,5 +1,6 @@
 package com.teamproject8.backend.config;
 
+import com.teamproject8.backend.dto.request.RegisterRequest;
 import com.teamproject8.backend.factory.UserFactory;
 import com.teamproject8.backend.models.Allergen;
 import com.teamproject8.backend.models.DietaryRestriction;
@@ -17,18 +18,22 @@ import java.util.stream.Collectors;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Profile;
 import org.springframework.core.annotation.Order;
+import org.springframework.data.rest.webmvc.ResourceNotFoundException;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 
 /**
  * Set up some starter data for staff accounts.
  */
 @Configuration
+@Profile("!test")
 public class DataInit {
 
   private final String adminEmail = "admin@example.com";
   private final String waiterEmail = "waiter@example.com";
   private final String kitchenEmail = "kitchen@example.com";
+  private final String customerEmail = "customer@example.com";
 
   private final List<String> menuCategories = List.of(
       "STARTERS", "PIZZA", "SALADS", "SIDES", "DESSERTS", "DRINKS");
@@ -39,30 +44,41 @@ public class DataInit {
 
   @Bean
   @Order(1)
-  CommandLineRunner insertStaff(
+  CommandLineRunner insertUsers(
       UserInfoService userInfoService,
       UserFactory userFactory
   ) {
     return args -> {
       try {
-        userInfoService.loadUserByUsername(adminEmail);
-      } catch (UsernameNotFoundException e) {
-        userInfoService.addUser(
-            userFactory.admin(null, "Admin Name", adminEmail, "Password123", false));
+        userInfoService.get(adminEmail);
+      } catch (ResourceNotFoundException e) {
+        userInfoService.registerAdminStaff(
+            new RegisterRequest(
+                "Admin Name", adminEmail, "Password123"));
       }
 
       try {
-        userInfoService.loadUserByUsername(waiterEmail);
-      } catch (UsernameNotFoundException e) {
-        userInfoService.addUser(
-            userFactory.waiter(null, "Waiter Name", waiterEmail, "Password123", false));
+        userInfoService.get(waiterEmail);
+      } catch (ResourceNotFoundException e) {
+        userInfoService.registerWaiterStaff(
+            new RegisterRequest(
+              "Waiter Name", waiterEmail, "Password123"));
       }
 
       try {
-        userInfoService.loadUserByUsername(kitchenEmail);
-      } catch (UsernameNotFoundException e) {
-        userInfoService.addUser(
-            userFactory.kitchen(null, "Kitchen Name", kitchenEmail, "Password123", false));
+        userInfoService.get(kitchenEmail);
+      } catch (ResourceNotFoundException e) {
+        userInfoService.registerKitchenStaff(
+            new RegisterRequest(
+                "Kitchen Name", kitchenEmail, "Password123"));
+      }
+
+      try {
+        userInfoService.get(customerEmail);
+      } catch (ResourceNotFoundException e) {
+        userInfoService.registerCustomer(
+            new RegisterRequest(
+                "Customer Name", customerEmail, "Password123"));
       }
     };
   }
@@ -75,7 +91,7 @@ public class DataInit {
     return args -> {
       for (int i = 0; i < menuCategories.size(); i++) {
         String name = menuCategories.get(i);
-        if (menuCategoryRepository.findByName(name).isEmpty()) {
+        if (menuCategoryRepository.findById((long) i + 1).isEmpty()) {
           menuCategoryRepository.save(
               new MenuCategory(null, name, (long) i));
         }
@@ -89,8 +105,9 @@ public class DataInit {
       AllergenRepository allergenRepository
   ) {
     return args -> {
-      for (String name : allergens) {
-        if (allergenRepository.findByName(name).isEmpty()) {
+      for (int i = 0; i < allergens.size(); i++) {
+        String name = allergens.get(i);
+        if (allergenRepository.findById((long) i + 1).isEmpty()) {
           allergenRepository.save(
               new Allergen(null, name));
         }
@@ -104,8 +121,9 @@ public class DataInit {
       DietaryRestrictionRepository dietaryRestrictionRepository
   ) {
     return args -> {
-      for (String name : dietaryRestrictions) {
-        if (dietaryRestrictionRepository.findByName(name).isEmpty()) {
+      for (int i = 0; i < dietaryRestrictions.size(); i++) {
+        String name = dietaryRestrictions.get(i);
+        if (dietaryRestrictionRepository.findById((long) i + 1).isEmpty()) {
           dietaryRestrictionRepository.save(
               new DietaryRestriction(null, name));
         }
@@ -133,7 +151,7 @@ public class DataInit {
           .stream()
           .collect(Collectors.toMap(DietaryRestriction::getName, Function.identity()));
 
-      if (menuItemRepository.findByName("Margherita").isEmpty()) {
+      if (menuItemRepository.findById(1L).isEmpty()) {
         MenuItem menuItem = new MenuItem();
         menuItem.setName("Margherita");
         menuItem.setDescription("Classic tomato sauce mozzarella and fresh basil");
@@ -144,11 +162,11 @@ public class DataInit {
         menuItem.setMenuCategory(menuCategoryMap.get("PIZZA"));
         menuItem.setAllergens(List.of(allergenMap.get("Dairy"), allergenMap.get("Gluten")));
         menuItem.setDietaryRestrictions(List.of(dietaryRestrictionMap.get("Vegetarian")));
-        menuItem.setImageUrl("/images/menu-item/margherita.png");
+        menuItem.setImageUrl("/static/images/menu-item/margherita.png");
         menuItemRepository.save(menuItem);
       }
 
-      if (menuItemRepository.findByName("Pepperoni").isEmpty()) {
+      if (menuItemRepository.findById(2L).isEmpty()) {
         MenuItem menuItem = new MenuItem();
         menuItem.setName("Pepperoni");
         menuItem.setDescription("Tomato sauce mozzarella and spicy pepperoni");
@@ -159,11 +177,11 @@ public class DataInit {
         menuItem.setMenuCategory(menuCategoryMap.get("PIZZA"));
         menuItem.setAllergens(List.of(allergenMap.get("Dairy"), allergenMap.get("Gluten")));
         menuItem.setDietaryRestrictions(List.of(dietaryRestrictionMap.get("Non-Veg")));
-        menuItem.setImageUrl("/images/menu-item/pepperoni.png");
+        menuItem.setImageUrl("/static/images/menu-item/pepperoni.png");
         menuItemRepository.save(menuItem);
       }
 
-      if (menuItemRepository.findByName("BBQ Chicken").isEmpty()) {
+      if (menuItemRepository.findById(3L).isEmpty()) {
         MenuItem menuItem = new MenuItem();
         menuItem.setName("BBQ Chicken");
         menuItem.setDescription("BBQ sauce topped with grilled chicken and mozzarella");
@@ -174,11 +192,11 @@ public class DataInit {
         menuItem.setMenuCategory(menuCategoryMap.get("PIZZA"));
         menuItem.setAllergens(List.of(allergenMap.get("Dairy"), allergenMap.get("Gluten")));
         menuItem.setDietaryRestrictions(List.of(dietaryRestrictionMap.get("Non-Veg")));
-        menuItem.setImageUrl("/images/menu-item/bbqchicken.png");
+        menuItem.setImageUrl("/static/images/menu-item/bbqchicken.png");
         menuItemRepository.save(menuItem);
       }
 
-      if (menuItemRepository.findByName("Loaded Fries").isEmpty()) {
+      if (menuItemRepository.findById(4L).isEmpty()) {
         MenuItem menuItem = new MenuItem();
         menuItem.setName("Loaded Fries");
         menuItem.setDescription("Crispy golden fries lightly salted and served hot");
@@ -189,11 +207,11 @@ public class DataInit {
         menuItem.setMenuCategory(menuCategoryMap.get("SIDES"));
         menuItem.setAllergens(List.of(allergenMap.get("Dairy"), allergenMap.get("Gluten")));
         menuItem.setDietaryRestrictions(List.of(dietaryRestrictionMap.get("Vegetarian")));
-        menuItem.setImageUrl("/images/menu-item/loadedfries.png");
+        menuItem.setImageUrl("/static/images/menu-item/loadedfries.png");
         menuItemRepository.save(menuItem);
       }
 
-      if (menuItemRepository.findByName("Sweet Potato Fries").isEmpty()) {
+      if (menuItemRepository.findById(5L).isEmpty()) {
         MenuItem menuItem = new MenuItem();
         menuItem.setName("Sweet Potato Fries");
         menuItem.setDescription("Crispy golden fries lightly salted and served hot");
@@ -204,11 +222,11 @@ public class DataInit {
         menuItem.setMenuCategory(menuCategoryMap.get("SIDES"));
         menuItem.setAllergens(List.of(allergenMap.get("Gluten")));
         menuItem.setDietaryRestrictions(List.of(dietaryRestrictionMap.get("Vegan")));
-        menuItem.setImageUrl("/images/menu-item/sweetpotatofries.png");
+        menuItem.setImageUrl("/static/images/menu-item/sweetpotatofries.png");
         menuItemRepository.save(menuItem);
       }
 
-      if (menuItemRepository.findByName("Lemonade").isEmpty()) {
+      if (menuItemRepository.findById(6L).isEmpty()) {
         MenuItem menuItem = new MenuItem();
         menuItem.setName("Lemonade");
         menuItem.setDescription("Freshly squeezed lemons to make the classic drink");
@@ -217,11 +235,11 @@ public class DataInit {
         menuItem.setCalories(10L);
         menuItem.setStock(5L);
         menuItem.setMenuCategory(menuCategoryMap.get("DRINKS"));
-        menuItem.setImageUrl("/images/menu-item/lemonade.png");
+        menuItem.setImageUrl("/static/images/menu-item/lemonade.png");
         menuItemRepository.save(menuItem);
       }
 
-      if (menuItemRepository.findByName("Sparkling Water").isEmpty()) {
+      if (menuItemRepository.findById(7L).isEmpty()) {
         MenuItem menuItem = new MenuItem();
         menuItem.setName("Sparkling Water");
         menuItem.setDescription("Carbonated water");
@@ -230,7 +248,7 @@ public class DataInit {
         menuItem.setCalories(2L);
         menuItem.setStock(5L);
         menuItem.setMenuCategory(menuCategoryMap.get("DRINKS"));
-        menuItem.setImageUrl("/images/menu-item/sparklingwater.png");
+        menuItem.setImageUrl("/static/images/menu-item/sparklingwater.png");
         menuItemRepository.save(menuItem);
       }
 

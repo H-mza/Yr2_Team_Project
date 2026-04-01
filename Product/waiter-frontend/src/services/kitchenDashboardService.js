@@ -7,7 +7,7 @@ const API_BASE_URL = import.meta.env.VITE_API_URL || (import.meta.env.DEV ? 'htt
  * @throws {Error} If user is not authenticated.
  */
 function getAuthHeaders() {
-  const token = localStorage.getItem('token');
+  const token = sessionStorage.getItem('token');
   if (!token) {
     throw new Error('Please log in again.');
   }
@@ -67,21 +67,20 @@ function mapOrder(order) {
     const quantity = Number(item.quanity ?? item.quantity ?? 0);
     const name = item.menuItem?.name || 'Item';
     return {
-      name: quantity > 0 ? `${quantity} x ${name}` : name,
-      note: ''
+      name: quantity > 0 ? `${quantity} x ${name}` : name
     };
   });
-
-  const createdAt = order.creationTime ? new Date(order.creationTime) : new Date();
 
   return {
     id: order.id,
     table: order.tableNumber,
-    time: createdAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-    timeOrdered: createdAt.toISOString(),
+    timeOrdered: new Date(order.creationTime).toISOString(),
+    timeCompleted: new Date(order.completedTime).toISOString(),
+    creationTime: order.creationTime,
+    completedTime: order.completedTime,
     status: toKitchenStatus(order.status),
     items,
-    notes: ''
+    note: order.note
   };
 }
 
@@ -133,12 +132,12 @@ export async function updateKitchenOrderStatus(orderId, status) {
  * @returns {EventSource} Active EventSource instance.
  */
 export function subscribeToOrderReadyEvents(onOrderReady) {
-  const token = localStorage.getItem('token');
+  const token = sessionStorage.getItem('token');
   if (!token) {
     throw new Error('Please log in again.');
   }
 
-  const streamUrl = `${API_BASE_URL}/notifications/subscribe?token=${encodeURIComponent(token)}`;
+  const streamUrl = `${API_BASE_URL}/notifications/subscribe/kitchen?token=${encodeURIComponent(token)}`;
   const source = new EventSource(streamUrl);
 
   source.addEventListener('order-ready', (event) => {

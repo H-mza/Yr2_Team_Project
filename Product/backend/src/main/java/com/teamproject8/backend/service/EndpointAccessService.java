@@ -18,15 +18,25 @@ import org.springframework.stereotype.Service;
 @Service
 public class EndpointAccessService {
 
-  private final UserInfoRepository userInfoRepository;
+  private final UserInfoService userInfoService;
 
   /**
    * Construct with dependencies.
    *
-   * @param userInfoRepository UserInfoRepository dependency.
+   * @param userInfoService UserInfoService dependency.
    */
-  public EndpointAccessService(UserInfoRepository userInfoRepository) {
-    this.userInfoRepository = userInfoRepository;
+  public EndpointAccessService(UserInfoService userInfoService) {
+    this.userInfoService = userInfoService;
+  }
+
+  /**
+   * Get the email from an Authentication object.
+   *
+   * @param authentication The Authentication object.
+   * @return The email.
+   */
+  public String getEmail(Authentication authentication) {
+    return ((UserDetails) authentication.getPrincipal()).getUsername().toLowerCase();
   }
 
   /**
@@ -53,8 +63,7 @@ public class EndpointAccessService {
       Authentication authentication,
       Customer customer
   ) {
-    UserDetails userDetails = (UserDetails) authentication.getPrincipal();
-    return customer.getEmail().equals(userDetails.getUsername());
+    return customer.getEmail().equals(getEmail(authentication));
   }
 
   private <T extends UserInfo> T getUser(
@@ -68,29 +77,64 @@ public class EndpointAccessService {
     if (!isUser) {
       throw new UsernameNotFoundException("User is not a " + type.getName());
     }
-    UserDetails userDetails = (UserDetails) authentication.getPrincipal();
-    UserInfo user = userInfoRepository.findByEmail(userDetails.getUsername()).get();
+    UserInfo user = userInfoService.get(getEmail(authentication));
     return type.cast(user);
   }
 
+  /**
+   * Find a UserInfo from an Authentication.
+   *
+   * @param authentication The Authentication object.
+   * @return The UserInfo.
+   */
+  public UserInfo getUser(
+      Authentication authentication
+  ) {
+    return userInfoService.get(getEmail(authentication));
+  }
+
+  /**
+   * Find a Customer from an Authentication.
+   *
+   * @param authentication The Authentication object.
+   * @return The Customer.
+   */
   public Customer getCustomer(
       Authentication authentication
   ) {
     return getUser(authentication, "ROLE_CUSTOMER", Customer.class);
   }
 
+  /**
+   * Find a WaiterStaff from an Authentication.
+   *
+   * @param authentication The Authentication object.
+   * @return The WaiterStaff.
+   */
   public WaiterStaff getWaiter(
       Authentication authentication
   ) {
     return getUser(authentication, "ROLE_WAITER", WaiterStaff.class);
   }
 
+  /**
+   * Find a KitchenStaff from an Authentication.
+   *
+   * @param authentication The Authentication object.
+   * @return The KitchenStaff.
+   */
   public KitchenStaff getKitchen(
       Authentication authentication
   ) {
     return getUser(authentication, "ROLE_KITCHEN", KitchenStaff.class);
   }
 
+  /**
+   * Find a AdminStaff from an Authentication.
+   *
+   * @param authentication The Authentication object.
+   * @return The AdminStaff.
+   */
   public AdminStaff getAdmin(
       Authentication authentication
   ) {

@@ -33,12 +33,12 @@ public class OrderMenuItem {
   private MenuItem menuItem;
 
   private Long quantity;
-  private String customisation;
+  private Long unitPrice;
 
   /**
    * This is the empty constructor for the OrderMenuItem class.
    */
-  protected OrderMenuItem() {
+  public OrderMenuItem() {
 
   }
 
@@ -97,34 +97,12 @@ public class OrderMenuItem {
     this.quantity = quantity;
   }
 
-  public String getCustomisation() {
-    return customisation;
+  public Long getUnitPrice() {
+    return unitPrice;
   }
 
-  public void setCustomisation(String customisation) {
-    this.customisation = customisation;
-  }
-
-  /**
-   * This increases the quantity of an item in an order by one.
-   */
-  public void incrementQuantity() {
-    if (this.quantity != null) {
-      this.quantity++;
-    } else {
-      this.quantity = 1L;
-    }
-  }
-
-  /**
-   * This decreases the quantity of an item in an order by one.
-   */
-  public void decrementQuantity() {
-    if (this.quantity != null && this.quantity > 0) {
-      this.quantity--;
-    } else {
-      this.quantity = 0L;
-    }
+  public void setUnitPrice(Long unitPrice) {
+    this.unitPrice = unitPrice;
   }
 
   public Long getId() {

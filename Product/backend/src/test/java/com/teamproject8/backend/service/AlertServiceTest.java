@@ -23,9 +23,13 @@ import com.teamproject8.backend.models.AdminStaff;
 import com.teamproject8.backend.models.Alert;
 import com.teamproject8.backend.models.enums.AlertStatus;
 import com.teamproject8.backend.repository.AlertRepository;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.transaction.annotation.Transactional;
 import com.teamproject8.backend.sse.SseChannel;
 
 @ExtendWith(MockitoExtension.class)
+@Transactional
+@ActiveProfiles("test")
 class AlertServiceTest {
 
   @Mock
@@ -54,7 +58,7 @@ class AlertServiceTest {
 
     assertEquals(5, created.getTableNumber());
     verify(alertRepository).save(any(Alert.class));
-    verify(adminChannel).notifyAll(eq("alert-created"), any());
+    verify(adminChannel).notifyAll(any());
   }
 
   // checks createAlert sets status to OPEN
@@ -119,7 +123,7 @@ class AlertServiceTest {
     Alert result = alertService.resolveAlert(1L);
 
     assertEquals(AlertStatus.RESOLVED, result.getStatus());
-    verify(adminChannel).notifyAll(eq("alert-resolved"), any());
+    verify(adminChannel).notifyAll(any());
   }
 
   // checks resolveAlert sets the resolvedAt timestamp

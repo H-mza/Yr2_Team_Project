@@ -9,7 +9,7 @@ function ManagerChangePasswordModal({ isOpen, onClose, apiBaseUrl, userId, onSav
     const [confirm, setConfirm] = useState('');
     const [error, setError] = useState('');
     const [isSaving, setIsSaving] = useState(false);
-
+    
     useEffect(() => {
         if (isOpen) {
             setPassword('');
@@ -63,7 +63,7 @@ function ManagerChangePasswordModal({ isOpen, onClose, apiBaseUrl, userId, onSav
             setError('Passwords do not match.');
             return;
         }
-        const token = localStorage.getItem('managerToken');
+        const token = sessionStorage.getItem('token');
         if (!token || userId == null) {
             setError('Session expired. Please log in again.');
             return;

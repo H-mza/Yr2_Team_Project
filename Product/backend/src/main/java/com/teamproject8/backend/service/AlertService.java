@@ -44,8 +44,8 @@ public class AlertService {
     alert.setDescription(description);
     Alert saved = alertRepository.save(alert);
     notificationService.getAdminChannel().notifyAll(
-        "alert-created",
         new AlertCreatedEvent(
+            "alert-created",
             saved.getId(),
             saved.getTableNumber(),
             saved.getDescription(),
@@ -83,8 +83,10 @@ public class AlertService {
 
     Alert saved = alertRepository.save(alert);
     notificationService.getAdminChannel().notifyAll(
-        "alert-resolved",
-        new AlertResolvedEvent(saved.getId(), saved.getTableNumber()));
+        new AlertResolvedEvent(
+            "alert-resolved",
+            saved.getId(),
+            saved.getTableNumber()));
     return saved;
   }
 

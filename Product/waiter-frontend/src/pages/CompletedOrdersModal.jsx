@@ -1,26 +1,10 @@
 import React, { useState, useMemo } from 'react';
 import './CompletedOrdersModal.css';
 
-const DEMO_ORDERS = [
-    { id: '#1026', table: '#7', timePlaced: '12:42 pm', timeDelivered: '18:42', total: 22.00, status: 'delivered' },
-    { id: '#1025', table: '#3', timePlaced: '11:30 am', timeDelivered: '11:55', total: 15.50, status: 'delivered' },
-    { id: '#1024', table: '#5', timePlaced: '11:10 am', timeDelivered: '11:38', total: 31.00, status: 'delivered' },
-    { id: '#1023', table: '#2', timePlaced: '10:55 am', timeDelivered: '11:20', total: 18.75, status: 'delivered' },
-    { id: '#1022', table: '#8', timePlaced: '10:30 am', timeDelivered: '10:58', total: 42.00, status: 'delivered' },
-    { id: '#1021', table: '#1', timePlaced: '10:15 am', timeDelivered: '10:44', total: 9.50,  status: 'delivered' },
-    { id: '#1020', table: '#4', timePlaced: '09:50 am', timeDelivered: '10:20', total: 27.25, status: 'delivered' },
-    { id: '#1019', table: '#6', timePlaced: '09:30 am', timeDelivered: '10:05', total: 13.00, status: 'delivered' },
-    { id: '#1018', table: '#9', timePlaced: '09:10 am', timeDelivered: '09:45', total: 55.00, status: 'delivered' },
-    { id: '#1017', table: '#2', timePlaced: '08:55 am', timeDelivered: '09:30', total: 20.00, status: 'delivered' },
-    { id: '#1016', table: '#3', timePlaced: '08:40 am', timeDelivered: '09:10', total: 11.50, status: 'delivered' },
-];
-
 const PAGE_SIZE = 8;
 
-function CompletedOrdersModal({ isOpen, onClose, orders: initialOrders, waiterName, onViewOrder }) {
+function CompletedOrdersModal({ isOpen, onClose, orders, waiterName, onViewOrder }) {
     if (!isOpen) return null;
-
-    const orders = initialOrders && initialOrders.length > 0 ? initialOrders : DEMO_ORDERS;
 
     const [dateFilter, setDateFilter] = useState('today');
     const [tableFilter, setTableFilter] = useState('');
@@ -30,10 +14,34 @@ function CompletedOrdersModal({ isOpen, onClose, orders: initialOrders, waiterNa
     const [pendingSearch, setPendingSearch] = useState('');
     const [currentPage, setCurrentPage] = useState(1);
 
+    const dateFilterTime = () => {
+        switch (dateFilter) {
+            case 'today': {
+                const d = new Date();
+                d.setHours(0, 0, 0, 0);
+                return [d.getTime(), Infinity];
+            };
+            case 'yesterday': {
+                const d = new Date();
+                d.setDate(d.getDate() - 1);
+                d.setHours(0, 0, 0, 0);
+                return [d.getTime(), d.getTime() + 86400 * 1000];
+            };
+            case 'last7days': {
+                const d = new Date();
+                d.setDate(d.getDate() - 7);
+                d.setHours(0, 0, 0, 0);
+                return [d.getTime(), Infinity];
+            };
+            default: return [0, Infinity];
+        }
+    }
+
     const filtered = useMemo(() => {
         return orders.filter((o) => {
             if (tableFilter && o.table !== tableFilter) return false;
             if (statusFilter && o.status !== statusFilter) return false;
+            if (paymentFilter && o.paid !== (paymentFilter == 'paid')) return false;
             if (searchQuery) {
                 const q = searchQuery.toLowerCase();
                 if (
@@ -41,9 +49,26 @@ function CompletedOrdersModal({ isOpen, onClose, orders: initialOrders, waiterNa
                     !o.table.toLowerCase().includes(q)
                 ) return false;
             }
+            if (dateFilter) {
+                const selectedDateFilterTime = dateFilterTime();
+                const orderCreationTime = new Date(o.creationTime).getTime()
+                console.log(orderCreationTime, selectedDateFilterTime);
+                if (selectedDateFilterTime[0] > orderCreationTime) return false;
+                if (selectedDateFilterTime[1] < orderCreationTime) return false;
+            }
             return true;
         });
-    }, [orders, tableFilter, statusFilter, searchQuery]);
+    }, [orders, tableFilter, statusFilter, searchQuery, dateFilter]);
+
+    const avgServiceTimeMins = useMemo(() => {
+        if (!filtered.length) return 0;
+        const totalMilliseconds = filtered.reduce((totalServiceTime, o) => {
+            const creationTimeMilliseconds = new Date(o.creationTime).getTime();
+            const completedTimeMilliseconds = new Date(o.completedTime).getTime();
+            return totalServiceTime + (completedTimeMilliseconds - creationTimeMilliseconds);
+        }, 0);
+        return Math.floor(totalMilliseconds / 1000 / 60 / filtered.length);
+    }, [filtered]);
 
     const totalPages = Math.ceil(filtered.length / PAGE_SIZE);
     const paginated = filtered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
@@ -55,10 +80,6 @@ function CompletedOrdersModal({ isOpen, onClose, orders: initialOrders, waiterNa
         setCurrentPage(1);
     };
 
-    const handleFilter = () => {
-        setCurrentPage(1);
-    };
-
     const handleDateFilter = (val) => {
         setDateFilter(val);
         setCurrentPage(1);
@@ -66,6 +87,15 @@ function CompletedOrdersModal({ isOpen, onClose, orders: initialOrders, waiterNa
 
     // Pennies to pounds - div by 100
     const formatPrice = (p) => `£${Number(p/100).toFixed(2)}`;
+    const formatTime = (t) => {
+        return new Date(t).toLocaleString('en-GB', {
+            hour: '2-digit',
+            minute: '2-digit',
+            day: '2-digit',
+            month: '2-digit',
+            year: 'numeric'
+        })
+    }
 
     const uniqueTables = [...new Set(orders.map((o) => o.table))].sort();
 
@@ -76,7 +106,7 @@ function CompletedOrdersModal({ isOpen, onClose, orders: initialOrders, waiterNa
                 <header className="completed-orders-header">
                     <div className="completed-orders-header-left">
                         <span className="completed-orders-notification-icon">🔔</span>
-                        <h2>Welcome, ({waiterName || 'Waiter Name'})</h2>
+                        <h2>View Completed Orders</h2>
                     </div>
                     <button className="completed-orders-btn-secondary" onClick={onClose}>
                         Back to Dashboard
@@ -84,18 +114,16 @@ function CompletedOrdersModal({ isOpen, onClose, orders: initialOrders, waiterNa
                 </header>
 
                 <div className="completed-orders-body">
-                    <h1 className="completed-orders-page-title">View Completed Orders</h1>
-
                     {/* Date + Search row */}
                     <div className="completed-orders-filters-row">
                         <div className="completed-orders-date-filters">
-                            {['today', 'yesterday', 'last7days'].map((val, i) => (
+                            {['today', 'yesterday', 'last7days', 'all'].map((val, i) => (
                                 <button
                                     key={val}
                                     className={`completed-orders-date-btn${dateFilter === val ? ' active' : ''}`}
                                     onClick={() => handleDateFilter(val)}
                                 >
-                                    {['Today', 'Yesterday', 'Last 7 Days'][i]}
+                                    {['Today', 'Yesterday', 'Last 7 Days', 'All'][i]}
                                 </button>
                             ))}
                         </div>
@@ -103,7 +131,7 @@ function CompletedOrdersModal({ isOpen, onClose, orders: initialOrders, waiterNa
                             <input
                                 type="text"
                                 className="completed-orders-search-input"
-                                placeholder="Search Orders..."
+                                placeholder="Search by ID/Table"
                                 value={pendingSearch}
                                 onChange={(e) => setPendingSearch(e.target.value)}
                                 onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
@@ -144,15 +172,13 @@ function CompletedOrdersModal({ isOpen, onClose, orders: initialOrders, waiterNa
                             <option value="paid">Paid</option>
                             <option value="unpaid">Unpaid</option>
                         </select>
-
-                        <button className="completed-orders-btn-filter" onClick={handleFilter}>Filter</button>
                     </div>
 
                     {/* Stats bar */}
                     <div className="completed-orders-stats-bar">
                         <span className="completed-orders-stat-item">Orders Completed: <strong>{filtered.length}</strong></span>
                         <span className="completed-orders-stat-divider">|</span>
-                        <span className="completed-orders-stat-item">Avg Service Time: <strong>26 mins</strong></span>
+                        <span className="completed-orders-stat-item">Avg Service Time: <strong>{avgServiceTimeMins.toString() + " min" + (avgServiceTimeMins != 1 && "s")}</strong></span>
                         <span className="completed-orders-stat-divider">|</span>
                         <span className="completed-orders-stat-item">Revenue: <strong>{formatPrice(totalRevenue)}</strong></span>
                     </div>
@@ -176,8 +202,8 @@ function CompletedOrdersModal({ isOpen, onClose, orders: initialOrders, waiterNa
                                     <tr key={order.id}>
                                         <td>{order.id}</td>
                                         <td>{order.table}</td>
-                                        <td>{order.timePlaced}</td>
-                                        <td>{order.timeDelivered}</td>
+                                        <td>{formatTime(order.creationTime)}</td>
+                                        <td>{order.completedTime ? formatTime(order.completedTime) : '-'}</td>
                                         <td>{formatPrice(order.total)}</td>
                                         <td>
                                             <span className={`completed-orders-status-badge ${order.status}`}>

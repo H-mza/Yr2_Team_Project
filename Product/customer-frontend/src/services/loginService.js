@@ -102,7 +102,9 @@ export async function registerUser(name, email, password, roles = 'ROLE_USER') {
  * @param {Function} navigate - React Router navigate function
  */
 export async function handleLogin(e, email, password, setError, navigate) {
-  e.preventDefault();
+  if (e != null) {
+    e.preventDefault();
+  }
   setError('');
 
   try {
@@ -113,11 +115,11 @@ export async function handleLogin(e, email, password, setError, navigate) {
       throw new Error('This account does not have customer access');
     }
 
-    localStorage.setItem('token', data.token);
-    localStorage.setItem('userId', String(data.userInfoDto?.id ?? ''));
-    localStorage.setItem('userEmail', data.userInfoDto?.email || email);
-    localStorage.setItem('userRoles', JSON.stringify(roles));
-    localStorage.setItem('userName', data.userInfoDto?.name || 'Customer');
+    sessionStorage.setItem('token', data.token);
+    sessionStorage.setItem('userId', String(data.userInfoDto?.id ?? ''));
+    sessionStorage.setItem('userEmail', data.userInfoDto?.email || email);
+    sessionStorage.setItem('userRoles', JSON.stringify(roles));
+    sessionStorage.setItem('userName', data.userInfoDto?.name || 'Customer');
     navigate('/menu');
   } catch (err) {
     setError(err.message);
@@ -138,7 +140,9 @@ export async function handleLogin(e, email, password, setError, navigate) {
  * @param {Function} setName - Function to clear name
  */
 export async function handleRegister(e, name, email, password, confirmPassword, setError, setIsRegistering, setPassword, setConfirmPassword, setName) {
-  e.preventDefault();
+  if (e != null) {
+    e.preventDefault();
+  }
   setError('');
 
   if (password !== confirmPassword) {
@@ -152,7 +156,8 @@ export async function handleRegister(e, name, email, password, confirmPassword, 
     setPassword('');
     setConfirmPassword('');
     setName('');
-    setError('✓ Account created successfully! Please log in.');
+    setError('');
+    return true;
   } catch (err) {
     setError(err.message);
   }
@@ -163,7 +168,7 @@ export async function handleRegister(e, name, email, password, confirmPassword, 
  * @returns {boolean} True if user has valid token
  */
 export function isAuthenticated() {
-  const token = localStorage.getItem('token');
+  const token = sessionStorage.getItem('token');
   return token !== null && token !== undefined && token !== '';
 }
 
@@ -206,7 +211,7 @@ export async function verifyToken() {
  * @returns {string|null} Token if exists, null otherwise
  */
 export function getAuthToken() {
-  return localStorage.getItem('token');
+  return sessionStorage.getItem('token');
 }
 
 /**
@@ -215,7 +220,7 @@ export function getAuthToken() {
  */
 export function hasCustomerAccess() {
   try {
-    const roles = JSON.parse(localStorage.getItem('userRoles') || '[]');
+    const roles = JSON.parse(sessionStorage.getItem('userRoles') || '[]');
     return Array.isArray(roles) && roles.includes('ROLE_CUSTOMER');
   } catch (error) {
     return false;
@@ -226,9 +231,9 @@ export function hasCustomerAccess() {
  * Logout user by removing token and user data
  */
 export function logout() {
-  localStorage.removeItem('token');
-  localStorage.removeItem('userId');
-  localStorage.removeItem('userEmail');
-  localStorage.removeItem('userRoles');
-  localStorage.removeItem('userName');
+  sessionStorage.removeItem('token');
+  sessionStorage.removeItem('userId');
+  sessionStorage.removeItem('userEmail');
+  sessionStorage.removeItem('userRoles');
+  sessionStorage.removeItem('userName');
 }

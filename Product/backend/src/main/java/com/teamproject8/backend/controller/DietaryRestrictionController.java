@@ -1,13 +1,12 @@
 package com.teamproject8.backend.controller;
 
-import static java.util.stream.Collectors.toList;
-
 import com.teamproject8.backend.dto.DietaryRestrictionDto;
 import com.teamproject8.backend.mapper.DietaryRestrictionMapper;
-import com.teamproject8.backend.models.DietaryRestriction;
-import com.teamproject8.backend.repository.DietaryRestrictionRepository;
+import com.teamproject8.backend.service.DietaryRestrictionService;
+import jakarta.validation.Valid;
 import java.util.List;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -18,51 +17,39 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * API endpoint controller for DietaryRestriction.
+ * API endpoint controller for managing dietary restrictions.
  */
 @RestController
 @RequestMapping("/dietary-restriction")
+@Validated
 public class DietaryRestrictionController {
 
-  private final DietaryRestrictionRepository dietaryRestrictionRepository;
-
   private final DietaryRestrictionMapper dietaryRestrictionMapper;
+  private final DietaryRestrictionService dietaryRestrictionService;
 
   /**
-   * Construct controller with injected dependency.
+   * Construct with dependencies.
    *
-   * @param dietaryRestrictionRepository DietaryRestrictionRepository dependency.
-   * @param dietaryRestrictionMapper     DietaryRestrictionMapper dependency.
+   * @param dietaryRestrictionMapper DietaryRestrictionMapper dependency.
+   * @param dietaryRestrictionService DietaryRestrictionService dependency.
    */
   public DietaryRestrictionController(
-      DietaryRestrictionRepository dietaryRestrictionRepository,
-      DietaryRestrictionMapper dietaryRestrictionMapper) {
-    this.dietaryRestrictionRepository = dietaryRestrictionRepository;
+      DietaryRestrictionMapper dietaryRestrictionMapper,
+      DietaryRestrictionService dietaryRestrictionService
+  ) {
     this.dietaryRestrictionMapper = dietaryRestrictionMapper;
+    this.dietaryRestrictionService = dietaryRestrictionService;
   }
 
   /**
-   * API endpoint to add dietary restriction.
+   * Get all dietaryRestrictions.
    *
-   * @param dietaryRestriction DietaryRestriction to save
-   * @return Response status.
-   */
-  @PostMapping
-  public ResponseEntity<DietaryRestrictionDto> create(
-      @RequestBody DietaryRestriction dietaryRestriction) {
-    return ResponseEntity.ok(dietaryRestrictionMapper.toDto(
-        dietaryRestrictionRepository.save(dietaryRestriction)));
-  }
-
-  /**
-   * API endpoint to get all dietary restrictions.
-   *
-   * @return Response status.
+   * @return List of all dietaryRestrictions.
    */
   @GetMapping
   public ResponseEntity<List<DietaryRestrictionDto>> getAll() {
     return ResponseEntity.ok(
-        dietaryRestrictionRepository.findAll()
+        dietaryRestrictionService.getAll()
             .stream()
             .map(dietaryRestrictionMapper::toDto)
             .toList()
@@ -70,30 +57,55 @@ public class DietaryRestrictionController {
   }
 
   /**
-   * API endpoint to update dietary restriction.
+   * Get a specific dietaryRestriction with provided ID.
    *
-   * @param id ID of DietaryRestriction to update.
-   * @return Response status.
+   * @param id ID of dietaryRestriction.
+   * @return 200 OK with the found dietaryRestriction, or 404 Not Found otherwise.
+   */
+  @GetMapping("/{id}")
+  public ResponseEntity<DietaryRestrictionDto> getDietaryRestrictionById(@PathVariable Long id) {
+    return ResponseEntity.ok(dietaryRestrictionMapper.toDto(
+        dietaryRestrictionService.get(id)));
+  }
+
+  /**
+   * Create a new DietaryRestriction.
+   *
+   * @param dietaryRestriction DietaryRestriction to create.
+   * @return 200 OK with the new dietaryRestriction.
+   */
+  @PostMapping
+  public ResponseEntity<DietaryRestrictionDto> create(
+      @Valid @RequestBody DietaryRestrictionDto dietaryRestriction) {
+    return ResponseEntity.ok(dietaryRestrictionMapper.toDto(
+        dietaryRestrictionService.add(
+            dietaryRestrictionMapper.toDietaryRestriction(dietaryRestriction))));
+  }
+
+  /**
+   * Updates an existing dietaryRestriction.
+   *
+   * @param id              the ID of the dietaryRestriction to update.
+   * @param updatedDietaryRestriction the updated dietaryRestriction data.
+   * @return 200 OK with the updated dietaryRestriction if found, or 404 Not Found otherwise.
    */
   @PutMapping("/{id}")
   public ResponseEntity<DietaryRestrictionDto> update(
       @PathVariable Long id,
-      @RequestBody DietaryRestriction dietaryRestriction) {
-    DietaryRestriction existing = dietaryRestrictionRepository.findById(id).orElseThrow();
-    existing.setName(dietaryRestriction.getName());
-    return ResponseEntity.ok(
-        dietaryRestrictionMapper.toDto(dietaryRestrictionRepository.save(existing)));
+      @Valid @RequestBody DietaryRestrictionDto updatedDietaryRestriction) {
+    return ResponseEntity.ok(dietaryRestrictionMapper.toDto(
+        dietaryRestrictionService.update(id, updatedDietaryRestriction)));
   }
 
   /**
-   * API endpoint to delete dietary restriction.
+   * Deletes an dietaryRestriction by its ID.
    *
-   * @param id ID of DietaryRestriction to delete.
-   * @return Response status.
+   * @param id the ID of the dietaryRestriction to delete
+   * @return 204 No Content if deleted, or 404 Not Found if it does not exist
    */
   @DeleteMapping("/{id}")
   public ResponseEntity<Void> delete(@PathVariable Long id) {
-    dietaryRestrictionRepository.deleteById(id);
+    dietaryRestrictionService.delete(id);
     return ResponseEntity.noContent().build();
   }
 }

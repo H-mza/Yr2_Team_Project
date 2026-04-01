@@ -11,12 +11,7 @@ import com.teamproject8.backend.repository.MenuItemRepository;
 import com.teamproject8.backend.models.MenuCategory;
 import com.teamproject8.backend.repository.MenuCategoryRepository;
 
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
-import static java.util.stream.Collectors.toList;
-import static org.junit.jupiter.api.Assertions.assertNull;
-
-
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -25,9 +20,11 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
+import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.ObjectMapper;
 import java.util.ArrayList;
@@ -36,6 +33,9 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
@@ -43,6 +43,8 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.MOCK)
 @AutoConfigureMockMvc(addFilters = false)
+@Transactional
+@ActiveProfiles("test")
 public class MenuItemControllerTest {
 
   @Autowired
@@ -68,11 +70,6 @@ public class MenuItemControllerTest {
 
   @BeforeEach
   void beforeEach() {
-    menuItemRepository.deleteAll();
-    dietaryRestrictionRepository.deleteAll();
-    allergenRepository.deleteAll();
-    menuCategoryRepository.deleteAll();
-
     storedMenuItems = new ArrayList<>();
 
     MenuItem menuItem1 = new MenuItem();
@@ -191,6 +188,28 @@ public class MenuItemControllerTest {
   }
 
   @Test
+  void getMenuItemTest() throws Exception {
+
+    MenuItem menuItem = storedMenuItems.getFirst();
+
+    MvcResult action = mockMvc.perform(
+            MockMvcRequestBuilders.get("/menu-item/" + menuItem.getId())
+                .accept(MediaType.APPLICATION_JSON))
+        .andReturn();
+
+    MenuItemDto menuItemDto = objectMapper.readValue(
+        action.getResponse().getContentAsString(), MenuItemDto.class);
+
+    assertEquals(menuItem.getId(), menuItemDto.id());
+    assertEquals(menuItem.getName(), menuItemDto.name());
+    assertEquals(menuItem.getDescription(), menuItemDto.description());
+    assertEquals(menuItem.getPrice(), menuItemDto.price());
+    assertEquals(menuItem.getCostToCreate(), menuItemDto.costToCreate());
+    assertEquals(menuItem.getCalories(), menuItemDto.calories());
+    assertEquals(menuItem.getStock(), menuItemDto.stock());
+  }
+
+  @Test
   void updateMenuItemTest() throws Exception {
 
     String newDescription = "This is the new description";
@@ -266,6 +285,8 @@ public class MenuItemControllerTest {
     Long menuItemId = existingMenuItem.getId();
     Long dietaryRestrictionId = dietaryRestriction.getId();
 
+    int curSize = existingMenuItem.getDietaryRestrictions().size();
+
     MvcResult action = mockMvc.perform(MockMvcRequestBuilders.post(
             "/menu-item/" + menuItemId + "/dietary-restriction/" + dietaryRestrictionId)
         .accept(MediaType.APPLICATION_JSON)).andReturn();
@@ -273,8 +294,7 @@ public class MenuItemControllerTest {
     MenuItem menuItem = menuItemMapper.toMenuItem(
         objectMapper.readValue(action.getResponse().getContentAsString(), MenuItemDto.class));
 
-    assertEquals(existingMenuItem.getDietaryRestrictions().size() + 1,
-        menuItem.getDietaryRestrictions().size());
+    assertEquals(curSize + 1,  menuItem.getDietaryRestrictions().size());
     assertDoesNotThrow(() -> {
       for (DietaryRestriction menuItemDietaryRestriction : menuItem.getDietaryRestrictions()) {
         if (menuItemDietaryRestriction.getId().equals(dietaryRestrictionId)) {
@@ -291,8 +311,11 @@ public class MenuItemControllerTest {
     addDietaryRestrictionTest();
 
     MenuItem existingMenuItem = storedMenuItems.getFirst();
-    existingMenuItem.setDietaryRestrictions(Arrays.asList(dietaryRestriction));
+    existingMenuItem.setDietaryRestrictions(new ArrayList<>());
+    existingMenuItem.getDietaryRestrictions().add(dietaryRestriction);
     menuItemRepository.save(existingMenuItem);
+
+    int curSize = existingMenuItem.getDietaryRestrictions().size();
 
     Long menuItemId = existingMenuItem.getId();
     Long dietaryRestrictionId = dietaryRestriction.getId();
@@ -304,8 +327,7 @@ public class MenuItemControllerTest {
     MenuItem menuItem = menuItemMapper.toMenuItem(
         objectMapper.readValue(action.getResponse().getContentAsString(), MenuItemDto.class));
 
-    assertEquals(existingMenuItem.getDietaryRestrictions().size() - 1,
-        menuItem.getDietaryRestrictions().size());
+    assertEquals(curSize - 1, menuItem.getDietaryRestrictions().size());
     assertDoesNotThrow(() -> {
       for (DietaryRestriction menuItemDietaryRestriction : menuItem.getDietaryRestrictions()) {
         if (menuItemDietaryRestriction.getId().equals(dietaryRestrictionId)) {
@@ -322,6 +344,8 @@ public class MenuItemControllerTest {
     Long menuItemId = existingMenuItem.getId();
     Long allergenId = allergen.getId();
 
+    int curSize = existingMenuItem.getAllergens().size();
+
     MvcResult action = mockMvc.perform(MockMvcRequestBuilders.post(
             "/menu-item/" + menuItemId + "/allergen/" + allergenId)
         .accept(MediaType.APPLICATION_JSON)).andReturn();
@@ -329,8 +353,7 @@ public class MenuItemControllerTest {
     MenuItem menuItem = menuItemMapper.toMenuItem(
         objectMapper.readValue(action.getResponse().getContentAsString(), MenuItemDto.class));
 
-    assertEquals(existingMenuItem.getAllergens().size() + 1,
-        menuItem.getAllergens().size());
+    assertEquals(curSize + 1, menuItem.getAllergens().size());
     assertDoesNotThrow(() -> {
       for (Allergen menuItemAllergen : menuItem.getAllergens()) {
         if (menuItemAllergen.getId().equals(allergenId)) {
@@ -347,11 +370,14 @@ public class MenuItemControllerTest {
     addAllergenTest();
 
     MenuItem existingMenuItem = storedMenuItems.getFirst();
-    existingMenuItem.setAllergens(Arrays.asList(allergen));
+    existingMenuItem.setAllergens(new ArrayList<>());
+    existingMenuItem.getAllergens().add(allergen);
     menuItemRepository.save(existingMenuItem);
 
     Long menuItemId = existingMenuItem.getId();
     Long allergenId = allergen.getId();
+
+    int curSize = existingMenuItem.getAllergens().size();
 
     MvcResult action = mockMvc.perform(MockMvcRequestBuilders.delete(
             "/menu-item/" + menuItemId + "/allergen/" + allergenId)
@@ -360,8 +386,7 @@ public class MenuItemControllerTest {
     MenuItem menuItem = menuItemMapper.toMenuItem(
         objectMapper.readValue(action.getResponse().getContentAsString(), MenuItemDto.class));
 
-    assertEquals(existingMenuItem.getAllergens().size() - 1,
-        menuItem.getAllergens().size());
+    assertEquals(curSize - 1, menuItem.getAllergens().size());
     assertDoesNotThrow(() -> {
       for (Allergen menuItemAllergen : menuItem.getAllergens()) {
         if (menuItemAllergen.getId().equals(allergenId)) {
@@ -401,7 +426,7 @@ public class MenuItemControllerTest {
     MvcResult action =
         mockMvc.perform(
                 MockMvcRequestBuilders
-                    .delete("/menu-item/" + menuItem.getId() + "/menu-category/" + category.getId()))
+                    .delete("/menu-item/" + menuItem.getId() + "/menu-category"))
             .andReturn();
     assertEquals(HttpStatus.OK.value(), action.getResponse().getStatus());
     MenuItem updated = menuItemMapper.toMenuItem(

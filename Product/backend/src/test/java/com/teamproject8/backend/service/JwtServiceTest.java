@@ -3,12 +3,16 @@ package com.teamproject8.backend.service;
 import org.junit.jupiter.api.Test;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.transaction.annotation.Transactional;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Unit tests for JwtService.
  */
+@Transactional
+@ActiveProfiles("test")
 public class JwtServiceTest {
 
   private final JwtService jwtService = new JwtService();

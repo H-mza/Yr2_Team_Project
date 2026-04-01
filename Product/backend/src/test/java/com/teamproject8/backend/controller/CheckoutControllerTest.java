@@ -11,15 +11,20 @@ import com.teamproject8.backend.repository.OrderMenuItemRepository;
 import com.teamproject8.backend.repository.OrderRepository;
 import com.teamproject8.backend.repository.UserInfoRepository;
 import com.teamproject8.backend.service.JwtService;
+import com.teamproject8.backend.service.OrderService;
+import org.junit.jupiter.api.AfterEach;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.HttpStatus;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
+import org.springframework.transaction.annotation.Transactional;
+import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -29,6 +34,8 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.MOCK)
 @AutoConfigureMockMvc()
+@Transactional
+@ActiveProfiles("test")
 public class CheckoutControllerTest {
 
   @Autowired
@@ -36,6 +43,8 @@ public class CheckoutControllerTest {
 
   @Autowired
   private JwtService jwtService;
+  @Autowired
+  private OrderService orderService;
 
   @Autowired
   private OrderRepository orderRepository;
@@ -52,17 +61,12 @@ public class CheckoutControllerTest {
   private Customer storedCustomer;
   private Order storedOrder;
   private Order storedCancelledOrder;
-  private Order storedCompleteOrder;
+  private Order storedPaidForOrder;
   private Customer unallowedCustomer;
   private WaiterStaff storedWaiter;
 
   @BeforeEach
   void beforeEach() {
-    orderRepository.deleteAll();
-    menuItemRepository.deleteAll();
-    omiRepository.deleteAll();
-    userInfoRepository.deleteAll();
-
     storedCustomer = userFactory.customer(
         null,
         "Name",
@@ -78,9 +82,10 @@ public class CheckoutControllerTest {
         1L,
         OrderStatus.ORDERED
     );
-    storedOrder.addItem(menuItemRepository.save(
-        new MenuItem(null, "Name", "Desc", 1200L, 1000L, 10L)));
+
+    MenuItem item = menuItemRepository.save(new MenuItem(null, "Name", "Desc", 1200L, 1000L, 10L));
     storedOrder = orderRepository.save(storedOrder);
+    storedOrder = orderService.setItem(storedOrder.getId(), item.getId(), 1L);
 
     storedCancelledOrder = new Order(
         null,
@@ -91,16 +96,19 @@ public class CheckoutControllerTest {
     );
     storedCancelledOrder = orderRepository.save(storedCancelledOrder);
 
-    storedCompleteOrder = new Order(
+    storedPaidForOrder = new Order(
         null,
         storedCustomer,
         null,
         1L,
         OrderStatus.COMPLETE
     );
-    storedCompleteOrder = orderRepository.save(storedCompleteOrder);
+    storedPaidForOrder.setPaidFor(true);
+    storedPaidForOrder = orderRepository.save(storedPaidForOrder);
 
-    storedCustomer.setOrders(List.of(storedOrder, storedCancelledOrder, storedCompleteOrder));
+    storedCustomer.getOrders().add(storedOrder);
+    storedCustomer.getOrders().add(storedCancelledOrder);
+    storedCustomer.getOrders().add(storedPaidForOrder);
     storedCustomer = userInfoRepository.save(storedCustomer);
 
     unallowedCustomer = userInfoRepository.save(
@@ -149,12 +157,12 @@ public class CheckoutControllerTest {
   }
 
   @Test
-  void checkout_CompletedOrder_ThrowsNotFound() throws Exception {
+  void checkout_PaidForOrder_ThrowsNotFound() throws Exception {
 
     String token = jwtService.generateToken(storedCustomer.getEmail());
 
     MvcResult action = mockMvc
-        .perform(MockMvcRequestBuilders.get("/checkout/" + storedCompleteOrder.getId())
+        .perform(MockMvcRequestBuilders.get("/checkout/" + storedPaidForOrder.getId())
             .header("Authorization", "Bearer " + token))
         .andReturn();
 

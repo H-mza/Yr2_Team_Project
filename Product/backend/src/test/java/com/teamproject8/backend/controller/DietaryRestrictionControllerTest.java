@@ -4,7 +4,6 @@ import com.teamproject8.backend.dto.DietaryRestrictionDto;
 import com.teamproject8.backend.mapper.DietaryRestrictionMapper;
 import com.teamproject8.backend.models.DietaryRestriction;
 import com.teamproject8.backend.repository.DietaryRestrictionRepository;
-import com.teamproject8.backend.repository.MenuItemRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -12,12 +11,13 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
+import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.ObjectMapper;
-
 import java.util.ArrayList;
 import java.util.List;
 
@@ -29,6 +29,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.MOCK)
 @AutoConfigureMockMvc(addFilters = false)
+@Transactional
+@ActiveProfiles("test")
 public class DietaryRestrictionControllerTest {
 
   @Autowired
@@ -38,8 +40,6 @@ public class DietaryRestrictionControllerTest {
 
   @Autowired
   private DietaryRestrictionRepository dietaryRestrictionRepository;
-  @Autowired
-  private MenuItemRepository menuItemRepository;
 
   @Autowired
   private DietaryRestrictionMapper dietaryRestrictionMapper;
@@ -48,9 +48,6 @@ public class DietaryRestrictionControllerTest {
 
   @BeforeEach
   void beforeEach() {
-    menuItemRepository.deleteAll();
-    dietaryRestrictionRepository.deleteAll();
-
     storedDietaryRestrictions = new ArrayList<>();
 
     DietaryRestriction dietaryRestriction1 = new DietaryRestriction();
@@ -74,28 +71,31 @@ public class DietaryRestrictionControllerTest {
 
     String name = "Gluten";
 
-    DietaryRestriction dietaryRestriction = new DietaryRestriction();
-    dietaryRestriction.setName(name);
+    DietaryRestrictionDto dietaryRestriction = new DietaryRestrictionDto(null, name);
 
     MvcResult action = mockMvc.perform(
-        MockMvcRequestBuilders.post("/dietary-restriction").contentType(MediaType.APPLICATION_JSON)
+        MockMvcRequestBuilders.post("/dietary-restriction")
+            .contentType(MediaType.APPLICATION_JSON)
             .content(objectMapper.writeValueAsString(dietaryRestriction))
-            .accept(MediaType.APPLICATION_JSON)).andReturn();
+            .accept(MediaType.APPLICATION_JSON))
+        .andReturn();
 
     assertEquals(HttpStatus.OK.value(), action.getResponse().getStatus());
 
-    dietaryRestriction = dietaryRestrictionMapper.toDietaryRestriction(
-        objectMapper.readValue(action.getResponse().getContentAsString(), DietaryRestrictionDto.class));
+    DietaryRestrictionDto response = objectMapper.readValue(
+        action.getResponse().getContentAsString(), DietaryRestrictionDto.class);
 
-    assertEquals(name, dietaryRestriction.getName());
+    assertEquals(name, response.name());
   }
 
   @Test
   void getDietaryRestrictionsTest() throws Exception {
 
     MvcResult action = mockMvc.perform(
-        MockMvcRequestBuilders.get("/dietary-restriction").contentType(MediaType.APPLICATION_JSON)
-            .accept(MediaType.APPLICATION_JSON)).andReturn();
+        MockMvcRequestBuilders.get("/dietary-restriction")
+            .contentType(MediaType.APPLICATION_JSON)
+            .accept(MediaType.APPLICATION_JSON))
+        .andReturn();
 
     List<DietaryRestrictionDto> dietaryRestrictionDtos =
         objectMapper.readValue(action.getResponse().getContentAsString(), new TypeReference<>() {
@@ -120,13 +120,15 @@ public class DietaryRestrictionControllerTest {
     String newName = "NewDietaryRestrictionName";
 
     DietaryRestriction existingDietaryRestriction = storedDietaryRestrictions.getFirst();
-    existingDietaryRestriction.setName(newName);
+
+    DietaryRestrictionDto dietaryRestrictionDto = new DietaryRestrictionDto(null, newName);
 
     MvcResult action = mockMvc.perform(
         MockMvcRequestBuilders.put("/dietary-restriction/" + existingDietaryRestriction.getId())
             .contentType(MediaType.APPLICATION_JSON)
-            .content(objectMapper.writeValueAsString(existingDietaryRestriction))
-            .accept(MediaType.APPLICATION_JSON)).andReturn();
+            .content(objectMapper.writeValueAsString(dietaryRestrictionDto))
+            .accept(MediaType.APPLICATION_JSON))
+        .andReturn();
 
     assertEquals(HttpStatus.OK.value(), action.getResponse().getStatus());
 

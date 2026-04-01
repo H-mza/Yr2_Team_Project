@@ -1,11 +1,13 @@
 package com.teamproject8.backend.sse;
 
+import com.teamproject8.backend.dto.SseDto;
 import com.teamproject8.backend.models.UserInfo;
 import java.io.IOException;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
+import org.springframework.http.MediaType;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 /**
@@ -14,6 +16,17 @@ import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 public class SseChannel<T extends UserInfo> {
 
   private final Map<String, List<SseEmitter>> emitters = new ConcurrentHashMap<>();
+
+  /**
+   * Send an event to an emitter.
+   *
+   * @param emitter The emitter.
+   * @param event The event.
+   * @throws IOException If failed to send.
+   */
+  protected void send(SseEmitter emitter, Object event) throws IOException {
+    emitter.send(event, MediaType.APPLICATION_JSON);
+  }
 
   /**
    * Subscribe a user to this channel.
@@ -41,10 +54,9 @@ public class SseChannel<T extends UserInfo> {
    * Notify a specific user.
    *
    * @param user The user to notify.
-   * @param eventName Name of the event.
-   * @param data Data to pass to the listeners.
+   * @param event SseDto instance.
    */
-  public void notify(T user, String eventName, Object data) {
+  public void notify(T user, Object event) {
     String key = user.getEmail();
 
     List<SseEmitter> userEmitters = emitters.get(key);
@@ -54,7 +66,7 @@ public class SseChannel<T extends UserInfo> {
 
     for (SseEmitter emitter : userEmitters) {
       try {
-        emitter.send(SseEmitter.event().name(eventName).data(data));
+        send(emitter, event);
       } catch (IOException e) {
         emitter.complete();
         remove(user, emitter);
@@ -65,10 +77,9 @@ public class SseChannel<T extends UserInfo> {
   /**
    * Notify all types of this user.
    *
-   * @param eventName Name of the event.
-   * @param data Data to pass to the listeners.
+   * @param event SseDto instance.
    */
-  public void notifyAll(String eventName, Object data) {
+  public void notifyAll(Object event) {
     for (Map.Entry<String, List<SseEmitter>> entry : emitters.entrySet()) {
 
       List<SseEmitter> userEmitters = entry.getValue();
@@ -78,7 +89,7 @@ public class SseChannel<T extends UserInfo> {
 
       for (SseEmitter emitter : userEmitters) {
         try {
-          emitter.send(SseEmitter.event().name(eventName).data(data));
+          send(emitter, event);
         } catch (IOException e) {
           emitter.complete();
           userEmitters.remove(emitter);
@@ -109,5 +120,9 @@ public class SseChannel<T extends UserInfo> {
     if (list.isEmpty()) {
       emitters.remove(key);
     }
+  }
+
+  public Map<String, List<SseEmitter>> getEmitters() {
+    return emitters;
   }
 }

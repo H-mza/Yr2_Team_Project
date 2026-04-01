@@ -63,4 +63,17 @@ public class Allergen {
   public void setMenuItems(List<MenuItem> menuItems) {
     this.menuItems = menuItems;
   }
+
+  @Override
+  public boolean equals(Object o) {
+    if (!(o instanceof Allergen allergen)) {
+      return false;
+    }
+    return this.id.equals(allergen.getId());
+  }
+
+  @Override
+  public int hashCode() {
+    return this.id.hashCode();
+  }
 }

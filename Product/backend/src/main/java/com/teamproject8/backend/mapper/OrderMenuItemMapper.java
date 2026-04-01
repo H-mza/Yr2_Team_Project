@@ -28,8 +28,12 @@ public class OrderMenuItemMapper {
    * @return OrderMenuItemDto.
    */
   public OrderMenuItemDto toDto(OrderMenuItem orderMenuItem) {
-    return new OrderMenuItemDto(orderMenuItem.getId(),
-        menuItemMapper.toDto(orderMenuItem.getMenuItem()), orderMenuItem.getQuantity(),
-        orderMenuItem.getCustomisation());
+    return new OrderMenuItemDto(
+        orderMenuItem.getId(),
+        menuItemMapper.toDto(
+            orderMenuItem.getMenuItem()),
+            orderMenuItem.getQuantity(),
+            orderMenuItem.getUnitPrice()
+        );
   }
 }

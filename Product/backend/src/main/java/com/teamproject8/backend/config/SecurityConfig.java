@@ -13,7 +13,6 @@ import org.springframework.security.authentication.dao.DaoAuthenticationProvider
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-import org.springframework.security.config.annotation.web.configuration.WebSecurityCustomizer;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -72,6 +71,10 @@ public class SecurityConfig {
             
             // Protected: Token verification (any authenticated user)
             .requestMatchers("/auth/verify").authenticated()
+
+            // Public: Image resources
+            .requestMatchers(HttpMethod.GET, "/target/images/**").permitAll()
+            .requestMatchers(HttpMethod.GET, "/static/images/**").permitAll()
 
             // Public: Menu browsing (GET only)
             .requestMatchers(
@@ -170,6 +173,9 @@ public class SecurityConfig {
             .requestMatchers(
                 "/customer/**",
                 "/waiter/**",
+                "/kitchen/**",
+                "/admin/**",
+                "/manager/**",
                 "/assets/**",
                 "/",
                 "/index.html",
@@ -179,9 +185,6 @@ public class SecurityConfig {
                 "/*.png",
                 "/*.svg",
                 "/*.json").permitAll()
-
-            .requestMatchers(
-                "/waiter/**").permitAll()
 
             // Protected: GET checkout
             .requestMatchers(
@@ -218,7 +221,7 @@ public class SecurityConfig {
             // Protected: Customer creates alert (call waiter)
             .requestMatchers(
                 HttpMethod.POST,
-                "/alerts").hasAuthority("ROLE_CUSTOMER")
+                "/alerts").authenticated()
 
             // Protected: Waiter or admin (alerts)
             .requestMatchers(

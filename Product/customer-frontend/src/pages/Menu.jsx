@@ -2,8 +2,9 @@ import React, { useRef, useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import './Menu.css';
 import { getAllMenuItems, getAllCategories, getAllDietaryRestrictions, getAllAllergens } from '../services/menuService';
-import { verifyToken, getAuthToken, hasCustomerAccess, logout } from '../services/loginService';
+import { isAuthenticated, verifyToken, getAuthToken, hasCustomerAccess, logout } from '../services/loginService';
 import { createOrder, setOrderItem } from '../services/orderService';
+import { promptAlert } from '../services/alertService';
 
 // Menu page component displaying menu items with category navigation
 function Menu() {
@@ -23,9 +24,9 @@ function Menu() {
     const [orderItems, setOrderItems] = useState([]);
     const [isOrderOpen, setIsOrderOpen] = useState(false);
     const [tableNumber, setTableNumber] = useState('1');
+    const [customerNote, setCustomerNote] = useState('');
+    const [selectedImage, setSelectedImage] = useState(null);
 
-    // NEW: dropdown image state
-    const [expandedItemId, setExpandedItemId] = useState(null);
     const [missingImageIds, setMissingImageIds] = useState(new Set());
 
     // Dynamic refs for each category section (keyed by category ID)
@@ -133,12 +134,13 @@ function Menu() {
 
         const restrictionNames = dietaryRestrictions.map(r => r.name.toLowerCase());
 
+        let emojiString = '';
         for (const name of restrictionNames) {
             if (dietaryEmojiMap[name]) {
-                return dietaryEmojiMap[name];
+                emojiString += dietaryEmojiMap[name];
             }
         }
-        return null;
+        return emojiString;
     };
 
     // Helper function to format allergens
@@ -146,7 +148,7 @@ function Menu() {
         if (!allergens || allergens.length === 0) {
             return '';
         }
-        return 'contains: ' + allergens.map(a => a.name.toLowerCase()).join(', ') + ' 🌾';
+        return 'contains: ' + allergens.map(a => a.name.toLowerCase()).join(', ');
     };
 
     const formatPrice = (price) => {
@@ -158,15 +160,17 @@ function Menu() {
         return `(${calories} kcal)`;
     };
 
+    const isLoggedIn = async () => {
+        const isValid = await verifyToken();
+        return isValid && hasCustomerAccess()
+    }
+
     // Add item to order or increment quantity if already in order
     const addToOrder = async (item) => {
         // Check if user is authenticated by verifying token with backend
-        const isValid = await verifyToken();
-        
-        if (!isValid || !hasCustomerAccess()) {
+        if (!isLoggedIn()) {
             // Redirect to customer login page if token is invalid/expired
-            logout();
-            navigate('/customer-login');
+            logoutPage();
             return;
         }
 
@@ -185,7 +189,7 @@ function Menu() {
                 {
                     id: item.id,
                     name: item.name,
-                    price: Number(item.price) / 100,
+                    price: Number(item.price),
                     calories: Number(item.calories) || 0,
                     quantity: 1
                 }
@@ -206,8 +210,26 @@ function Menu() {
     // Clear all items from order and close the drawer
     const clearOrder = () => {
         setOrderItems([]);
+        setCustomerNote('');
         setIsOrderOpen(false);
     };
+
+    const logoutPage = () => {
+        logout();
+        navigate('/customer-login');
+    }
+
+    const navigateOrderSummary = () => {
+        navigate('/order-summary', {
+            state: { tableNumber: parseInt(tableNumber) }
+        });
+    }
+
+    const topbarPromptAlert = () => {
+        promptAlert((e) => {
+            alert(e);
+        });
+    }
 
     // Place order by creating it on the backend and adding items
     const [orderLoading, setOrderLoading] = useState(false);
@@ -216,21 +238,18 @@ function Menu() {
         const isValid = await verifyToken();
 
         if (!token || !isValid || !hasCustomerAccess()) {
-            logout();
-            navigate('/customer-login');
+            logoutPage();
             return;
         }
         try {
             setOrderLoading(true);
-            const order = await createOrder(parseInt(tableNumber), token);
+            const order = await createOrder(parseInt(tableNumber), customerNote, token);
             for (const item of orderItems) {
                 await setOrderItem(order.id, item.id, item.quantity, token);
             }
             setOrderItems([]);
             setIsOrderOpen(false);
-            navigate('/order-summary', {
-                state: { tableNumber: parseInt(tableNumber) }
-            });
+            navigateOrderSummary();
         } catch (err) {
             console.error('Error placing order:', err);
             alert('Failed to place order. Please try again.');
@@ -244,72 +263,31 @@ function Menu() {
     const orderTotalPrice = orderItems.reduce((sum, item) => sum + item.price * item.quantity, 0);
     const orderTotalCalories = orderItems.reduce((sum, item) => sum + item.calories * item.quantity, 0);
 
-    // Filter items by category ID, dietary restrictions, allergens, and search term
+    // Filter items by category ID, dietary restrictions, allergens, search term, and stock
     const getItemsByCategory = (categoryId) => {
         return menuItems.filter(item => {
             const matchesCategory = item.menuCategory && item.menuCategory.id === categoryId;
             const matchesDietary = itemMatchesDietaryFilter(item);
             const matchesAllergen = itemMatchesAllergenFilter(item);
             const matchesSearch = item.name.toLowerCase().includes(searchTerm.toLowerCase());
-            return matchesCategory && matchesDietary && matchesAllergen && matchesSearch;
+            const inStock = item.stock > 0;
+            return matchesCategory && matchesDietary && matchesAllergen && matchesSearch && inStock;
         });
     };
-
+    
     // Render a menu item
     const renderMenuItem = (item) => {
         const description = item.description ? item.description.trim() : '';
 
         const imageUrl = item.imageUrl;
-        const isExpanded = expandedItemId === item.id;
         const isMissing = missingImageIds.has(item.id);
-
-        const toggleImage = () => {
-            if (!imageUrl || isMissing) return;
-            setExpandedItemId(prev => (prev === item.id ? null : item.id));
-        };
 
         return (
             <div key={item.id} className="menu-item">
-                <div className="item-header">
-                    <span className="item-name">
-                        {item.name}
-                        {getDietaryEmoji(item.dietaryRestrictions) && (
-                            <span className="emoji">{getDietaryEmoji(item.dietaryRestrictions)}</span>
-                        )}
-                    </span>
-                    {/* Div 100 - Pennies to pounds */}
-                    <span className="item-price">{formatPrice(item.price / 100)}</span>
-                </div>
-
-                {description && (
-                    <div className="item-description">{description}</div>
-                )}
-
-                <div className="item-info-row">
-                    <div className="item-allergens">{formatAllergens(item.allergens)}</div>
-                    <div className="item-calories">{formatCalories(item.calories)}</div>
-                </div>
-
-                <div className="item-actions">
-                    {imageUrl && !isMissing && (
-                        <button
-                            className="item-image-toggle-btn"
-                            onClick={toggleImage}
-                            aria-expanded={isExpanded}
-                            aria-controls={`menu-image-${item.id}`}
-                        >
-                            {isExpanded ? 'Hide Image' : 'View Image'}
-                        </button>
-                    )}
-
-                    <button className="add-to-order-btn" onClick={() => addToOrder(item)}>
-                        Add to Order
-                    </button>
-                </div>
-
-                {isExpanded && imageUrl && !isMissing && (
-                    <div className="item-image-dropdown" id={`menu-image-${item.id}`}>
+                {imageUrl && !isMissing && (
+                    <button className="menu-item-image-button" onClick={() => setSelectedImage(imageUrl)}>
                         <img
+                            className="menu-item-image"
                             src={imageUrl}
                             alt={item.name}
                             onError={() => {
@@ -317,9 +295,34 @@ function Menu() {
                                 setExpandedItemId(null);
                             }}
                         />
-                        <div className="item-image-caption">{item.name}</div>
-                    </div>
+                    </button>
                 )}
+                <div className="menu-item-content">
+                    <div className="item-header">
+                        <span className="item-name">
+                            {item.name}
+                            {getDietaryEmoji(item.dietaryRestrictions) && (
+                                <span className="emoji">{getDietaryEmoji(item.dietaryRestrictions)}</span>
+                            )}
+                        </span>
+                        <span className="item-price">{formatPrice(item.price)}</span>
+                    </div>
+
+                    {description && (
+                        <div className="item-description">{description}</div>
+                    )}
+
+                    <div className="item-info-row">
+                        <div className="item-allergens">{formatAllergens(item.allergens)}</div>
+                        <div className="item-calories">{formatCalories(item.calories)}</div>
+                    </div>
+
+                    <div className="item-actions">
+                        <button className="add-to-order-btn" onClick={() => addToOrder(item)}>
+                            Add to Order
+                        </button>
+                    </div>
+                </div>
             </div>
         );
     };
@@ -380,9 +383,21 @@ function Menu() {
             </div>
         );
     }
-
+    
     return (
         <div className={`menu-container ${orderItemCount > 0 ? 'has-order-bar' : ''}`}>
+            <div className="topbar">
+                {
+                    isAuthenticated() ? 
+                        <>
+                            <button onClick={topbarPromptAlert}>Request assistance</button>
+                            <button onClick={navigateOrderSummary}>Your orders</button>
+                            <button onClick={logoutPage}>Log out</button>
+                        </>
+                        :
+                        <button onClick={logoutPage}>Log in</button>
+                }
+            </div>
             <div className="menu-content">
                 <div className="menu-header">
                     <div className="menu-title">
@@ -501,13 +516,13 @@ function Menu() {
                                     {dietary
                                         .filter(d => selectedDietaryRestrictions.includes(d.id))
                                         .map(diet => (
-                                            <span key={diet.id} className='filter-tag'>
+                                            <button key={diet.id} className='filter-tag' onClick={() => handleDietaryToggle(diet.id)}>
                                                 <span className='diet-emoji'>{dietaryEmojiMap[diet.name.toLowerCase()] || '🍽️'}</span>
                                                 {diet.name}
-                                                <button onClick={() => handleDietaryToggle(diet.id)}>
+                                                <button>
                                                     ×
                                                 </button>
-                                            </span>
+                                            </button>
                                         ))}
                                 </>
                             )}
@@ -517,13 +532,13 @@ function Menu() {
                                     {allergens
                                         .filter(a => selectedAllergens.includes(a.id))
                                         .map(allergen => (
-                                            <span key={allergen.id} className='filter-tag'>
+                                            <button key={allergen.id} className='filter-tag' onClick={() => handleAllergenToggle(allergen.id)}>
                                                 <span>🚫</span>
                                                 {allergen.name}
-                                                <button onClick={() => handleAllergenToggle(allergen.id)}>
+                                                <button>
                                                     ×
                                                 </button>
-                                            </span>
+                                            </button>
                                         ))}
                                 </>
                             )}
@@ -610,6 +625,19 @@ function Menu() {
                         <span>{orderTotalCalories} kcal</span>
                     </div>
 
+                    <div className="order-note-row">
+                        <input
+                            id="order-note"
+                            type="text"
+                            value={customerNote}
+                            onChange={(e) => {
+                                setCustomerNote(e.target.value);
+                            }}
+                            placeholder="Enter note"
+                        >
+                        </input>
+                    </div>
+
                     <div className="order-footer-actions">
                         <div className="table-selector">
                             <label htmlFor="table-number">Select Table</label>
@@ -652,6 +680,18 @@ function Menu() {
                     </div>
                 </div>
             </div>
+            {selectedImage && (
+                <div 
+                    className="zoomed-image-overlay" 
+                    onClick={() => setSelectedImage(null)}
+                >
+                    <img
+                        className="zoomed-image"
+                        src={selectedImage}
+                        onClick={() => setSelectedImage(null)}
+                    />
+                </div>
+            )}
         </div>
     );
 }

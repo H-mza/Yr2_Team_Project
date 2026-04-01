@@ -5,8 +5,10 @@ import com.teamproject8.backend.mapper.OrderMapper;
 import com.teamproject8.backend.models.Customer;
 import com.teamproject8.backend.models.UserInfo;
 import com.teamproject8.backend.repository.UserInfoRepository;
+import com.teamproject8.backend.service.CustomerService;
 import com.teamproject8.backend.service.EndpointAccessService;
 import java.util.List;
+import java.util.NoSuchElementException;
 import java.util.Optional;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -23,61 +25,47 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/customer")
 public class CustomerController {
 
-  private final UserInfoRepository userInfoRepository;
   private final OrderMapper orderMapper;
   private final EndpointAccessService endpointAccessService;
+  private final CustomerService customerService;
 
   /**
    * Construct controller with injected dependencies.
    *
-   * @param userInfoRepository    UserInfoRepository dependency.
-   * @param orderMapper           OrderMapper dependency.
+   * @param customerService customerService dependency.
+   * @param orderMapper OrderMapper dependency.
    * @param endpointAccessService EndpointAccessService dependency.
    */
-  public CustomerController(
-      UserInfoRepository userInfoRepository,
-      OrderMapper orderMapper,
-      EndpointAccessService endpointAccessService
-  ) {
-    this.userInfoRepository = userInfoRepository;
+  public CustomerController(OrderMapper orderMapper, EndpointAccessService endpointAccessService,
+      CustomerService customerService) {
     this.orderMapper = orderMapper;
     this.endpointAccessService = endpointAccessService;
+    this.customerService = customerService;
   }
 
   /**
    * Get all orders for a customer by ID.
    *
-   * @param id             ID of customer.
+   * @param id ID of customer.
    * @param authentication Authentication information.
    * @return List of customer's orders.
    */
   @GetMapping("/{id}/orders")
-  public ResponseEntity<List<OrderDto>> getOrders(
-      @PathVariable Long id,
-      Authentication authentication
-  ) {
-    Optional<UserInfo> user = userInfoRepository.findById(id);
+  public ResponseEntity<List<OrderDto>> getOrders(@PathVariable Long id,
+      Authentication authentication) {
+    if (!endpointAccessService.isStaff(authentication)) {
+      Customer authCustomer = endpointAccessService.getCustomer(authentication);
 
-    // User doesn't exist.
-    if (user.isEmpty()) {
+      if (!authCustomer.getId().equals(id)) {
+        return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+      }
+    }
+
+    try {
+      return ResponseEntity
+          .ok(customerService.getOrdersByCustomerId(id).stream().map(orderMapper::toDto).toList());
+    } catch (NoSuchElementException e) {
       return ResponseEntity.notFound().build();
     }
-    // User is not a customer.
-    if (!(user.get() instanceof Customer customer)) {
-      return ResponseEntity.badRequest().build();
-    }
-
-    if (
-        !endpointAccessService.isStaff(authentication)
-            && !endpointAccessService.isMatchingCustomer(authentication, customer)
-    ) {
-      return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
-    }
-
-    return ResponseEntity.ok(customer.getOrders()
-        .stream()
-        .map(orderMapper::toDto)
-        .toList()
-    );
   }
 }

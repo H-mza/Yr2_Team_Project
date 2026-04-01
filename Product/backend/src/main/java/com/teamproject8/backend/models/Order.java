@@ -34,7 +34,11 @@ public class Order {
   @CreationTimestamp
   private LocalDateTime creationTime;
 
+  private LocalDateTime completedTime;
+
   private Long tableNumber;
+
+  private Boolean paidFor = false;
 
   @Enumerated(EnumType.STRING)
   private OrderStatus status;
@@ -50,6 +54,8 @@ public class Order {
   @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
   @JsonManagedReference("order-omi")
   private List<OrderMenuItem> orderMenuItems = new ArrayList<>();
+
+  private String note;
 
   /**
    * Constructs an order with null attributes.
@@ -119,12 +125,28 @@ public class Order {
     this.creationTime = creationTime;
   }
 
+  public LocalDateTime getCompletedTime() {
+    return completedTime;
+  }
+
+  public void setCompletedTime(LocalDateTime completedTime) {
+    this.completedTime = completedTime;
+  }
+
   public Long getTableNumber() {
     return tableNumber;
   }
 
   public void setTableNumber(Long tableNumber) {
     this.tableNumber = tableNumber;
+  }
+
+  public Boolean isPaidFor() {
+    return paidFor;
+  }
+
+  public void setPaidFor(Boolean paidFor) {
+    this.paidFor = paidFor;
   }
 
   public OrderStatus getStatus() {
@@ -151,59 +173,29 @@ public class Order {
     this.waiter = waiter;
   }
 
+  public String getNote() {
+    return note;
+  }
+
+  public void setNote(String note) {
+    this.note = note;
+  }
+
   /**
    * This method calculates the total price of an order.
    *
    * @return the price of an order.
    */
   public @Nullable Long getPrice() {
-    if (orderMenuItems.size() == 0) {
+    if (orderMenuItems.isEmpty()) {
       return null;
     }
-
     Long sum = 0L;
     for (OrderMenuItem orderMenuItem : orderMenuItems) {
       if (orderMenuItem.getMenuItem().getPrice() != null) {
         sum += orderMenuItem.getMenuItem().getPrice() * orderMenuItem.getQuantity();
       }
     }
-
     return sum;
   }
-
-  /**
-   * This method adds an item to the order.
-   *
-   * @param item The item to be added to the order.
-   */
-  public void addItem(MenuItem item) {
-    for (OrderMenuItem orderMenuItem : orderMenuItems) {
-      if (orderMenuItem.getMenuItem().equals(item)) {
-        orderMenuItem.incrementQuantity();
-        return;
-      }
-    }
-    OrderMenuItem newOrderMenuItem = new OrderMenuItem(this, item, 1L);
-    orderMenuItems.add(newOrderMenuItem);
-    item.addOrderMenuItem(newOrderMenuItem);
-  }
-
-  /**
-   * This method removes an item from the order.
-   *
-   * @param item The item to be removed from the order.
-   */
-  public void removeItem(MenuItem item) {
-    for (OrderMenuItem orderMenuItem : orderMenuItems) {
-      if (orderMenuItem.getMenuItem().equals(item)) {
-        orderMenuItem.decrementQuantity();
-        if (orderMenuItem.getQuantity() == 0) {
-          orderMenuItems.remove(orderMenuItem);
-          item.getOrderMenuItems().remove(orderMenuItem);
-        }
-        return;
-      }
-    }
-  }
-
 }

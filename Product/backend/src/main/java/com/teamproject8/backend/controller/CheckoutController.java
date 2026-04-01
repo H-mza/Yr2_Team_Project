@@ -4,6 +4,7 @@ import com.teamproject8.backend.models.Order;
 import com.teamproject8.backend.models.enums.Currency;
 import com.teamproject8.backend.models.enums.OrderStatus;
 import com.teamproject8.backend.repository.OrderRepository;
+import com.teamproject8.backend.service.EndpointAccessService;
 import com.teamproject8.backend.service.OrderService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
@@ -26,18 +27,15 @@ public class CheckoutController {
   private String stripePublicKey;
 
   private final OrderService orderService;
-  private final OrderRepository orderRepository;
 
   /**
    * Construct with dependencies.
    *
-   * @param orderService    OrderService dependency.
-   * @param orderRepository OrderRepository dependency.
+   * @param orderService OrderService dependency.
    */
   public CheckoutController(
-      OrderRepository orderRepository,
-      OrderService orderService) {
-    this.orderRepository = orderRepository;
+      OrderService orderService
+  ) {
     this.orderService = orderService;
   }
 
@@ -55,9 +53,7 @@ public class CheckoutController {
       Model model,
       Authentication authentication
   ) {
-    Order order = orderRepository.findById(id)
-        .orElseThrow(() -> new ResponseStatusException(
-            HttpStatus.NOT_FOUND, "Order not found"));
+    Order order = orderService.get(id);
 
     if (!orderService.canOrderBePaid(order)) {
       throw new ResponseStatusException(
@@ -70,10 +66,8 @@ public class CheckoutController {
           HttpStatus.FORBIDDEN, "Customer mismatch");
     }
 
-    Long price = order.getPrice();
-
     model.addAttribute("stripePublicKey", stripePublicKey);
-    model.addAttribute("amount", price);
+    model.addAttribute("amount", order.getPrice());
     model.addAttribute("currency", Currency.gbp);
 
     return "checkout";
