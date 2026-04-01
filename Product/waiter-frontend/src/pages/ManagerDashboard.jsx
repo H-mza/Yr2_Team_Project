@@ -4,6 +4,7 @@ import './ManagerDashboard.css';
 import ProfileModal from './ProfileModal';
 import ManagerProfileSettingsModal from './ManagerProfileSettingsModal';
 import ManagerChangePasswordModal from './ManagerChangePasswordModal';
+import ManagerMenuEditorModal from './ManagerMenuEditorModal';
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || (import.meta.env.DEV ? 'http://localhost:8080' : '');
 
@@ -137,6 +138,7 @@ function ManagerDashboard() {
     const [lastLiveRefresh, setLastLiveRefresh] = useState(null);
     const liveFetchRef = useRef(null);
     const [liveOpsTab, setLiveOpsTab] = useState('overview');
+    const [isMenuEditorOpen, setIsMenuEditorOpen] = useState(false);
 
     const tableOverviewRows = useMemo(
         () => buildTableOverview(liveOrders, liveAlerts),
@@ -511,6 +513,14 @@ function ManagerDashboard() {
                                 Create Customer
                             </button>
                         </div>
+                        <h3 className="manager-accounts-menu-heading">Menu</h3>
+                        <button
+                            type="button"
+                            className="manager-action-btn"
+                            onClick={() => setIsMenuEditorOpen(true)}
+                        >
+                            Edit menu
+                        </button>
                     </div>
                 </section>
 
@@ -994,6 +1004,13 @@ function ManagerDashboard() {
                 onClose={() => setIsChangePasswordOpen(false)}
                 apiBaseUrl={API_BASE_URL}
                 userId={managerUserId}
+            />
+
+            <ManagerMenuEditorModal
+                isOpen={isMenuEditorOpen}
+                onClose={() => setIsMenuEditorOpen(false)}
+                apiBaseUrl={API_BASE_URL}
+                onMenuChanged={fetchLiveSnapshot}
             />
         </div>
     );

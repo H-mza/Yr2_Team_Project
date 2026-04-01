@@ -102,19 +102,19 @@ public class SecurityConfig {
                 HttpMethod.POST,
                 "/auth/login").permitAll()
 
-            // Protected: Write operations (menu-item)
+            // Protected: Write operations (menu-item) — waiters and managers
             .requestMatchers(
                 HttpMethod.POST,
-                "/menu-item/**").hasAuthority("ROLE_WAITER")
+                "/menu-item/**").hasAnyAuthority("ROLE_WAITER", "ROLE_ADMIN")
             .requestMatchers(
                 HttpMethod.PUT,
-                "/menu-item/**").hasAuthority("ROLE_WAITER")
+                "/menu-item/**").hasAnyAuthority("ROLE_WAITER", "ROLE_ADMIN")
             .requestMatchers(
                 HttpMethod.PATCH,
-                "/menu-item/**").hasAuthority("ROLE_WAITER")
+                "/menu-item/**").hasAnyAuthority("ROLE_WAITER", "ROLE_ADMIN")
             .requestMatchers(
                 HttpMethod.DELETE,
-                "/menu-item/**").hasAuthority("ROLE_WAITER")
+                "/menu-item/**").hasAnyAuthority("ROLE_WAITER", "ROLE_ADMIN")
 
             // Protected: Write operations (menu-category)
             .requestMatchers(

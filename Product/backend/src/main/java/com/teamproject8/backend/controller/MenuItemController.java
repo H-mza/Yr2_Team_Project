@@ -122,8 +122,11 @@ public class MenuItemController {
     existing.setPrice(menuItem.getPrice());
     existing.setCalories(menuItem.getCalories());
     existing.setStock(menuItem.getStock());
+    if (menuItem.getCostToCreate() != null) {
+      existing.setCostToCreate(menuItem.getCostToCreate());
+    }
     return ResponseEntity.ok(menuItemMapper.toDto(
-        menuItemRepository.save(menuItem)));
+        menuItemRepository.save(existing)));
   }
 
   /**

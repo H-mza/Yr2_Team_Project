@@ -484,6 +484,10 @@
     font-family: 'Bakbak One', sans-serif;
 }
 
+.manager-accounts-menu-heading {
+    margin-top: 4px;
+}
+
 .manager-create-buttons {
     display: flex;
     flex-direction: column;
