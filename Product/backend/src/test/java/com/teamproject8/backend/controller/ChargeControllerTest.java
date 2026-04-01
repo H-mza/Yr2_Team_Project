@@ -26,7 +26,10 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.transaction.annotation.Transactional;
+import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.ObjectMapper;
+
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -263,11 +266,15 @@ public class ChargeControllerTest {
             .accept(MediaType.APPLICATION_JSON)).andReturn();
 
     assertEquals(HttpStatus.OK.value(), action.getResponse().getStatus());
-    assertEquals("result", action.getModelAndView().getViewName());
-    assertNotNull(action.getModelAndView().getModel().get("id"));
-    assertEquals("succeeded", action.getModelAndView().getModel().get("status"));
-    assertNotNull(action.getModelAndView().getModel().get("chargeId"));
-    assertNotNull(action.getModelAndView().getModel().get("balanceTransaction"));
+
+    Map<String,Object> response = objectMapper.readValue(
+        action.getResponse().getContentAsString(), new TypeReference<>() {}
+    );
+
+    assertEquals("succeeded", response.get("status"));
+    assertNotNull(response.get("id"));
+    assertNotNull(response.get("chargeId"));
+    assertNotNull(response.get("balanceTransaction"));
   }
 
   @Test
@@ -290,7 +297,12 @@ public class ChargeControllerTest {
             .accept(MediaType.APPLICATION_JSON)).andReturn();
 
     assertEquals(HttpStatus.OK.value(), action.getResponse().getStatus());
-    assertEquals("result", action.getModelAndView().getViewName());
-    assertNotNull(action.getModelAndView().getModel().get("error"));
+
+    Map<String,Object> response = objectMapper.readValue(
+        action.getResponse().getContentAsString(), new TypeReference<>() {}
+    );
+
+    assertTrue(response.containsKey("error"));
+    assertNotNull(response.get("error"));
   }
 }

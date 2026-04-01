@@ -206,6 +206,8 @@ public class CheckoutControllerTest {
         .andReturn();
 
     assertEquals(HttpStatus.OK.value(), action.getResponse().getStatus());
-    assertEquals("checkout", action.getModelAndView().getViewName());
+
+    String response = action.getResponse().getContentAsString();
+    assertEquals("checkout", response);
   }
 }

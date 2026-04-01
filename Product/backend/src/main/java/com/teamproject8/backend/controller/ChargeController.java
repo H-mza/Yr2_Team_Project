@@ -5,22 +5,23 @@ import com.stripe.model.Charge;
 import com.teamproject8.backend.dto.request.ChargeRequest;
 import com.teamproject8.backend.models.Order;
 import com.teamproject8.backend.models.enums.Currency;
-import com.teamproject8.backend.repository.OrderRepository;
 import com.teamproject8.backend.service.OrderService;
 import com.teamproject8.backend.service.StripeService;
+import java.util.HashMap;
+import java.util.Map;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
-import org.springframework.stereotype.Controller;
-import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
 /**
  * Controller for charging money.
  */
-@Controller
+@RestController
 @RequestMapping("/charge")
 public class ChargeController {
 
@@ -44,15 +45,13 @@ public class ChargeController {
   /**
    * Endpoint to charge money for an order.
    *
-   * @param chargeRequest  Information about the charge.
-   * @param model          UI model to display to customer.
+   * @param chargeRequest Information about the charge.
    * @param authentication Authentication information.
-   * @return UI model template type.
+   * @return Information about result.
    */
   @PostMapping
-  public String charge(
+  public ResponseEntity<Map<String, Object>> charge(
       @RequestBody ChargeRequest chargeRequest,
-      Model model,
       Authentication authentication
   ) {
     Long id = chargeRequest.getOrderId();
@@ -74,15 +73,17 @@ public class ChargeController {
 
     try {
       Charge charge = stripeService.charge(chargeRequest);
-      model.addAttribute("id", charge.getId());
-      model.addAttribute("status", charge.getStatus());
-      model.addAttribute("chargeId", charge.getId());
-      model.addAttribute("balanceTransaction", charge.getBalanceTransaction());
       orderService.setPaidFor(order, true);
-    } catch (StripeException e) {
-      model.addAttribute("error", e.getMessage());
-    }
 
-    return "result";
+      Map<String, Object> response = new HashMap<>();
+      response.put("id", charge.getId());
+      response.put("status", charge.getStatus());
+      response.put("chargeId", charge.getId());
+      response.put("balanceTransaction", charge.getBalanceTransaction());
+      return ResponseEntity.ok(response);
+    } catch (StripeException e) {
+      return ResponseEntity.ok(
+          Map.of("error", e.getMessage()));
+    }
   }
 }
