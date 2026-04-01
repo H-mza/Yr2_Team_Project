@@ -4,15 +4,15 @@ import './WaiterDashboard.css';
 import EditOrderModal from './EditOrderModal';
 import NotificationsModal from './NotificationsModal';
 import ProfileModal from './ProfileModal';
+import ManagerProfileSettingsModal from './ManagerProfileSettingsModal';
+import ManagerChangePasswordModal from './ManagerChangePasswordModal';
 import MenuAvailabilityModal from './MenuAvailabilityModal';
 import CompletedOrdersModal from './CompletedOrdersModal';
 import {
     createAlert,
     getDashboardOrders,
-    getMenuAvailability,
     getOpenAlerts,
     resolveAlert,
-    updateMenuItemAvailability,
     updateMenuItem,
     updateOrderItem,
     updateMenuItemImage,
@@ -29,20 +29,25 @@ import {
 } from '../services/waiterDashboardService';
 import {getAllMenuItems, getAllCategories, getAllDietaryRestrictions, getAllAllergens} from '../services/menuService';
 
+const API_BASE_URL = 'http://localhost:8080';
+
 // Waiter dashboard page component
 function WaiterDashboard() {
     const DASHBOARD_REFRESH_MS = 5000;
     const navigate = useNavigate();
-    const [waiterName] = useState(sessionStorage.getItem('userName') || sessionStorage.getItem('userEmail') || 'Waiter');
+    const [waiterName, setWaiterName] = useState(sessionStorage.getItem('userName') || sessionStorage.getItem('userEmail') || 'Waiter');
+    const [userId, setUserId] = useState(sessionStorage.getItem('userId'));
+    const [email, setEmail] = useState(sessionStorage.getItem('userEmail'));
+    const [isProfileOpen, setIsProfileOpen] = useState(false);
+    const [isProfileSettingsOpen, setIsProfileSettingsOpen] = useState(false);
+    const [isChangePasswordOpen, setIsChangePasswordOpen] = useState(false);
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
-    const [isProfileOpen, setIsProfileOpen] = useState(false);
     const [isMenuAvailabilityOpen, setIsMenuAvailabilityOpen] = useState(false);
     const [isCompletedOrdersOpen, setIsCompletedOrdersOpen] = useState(false);
     const [selectedOrder, setSelectedOrder] = useState(null);
     const [orders, setOrders] = useState([]);
     const [alerts, setAlerts] = useState([]);
-    const [menuData, setMenuData] = useState([]);
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState('');
 
@@ -65,6 +70,10 @@ function WaiterDashboard() {
                 getAllDietaryRestrictions(),
                 getAllAllergens()
             ]);
+
+            setWaiterName(sessionStorage.getItem('userName') || sessionStorage.getItem('userEmail') || 'Kitchen Staff');
+            setUserId(sessionStorage.getItem('userId'));
+            setEmail(sessionStorage.getItem('userEmail'));
 
             setOrders(ordersData);
             setAlerts(alertsData);
@@ -538,8 +547,34 @@ function WaiterDashboard() {
             <ProfileModal
                 isOpen={isProfileOpen}
                 onClose={() => setIsProfileOpen(false)}
-                user={profileUser}
+                user={{ name: waiterName, role: 'Waiter / Waiter Account' }}
+                onProfileSettings={() => {
+                    setIsProfileOpen(false);
+                    setIsProfileSettingsOpen(true);
+                }}
+                onChangePassword={() => {
+                    setIsProfileOpen(false);
+                    setIsChangePasswordOpen(true);
+                }}
                 onLogout={handleLogout}
+            />
+            <ManagerProfileSettingsModal
+                isOpen={isProfileSettingsOpen}
+                onClose={() => setIsProfileSettingsOpen(false)}
+                apiBaseUrl={API_BASE_URL}
+                userId={userId}
+                initialName={waiterName}
+                initialEmail={email}
+                onSaved={(newName) => {
+                    setWaiterName(newName);
+                    sessionStorage.setItem('waiterName', newName);
+                }}
+            />
+            <ManagerChangePasswordModal
+                isOpen={isChangePasswordOpen}
+                onClose={() => setIsChangePasswordOpen(false)}
+                apiBaseUrl={API_BASE_URL}
+                userId={userId}
             />
             <MenuAvailabilityModal
                 isOpen={isMenuAvailabilityOpen}

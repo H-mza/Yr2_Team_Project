@@ -25,6 +25,7 @@ function KitchenLogin() {
             const data = await loginKitchen(email, password);
             sessionStorage.setItem('token', data.token);
             sessionStorage.setItem('userEmail', data.userInfoDto?.email || email.trim());
+            sessionStorage.setItem('userId', data.userInfoDto?.id);
             sessionStorage.setItem('userName', data.userInfoDto?.name || 'Kitchen User');
             sessionStorage.setItem('userRoles', JSON.stringify(data.userInfoDto?.roles || []));
             navigate('/kitchen-dashboard');

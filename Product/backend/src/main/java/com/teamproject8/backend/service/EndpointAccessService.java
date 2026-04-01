@@ -81,24 +81,60 @@ public class EndpointAccessService {
     return type.cast(user);
   }
 
+  /**
+   * Find a UserInfo from an Authentication.
+   *
+   * @param authentication The Authentication object.
+   * @return The UserInfo.
+   */
+  public UserInfo getUser(
+      Authentication authentication
+  ) {
+    return userInfoService.get(getEmail(authentication));
+  }
+
+  /**
+   * Find a Customer from an Authentication.
+   *
+   * @param authentication The Authentication object.
+   * @return The Customer.
+   */
   public Customer getCustomer(
       Authentication authentication
   ) {
     return getUser(authentication, "ROLE_CUSTOMER", Customer.class);
   }
 
+  /**
+   * Find a WaiterStaff from an Authentication.
+   *
+   * @param authentication The Authentication object.
+   * @return The WaiterStaff.
+   */
   public WaiterStaff getWaiter(
       Authentication authentication
   ) {
     return getUser(authentication, "ROLE_WAITER", WaiterStaff.class);
   }
 
+  /**
+   * Find a KitchenStaff from an Authentication.
+   *
+   * @param authentication The Authentication object.
+   * @return The KitchenStaff.
+   */
   public KitchenStaff getKitchen(
       Authentication authentication
   ) {
     return getUser(authentication, "ROLE_KITCHEN", KitchenStaff.class);
   }
 
+  /**
+   * Find a AdminStaff from an Authentication.
+   *
+   * @param authentication The Authentication object.
+   * @return The AdminStaff.
+   */
   public AdminStaff getAdmin(
       Authentication authentication
   ) {

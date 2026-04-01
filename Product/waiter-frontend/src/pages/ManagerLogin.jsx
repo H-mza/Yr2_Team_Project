@@ -34,16 +34,16 @@ function ManagerLogin() {
 
                 const data = await response.json();
                 if (data?.token) {
-                    sessionStorage.setItem('managerToken', data.token);
+                    sessionStorage.setItem('token', data.token);
                     const managerName = data?.userInfoDto?.name || 'Manager';
-                    sessionStorage.setItem('managerName', managerName);
+                    sessionStorage.setItem('userName', managerName);
                     const uid = data?.userInfoDto?.id;
                     if (uid != null && uid !== '') {
-                        sessionStorage.setItem('managerUserId', String(uid));
+                        sessionStorage.setItem('userId', String(uid));
                     }
                     const email = data?.userInfoDto?.email;
                     if (email) {
-                        sessionStorage.setItem('managerEmail', email);
+                        sessionStorage.setItem('email', email);
                     }
                 }
 

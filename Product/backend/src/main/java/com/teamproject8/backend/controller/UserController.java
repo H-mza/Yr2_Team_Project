@@ -124,15 +124,14 @@ public class UserController {
     try {
       endpointAccessService.getAdmin(authentication);
     } catch (UsernameNotFoundException e) {
-      Customer customer = endpointAccessService.getCustomer(authentication);
-      if (!customer.getId().equals(id)) {
+      UserInfo user = endpointAccessService.getUser(authentication);
+      if (!user.getId().equals(id)) {
         throw new BadCredentialsException(
             "Cannot update password of another customer");
       }
     }
 
     UserInfo user = userInfoService.get(id);
-
     return ResponseEntity.ok(userInfoMapper.toDto(
             userInfoService.updatePassword(user, password.getPassword())));
   }

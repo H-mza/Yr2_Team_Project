@@ -36,6 +36,7 @@ function WaiterLogin() {
             const data = await loginWaiter(email.trim(), password);
             sessionStorage.setItem('token', data.token);
             sessionStorage.setItem('userName', data.userInfoDto?.name || 'Waiter');
+            sessionStorage.setItem('userId', data.userInfoDto?.id);
             sessionStorage.setItem('userEmail', data.userInfoDto?.email || email.trim());
             sessionStorage.setItem('userRoles', JSON.stringify(data.userInfoDto?.roles || []));
             navigate('/waiter-dashboard');
