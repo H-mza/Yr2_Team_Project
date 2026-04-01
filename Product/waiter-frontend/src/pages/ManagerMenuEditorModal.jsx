@@ -106,7 +106,7 @@ function ManagerMenuEditorModal({ isOpen, onClose, apiBaseUrl, onMenuChanged }) 
     }, [form.costPounds, form.pricePounds, editingId, items]);
 
     const authHeaders = useCallback(() => {
-        const token = sessionStorage.getItem('managerToken');
+        const token = sessionStorage.getItem('token');
         if (!token) throw new Error('Not signed in.');
         return {
             'Content-Type': 'application/json',
