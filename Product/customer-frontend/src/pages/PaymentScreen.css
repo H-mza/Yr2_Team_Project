@@ -12,17 +12,22 @@
 }
 
 .payment-page {
-  background-color: var(--green-muted);
+  background-color: var(--green);
+  min-height: 100vh;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 20px;
+  box-sizing: border-box;
 }
 
 /* Color variables and payment screen styling */
 .payment-screen {
   font-family: 'Bakbak One', sans-serif;
   background-color: var(--green);
-  min-height: 100vh;
   width: 100%;
   max-width: 500px;
-  margin: 0 auto;
   padding: 20px;
   padding-bottom: 48px;
   box-sizing: border-box;
