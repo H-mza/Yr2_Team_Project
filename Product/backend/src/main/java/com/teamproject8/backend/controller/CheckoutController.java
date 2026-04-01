@@ -20,7 +20,7 @@ import org.springframework.web.server.ResponseStatusException;
  * Controller to get a Stripe checkout form for an order.
  */
 @Controller
-@RequestMapping("/checkout")
+@RequestMapping("/api/checkout")
 public class CheckoutController {
 
   @Value("${stripe.public-key}")

@@ -21,7 +21,7 @@ import org.springframework.web.server.ResponseStatusException;
  * Controller for charging money.
  */
 @Controller
-@RequestMapping("/charge")
+@RequestMapping("/api/charge")
 public class ChargeController {
 
   private final StripeService stripeService;

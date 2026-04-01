@@ -47,6 +47,8 @@ public class AuthControllerTest {
   @Autowired
   private PasswordEncoder passwordEncoder;
 
+  private final String URL = "/api/auth";
+
   @Test
   void registerCustomerTest() throws Exception {
     RegisterRequest customer = new RegisterRequest();
@@ -56,7 +58,7 @@ public class AuthControllerTest {
 
     MvcResult action = mockMvc.perform(
             MockMvcRequestBuilders
-                .post("/auth/register/customer")
+                .post(URL + "/register/customer")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(customer))
                 .accept(MediaType.APPLICATION_JSON))
@@ -86,7 +88,7 @@ public class AuthControllerTest {
 
     MvcResult action = mockMvc.perform(
             MockMvcRequestBuilders
-                .post("/auth/register/staff/waiter")
+                .post(URL + "/register/staff/waiter")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(waiter))
                 .accept(MediaType.APPLICATION_JSON))
@@ -116,7 +118,7 @@ public class AuthControllerTest {
 
     MvcResult action = mockMvc.perform(
             MockMvcRequestBuilders
-                .post("/auth/register/staff/kitchen")
+                .post(URL + "/register/staff/kitchen")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(kitchen))
                 .accept(MediaType.APPLICATION_JSON))
@@ -146,7 +148,7 @@ public class AuthControllerTest {
 
     MvcResult action = mockMvc.perform(
             MockMvcRequestBuilders
-                .post("/auth/register/staff/admin")
+                .post(URL + "/register/staff/admin")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(admin))
                 .accept(MediaType.APPLICATION_JSON))
@@ -177,7 +179,7 @@ public class AuthControllerTest {
     customer.setPassword("Password123");
 
     mockMvc.perform(
-        MockMvcRequestBuilders.post("/auth/register/customer")
+        MockMvcRequestBuilders.post(URL + "/register/customer")
             .contentType(MediaType.APPLICATION_JSON)
             .content(objectMapper.writeValueAsString(customer))
     );
@@ -187,7 +189,7 @@ public class AuthControllerTest {
     authRequest.setPassword("Password123");
 
     MvcResult action = mockMvc.perform(
-            MockMvcRequestBuilders.post("/auth/login")
+            MockMvcRequestBuilders.post(URL + "/login")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(authRequest))
                 .accept(MediaType.APPLICATION_JSON))

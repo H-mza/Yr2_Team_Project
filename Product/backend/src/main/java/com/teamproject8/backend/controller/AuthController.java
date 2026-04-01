@@ -23,7 +23,7 @@ import org.springframework.web.bind.annotation.RestController;
  * API endpoints controller for authentication.
  */
 @RestController
-@RequestMapping("/auth")
+@RequestMapping("/api/auth")
 @Validated
 public class AuthController {
 

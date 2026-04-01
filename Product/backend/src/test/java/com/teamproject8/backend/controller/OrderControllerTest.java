@@ -73,6 +73,8 @@ public class OrderControllerTest {
   private List<MenuItem> storedMenuItems;
   private List<UserInfo> storedUsers;
 
+  private final String URL = "/api/order";
+
   @BeforeEach
   void beforeEach() {
     storedOrders = new ArrayList<>();
@@ -177,7 +179,7 @@ public class OrderControllerTest {
     order.setStatus(status);
 
     MvcResult action = mockMvc
-        .perform(MockMvcRequestBuilders.post("/order").contentType(MediaType.APPLICATION_JSON)
+        .perform(MockMvcRequestBuilders.post(URL).contentType(MediaType.APPLICATION_JSON)
             .header("Authorization", "Bearer " + token)
             .content(objectMapper.writeValueAsString(order))
             .accept(MediaType.APPLICATION_JSON))
@@ -201,7 +203,7 @@ public class OrderControllerTest {
     Map<String, String> params = new HashMap<>();
 
     MvcResult action = mockMvc
-        .perform(MockMvcRequestBuilders.get("/order").contentType(MediaType.APPLICATION_JSON)
+        .perform(MockMvcRequestBuilders.get(URL).contentType(MediaType.APPLICATION_JSON)
             .header("Authorization", "Bearer " + token)
             .content(objectMapper.writeValueAsString(params))
             .accept(MediaType.APPLICATION_JSON))
@@ -233,7 +235,7 @@ public class OrderControllerTest {
     Map<String, String> body = Map.of("status", newStatus.name());
 
     MvcResult action = mockMvc.perform(MockMvcRequestBuilders
-            .patch("/order/" + existingOrder.getId() + "/status")
+            .patch(URL + "/" + existingOrder.getId() + "/status")
             .header("Authorization", "Bearer " + token)
             .contentType(MediaType.APPLICATION_JSON)
             .content(objectMapper.writeValueAsString(body))
@@ -263,7 +265,7 @@ public class OrderControllerTest {
 
     MvcResult action =
         mockMvc
-            .perform(MockMvcRequestBuilders.post("/order/" + existingOrder.getId() + "/item")
+            .perform(MockMvcRequestBuilders.post(URL + "/" + existingOrder.getId() + "/item")
                 .header("Authorization", "Bearer " + token)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(body))
@@ -296,7 +298,7 @@ public class OrderControllerTest {
 
     MvcResult action =
         mockMvc
-            .perform(MockMvcRequestBuilders.post("/order/" + existingOrder.getId() + "/item")
+            .perform(MockMvcRequestBuilders.post(URL + "/" + existingOrder.getId() + "/item")
                 .header("Authorization", "Bearer " + token)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(body))
@@ -326,7 +328,7 @@ public class OrderControllerTest {
 
     MvcResult action =
         mockMvc
-            .perform(MockMvcRequestBuilders.post("/order/" + existingOrder.getId() + "/item")
+            .perform(MockMvcRequestBuilders.post(URL + "/" + existingOrder.getId() + "/item")
                 .header("Authorization", "Bearer " + token)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(body))
@@ -352,7 +354,7 @@ public class OrderControllerTest {
     Order existingOrder = storedOrders.getFirst();
 
     MvcResult action = mockMvc.perform(MockMvcRequestBuilders
-            .patch("/order/" + existingOrder.getId() + "/waiter/" + waiter.getId())
+            .patch(URL + "/" + existingOrder.getId() + "/waiter/" + waiter.getId())
             .header("Authorization", "Bearer " + token)
             .accept(MediaType.APPLICATION_JSON))
         .andReturn();
@@ -374,7 +376,7 @@ public class OrderControllerTest {
     Order existingOrder = storedOrders.getFirst();
 
     MvcResult action = mockMvc.perform(MockMvcRequestBuilders
-            .patch("/order/" + existingOrder.getId() + "/waiter/99999")
+            .patch(URL + "/" + existingOrder.getId() + "/waiter/99999")
             .header("Authorization", "Bearer " + token)
             .accept(MediaType.APPLICATION_JSON))
         .andReturn();
@@ -394,7 +396,7 @@ public class OrderControllerTest {
     request.put("note", newNote);
 
     MvcResult action = mockMvc.perform(MockMvcRequestBuilders
-            .patch("/order/" + existingOrder.getId() + "/note")
+            .patch(URL + "/" + existingOrder.getId() + "/note")
             .header("Authorization", "Bearer " + token)
             .contentType(MediaType.APPLICATION_JSON)
             .content(objectMapper.writeValueAsString(request))

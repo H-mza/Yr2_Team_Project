@@ -67,10 +67,10 @@ public class SecurityConfig {
             .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
 
             // Public: Authentication endpoints (specific first)
-            .requestMatchers("/auth/login", "/auth/register").permitAll()
+            .requestMatchers("/api/auth/login", "/api/auth/register").permitAll()
             
             // Protected: Token verification (any authenticated user)
-            .requestMatchers("/auth/verify").authenticated()
+            .requestMatchers("/api/auth/verify").authenticated()
 
             // Public: Image resources
             .requestMatchers(HttpMethod.GET, "/target/images/**").permitAll()
@@ -79,90 +79,90 @@ public class SecurityConfig {
             // Public: Menu browsing (GET only)
             .requestMatchers(
                 HttpMethod.GET,
-                "/menu-item/**").permitAll()
+                "/api/menu-item/**").permitAll()
             .requestMatchers(
                 HttpMethod.GET,
-                "/menu-category/**").permitAll()
+                "/api/menu-category/**").permitAll()
             .requestMatchers(
                 HttpMethod.GET,
-                "/dietary-restriction/**").permitAll()
+                "/api/dietary-restriction/**").permitAll()
             .requestMatchers(
                 HttpMethod.GET,
-                "/allergen/**").permitAll()
+                "/api/allergen/**").permitAll()
 
             // Protected: Create staff account
             .requestMatchers(
                 HttpMethod.POST,
-                "/auth/register/staff/**"
+                "/api/auth/register/staff/**"
             ).hasAuthority("ROLE_ADMIN")
 
             // Public: Create customer account
             .requestMatchers(
                 HttpMethod.POST,
-                "/auth/register/customer").permitAll()
+                "/api/auth/register/customer").permitAll()
             // Public: Log in
             .requestMatchers(
                 HttpMethod.POST,
-                "/auth/login").permitAll()
+                "/api/auth/login").permitAll()
 
             // Protected: Write operations (menu-item) — waiters and managers
             .requestMatchers(
                 HttpMethod.POST,
-                "/menu-item/**").hasAnyAuthority("ROLE_WAITER", "ROLE_ADMIN")
+                "/api/menu-item/**").hasAnyAuthority("ROLE_WAITER", "ROLE_ADMIN")
             .requestMatchers(
                 HttpMethod.PUT,
-                "/menu-item/**").hasAnyAuthority("ROLE_WAITER", "ROLE_ADMIN")
+                "/api/menu-item/**").hasAnyAuthority("ROLE_WAITER", "ROLE_ADMIN")
             .requestMatchers(
                 HttpMethod.PATCH,
-                "/menu-item/**").hasAnyAuthority("ROLE_WAITER", "ROLE_ADMIN")
+                "/api/menu-item/**").hasAnyAuthority("ROLE_WAITER", "ROLE_ADMIN")
             .requestMatchers(
                 HttpMethod.DELETE,
-                "/menu-item/**").hasAnyAuthority("ROLE_WAITER", "ROLE_ADMIN")
+                "/api/menu-item/**").hasAnyAuthority("ROLE_WAITER", "ROLE_ADMIN")
 
             // Protected: Write operations (menu-category)
             .requestMatchers(
-                HttpMethod.POST,
-                "/menu-category/**").hasAnyAuthority("ROLE_WAITER", "ROLE_KITCHEN", "ROLE_ADMIN")
+                HttpMethod.POST, "/api/menu-category/**")
+            .hasAnyAuthority("ROLE_WAITER", "ROLE_KITCHEN", "ROLE_ADMIN")
             .requestMatchers(
-                HttpMethod.PUT,
-                "/menu-category/**").hasAnyAuthority("ROLE_WAITER", "ROLE_KITCHEN", "ROLE_ADMIN")
+                HttpMethod.PUT, "/api/menu-category/**")
+            .hasAnyAuthority("ROLE_WAITER", "ROLE_KITCHEN", "ROLE_ADMIN")
             .requestMatchers(
-                HttpMethod.DELETE,
-                "/menu-category/**").hasAnyAuthority("ROLE_WAITER", "ROLE_KITCHEN", "ROLE_ADMIN")
+                HttpMethod.DELETE, "/api/menu-category/**")
+            .hasAnyAuthority("ROLE_WAITER", "ROLE_KITCHEN", "ROLE_ADMIN")
 
             // Protected: Write operations (dietary-restriction)
             .requestMatchers(
                 HttpMethod.POST,
-                "/dietary-restriction/**")
+                "/api/dietary-restriction/**")
             .hasAnyAuthority("ROLE_WAITER", "ROLE_KITCHEN", "ROLE_ADMIN")
             .requestMatchers(
                 HttpMethod.PUT,
-                "/dietary-restriction/**")
+                "/api/dietary-restriction/**")
             .hasAnyAuthority("ROLE_WAITER", "ROLE_KITCHEN", "ROLE_ADMIN")
             .requestMatchers(
                 HttpMethod.DELETE,
-                "/dietary-restriction/**")
+                "/api/dietary-restriction/**")
             .hasAnyAuthority("ROLE_WAITER", "ROLE_KITCHEN", "ROLE_ADMIN")
 
             // Protected: Write operations (allergen)
             .requestMatchers(
                 HttpMethod.POST,
-                "/allergen/**").hasAnyAuthority("ROLE_WAITER", "ROLE_KITCHEN", "ROLE_ADMIN")
+                "/api/allergen/**").hasAnyAuthority("ROLE_WAITER", "ROLE_KITCHEN", "ROLE_ADMIN")
             .requestMatchers(
                 HttpMethod.PUT,
-                "/allergen/**").hasAnyAuthority("ROLE_WAITER", "ROLE_KITCHEN", "ROLE_ADMIN")
+                "/api/allergen/**").hasAnyAuthority("ROLE_WAITER", "ROLE_KITCHEN", "ROLE_ADMIN")
             .requestMatchers(
                 HttpMethod.DELETE,
-                "/allergen/**").hasAuthority("ROLE_WAITER")
+                "/api/allergen/**").hasAuthority("ROLE_WAITER")
 
             // Protected: Assign waiter to order
             .requestMatchers(
                 HttpMethod.PATCH,
-                "/order/*/waiter/*").hasAuthority("ROLE_WAITER")
+                "/api/order/*/waiter/*").hasAuthority("ROLE_WAITER")
 
             // Protected: Write operations (orderMenuItem)
             .requestMatchers(
-                HttpMethod.PATCH, "/order-menu-item/**").hasAuthority("ROLE_WAITER")
+                HttpMethod.PATCH, "/api/order-menu-item/**").hasAuthority("ROLE_WAITER")
 
             // Protected: GET orders
             .requestMatchers(
@@ -189,28 +189,28 @@ public class SecurityConfig {
             // Protected: GET checkout
             .requestMatchers(
                 HttpMethod.GET,
-                "/checkout/**").hasAuthority("ROLE_CUSTOMER")
+                "/api/checkout/**").hasAuthority("ROLE_CUSTOMER")
 
             // Protected: SSE subscription (token query param or Bearer header)
             .requestMatchers(
                 HttpMethod.GET,
-                "/notifications/subscribe/**").authenticated()
+                "/api/notifications/subscribe/**").authenticated()
 
             // Protected: List staff - admin
             .requestMatchers(
                 HttpMethod.GET,
-                "/user/staff/sales-summary").hasAuthority("ROLE_ADMIN")
+                "/api/user/staff/sales-summary").hasAuthority("ROLE_ADMIN")
             .requestMatchers(
                 HttpMethod.GET,
-                "/user/staff").hasAuthority("ROLE_ADMIN")
+                "/api/user/staff").hasAuthority("ROLE_ADMIN")
             .requestMatchers(
                 HttpMethod.GET,
-                "/user/customers").hasAuthority("ROLE_ADMIN")
+                "/api/user/customers").hasAuthority("ROLE_ADMIN")
 
             // Protected: Delete user - admin
             .requestMatchers(
                 HttpMethod.DELETE,
-                "/user/**").hasAuthority("ROLE_ADMIN")
+                "/api/user/**").hasAuthority("ROLE_ADMIN")
 
             // Public: Image resources
             .requestMatchers(
@@ -221,18 +221,18 @@ public class SecurityConfig {
             // Protected: Customer creates alert (call waiter)
             .requestMatchers(
                 HttpMethod.POST,
-                "/alerts").authenticated()
+                "/api/alerts").authenticated()
 
             // Protected: Waiter or admin (alerts)
             .requestMatchers(
                 HttpMethod.GET,
-                "/alerts/open").hasAnyAuthority("ROLE_WAITER", "ROLE_ADMIN")
+                "/api/alerts/open").hasAnyAuthority("ROLE_WAITER", "ROLE_ADMIN")
             .requestMatchers(
                 HttpMethod.PUT,
-                "/alerts/*/resolve").hasAnyAuthority("ROLE_WAITER", "ROLE_ADMIN")
+                "/api/alerts/*/resolve").hasAnyAuthority("ROLE_WAITER", "ROLE_ADMIN")
             .requestMatchers(
                 HttpMethod.PUT,
-                "/alerts/*/notifyOthers").hasAnyAuthority("ROLE_WAITER", "ROLE_ADMIN")
+                "/api/alerts/*/notifyOthers").hasAnyAuthority("ROLE_WAITER", "ROLE_ADMIN")
 
             // All other endpoints require authentication
             .anyRequest().authenticated()

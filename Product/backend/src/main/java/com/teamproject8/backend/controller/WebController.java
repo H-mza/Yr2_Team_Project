@@ -1,5 +1,7 @@
 package com.teamproject8.backend.controller;
 
+import com.teamproject8.backend.service.EndpointAccessService;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.RequestMapping;
 
@@ -8,6 +10,17 @@ import org.springframework.web.bind.annotation.RequestMapping;
  */
 @Controller
 public class WebController {
+
+  private final EndpointAccessService endpointAccessService;
+
+  /**
+   * Construct with dependencies.
+   *
+   * @param endpointAccessService EndpointAccessService dependency.
+   */
+  public WebController(EndpointAccessService endpointAccessService) {
+    this.endpointAccessService = endpointAccessService;
+  }
 
   /**
    * Base URL mapping.
@@ -28,7 +41,9 @@ public class WebController {
    * @return path to customer frontend.
    */
   @RequestMapping({"/customer", "/customer/", "/customer/{path:[^\\.]*}"})
-  public String customer() {
+  public String customer(
+      Authentication authentication
+  ) {
     return "forward:/customer/index.html";
   }
 
@@ -40,7 +55,9 @@ public class WebController {
    * @return path to waiter frontend.
    */
   @RequestMapping({"/waiter", "/waiter/", "/waiter/{path:[^\\.]*}"})
-  public String waiter() {
+  public String waiter(
+      Authentication authentication
+  ) {
     return "forward:/waiter/index.html";
   }
 
@@ -52,7 +69,17 @@ public class WebController {
    * @return redirect to admin frontend.
    */
   @RequestMapping({"/kitchen", "/kitchen/", "/kitchen/{path:[^\\.]*}"})
-  public String kitchen() {
+  public String kitchen(
+      Authentication authentication
+  ) {
+    if (authentication == null) {
+      return "redirect:/waiter/kitchen-login";
+    }
+    try {
+      endpointAccessService.getKitchen(authentication);
+    } catch (Exception e) {
+      return "redirect:/waiter/kitchen-login";
+    }
     return "redirect:/waiter/kitchen-dashboard";
   }
 
@@ -67,7 +94,17 @@ public class WebController {
       "/admin", "/admin/", "/admin/{path:[^\\.]*}",
       "/manager", "/manager/", "/manager/{path:[^\\.]*}"
   })
-  public String admin() {
+  public String admin(
+      Authentication authentication
+  ) {
+    if (authentication == null) {
+      return "redirect:/waiter/manager-login";
+    }
+    try {
+      endpointAccessService.getAdmin(authentication);
+    } catch (Exception e) {
+      return "redirect:/waiter/manager-login";
+    }
     return "redirect:/waiter/manager-dashboard";
   }
 }

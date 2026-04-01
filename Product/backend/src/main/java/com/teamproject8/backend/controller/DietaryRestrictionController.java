@@ -20,7 +20,7 @@ import org.springframework.web.bind.annotation.RestController;
  * API endpoint controller for managing dietary restrictions.
  */
 @RestController
-@RequestMapping("/dietary-restriction")
+@RequestMapping("/api/dietary-restriction")
 @Validated
 public class DietaryRestrictionController {
 
