@@ -124,13 +124,11 @@ export default function PaymentScreen({
 
       // Send payment to backend when possible. In local test mode, continue even if backend
       // responds with auth/ownership errors so frontend flow can still be validated.
-      const ordersToCharge = selectedOrders.length > 0
-        ? selectedOrders
-        : [{ id: paymentOrderId, amount: paymentTotal }];
+      const ordersToCharge = selectedOrders;
 
       if (useStripeTestToken) {
         try {
-          for (const order of ordersToCharge) {
+          for (const order of selectedOrders) {
             await processPayment(
               order.id,
               tokenId,
