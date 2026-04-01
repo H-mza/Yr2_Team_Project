@@ -72,6 +72,8 @@ public class NotificationControllerTest {
   private Customer storedCustomer;
   private WaiterStaff storedWaiter;
 
+  private final String URL = "/api/notifications";
+
   @BeforeEach
   void beforeEach() {
     Customer customer = userFactory.customer();
@@ -100,7 +102,7 @@ public class NotificationControllerTest {
     String token = jwtService.generateToken(storedCustomer.getEmail());
 
     MvcResult result = mockMvc.perform(
-        MockMvcRequestBuilders.get("/notifications/subscribe/customer")
+        MockMvcRequestBuilders.get(URL + "/subscribe/customer")
             .header("Authorization", "Bearer " + token)
             .accept(MediaType.TEXT_EVENT_STREAM_VALUE))
         .andReturn();
@@ -114,7 +116,7 @@ public class NotificationControllerTest {
     String token = jwtService.generateToken(storedCustomer.getEmail());
 
     MvcResult action = mockMvc.perform(
-        MockMvcRequestBuilders.get("/notifications/subscribe/customer")
+        MockMvcRequestBuilders.get(URL + "/subscribe/customer")
             .header("Authorization", "Bearer " + token)
             .accept(MediaType.TEXT_EVENT_STREAM_VALUE))
         .andReturn();
@@ -137,7 +139,7 @@ public class NotificationControllerTest {
     String token = jwtService.generateToken(storedCustomer.getEmail());
 
     MvcResult action = mockMvc.perform(
-            MockMvcRequestBuilders.get("/notifications/subscribe/customer")
+            MockMvcRequestBuilders.get(URL + "/subscribe/customer")
                 .header("Authorization", "Bearer " + token)
                 .accept(MediaType.TEXT_EVENT_STREAM_VALUE))
         .andReturn();

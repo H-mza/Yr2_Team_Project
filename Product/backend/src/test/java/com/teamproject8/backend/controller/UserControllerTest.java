@@ -61,6 +61,8 @@ public class UserControllerTest {
   private WaiterStaff waiter;
   private AdminStaff admin;
 
+  private final String URL = "/api/user";
+
   @BeforeEach
   void beforeEach() {
     admin = userFactory.admin();
@@ -88,7 +90,7 @@ public class UserControllerTest {
     String token = jwtService.generateToken(waiter.getEmail());
 
     MvcResult action = mockMvc
-        .perform(MockMvcRequestBuilders.delete("/user/" + waiter.getId())
+        .perform(MockMvcRequestBuilders.delete(URL + "/" + waiter.getId())
             .header("Authorization", "Bearer " + token)
             .contentType(MediaType.APPLICATION_JSON)
             .accept(MediaType.APPLICATION_JSON))
@@ -105,7 +107,7 @@ public class UserControllerTest {
     String token = jwtService.generateToken(admin.getEmail());
 
     MvcResult action = mockMvc
-        .perform(MockMvcRequestBuilders.get("/user/staff")
+        .perform(MockMvcRequestBuilders.get(URL + "/staff")
             .header("Authorization", "Bearer " + token)
             .accept(MediaType.APPLICATION_JSON))
         .andReturn();
@@ -122,7 +124,7 @@ public class UserControllerTest {
     String token = jwtService.generateToken(waiter.getEmail());
 
     MvcResult action = mockMvc
-        .perform(MockMvcRequestBuilders.get("/user/staff")
+        .perform(MockMvcRequestBuilders.get(URL + "/staff")
             .header("Authorization", "Bearer " + token)
             .accept(MediaType.APPLICATION_JSON))
         .andReturn();
@@ -136,7 +138,7 @@ public class UserControllerTest {
     String token = jwtService.generateToken(admin.getEmail());
 
     MvcResult action = mockMvc
-        .perform(MockMvcRequestBuilders.get("/user/staff/sales-summary")
+        .perform(MockMvcRequestBuilders.get(URL + "/staff/sales-summary")
             .header("Authorization", "Bearer " + token)
             .accept(MediaType.APPLICATION_JSON))
         .andReturn();
@@ -151,7 +153,7 @@ public class UserControllerTest {
     String token = jwtService.generateToken(waiter.getEmail());
 
     MvcResult action = mockMvc
-        .perform(MockMvcRequestBuilders.get("/user/staff/sales-summary")
+        .perform(MockMvcRequestBuilders.get(URL + "/staff/sales-summary")
             .header("Authorization", "Bearer " + token)
             .accept(MediaType.APPLICATION_JSON))
         .andReturn();
@@ -165,7 +167,7 @@ public class UserControllerTest {
     String token = jwtService.generateToken(admin.getEmail());
 
     MvcResult action = mockMvc
-        .perform(MockMvcRequestBuilders.get("/user/customers")
+        .perform(MockMvcRequestBuilders.get(URL + "/customers")
             .header("Authorization", "Bearer " + token)
             .accept(MediaType.APPLICATION_JSON))
         .andReturn();
@@ -181,7 +183,7 @@ public class UserControllerTest {
     String token = jwtService.generateToken(waiter.getEmail());
 
     MvcResult action = mockMvc
-        .perform(MockMvcRequestBuilders.get("/user/customers")
+        .perform(MockMvcRequestBuilders.get(URL + "/customers")
             .header("Authorization", "Bearer " + token)
             .accept(MediaType.APPLICATION_JSON))
         .andReturn();
@@ -195,7 +197,7 @@ public class UserControllerTest {
     String token = jwtService.generateToken(admin.getEmail());
 
     MvcResult action = mockMvc
-        .perform(MockMvcRequestBuilders.delete("/user/" + waiter.getId())
+        .perform(MockMvcRequestBuilders.delete(URL + "/" + waiter.getId())
             .header("Authorization", "Bearer " + token)
             .contentType(MediaType.APPLICATION_JSON)
             .accept(MediaType.APPLICATION_JSON))
@@ -214,7 +216,7 @@ public class UserControllerTest {
     String token = jwtService.generateToken(customer.getEmail());
 
     MvcResult action = mockMvc.perform(
-            MockMvcRequestBuilders.post("/user/" + customer.getId() + "/password")
+            MockMvcRequestBuilders.post(URL + "/" + customer.getId() + "/password")
                 .header("Authorization", "Bearer " + token)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(password))
@@ -235,7 +237,7 @@ public class UserControllerTest {
     String token = jwtService.generateToken(customer.getEmail());
 
     MvcResult action = mockMvc.perform(
-            MockMvcRequestBuilders.post("/user/" + customer.getId() + "/password")
+            MockMvcRequestBuilders.post(URL + "/" + customer.getId() + "/password")
                 .header("Authorization", "Bearer " + token)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(password))
@@ -253,7 +255,7 @@ public class UserControllerTest {
     String token = jwtService.generateToken(waiter.getEmail());
 
     MvcResult action = mockMvc.perform(
-            MockMvcRequestBuilders.post("/user/" + customer.getId() + "/password")
+            MockMvcRequestBuilders.post(URL + "/" + customer.getId() + "/password")
                 .header("Authorization", "Bearer " + token)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(password))
@@ -271,7 +273,7 @@ public class UserControllerTest {
     String token = jwtService.generateToken(admin.getEmail());
 
     MvcResult action = mockMvc.perform(
-            MockMvcRequestBuilders.post("/user/" + customer.getId() + "/password")
+            MockMvcRequestBuilders.post(URL + "/" + customer.getId() + "/password")
                 .header("Authorization", "Bearer " + token)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(password))
@@ -292,7 +294,7 @@ public class UserControllerTest {
     String token = jwtService.generateToken(admin.getEmail());
 
     MvcResult action = mockMvc.perform(
-            MockMvcRequestBuilders.patch("/user/" + admin.getId() + "/profile")
+            MockMvcRequestBuilders.patch(URL + "/" + admin.getId() + "/profile")
                 .header("Authorization", "Bearer " + token)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(body))
@@ -312,7 +314,7 @@ public class UserControllerTest {
     String token = jwtService.generateToken(waiter.getEmail());
 
     MvcResult action = mockMvc.perform(
-            MockMvcRequestBuilders.patch("/user/" + customer.getId() + "/profile")
+            MockMvcRequestBuilders.patch(URL + "/" + customer.getId() + "/profile")
                 .header("Authorization", "Bearer " + token)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(body))

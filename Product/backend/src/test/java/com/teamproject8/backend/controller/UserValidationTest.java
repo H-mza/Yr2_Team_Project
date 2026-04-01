@@ -37,6 +37,8 @@ public class UserValidationTest {
   @Autowired
   private UserInfoRepository userInfoRepository;
 
+  private final String URL = "/api/auth";
+
   @Test
   void rejectBlankName() throws Exception {
     Customer customer = new Customer();
@@ -100,7 +102,7 @@ public class UserValidationTest {
 
   private MvcResult performRegister(Customer customer) throws Exception {
     return mockMvc.perform(
-        MockMvcRequestBuilders.post("/auth/register/customer")
+        MockMvcRequestBuilders.post(URL + "/register/customer")
             .contentType(MediaType.APPLICATION_JSON)
             .content(objectMapper.writeValueAsString(customer))
             .accept(MediaType.APPLICATION_JSON))

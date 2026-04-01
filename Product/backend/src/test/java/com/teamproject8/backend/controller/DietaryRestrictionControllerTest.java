@@ -46,6 +46,8 @@ public class DietaryRestrictionControllerTest {
 
   private List<DietaryRestriction> storedDietaryRestrictions;
 
+  private final String URL = "/api/dietary-restriction";
+
   @BeforeEach
   void beforeEach() {
     storedDietaryRestrictions = new ArrayList<>();
@@ -74,7 +76,7 @@ public class DietaryRestrictionControllerTest {
     DietaryRestrictionDto dietaryRestriction = new DietaryRestrictionDto(null, name);
 
     MvcResult action = mockMvc.perform(
-        MockMvcRequestBuilders.post("/dietary-restriction")
+        MockMvcRequestBuilders.post(URL)
             .contentType(MediaType.APPLICATION_JSON)
             .content(objectMapper.writeValueAsString(dietaryRestriction))
             .accept(MediaType.APPLICATION_JSON))
@@ -92,7 +94,7 @@ public class DietaryRestrictionControllerTest {
   void getDietaryRestrictionsTest() throws Exception {
 
     MvcResult action = mockMvc.perform(
-        MockMvcRequestBuilders.get("/dietary-restriction")
+        MockMvcRequestBuilders.get(URL)
             .contentType(MediaType.APPLICATION_JSON)
             .accept(MediaType.APPLICATION_JSON))
         .andReturn();
@@ -124,7 +126,7 @@ public class DietaryRestrictionControllerTest {
     DietaryRestrictionDto dietaryRestrictionDto = new DietaryRestrictionDto(null, newName);
 
     MvcResult action = mockMvc.perform(
-        MockMvcRequestBuilders.put("/dietary-restriction/" + existingDietaryRestriction.getId())
+        MockMvcRequestBuilders.put(URL + "/" + existingDietaryRestriction.getId())
             .contentType(MediaType.APPLICATION_JSON)
             .content(objectMapper.writeValueAsString(dietaryRestrictionDto))
             .accept(MediaType.APPLICATION_JSON))
@@ -145,7 +147,7 @@ public class DietaryRestrictionControllerTest {
     DietaryRestriction existingDietaryRestriction = storedDietaryRestrictions.getFirst();
     Long id = existingDietaryRestriction.getId();
 
-    mockMvc.perform(MockMvcRequestBuilders.delete("/dietary-restriction/" + id)).andReturn();
+    mockMvc.perform(MockMvcRequestBuilders.delete(URL + "/" + id)).andReturn();
 
     assertThrows(RuntimeException.class,
         () -> dietaryRestrictionRepository.findById(id).orElseThrow());

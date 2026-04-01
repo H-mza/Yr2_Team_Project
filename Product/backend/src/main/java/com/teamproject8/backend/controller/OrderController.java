@@ -27,7 +27,7 @@ import org.springframework.web.bind.annotation.RestController;
  * API endpoint controller for Order.
  */
 @RestController
-@RequestMapping("/order")
+@RequestMapping("/api/order")
 public class OrderController {
 
   private final OrderMapper orderMapper;

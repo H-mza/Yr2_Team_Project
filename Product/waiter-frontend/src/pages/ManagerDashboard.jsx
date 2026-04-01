@@ -6,7 +6,7 @@ import ManagerProfileSettingsModal from './ManagerProfileSettingsModal';
 import ManagerChangePasswordModal from './ManagerChangePasswordModal';
 import ManagerMenuEditorModal from './ManagerMenuEditorModal';
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || (import.meta.env.DEV ? 'http://localhost:8080' : '');
+const API_BASE_URL = import.meta.env.VITE_API_URL || (import.meta.env.DEV ? 'http://localhost:8080/api' : '/api');
 
 const TERMINAL_ORDER_STATUSES = new Set(['COMPLETE', 'CANCELLED']);
 const LOW_STOCK_THRESHOLD = 2;

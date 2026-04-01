@@ -18,7 +18,7 @@ import org.springframework.web.bind.annotation.RestController;
  * API endpoint controller for Alert operations.
  */
 @RestController
-@RequestMapping("/alerts")
+@RequestMapping("/api/alerts")
 public class AlertController {
 
   private final AlertService alertService;

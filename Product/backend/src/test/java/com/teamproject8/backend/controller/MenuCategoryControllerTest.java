@@ -43,13 +43,15 @@ public class MenuCategoryControllerTest {
   @Autowired
   private MenuCategoryMapper menuCategoryMapper;
 
+  private final String URL = "/api/menu-category";
+
   @Test
   void addMenuCategoryTest() throws Exception {
     String name = "Drinks";
     MenuCategory category = new MenuCategory();
     category.setName(name);
     MvcResult action = mockMvc
-        .perform(MockMvcRequestBuilders.post("/menu-category")
+        .perform(MockMvcRequestBuilders.post(URL)
             .contentType(MediaType.APPLICATION_JSON)
             .content(objectMapper.writeValueAsString(category)).accept(MediaType.APPLICATION_JSON))
         .andReturn();
@@ -68,7 +70,7 @@ public class MenuCategoryControllerTest {
     category2.setName("Desserts");
     category2 = menuCategoryRepository.save(category2);
     MvcResult action = mockMvc
-        .perform(MockMvcRequestBuilders.get("/menu-category").accept(MediaType.APPLICATION_JSON))
+        .perform(MockMvcRequestBuilders.get(URL).accept(MediaType.APPLICATION_JSON))
         .andReturn();
     assertEquals(HttpStatus.OK.value(), action.getResponse().getStatus());
     List<MenuCategory> categories =
@@ -97,7 +99,7 @@ public class MenuCategoryControllerTest {
     category1.setName("Entrees");
     category1 = menuCategoryRepository.save(category1);
     MvcResult action = mockMvc
-        .perform(MockMvcRequestBuilders.get("/menu-category/" + category1.getId())
+        .perform(MockMvcRequestBuilders.get(URL + "/" + category1.getId())
             .accept(MediaType.APPLICATION_JSON))
         .andReturn();
     assertEquals(HttpStatus.OK.value(), action.getResponse().getStatus());
@@ -116,7 +118,7 @@ public class MenuCategoryControllerTest {
     category = menuCategoryRepository.save(category);
     category.setName("New Name");
     MvcResult action = mockMvc
-        .perform(MockMvcRequestBuilders.put("/menu-category/" + category.getId())
+        .perform(MockMvcRequestBuilders.put(URL + "/" + category.getId())
             .contentType(MediaType.APPLICATION_JSON)
             .content(objectMapper.writeValueAsString(category)).accept(MediaType.APPLICATION_JSON))
         .andReturn();
@@ -133,7 +135,7 @@ public class MenuCategoryControllerTest {
     category.setName("To Be Deleted");
     category = menuCategoryRepository.save(category);
     Long id = category.getId();
-    mockMvc.perform(MockMvcRequestBuilders.delete("/menu-category/" + id)).andReturn();
+    mockMvc.perform(MockMvcRequestBuilders.delete(URL + "/" + id)).andReturn();
     assertThrows(RuntimeException.class, () -> menuCategoryRepository.findById(id).orElseThrow());
   }
 }
