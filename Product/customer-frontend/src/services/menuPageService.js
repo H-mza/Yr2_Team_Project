@@ -157,12 +157,12 @@ export const getPromptedItemNote = (orderItems, itemId, promptFn = window.prompt
     return null;
   }
 
-  const nextNote = promptFn(`Add note for ${orderItem.name}:`, orderItem.note || '');
+  const nextNote = promptFn(`Add note for ${orderItem.name}: (max 30 characters)`, orderItem.note || '');
   if (nextNote === null) {
     return null;
   }
 
-  return nextNote;
+  return nextNote.slice(0, 30);
 };
 
 export const navigateToCustomerLogin = (logout, navigate) => {
