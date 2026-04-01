@@ -63,7 +63,7 @@ public class JwtAuthFilter extends OncePerRequestFilter {
       token = authHeader.substring(7);
     } else if ("GET".equalsIgnoreCase(request.getMethod())
         && request.getRequestURI() != null
-        && request.getRequestURI().startsWith("/notifications/subscribe")
+        && request.getRequestURI().startsWith("/api/notifications/subscribe")
     ) {
       token = request.getParameter("token");
     }
