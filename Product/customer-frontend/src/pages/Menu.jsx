@@ -485,7 +485,7 @@ function Menu() {
                                     <span>{orderItem.calories * orderItem.quantity} kcal</span>
                                 </div>
                                 {orderItem.note && (
-                                    <div className="order-item-note">Note: {orderItem.note}</div>
+                                    <div className="order-item-note">Note: {orderItem.note} <span className="note-char-count">({orderItem.note.length}/30)</span></div>
                                 )}
                                 <div className="order-qty-controls">
                                     <button onClick={() => setOrderItems((prev) => updateOrderItemQuantity(prev, orderItem.id, -1))} aria-label={`Decrease ${orderItem.name}`}>

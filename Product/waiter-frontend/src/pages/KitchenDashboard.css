@@ -335,11 +335,12 @@
     }
 
     .kitchen-status-column {
-        min-height: 280px;
+        min-height: auto;
+        max-height: 50vh;
     }
 
     .kitchen-status-column-body {
-        overflow: visible;
+        overflow-y: auto;
     }
 }
 
