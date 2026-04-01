@@ -142,6 +142,7 @@ function WaiterDashboard() {
             completedTime: order.completedTime,
             total: (order.items || []).reduce((sum, item) => sum + (item.price * item.quantity), 0),
             status: order.status === 'complete' ? 'delivered' : order.status,
+            paid: order.paid
         })),
         [orders]
     );
