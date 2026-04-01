@@ -99,13 +99,14 @@
     color: #2D1810;
 }
 
-/* Same pattern as .waiter-dashboard-main: fills viewport under header, no page scroll */
+/* Desktop: fills viewport under header; inner panes scroll. Narrow screens: see media queries. */
 .manager-dashboard-main {
     display: flex;
     padding: 20px;
     gap: 20px;
     flex: 1;
     min-height: 0;
+    min-width: 0;
     overflow: hidden;
 }
 
@@ -162,6 +163,8 @@
     gap: 6px;
     margin-bottom: 8px;
     flex-shrink: 0;
+    min-width: 0;
+    width: 100%;
 }
 
 .manager-live-tab {
@@ -177,6 +180,8 @@
     letter-spacing: 0.5px;
     cursor: pointer;
     transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    max-width: 100%;
+    box-sizing: border-box;
 }
 
 .manager-live-tab:hover {
@@ -261,11 +266,14 @@
     flex-shrink: 0;
     flex: 1 1 auto;
     min-width: 0;
+    width: 100%;
 }
 
 .manager-live-meta-refresh {
     align-self: center;
     flex-shrink: 0;
+    max-width: 100%;
+    box-sizing: border-box;
 }
 
 .manager-live-meta-item {
@@ -519,6 +527,8 @@
     flex-direction: column;
     gap: 10px;
     margin-bottom: 20px;
+    min-width: 0;
+    width: 100%;
 }
 
 .manager-action-btn {
@@ -532,6 +542,8 @@
     letter-spacing: 1px;
     transition: all 0.3s ease;
     width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
     text-align: center;
 }
 
@@ -576,6 +588,8 @@
     border: 1px solid rgba(255, 249, 229, 0.3);
     font-size: 0.85rem;
     font-family: Arial, sans-serif;
+    word-break: break-word;
+    overflow-wrap: anywhere;
 }
 
 .manager-employee-table tbody tr:hover {
@@ -592,6 +606,8 @@
     font-family: 'Bakbak One', sans-serif;
     letter-spacing: 1px;
     transition: all 0.3s ease;
+    max-width: 100%;
+    box-sizing: border-box;
 }
 
 .manager-btn-delete:hover {
@@ -601,29 +617,78 @@
 }
 
 @media (max-width: 1024px) {
-    .manager-dashboard-main {
-        flex-direction: column;
+    /* Whole dashboard scrolls; content stacks naturally (same idea as waiter dashboard). */
+    .manager-dashboard-container {
+        height: auto;
+        min-height: 100vh;
+        max-height: none;
+        overflow-x: hidden;
         overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .manager-dashboard-main {
+        flex: 1 0 auto;
+        flex-direction: column;
+        min-height: 0;
+        min-width: 0;
+        overflow: visible;
     }
 
     .manager-accounts-section {
         width: 100%;
+        max-width: none;
+        flex-shrink: 0;
+        overflow: visible;
     }
 
     .manager-right-column {
-        flex: 1;
+        flex: 0 0 auto;
+        flex-shrink: 0;
+        min-height: 0;
+        min-width: 0;
+        width: 100%;
+        overflow: visible;
+    }
+
+    .manager-live-ops-section {
+        flex: 0 0 auto;
+        flex-shrink: 0;
+        min-height: 260px;
+        overflow: visible;
+    }
+
+    .manager-live-ops-body {
+        flex: 0 1 auto;
+        min-height: 220px;
+        max-height: min(480px, 58vh);
+        overflow: hidden;
+    }
+
+    .manager-data-sections {
+        flex: 0 0 auto;
+        flex-direction: column;
+        overflow: visible;
+        min-height: 0;
+        gap: 16px;
+    }
+
+    .manager-employee-section,
+    .manager-customer-section {
+        flex: 0 0 auto;
+        overflow: visible;
         min-height: 0;
     }
 
-    .manager-live-ops-section,
-    .manager-data-sections {
-        min-height: 240px;
+    .manager-employee-table-container {
+        max-height: none;
     }
 }
 
 @media (max-width: 768px) {
     .manager-dashboard-main {
         padding: 15px;
+        gap: 16px;
     }
 
     .manager-dashboard-restaurant-logo {
@@ -632,11 +697,38 @@
 
     .manager-header-center {
         min-width: 0;
+        max-width: 100%;
+    }
+
+    .manager-welcome-text,
+    .manager-dashboard-page-title {
+        overflow-wrap: anywhere;
     }
 
     .manager-data-sections {
         flex-direction: column;
         gap: 15px;
+    }
+
+    .manager-live-ops-body {
+        max-height: min(420px, 52vh);
+    }
+
+    .manager-live-top {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+    }
+
+    .manager-live-hint {
+        max-width: 100%;
+        overflow-wrap: anywhere;
+    }
+
+    .manager-table-tile {
+        min-width: 0;
+        max-width: 100%;
+        flex: 1 1 100%;
     }
 }
 
@@ -650,11 +742,15 @@
     .manager-header-left,
     .manager-header-right {
         width: 100%;
+        max-width: 100%;
         justify-content: center;
+        min-width: 0;
     }
 
     .manager-dashboard-restaurant-logo {
         height: 50px;
+        max-width: min(240px, 100%);
+        object-fit: contain;
     }
 
     .manager-dashboard-page-title {
@@ -663,6 +759,35 @@
 
     .manager-dashboard-main {
         padding: 10px;
+        gap: 12px;
+    }
+
+    .manager-live-top {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+    }
+
+    .manager-live-meta {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+    }
+
+    .manager-live-meta-item {
+        width: 100%;
+    }
+
+    .manager-live-meta-refresh {
+        align-self: stretch;
+        width: 100%;
+        justify-content: center;
+    }
+
+    .manager-live-hint {
+        width: 100%;
+        max-width: 100%;
+        overflow-wrap: anywhere;
     }
 
     .manager-employee-table th,
