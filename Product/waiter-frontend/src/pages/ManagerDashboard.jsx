@@ -548,21 +548,44 @@ function ManagerDashboard() {
                     <h2>Live operations</h2>
                     <div className="manager-live-top">
                         <div className="manager-live-meta" aria-live="polite">
-                            <span className="manager-live-clock">{liveClock}</span>
-                            <span
-                                className={`manager-live-pill manager-live-pill--${liveConnection}`}
-                                title={liveConnection === 'live' ? 'Receiving server-sent events' : 'Using periodic refresh'}
+                            <span className="manager-live-meta-item">
+                                <span className="manager-live-meta-label">Current time</span>
+                                <span className="manager-live-clock">{liveClock}</span>
+                            </span>
+                            <span className="manager-live-meta-item">
+                                <span className="manager-live-meta-label">Last updated</span>
+                                <span className="manager-live-last">
+                                    {lastLiveRefresh
+                                        ? lastLiveRefresh.toLocaleTimeString([], {
+                                              hour: '2-digit',
+                                              minute: '2-digit',
+                                              second: '2-digit',
+                                          })
+                                        : '—'}
+                                </span>
+                            </span>
+                            <button
+                                type="button"
+                                className="manager-live-tab manager-live-meta-refresh"
+                                onClick={() => {
+                                    void fetchLiveSnapshot();
+                                }}
                             >
-                                {liveConnection === 'live' ? 'Live' : 'Refresh'}
-                            </span>
-                            <span className="manager-live-last">
-                                {lastLiveRefresh
-                                    ? lastLiveRefresh.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })
-                                    : '—'}
-                            </span>
+                                Refresh now
+                            </button>
+                            {liveConnection === 'live' ? (
+                                <span
+                                    className="manager-live-pill manager-live-pill--live"
+                                    title="The server pushes updates when orders or requests change."
+                                >
+                                    Live
+                                </span>
+                            ) : null}
                         </div>
                         <p className="manager-live-hint">
-                            Data every 5s · stream when connected
+                            {liveConnection === 'live'
+                                ? 'Live updates when things change; also rechecks every 5 seconds.'
+                                : 'Updates every 5 seconds — use Refresh now to reload immediately.'}
                         </p>
                     </div>
                     <div
