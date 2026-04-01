@@ -13,7 +13,6 @@ import com.teamproject8.backend.repository.WaiterStaffRepository;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
-import org.aspectj.weaver.ast.Or;
 import org.springframework.data.rest.webmvc.ResourceNotFoundException;
 import org.springframework.stereotype.Service;
 
@@ -93,6 +92,8 @@ public class OrderService {
 
     // Notify all kitchen.
     notificationService.getKitchenChannel().notifyAll(event);
+    // Notify all admin.
+    notificationService.getAdminChannel().notifyAll(event);
   }
 
   /**
@@ -103,28 +104,13 @@ public class OrderService {
    */
   private void notifyOrderStatusChanged(Order order, OrderStatus status) {
     String name = switch (status) {
-      case ORDERED -> {
-        yield "order-created";
-      }
-      case PREPARING -> {
-        yield "order-preparing";
-      }
-      case READY -> {
-        yield "order-ready";
-      }
-      case DELIVERED -> {
-        yield "order-delivered";
-      }
-      case CANCELLED -> {
-        yield "order-cancelled";
-      }
-      case COMPLETE -> {
-        yield "order-complete";
-      }
-      default -> throw new IllegalArgumentException(
-          "OrderStatus " + status.name() + " doesn't have a notification handler");
+      case ORDERED -> "order-created";
+      case PREPARING -> "order-preparing";
+      case READY -> "order-ready";
+      case DELIVERED -> "order-delivered";
+      case CANCELLED -> "order-cancelled";
+      case COMPLETE -> "order-complete";
     };
-
     notifyOrder(order, new SseDto(name, orderMapper.toDto(order)));
   }
 
@@ -163,6 +149,17 @@ public class OrderService {
     order = orderRepository.save(order);
     notifyWaiterAssigned(order);
     return order;
+  }
+
+  /**
+   * Get orders by waiter by status.
+   *
+   * @param status Status to select.
+   * @return List of rows.
+   */
+  public List<Object[]> summarizeSalesByWaiter(OrderStatus status) {
+    return orderRepository
+        .summarizeSalesByWaiterForStatus(status);
   }
 
   /**
@@ -238,7 +235,6 @@ public class OrderService {
       order.setCompletedTime(LocalDateTime.now());
     }
     order = orderRepository.save(order);
-
     notifyOrderStatusChanged(order, status);
     return order;
   }

@@ -17,7 +17,14 @@ public class SseChannel<T extends UserInfo> {
 
   private final Map<String, List<SseEmitter>> emitters = new ConcurrentHashMap<>();
 
-  protected void send(SseEmitter emitter, SseDto event) throws IOException {
+  /**
+   * Send an event to an emitter.
+   *
+   * @param emitter The emitter.
+   * @param event The event.
+   * @throws IOException If failed to send.
+   */
+  protected void send(SseEmitter emitter, Object event) throws IOException {
     emitter.send(event, MediaType.APPLICATION_JSON);
   }
 
@@ -49,7 +56,7 @@ public class SseChannel<T extends UserInfo> {
    * @param user The user to notify.
    * @param event SseDto instance.
    */
-  public void notify(T user, SseDto event) {
+  public void notify(T user, Object event) {
     String key = user.getEmail();
 
     List<SseEmitter> userEmitters = emitters.get(key);
@@ -72,7 +79,7 @@ public class SseChannel<T extends UserInfo> {
    *
    * @param event SseDto instance.
    */
-  public void notifyAll(SseDto event) {
+  public void notifyAll(Object event) {
     for (Map.Entry<String, List<SseEmitter>> entry : emitters.entrySet()) {
 
       List<SseEmitter> userEmitters = entry.getValue();

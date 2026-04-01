@@ -25,7 +25,7 @@ public class SseChannelTest {
 
   private class SseChannelThrows<T extends UserInfo> extends SseChannel<T> {
     @Override
-    protected void send(SseEmitter emitter, SseDto event) throws IOException {
+    protected void send(SseEmitter emitter, Object event) throws IOException {
       throw new IOException();
     }
   }

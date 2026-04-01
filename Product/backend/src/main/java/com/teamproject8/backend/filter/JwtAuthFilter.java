@@ -7,11 +7,9 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
-import org.springframework.context.annotation.Lazy;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
-import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
@@ -24,23 +22,19 @@ import org.springframework.web.filter.OncePerRequestFilter;
 public class JwtAuthFilter extends OncePerRequestFilter {
 
   private final JwtService jwtService;
-  private final UserDetailsService userDetailsService;
   private final UserInfoService userInfoService;
 
   /**
    * Construct filter with injected dependencies.
    *
    * @param jwtService JwtService dependency.
-   * @param userDetailsService UserDetailsService dependency
    * @param userInfoService UserInfoService dependency.
    */
   public JwtAuthFilter(
       JwtService jwtService,
-      @Lazy UserDetailsService userDetailsService,
       UserInfoService userInfoService
   ) {
     this.jwtService = jwtService;
-    this.userDetailsService = userDetailsService;
     this.userInfoService = userInfoService;
   }
 
@@ -68,7 +62,9 @@ public class JwtAuthFilter extends OncePerRequestFilter {
     if (authHeader != null && authHeader.startsWith("Bearer ")) {
       token = authHeader.substring(7);
     } else if ("GET".equalsIgnoreCase(request.getMethod())
-        && request.getRequestURI().startsWith("/notifications/subscribe")) {
+        && request.getRequestURI() != null
+        && request.getRequestURI().startsWith("/notifications/subscribe")
+    ) {
       token = request.getParameter("token");
     }
 

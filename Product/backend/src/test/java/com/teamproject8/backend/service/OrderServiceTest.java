@@ -8,6 +8,7 @@ import static org.mockito.Mockito.when;
 
 import com.teamproject8.backend.factory.UserFactory;
 import com.teamproject8.backend.mapper.OrderMapper;
+import com.teamproject8.backend.models.AdminStaff;
 import com.teamproject8.backend.models.Customer;
 import com.teamproject8.backend.models.KitchenStaff;
 import com.teamproject8.backend.models.MenuItem;
@@ -59,6 +60,8 @@ public class OrderServiceTest {
   private SseChannel<WaiterStaff> waiterChannel;
   @Mock
   private SseChannel<KitchenStaff> kitchenChannel;
+  @Mock
+  private SseChannel<AdminStaff> adminChannel;
 
   private final UserFactory userFactory = new UserFactory();
 
@@ -105,6 +108,7 @@ public class OrderServiceTest {
     when(notificationService.getCustomerChannel()).thenReturn(customerChannel);
     when(notificationService.getWaiterChannel()).thenReturn(waiterChannel);
     when(notificationService.getKitchenChannel()).thenReturn(kitchenChannel);
+    when(notificationService.getAdminChannel()).thenReturn(adminChannel);
   }
 
   @Test

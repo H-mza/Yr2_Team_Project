@@ -112,13 +112,27 @@ public class MenuItemService {
     MenuItem menuItem = menuItemRepository
         .findById(id)
         .orElseThrow(() -> new ResourceNotFoundException("MenuItem doesn't exist."));
-    menuItem.setName(updatedMenuItem.name());
-    menuItem.setDescription(updatedMenuItem.description());
-    menuItem.setPrice(updatedMenuItem.price());
-    menuItem.setCalories(updatedMenuItem.calories());
-    menuItem.setStock(updatedMenuItem.stock());
-    menuItem.setCostToCreate(updatedMenuItem.costToCreate());
-    menuItem.setImageUrl(updatedMenuItem.imageUrl());
+    if (updatedMenuItem.name() != null) {
+      menuItem.setName(updatedMenuItem.name());
+    }
+    if (updatedMenuItem.description() != null) {
+      menuItem.setDescription(updatedMenuItem.description());
+    }
+    if (updatedMenuItem.price() != null) {
+      menuItem.setPrice(updatedMenuItem.price());
+    }
+    if (updatedMenuItem.calories() != null) {
+      menuItem.setCalories(updatedMenuItem.calories());
+    }
+    if (updatedMenuItem.stock() != null) {
+      menuItem.setStock(updatedMenuItem.stock());
+    }
+    if (updatedMenuItem.costToCreate() != null) {
+      menuItem.setCostToCreate(updatedMenuItem.costToCreate());
+    }
+    if (updatedMenuItem.imageUrl() != null) {
+      menuItem.setImageUrl(updatedMenuItem.imageUrl());
+    }
     return menuItemRepository.save(menuItem);
   }
 

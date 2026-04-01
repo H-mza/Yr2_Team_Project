@@ -7,20 +7,25 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import java.util.List;
 import java.util.Optional;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import com.teamproject8.backend.models.AdminStaff;
 import com.teamproject8.backend.models.Alert;
 import com.teamproject8.backend.models.enums.AlertStatus;
 import com.teamproject8.backend.repository.AlertRepository;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.annotation.Transactional;
+import com.teamproject8.backend.sse.SseChannel;
 
 @ExtendWith(MockitoExtension.class)
 @Transactional
@@ -30,8 +35,19 @@ class AlertServiceTest {
   @Mock
   private AlertRepository alertRepository;
 
+  @Mock
+  private NotificationService notificationService;
+
+  @Mock
+  private SseChannel<AdminStaff> adminChannel;
+
   @InjectMocks
   private AlertService alertService;
+
+  @BeforeEach
+  void setup() {
+    lenient().when(notificationService.getAdminChannel()).thenReturn(adminChannel);
+  }
 
   // checks createAlert saves an alert with the right table number
   @Test
@@ -42,6 +58,7 @@ class AlertServiceTest {
 
     assertEquals(5, created.getTableNumber());
     verify(alertRepository).save(any(Alert.class));
+    verify(adminChannel).notifyAll(any());
   }
 
   // checks createAlert sets status to OPEN
@@ -106,6 +123,7 @@ class AlertServiceTest {
     Alert result = alertService.resolveAlert(1L);
 
     assertEquals(AlertStatus.RESOLVED, result.getStatus());
+    verify(adminChannel).notifyAll(any());
   }
 
   // checks resolveAlert sets the resolvedAt timestamp

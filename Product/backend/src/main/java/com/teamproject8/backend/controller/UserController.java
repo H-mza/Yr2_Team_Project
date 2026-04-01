@@ -2,15 +2,17 @@ package com.teamproject8.backend.controller;
 
 import com.teamproject8.backend.dto.CustomerDto;
 import com.teamproject8.backend.dto.StaffDto;
+import com.teamproject8.backend.dto.StaffSalesSummaryDto;
 import com.teamproject8.backend.dto.UserInfoDto;
 import com.teamproject8.backend.dto.request.UpdatePasswordRequest;
 import com.teamproject8.backend.dto.request.UpdateProfileRequest;
 import com.teamproject8.backend.mapper.CustomerMapper;
 import com.teamproject8.backend.mapper.StaffMapper;
 import com.teamproject8.backend.mapper.UserInfoMapper;
-import com.teamproject8.backend.models.Customer;
 import com.teamproject8.backend.models.UserInfo;
+import com.teamproject8.backend.models.enums.OrderStatus;
 import com.teamproject8.backend.service.EndpointAccessService;
+import com.teamproject8.backend.service.OrderService;
 import com.teamproject8.backend.service.UserInfoService;
 import jakarta.validation.Valid;
 import java.util.List;
@@ -36,6 +38,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class UserController {
 
   private final UserInfoService userInfoService;
+  private final OrderService orderService;
   private final EndpointAccessService endpointAccessService;
   private final UserInfoMapper userInfoMapper;
   private final CustomerMapper customerMapper;
@@ -45,6 +48,7 @@ public class UserController {
    * Construct controller with injected dependencies.
    *
    * @param userInfoService UserInfoService dependency.
+   * @param orderService OrderService dependency.
    * @param endpointAccessService EndpointAccessService dependency.
    * @param userInfoMapper UserInfoMapper dependency.
    * @param customerMapper CustomerMapper dependency.
@@ -52,12 +56,14 @@ public class UserController {
    */
   public UserController(
       UserInfoService userInfoService,
+      OrderService orderService,
       EndpointAccessService endpointAccessService,
       UserInfoMapper userInfoMapper,
       CustomerMapper customerMapper,
       StaffMapper staffMapper
   ) {
     this.userInfoService = userInfoService;
+    this.orderService = orderService;
     this.endpointAccessService = endpointAccessService;
     this.userInfoMapper = userInfoMapper;
     this.customerMapper = customerMapper;
@@ -77,6 +83,27 @@ public class UserController {
         .map(staffMapper::toDto)
         .toList();
     return ResponseEntity.ok(staff);
+  }
+
+  /**
+   * Sales attributed to each waiter from {@link OrderStatus#COMPLETE} orders .
+   * Admin only.
+   *
+   * @return List of rows.
+   */
+  @GetMapping("/staff/sales-summary")
+  public ResponseEntity<List<StaffSalesSummaryDto>> staffSalesSummary() {
+    List<Object[]> rows = orderService.summarizeSalesByWaiter(OrderStatus.COMPLETE);
+    List<StaffSalesSummaryDto> out =
+        rows.stream()
+            .map(
+                r ->
+                    new StaffSalesSummaryDto(
+                        (Long) r[0],
+                        r[1] == null ? 0L : ((Number) r[1]).longValue(),
+                        r[2] == null ? 0L : ((Number) r[2]).longValue()))
+            .toList();
+    return ResponseEntity.ok(out);
   }
 
   /**

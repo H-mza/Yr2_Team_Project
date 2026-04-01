@@ -100,7 +100,7 @@ class NotificationServiceTest {
         .notify(
             Mockito.argThat(c -> c.getId().equals(customer.getId())),
             Mockito.argThat(event -> event != null &&
-                event.orderDto().id().equals(order.getId())));
+                ((SseDto) event).orderDto().id().equals(order.getId())));
   }
 
   @Test

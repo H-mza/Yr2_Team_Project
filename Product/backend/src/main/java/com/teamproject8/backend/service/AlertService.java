@@ -1,5 +1,7 @@
 package com.teamproject8.backend.service;
 
+import com.teamproject8.backend.dto.events.AlertCreatedEvent;
+import com.teamproject8.backend.dto.events.AlertResolvedEvent;
 import com.teamproject8.backend.models.Alert;
 import com.teamproject8.backend.models.enums.AlertStatus;
 import com.teamproject8.backend.repository.AlertRepository;
@@ -15,14 +17,17 @@ import org.springframework.stereotype.Service;
 public class AlertService {
 
   private final AlertRepository alertRepository;
+  private final NotificationService notificationService;
 
   /**
    * Constructor for AlertService.
    *
    * @param alertRepository repository used to access alert data
+   * @param notificationService used to push real-time updates to managers
    */
-  public AlertService(AlertRepository alertRepository) {
+  public AlertService(AlertRepository alertRepository, NotificationService notificationService) {
     this.alertRepository = alertRepository;
+    this.notificationService = notificationService;
   }
 
   /**
@@ -37,7 +42,16 @@ public class AlertService {
     alert.setTableNumber(tableNumber);
     alert.setStatus(AlertStatus.OPEN);
     alert.setDescription(description);
-    return alertRepository.save(alert);
+    Alert saved = alertRepository.save(alert);
+    notificationService.getAdminChannel().notifyAll(
+        new AlertCreatedEvent(
+            "alert-created",
+            saved.getId(),
+            saved.getTableNumber(),
+            saved.getDescription(),
+            saved.getStatus(),
+            saved.getCreatedAt()));
+    return saved;
   }
 
   /**
@@ -67,7 +81,13 @@ public class AlertService {
     alert.setStatus(AlertStatus.RESOLVED);
     alert.setResolvedAt(LocalDateTime.now());
 
-    return alertRepository.save(alert);
+    Alert saved = alertRepository.save(alert);
+    notificationService.getAdminChannel().notifyAll(
+        new AlertResolvedEvent(
+            "alert-resolved",
+            saved.getId(),
+            saved.getTableNumber()));
+    return saved;
   }
 
   /**
