@@ -10,7 +10,7 @@ import com.teamproject8.backend.models.WaiterStaff;
 import com.teamproject8.backend.models.enums.OrderStatus;
 import com.teamproject8.backend.repository.OrderRepository;
 import com.teamproject8.backend.repository.WaiterStaffRepository;
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import org.springframework.data.rest.webmvc.ResourceNotFoundException;
@@ -232,7 +232,7 @@ public class OrderService {
   public Order updateOrderStatus(Order order, OrderStatus status) {
     order.setStatus(status);
     if (status == OrderStatus.COMPLETE) {
-      order.setCompletedTime(LocalDateTime.now());
+      order.setCompletedTime(Instant.now());
     }
     order = orderRepository.save(order);
     notifyOrderStatusChanged(order, status);

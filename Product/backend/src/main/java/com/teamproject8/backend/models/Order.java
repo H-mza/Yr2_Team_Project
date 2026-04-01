@@ -14,7 +14,7 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import org.hibernate.annotations.CreationTimestamp;
@@ -32,9 +32,9 @@ public class Order {
   private Long id;
 
   @CreationTimestamp
-  private LocalDateTime creationTime;
+  private Instant creationTime;
 
-  private LocalDateTime completedTime;
+  private Instant completedTime;
 
   private Long tableNumber;
 
@@ -72,7 +72,7 @@ public class Order {
    * @param tableNumber  The table number the order should be delivered to.
    * @param status       The status of the order.
    */
-  public Order(Long id, Customer customer, LocalDateTime creationTime, Long tableNumber,
+  public Order(Long id, Customer customer, Instant creationTime, Long tableNumber,
                OrderStatus status) {
     this.id = id;
     this.customer = customer;
@@ -117,19 +117,19 @@ public class Order {
     this.customer = customer;
   }
 
-  public LocalDateTime getCreationTime() {
+  public Instant getCreationTime() {
     return creationTime;
   }
 
-  public void setCreationTime(LocalDateTime creationTime) {
+  public void setCreationTime(Instant creationTime) {
     this.creationTime = creationTime;
   }
 
-  public LocalDateTime getCompletedTime() {
+  public Instant getCompletedTime() {
     return completedTime;
   }
 
-  public void setCompletedTime(LocalDateTime completedTime) {
+  public void setCompletedTime(Instant completedTime) {
     this.completedTime = completedTime;
   }
 

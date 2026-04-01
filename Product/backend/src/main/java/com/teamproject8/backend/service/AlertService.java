@@ -5,7 +5,7 @@ import com.teamproject8.backend.dto.events.AlertResolvedEvent;
 import com.teamproject8.backend.models.Alert;
 import com.teamproject8.backend.models.enums.AlertStatus;
 import com.teamproject8.backend.repository.AlertRepository;
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.stereotype.Service;
@@ -79,7 +79,7 @@ public class AlertService {
     Alert alert = optionalAlert.get();
 
     alert.setStatus(AlertStatus.RESOLVED);
-    alert.setResolvedAt(LocalDateTime.now());
+    alert.setResolvedAt(Instant.now());
 
     Alert saved = alertRepository.save(alert);
     notificationService.getAdminChannel().notifyAll(
