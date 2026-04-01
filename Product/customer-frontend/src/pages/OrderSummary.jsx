@@ -30,6 +30,7 @@ function mapOrderDto(order) {
     tableNumber: Number(order.tableNumber || 0),
     customerEmail: order.customer?.email || '',
     status: order.status,
+    note: order.note || '',
     items
   };
 }
@@ -78,6 +79,7 @@ function PastOrderBatch({ order, label }) {
 
       {expanded && (
         <div className="order-summary-card order-summary-card--past">
+          {order.note && <div className="order-summary-order-note">Note: {order.note}</div>}
           {order.items.map((item, i) => <OrderItem key={i} item={item} />)}
         </div>
       )}
@@ -141,6 +143,7 @@ function UnpaidOrderBatch({ order, label, selected, onToggle }) {
       </div>
 
       <div className="order-summary-card">
+        {order.note && <div className="order-summary-order-note">Note: {order.note}</div>}
         {order.items.map((item, i) => <OrderItem key={i} item={item} />)}
       </div>
     </div>

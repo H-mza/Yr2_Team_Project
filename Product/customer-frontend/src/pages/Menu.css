@@ -823,6 +823,12 @@
     opacity: 0.7;
 }
 
+.order-item-note {
+    font-size: 0.78rem;
+    color: #2D1810;
+    opacity: 0.9;
+}
+
 .order-qty-controls {
     display: inline-flex;
     align-items: center;
@@ -847,6 +853,13 @@
 .order-qty-controls button:hover {
     background-color: #2D1810;
     color: #FFF9E5;
+}
+
+.order-qty-controls .order-note-btn {
+    width: auto;
+    min-width: 78px;
+    padding: 0 8px;
+    font-size: 0.72rem;
 }
 
 .order-drawer-footer {

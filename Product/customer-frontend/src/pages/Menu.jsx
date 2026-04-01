@@ -5,6 +5,29 @@ import { getAllMenuItems, getAllCategories, getAllDietaryRestrictions, getAllAll
 import { isAuthenticated, verifyToken, getAuthToken, hasCustomerAccess, logout } from '../services/loginService';
 import { createOrder, setOrderItem } from '../services/orderService';
 import { promptAlert } from '../services/alertService';
+import {
+    addItemToOrderList,
+    buildClearedFilters,
+    calculateOrderSummary,
+    dietaryEmojiMap,
+    formatAllergens,
+    formatCalories,
+    formatPrice,
+    getPromptedItemNote,
+    getDietaryEmoji,
+    getItemsByCategory,
+    navigateToCustomerLogin,
+    navigateToOrderSummary,
+    scrollToCategorySection,
+    sortCategoriesByDisplayOrder,
+    submitMenuOrder,
+    toggleBoolean,
+    toggleSelectionById,
+    triggerAssistancePrompt,
+    verifyCustomerSession,
+    updateOrderItemNote,
+    updateOrderItemQuantity,
+} from '../services/menuPageService';
 
 // Menu page component displaying menu items with category navigation
 function Menu() {
@@ -24,7 +47,6 @@ function Menu() {
     const [orderItems, setOrderItems] = useState([]);
     const [isOrderOpen, setIsOrderOpen] = useState(false);
     const [tableNumber, setTableNumber] = useState('1');
-    const [customerNote, setCustomerNote] = useState('');
     const [selectedImage, setSelectedImage] = useState(null);
 
     const [missingImageIds, setMissingImageIds] = useState(new Set());
@@ -45,7 +67,7 @@ function Menu() {
                 ]);
                 setMenuItems(items);
                 // Sort categories by displayOrder
-                const sortedCats = [...cats].sort((a, b) => a.displayOrder - b.displayOrder);
+                const sortedCats = sortCategoriesByDisplayOrder(cats);
                 setCategories(sortedCats);
                 setDietary(dietaryList);
                 setAllergens(allergenList);
@@ -62,218 +84,64 @@ function Menu() {
     }, []);
 
     const scrollToSection = (categoryId) => {
-        const ref = sectionRefs.current[categoryId];
-        if (ref) {
-            ref.scrollIntoView({ behavior: 'smooth' });
-        }
+        scrollToCategorySection(sectionRefs, categoryId);
     };
 
     // Toggle filter dropdown
     const toggleFilterDropdown = () => {
-        setShowFilterDropdown(!showFilterDropdown);
+        setShowFilterDropdown(toggleBoolean(showFilterDropdown));
     };
 
     // Handle dietary restriction checkbox toggle
     const handleDietaryToggle = (dietaryId) => {
-        setSelectedDietaryRestrictions(prev => {
-            if (prev.includes(dietaryId)) {
-                return prev.filter(id => id !== dietaryId);
-            } else {
-                return [...prev, dietaryId];
-            }
-        });
+        setSelectedDietaryRestrictions((prev) => toggleSelectionById(prev, dietaryId));
     };
 
     // Handle allergen checkbox toggle
     const handleAllergenToggle = (allergenId) => {
-        setSelectedAllergens(prev => {
-            if (prev.includes(allergenId)) {
-                return prev.filter(id => id !== allergenId);
-            } else {
-                return [...prev, allergenId];
-            }
-        });
+        setSelectedAllergens((prev) => toggleSelectionById(prev, allergenId));
     };
 
     // Clear all filters
     const clearAllFilters = () => {
-        setSelectedDietaryRestrictions([]);
-        setSelectedAllergens([]);
-    };
-
-    // Check if item matches selected dietary restrictions
-    const itemMatchesDietaryFilter = (item) => {
-        if (selectedDietaryRestrictions.length === 0) return true;
-        if (!item.dietaryRestrictions || item.dietaryRestrictions.length === 0) return false;
-
-        const itemDietaryIds = item.dietaryRestrictions.map(restriction => restriction.id);
-        return selectedDietaryRestrictions.every(selectedId => itemDietaryIds.includes(selectedId));
-    };
-
-    // Check if item should be excluded based on allergen filters
-    const itemMatchesAllergenFilter = (item) => {
-        if (selectedAllergens.length === 0) return true;
-        if (!item.allergens || item.allergens.length === 0) return true;
-
-        const itemAllergenIds = item.allergens.map(allergen => allergen.id);
-        return !selectedAllergens.some(selectedId => itemAllergenIds.includes(selectedId));
-    };
-
-    // Emoji mapping for dietary restrictions
-    const dietaryEmojiMap = {
-        'vegetarian': '🌱',
-        'vegan': '🥬',
-        'non-veg': '🍗',
-    };
-
-    // Helper function to get dietary emoji
-    const getDietaryEmoji = (dietaryRestrictions) => {
-        if (!dietaryRestrictions || dietaryRestrictions.length === 0) {
-            return null;
-        }
-
-        const restrictionNames = dietaryRestrictions.map(r => r.name.toLowerCase());
-
-        let emojiString = '';
-        for (const name of restrictionNames) {
-            if (dietaryEmojiMap[name]) {
-                emojiString += dietaryEmojiMap[name];
-            }
-        }
-        return emojiString;
-    };
-
-    // Helper function to format allergens
-    const formatAllergens = (allergens) => {
-        if (!allergens || allergens.length === 0) {
-            return '';
-        }
-        return 'contains: ' + allergens.map(a => a.name.toLowerCase()).join(', ');
-    };
-
-    const formatPrice = (price) => {
-        return `£${Number(price / 100).toFixed(2)}`;
-    };
-
-    // Helper function to format calories
-    const formatCalories = (calories) => {
-        return `(${calories} kcal)`;
-    };
-
-    const isLoggedIn = async () => {
-        const isValid = await verifyToken();
-        return isValid && hasCustomerAccess()
+        const cleared = buildClearedFilters();
+        setSelectedDietaryRestrictions(cleared.selectedDietaryRestrictions);
+        setSelectedAllergens(cleared.selectedAllergens);
     }
 
     // Add item to order or increment quantity if already in order
     const addToOrder = async (item) => {
         // Check if user is authenticated by verifying token with backend
-        if (!isLoggedIn()) {
+        if (!(await verifyCustomerSession(verifyToken, hasCustomerAccess))) {
             // Redirect to customer login page if token is invalid/expired
-            logoutPage();
+            navigateToCustomerLogin(logout, navigate);
             return;
         }
 
         // User is authenticated - add item to order
-        setOrderItems(prev => {
-            const existing = prev.find(orderItem => orderItem.id === item.id);
-            if (existing) {
-                return prev.map(orderItem =>
-                    orderItem.id === item.id
-                        ? { ...orderItem, quantity: orderItem.quantity + 1 }
-                        : orderItem
-                );
-            }
-            return [
-                ...prev,
-                {
-                    id: item.id,
-                    name: item.name,
-                    price: Number(item.price),
-                    calories: Number(item.calories) || 0,
-                    quantity: 1
-                }
-            ];
-        });
+        setOrderItems(prev => addItemToOrderList(prev, item));
     };
-
-    // Update item quantity in order (removes item if quantity becomes 0)
-    const updateQuantity = (itemId, delta) => {
-        setOrderItems(prev => prev.flatMap(orderItem => {
-            if (orderItem.id !== itemId) return orderItem;
-            const nextQuantity = orderItem.quantity + delta;
-            if (nextQuantity <= 0) return [];
-            return { ...orderItem, quantity: nextQuantity };
-        }));
-    };
-
-    // Clear all items from order and close the drawer
-    const clearOrder = () => {
-        setOrderItems([]);
-        setCustomerNote('');
-        setIsOrderOpen(false);
-    };
-
-    const logoutPage = () => {
-        logout();
-        navigate('/customer-login');
-    }
-
-    const navigateOrderSummary = () => {
-        navigate('/order-summary', {
-            state: { tableNumber: parseInt(tableNumber) }
-        });
-    }
-
-    const topbarPromptAlert = () => {
-        promptAlert((e) => {
-            alert(e);
-        });
-    }
 
     // Place order by creating it on the backend and adding items
     const [orderLoading, setOrderLoading] = useState(false);
     const placeOrder = async () => {
-        const token = getAuthToken();
-        const isValid = await verifyToken();
-
-        if (!token || !isValid || !hasCustomerAccess()) {
-            logoutPage();
-            return;
-        }
-        try {
-            setOrderLoading(true);
-            const order = await createOrder(parseInt(tableNumber), customerNote, token);
-            for (const item of orderItems) {
-                await setOrderItem(order.id, item.id, item.quantity, token);
-            }
-            setOrderItems([]);
-            setIsOrderOpen(false);
-            navigateOrderSummary();
-        } catch (err) {
-            console.error('Error placing order:', err);
-            alert('Failed to place order. Please try again.');
-        } finally {
-            setOrderLoading(false);
-        }
-    };
-
-    // Calculate order totals
-    const orderItemCount = orderItems.reduce((sum, item) => sum + item.quantity, 0);
-    const orderTotalPrice = orderItems.reduce((sum, item) => sum + item.price * item.quantity, 0);
-    const orderTotalCalories = orderItems.reduce((sum, item) => sum + item.calories * item.quantity, 0);
-
-    // Filter items by category ID, dietary restrictions, allergens, search term, and stock
-    const getItemsByCategory = (categoryId) => {
-        return menuItems.filter(item => {
-            const matchesCategory = item.menuCategory && item.menuCategory.id === categoryId;
-            const matchesDietary = itemMatchesDietaryFilter(item);
-            const matchesAllergen = itemMatchesAllergenFilter(item);
-            const matchesSearch = item.name.toLowerCase().includes(searchTerm.toLowerCase());
-            const inStock = item.stock > 0;
-            return matchesCategory && matchesDietary && matchesAllergen && matchesSearch && inStock;
+        await submitMenuOrder({
+            getAuthToken,
+            verifyToken,
+            hasCustomerAccess,
+            logout,
+            navigate,
+            tableNumber,
+            orderItems,
+            setOrderLoading,
+            setOrderItems,
+            setIsOrderOpen,
+            createOrder,
+            setOrderItem,
         });
     };
+
+    const { orderItemCount, orderTotalPrice, orderTotalCalories } = calculateOrderSummary(orderItems);
     
     // Render a menu item
     const renderMenuItem = (item) => {
@@ -292,7 +160,6 @@ function Menu() {
                             alt={item.name}
                             onError={() => {
                                 setMissingImageIds(prev => new Set(prev).add(item.id));
-                                setExpandedItemId(null);
                             }}
                         />
                     </button>
@@ -390,12 +257,12 @@ function Menu() {
                 {
                     isAuthenticated() ? 
                         <>
-                            <button onClick={topbarPromptAlert}>Request assistance</button>
-                            <button onClick={navigateOrderSummary}>Your orders</button>
-                            <button onClick={logoutPage}>Log out</button>
+                            <button onClick={() => triggerAssistancePrompt(promptAlert)}>Request assistance</button>
+                            <button onClick={() => navigateToOrderSummary(navigate, tableNumber)}>Your orders</button>
+                            <button onClick={() => navigateToCustomerLogin(logout, navigate)}>Log out</button>
                         </>
                         :
-                        <button onClick={logoutPage}>Log in</button>
+                        <button onClick={() => navigateToCustomerLogin(logout, navigate)}>Log in</button>
                 }
             </div>
             <div className="menu-content">
@@ -407,9 +274,15 @@ function Menu() {
 
                     <div className="category-tabs">
                         {categories.map(category => {
-                            const items = getItemsByCategory(category.id);
+                            const items = getItemsByCategory(
+                                menuItems,
+                                category.id,
+                                selectedDietaryRestrictions,
+                                selectedAllergens,
+                                searchTerm
+                            );
                             return items.length > 0 ? (
-                                <button key={category.id} className="tab" onClick={() => scrollToSection(category.id)}>
+                                <button key={category.id} className="tab" onClick={() => scrollToCategorySection(sectionRefs, category.id)}>
                                     {category.name.toUpperCase()}
                                 </button>
                             ) : null;
@@ -447,7 +320,7 @@ function Menu() {
                         )}
                     </div>
 
-                    <button className='filter-toggle-btn' onClick={toggleFilterDropdown}>
+                    <button className='filter-toggle-btn' onClick={() => setShowFilterDropdown(toggleBoolean(showFilterDropdown))}>
                         Filter {(selectedDietaryRestrictions.length + selectedAllergens.length) > 0 && `(${selectedDietaryRestrictions.length + selectedAllergens.length})`}
                     </button>
 
@@ -456,7 +329,11 @@ function Menu() {
                             <div className='filter-dropdown-header'>
                                 <h3>Filter by Dietary Restrictions</h3>
                                 {(selectedDietaryRestrictions.length > 0 || selectedAllergens.length > 0) && (
-                                    <button className='clear-all-btn' onClick={clearAllFilters}>
+                                    <button className='clear-all-btn' onClick={() => {
+                                        const cleared = buildClearedFilters();
+                                        setSelectedDietaryRestrictions(cleared.selectedDietaryRestrictions);
+                                        setSelectedAllergens(cleared.selectedAllergens);
+                                    }}>
                                         Clear All
                                     </button>
                                 )}
@@ -471,7 +348,7 @@ function Menu() {
                                             <input
                                                 type='checkbox'
                                                 checked={selectedDietaryRestrictions.includes(diet.id)}
-                                                onChange={() => handleDietaryToggle(diet.id)}
+                                                onChange={() => setSelectedDietaryRestrictions((prev) => toggleSelectionById(prev, diet.id))}
                                             />
                                             <span className='diet-emoji'>{dietaryEmojiMap[diet.name.toLowerCase()] || '🍽️'}</span>
                                             <span>{diet.name}</span>
@@ -493,7 +370,7 @@ function Menu() {
                                             <input
                                                 type='checkbox'
                                                 checked={selectedAllergens.includes(allergen.id)}
-                                                onChange={() => handleAllergenToggle(allergen.id)}
+                                                onChange={() => setSelectedAllergens((prev) => toggleSelectionById(prev, allergen.id))}
                                             />
                                             <span>🚫</span>
                                             <span>{allergen.name}</span>
@@ -502,7 +379,7 @@ function Menu() {
                                 )}
                             </div>
 
-                            <button className='apply-filter-btn' onClick={toggleFilterDropdown}>
+                            <button className='apply-filter-btn' onClick={() => setShowFilterDropdown(toggleBoolean(showFilterDropdown))}>
                                 Apply Filters
                             </button>
                         </div>
@@ -516,7 +393,7 @@ function Menu() {
                                     {dietary
                                         .filter(d => selectedDietaryRestrictions.includes(d.id))
                                         .map(diet => (
-                                            <button key={diet.id} className='filter-tag' onClick={() => handleDietaryToggle(diet.id)}>
+                                            <button key={diet.id} className='filter-tag' onClick={() => setSelectedDietaryRestrictions((prev) => toggleSelectionById(prev, diet.id))}>
                                                 <span className='diet-emoji'>{dietaryEmojiMap[diet.name.toLowerCase()] || '🍽️'}</span>
                                                 {diet.name}
                                                 <button>
@@ -532,7 +409,7 @@ function Menu() {
                                     {allergens
                                         .filter(a => selectedAllergens.includes(a.id))
                                         .map(allergen => (
-                                            <button key={allergen.id} className='filter-tag' onClick={() => handleAllergenToggle(allergen.id)}>
+                                            <button key={allergen.id} className='filter-tag' onClick={() => setSelectedAllergens((prev) => toggleSelectionById(prev, allergen.id))}>
                                                 <span>🚫</span>
                                                 {allergen.name}
                                                 <button>
@@ -547,7 +424,13 @@ function Menu() {
                 </div>
 
                 {categories.map(category => {
-                    const items = getItemsByCategory(category.id);
+                    const items = getItemsByCategory(
+                        menuItems,
+                        category.id,
+                        selectedDietaryRestrictions,
+                        selectedAllergens,
+                        searchTerm
+                    );
                     return items.length > 0 ? (
                         <div key={category.id} className="section" ref={el => sectionRefs.current[category.id] = el}>
                             <div className="section-title-wrapper">
@@ -601,13 +484,28 @@ function Menu() {
                                 <div className="order-item-meta">
                                     <span>{orderItem.calories * orderItem.quantity} kcal</span>
                                 </div>
+                                {orderItem.note && (
+                                    <div className="order-item-note">Note: {orderItem.note}</div>
+                                )}
                                 <div className="order-qty-controls">
-                                    <button onClick={() => updateQuantity(orderItem.id, -1)} aria-label={`Decrease ${orderItem.name}`}>
+                                    <button onClick={() => setOrderItems((prev) => updateOrderItemQuantity(prev, orderItem.id, -1))} aria-label={`Decrease ${orderItem.name}`}>
                                         −
                                     </button>
                                     <span>{orderItem.quantity}</span>
-                                    <button onClick={() => updateQuantity(orderItem.id, 1)} aria-label={`Increase ${orderItem.name}`}>
+                                    <button onClick={() => setOrderItems((prev) => updateOrderItemQuantity(prev, orderItem.id, 1))} aria-label={`Increase ${orderItem.name}`}>
                                         +
+                                    </button>
+                                    <button
+                                        className="order-note-btn"
+                                        onClick={() => {
+                                            const nextNote = getPromptedItemNote(orderItems, orderItem.id);
+                                            if (nextNote !== null) {
+                                                setOrderItems((prev) => updateOrderItemNote(prev, orderItem.id, nextNote));
+                                            }
+                                        }}
+                                        aria-label={`Add note for ${orderItem.name}`}
+                                    >
+                                        {orderItem.note ? 'Edit Note' : 'Add Note'}
                                     </button>
                                 </div>
                             </div>
@@ -623,19 +521,6 @@ function Menu() {
                     <div className="order-summary-row">
                         <span>Calories:</span>
                         <span>{orderTotalCalories} kcal</span>
-                    </div>
-
-                    <div className="order-note-row">
-                        <input
-                            id="order-note"
-                            type="text"
-                            value={customerNote}
-                            onChange={(e) => {
-                                setCustomerNote(e.target.value);
-                            }}
-                            placeholder="Enter note"
-                        >
-                        </input>
                     </div>
 
                     <div className="order-footer-actions">
@@ -666,7 +551,10 @@ function Menu() {
                             />
                         </div>
 
-                        <button className="order-clear-btn" onClick={clearOrder} disabled={orderItems.length === 0}>
+                        <button className="order-clear-btn" onClick={() => {
+                            setOrderItems([]);
+                            setIsOrderOpen(false);
+                        }} disabled={orderItems.length === 0}>
                             Clear
                         </button>
 
