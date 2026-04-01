@@ -152,7 +152,7 @@ function Menu() {
     };
 
     const formatPrice = (price) => {
-        return `£${Number(price).toFixed(2)}`;
+        return `£${Number(price / 100).toFixed(2)}`;
     };
 
     // Helper function to format calories
