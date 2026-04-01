@@ -583,9 +583,7 @@ function ManagerDashboard() {
                             ) : null}
                         </div>
                         <p className="manager-live-hint">
-                            {liveConnection === 'live'
-                                ? 'Live updates when things change; also rechecks every 5 seconds.'
-                                : 'Updates every 5 seconds — use Refresh now to reload immediately.'}
+                            Updates every 5 seconds — use Refresh now to reload immediately.
                         </p>
                     </div>
                     <div
