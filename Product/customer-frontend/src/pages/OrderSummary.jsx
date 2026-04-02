@@ -226,7 +226,6 @@ export default function OrderSummary({ tableNumber = 1, onPayNow }) {
 
   const renderTopbar = () => (
     <div className="topbar">
-      <button onClick={() => navigate('/menu')}>Back</button>
       <button onClick={topbarPromptAlert}>Request assistance</button>
       <button onClick={navigateMenu}>Menu</button>
       <button onClick={navigateLogout}>Log out</button>
