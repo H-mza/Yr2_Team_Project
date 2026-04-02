@@ -115,8 +115,11 @@ function CustomerChangePasswordModal({ isOpen, onClose, userId, onSaved }) {
                 className="customer-password-toggle-btn"
                 onClick={() => setShowPassword((prev) => !prev)}
                 aria-label={showPassword ? 'Hide password' : 'Show password'}
+                title={showPassword ? 'Hide password' : 'Show password'}
               >
-                {showPassword ? 'Hide' : 'View'}
+                <span className="material-symbols-outlined" aria-hidden="true">
+                  {showPassword ? 'visibility_off' : 'visibility'}
+                </span>
               </button>
             </div>
           </div>
@@ -138,8 +141,11 @@ function CustomerChangePasswordModal({ isOpen, onClose, userId, onSaved }) {
                 className="customer-password-toggle-btn"
                 onClick={() => setShowConfirmPassword((prev) => !prev)}
                 aria-label={showConfirmPassword ? 'Hide password' : 'Show password'}
+                title={showConfirmPassword ? 'Hide password' : 'Show password'}
               >
-                {showConfirmPassword ? 'Hide' : 'View'}
+                <span className="material-symbols-outlined" aria-hidden="true">
+                  {showConfirmPassword ? 'visibility_off' : 'visibility'}
+                </span>
               </button>
             </div>
           </div>

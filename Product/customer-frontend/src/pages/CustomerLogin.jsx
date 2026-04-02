@@ -81,8 +81,11 @@ function CustomerLogin() {
                                         className="customer-password-toggle-btn"
                                         onClick={() => togglePasswordVisibility(setShowLoginPassword)}
                                         aria-label={showLoginPassword ? 'Hide password' : 'Show password'}
+                                        title={showLoginPassword ? 'Hide password' : 'Show password'}
                                     >
-                                        {showLoginPassword ? 'Hide' : 'View'}
+                                        <span className="material-symbols-outlined" aria-hidden="true">
+                                            {showLoginPassword ? 'visibility_off' : 'visibility'}
+                                        </span>
                                     </button>
                                 </div>
                             </div>
@@ -142,8 +145,11 @@ function CustomerLogin() {
                                         className="customer-password-toggle-btn"
                                         onClick={() => togglePasswordVisibility(setShowRegisterPassword)}
                                         aria-label={showRegisterPassword ? 'Hide password' : 'Show password'}
+                                        title={showRegisterPassword ? 'Hide password' : 'Show password'}
                                     >
-                                        {showRegisterPassword ? 'Hide' : 'View'}
+                                        <span className="material-symbols-outlined" aria-hidden="true">
+                                            {showRegisterPassword ? 'visibility_off' : 'visibility'}
+                                        </span>
                                     </button>
                                 </div>
                             </div>
@@ -164,8 +170,11 @@ function CustomerLogin() {
                                         className="customer-password-toggle-btn"
                                         onClick={() => togglePasswordVisibility(setShowConfirmPassword)}
                                         aria-label={showConfirmPassword ? 'Hide password' : 'Show password'}
+                                        title={showConfirmPassword ? 'Hide password' : 'Show password'}
                                     >
-                                        {showConfirmPassword ? 'Hide' : 'View'}
+                                        <span className="material-symbols-outlined" aria-hidden="true">
+                                            {showConfirmPassword ? 'visibility_off' : 'visibility'}
+                                        </span>
                                     </button>
                                 </div>
                             </div>

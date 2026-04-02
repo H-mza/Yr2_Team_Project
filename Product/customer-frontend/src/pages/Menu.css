@@ -185,16 +185,21 @@
         flex: 1;
     }
     .customer-password-toggle-btn {
-        min-width: 76px;
-        padding: 0 14px;
+        min-width: 44px;
+        width: 44px;
+        padding: 0;
         border: 2px solid #FFF9E5;
         background-color: transparent;
         color: #FFF9E5;
-        font-family: 'Bakbak One', sans-serif;
-        font-size: 0.85rem;
-        letter-spacing: 1px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
         cursor: pointer;
         transition: all 0.3s ease;
+    }
+    .customer-password-toggle-btn .material-symbols-outlined {
+        font-size: 22px;
+        line-height: 1;
     }
     .customer-password-toggle-btn:hover {
         background-color: #FFF9E5;
