@@ -27,7 +27,7 @@ function KitchenDashboard() {
     const [orders, setOrders] = useState([]);
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState('');
-    const [liveStatus, setLiveStatus] = useState('connecting');
+    const [liveStatus, setLiveStatus] = useState('reconnecting');
 
     const loadOrders = useCallback(async () => {
         try {
@@ -82,8 +82,6 @@ function KitchenDashboard() {
         setUserId(sessionStorage.getItem('userId'));
         setEmail(sessionStorage.getItem('userEmail'));
 
-        const refresh = setInterval(loadOrders, 5000);
-
         const handleFocus = () => loadOrders();
         const handleVisibility = () => {
             if (document.visibilityState === 'visible') {
@@ -95,7 +93,6 @@ function KitchenDashboard() {
         document.addEventListener('visibilitychange', handleVisibility);
 
         return () => {
-            clearInterval(refresh);
             window.removeEventListener('focus', handleFocus);
             document.removeEventListener('visibilitychange', handleVisibility);
         };
@@ -118,12 +115,12 @@ function KitchenDashboard() {
             };
 
             source.onerror = () => {
-                // EventSource cannot send Authorization headers. If stream never opened,
-                // prefer explicit polling state over an endless reconnect indicator.
-                setLiveStatus(wasEverConnected ? 'connecting' : 'fallback');
+                // Mark as reconnecting when SSE errors (user will see this briefly during reconnect)
+                setLiveStatus('reconnecting');
             };
         } catch (sseError) {
-            setLiveStatus('fallback');
+            console.error('SSE subscription failed:', sseError);
+            setLiveStatus('reconnecting');
         }
 
         return () => {
@@ -211,8 +208,8 @@ function KitchenDashboard() {
                 <div className="kitchen-header-title-row">
                     <button className="kitchen-back-btn" aria-label="Go back" onClick={handleBack}>←</button>
                     <h1 className="kitchen-page-title">Kitchen Dashboard</h1>
-                    <span className={`kitchen-live-badge ${liveStatus === 'connected' ? 'is-connected' : liveStatus === 'fallback' ? 'is-fallback' : 'is-reconnecting'}`}>
-                        {liveStatus === 'connected' ? 'Live connected' : liveStatus === 'fallback' ? 'Polling mode' : 'Reconnecting...'}
+                    <span className={`kitchen-live-badge ${liveStatus === 'connected' ? 'is-connected' : 'is-reconnecting'}`}>
+                        {liveStatus === 'connected' ? 'Live connected' : 'Connecting...'}
                     </span>
                     <span className="kitchen-live-time">[{liveTime}]</span>
                 </div>
