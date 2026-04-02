@@ -107,6 +107,34 @@
     border-color: #FFF9E5;
 }
 
+.customer-password-field {
+    display: flex;
+    align-items: stretch;
+    gap: 10px;
+}
+
+.customer-password-field input {
+    flex: 1;
+}
+
+.customer-password-toggle-btn {
+    min-width: 76px;
+    padding: 0 14px;
+    border: 2px solid #FFF9E5;
+    background-color: transparent;
+    color: #FFF9E5;
+    font-family: 'Bakbak One', sans-serif;
+    font-size: 0.85rem;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.customer-password-toggle-btn:hover {
+    background-color: #FFF9E5;
+    color: #2D1810;
+}
+
 .customer-login-btn {
     background-color: #FFF9E5;
     color: #2D1810;
@@ -184,6 +212,16 @@
 
     .customer-form-group input {
         padding: 10px 12px;
+    }
+
+    .customer-password-field {
+        gap: 8px;
+    }
+
+    .customer-password-toggle-btn {
+        min-width: 64px;
+        padding: 0 10px;
+        font-size: 0.75rem;
     }
 
     .customer-login-btn {

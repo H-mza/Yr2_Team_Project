@@ -12,6 +12,13 @@ function CustomerLogin() {
     const [name, setName] = useState('');
     const [confirmPassword, setConfirmPassword] = useState('');
     const [error, setError] = useState('');
+    const [showLoginPassword, setShowLoginPassword] = useState(false);
+    const [showRegisterPassword, setShowRegisterPassword] = useState(false);
+    const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+
+    const togglePasswordVisibility = (setter) => {
+        setter((prev) => !prev);
+    };
 
     const onLoginSubmit = (e) => {
         handleLoginService(e, email, password, setError, navigate);
@@ -60,14 +67,24 @@ function CustomerLogin() {
 
                             <div className="customer-form-group">
                                 <label htmlFor="password">Password:</label>
-                                <input
-                                    type="password"
-                                    id="password"
-                                    placeholder="Enter your password"
-                                    value={password}
-                                    onChange={(e) => setPassword(e.target.value)}
-                                    required
-                                />
+                                <div className="customer-password-field">
+                                    <input
+                                        type={showLoginPassword ? 'text' : 'password'}
+                                        id="password"
+                                        placeholder="Enter your password"
+                                        value={password}
+                                        onChange={(e) => setPassword(e.target.value)}
+                                        required
+                                    />
+                                    <button
+                                        type="button"
+                                        className="customer-password-toggle-btn"
+                                        onClick={() => togglePasswordVisibility(setShowLoginPassword)}
+                                        aria-label={showLoginPassword ? 'Hide password' : 'Show password'}
+                                    >
+                                        {showLoginPassword ? 'Hide' : 'View'}
+                                    </button>
+                                </div>
                             </div>
 
                             <button type="submit" className="customer-login-btn">LOG IN</button>
@@ -111,26 +128,46 @@ function CustomerLogin() {
 
                             <div className="customer-form-group">
                                 <label htmlFor="reg-password">Password:</label>
-                                <input
-                                    type="password"
-                                    id="reg-password"
-                                    placeholder="Enter your password"
-                                    value={password}
-                                    onChange={(e) => setPassword(e.target.value)}
-                                    required
-                                />
+                                <div className="customer-password-field">
+                                    <input
+                                        type={showRegisterPassword ? 'text' : 'password'}
+                                        id="reg-password"
+                                        placeholder="Enter your password"
+                                        value={password}
+                                        onChange={(e) => setPassword(e.target.value)}
+                                        required
+                                    />
+                                    <button
+                                        type="button"
+                                        className="customer-password-toggle-btn"
+                                        onClick={() => togglePasswordVisibility(setShowRegisterPassword)}
+                                        aria-label={showRegisterPassword ? 'Hide password' : 'Show password'}
+                                    >
+                                        {showRegisterPassword ? 'Hide' : 'View'}
+                                    </button>
+                                </div>
                             </div>
 
                             <div className="customer-form-group">
                                 <label htmlFor="confirm-password">Confirm Password:</label>
-                                <input
-                                    type="password"
-                                    id="confirm-password"
-                                    placeholder="Confirm your password"
-                                    value={confirmPassword}
-                                    onChange={(e) => setConfirmPassword(e.target.value)}
-                                    required
-                                />
+                                <div className="customer-password-field">
+                                    <input
+                                        type={showConfirmPassword ? 'text' : 'password'}
+                                        id="confirm-password"
+                                        placeholder="Confirm your password"
+                                        value={confirmPassword}
+                                        onChange={(e) => setConfirmPassword(e.target.value)}
+                                        required
+                                    />
+                                    <button
+                                        type="button"
+                                        className="customer-password-toggle-btn"
+                                        onClick={() => togglePasswordVisibility(setShowConfirmPassword)}
+                                        aria-label={showConfirmPassword ? 'Hide password' : 'Show password'}
+                                    >
+                                        {showConfirmPassword ? 'Hide' : 'View'}
+                                    </button>
+                                </div>
                             </div>
 
                             <button type="submit" className="customer-login-btn">REGISTER</button>
