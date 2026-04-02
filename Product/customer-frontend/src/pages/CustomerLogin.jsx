@@ -84,7 +84,7 @@ function CustomerLogin() {
                                         title={showLoginPassword ? 'Hide password' : 'Show password'}
                                     >
                                         <span className="material-symbols-outlined" aria-hidden="true">
-                                            {showLoginPassword ? 'visibility_off' : 'visibility'}
+                                            {showLoginPassword ? 'visibility' : 'visibility_off'}
                                         </span>
                                     </button>
                                 </div>
@@ -148,7 +148,7 @@ function CustomerLogin() {
                                         title={showRegisterPassword ? 'Hide password' : 'Show password'}
                                     >
                                         <span className="material-symbols-outlined" aria-hidden="true">
-                                            {showRegisterPassword ? 'visibility_off' : 'visibility'}
+                                            {showRegisterPassword ? 'visibility' : 'visibility_off'}
                                         </span>
                                     </button>
                                 </div>
@@ -173,7 +173,7 @@ function CustomerLogin() {
                                         title={showConfirmPassword ? 'Hide password' : 'Show password'}
                                     >
                                         <span className="material-symbols-outlined" aria-hidden="true">
-                                            {showConfirmPassword ? 'visibility_off' : 'visibility'}
+                                            {showConfirmPassword ? 'visibility' : 'visibility_off'}
                                         </span>
                                     </button>
                                 </div>
