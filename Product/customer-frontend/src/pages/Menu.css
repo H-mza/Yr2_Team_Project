@@ -39,6 +39,238 @@
     object-fit: contain;
 }
 
+.customer-profile-modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.customer-profile-modal-container {
+    width: 100%;
+    max-width: 720px;
+    max-height: 90vh;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    font-family: 'Bakbak One', sans-serif;
+    background-color: #4A9782;
+    border: 3px solid #FFF9E5;
+    box-sizing: border-box;
+}
+
+.customer-profile-modal-container::-webkit-scrollbar {
+    width: 8px;
+}
+
+.customer-profile-modal-container::-webkit-scrollbar-track {
+    background: rgba(255, 249, 229, 0.05);
+}
+
+.customer-profile-modal-container::-webkit-scrollbar-thumb {
+    background: rgba(255, 249, 229, 0.4);
+    border-radius: 4px;
+}
+
+.customer-profile-modal-container::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 249, 229, 0.6);
+}
+
+.customer-profile-modal-header {
+    background-color: #2D1810;
+    color: #FFF9E5;
+    padding: 15px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    border-bottom: 2px solid #FFF9E5;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+.customer-profile-modal-title {
+    font-size: 1.4rem;
+    letter-spacing: 1px;
+    margin: 0;
+    color: #FFF9E5;
+}
+
+.customer-profile-modal-close-btn {
+    background-color: transparent;
+    color: #FFF9E5;
+    border: 2px solid #FFF9E5;
+    font-size: 1.5rem;
+    width: 40px;
+    height: 40px;
+    cursor: pointer;
+    font-family: Arial, sans-serif;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+}
+
+.customer-profile-modal-close-btn:hover {
+    background-color: #FFF9E5;
+    color: #2D1810;
+}
+
+.customer-profile-modal-form {
+    padding: 18px 20px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.customer-profile-settings-hint {
+    font-family: Arial, sans-serif;
+    font-size: 0.85rem;
+    line-height: 1.4;
+    margin: 0;
+    color: #FFF9E5;
+}
+
+.customer-profile-form-group {
+    text-align: left;
+    font-family: Arial, sans-serif;
+}
+
+.customer-profile-form-group label {
+    display: block;
+    font-size: 1.05rem;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+    color: #FFF9E5;
+    font-family: 'Bakbak One', sans-serif;
+}
+
+.customer-profile-form-group input {
+    width: 100%;
+    padding: 12px 15px;
+    font-size: 0.9rem;
+    background-color: transparent;
+    border: 2px solid #FFF9E5;
+    color: #FFF9E5;
+    font-family: Arial, sans-serif;
+    transition: all 0.3s ease;
+    box-sizing: border-box;
+}
+
+.customer-profile-form-group input::placeholder {
+    color: rgba(255, 249, 229, 0.5);
+    font-style: italic;
+}
+
+.customer-profile-form-group input:focus {
+    outline: none;
+    background-color: rgba(255, 249, 229, 0.1);
+    border-color: #FFF9E5;
+}
+    .customer-password-field {
+        display: flex;
+        align-items: stretch;
+        gap: 10px;
+    }
+    .customer-password-field input {
+        flex: 1;
+    }
+    .customer-password-toggle-btn {
+        min-width: 76px;
+        padding: 0 14px;
+        border: 2px solid #FFF9E5;
+        background-color: transparent;
+        color: #FFF9E5;
+        font-family: 'Bakbak One', sans-serif;
+        font-size: 0.85rem;
+        letter-spacing: 1px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+    .customer-password-toggle-btn:hover {
+        background-color: #FFF9E5;
+        color: #2D1810;
+    }
+
+.customer-profile-readonly-input {
+    opacity: 0.85;
+    cursor: not-allowed;
+}
+
+.customer-profile-modal-error {
+    font-family: Arial, sans-serif;
+    font-size: 0.9rem;
+    color: #FFD6D6;
+    margin: 0;
+}
+
+.customer-profile-modal-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    margin-top: 6px;
+}
+
+.customer-profile-modal-actions--stacked {
+    justify-content: center;
+}
+
+.customer-profile-btn-primary,
+.customer-profile-btn-secondary {
+    padding: 10px 18px;
+    border: 2px solid #FFF9E5;
+    font-family: 'Bakbak One', sans-serif;
+    cursor: pointer;
+    letter-spacing: 1px;
+    transition: all 0.3s ease;
+}
+
+.customer-profile-btn-primary {
+    background-color: #FFF9E5;
+    color: #2D1810;
+}
+
+.customer-profile-btn-primary:hover:enabled {
+    background-color: #2D1810;
+    color: #FFF9E5;
+    border-color: #2D1810;
+}
+
+.customer-profile-btn-primary:disabled {
+    opacity: 0.65;
+    cursor: default;
+}
+
+.customer-profile-btn-secondary {
+    background-color: transparent;
+    color: #2D1810;
+    color: #FFF9E5;
+}
+
+.customer-profile-btn-secondary--full {
+    width: 100%;
+    justify-content: center;
+}
+
+.customer-profile-btn-secondary:hover:enabled {
+    background-color: #FFF9E5;
+    color: #2D1810;
+}
+
+.customer-profile-sub-overlay {
+    z-index: 1100;
+}
+
 /* Centered content wrapper with bordered container */
 .menu-content {
     max-width: 500px;
@@ -124,6 +356,14 @@
     font-size: 3rem;
     letter-spacing: 5px;
 }
+    .customer-password-field {
+        gap: 8px;
+    }
+    .customer-password-toggle-btn {
+        min-width: 64px;
+        padding: 0 10px;
+        font-size: 0.75rem;
+    }
 
 /* Category navigation tabs container */
 .category-tabs {
