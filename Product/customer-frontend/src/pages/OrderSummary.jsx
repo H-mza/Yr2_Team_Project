@@ -224,6 +224,14 @@ export default function OrderSummary({ tableNumber = 1, onPayNow }) {
     });
   }
 
+  const renderTopbar = () => (
+    <div className="topbar">
+      <button onClick={topbarPromptAlert}>Request assistance</button>
+      <button onClick={navigateMenu}>Menu</button>
+      <button onClick={navigateLogout}>Log out</button>
+    </div>
+  );
+
   const selectedOrders = unpaidOrders.filter(o => selectedIds.has(o.id));
   const selectedSubtotal = selectedOrders.flatMap(o => o.items).reduce((s, i) => s + i.qty * i.unitPrice, 0);
   const total = parseFloat(selectedSubtotal.toFixed(2));
@@ -239,6 +247,7 @@ export default function OrderSummary({ tableNumber = 1, onPayNow }) {
       {
         loading ? (
           <div className="order-summary-screen">
+              {renderTopbar()}
             <div className="order-summary-totals-card">
               <p className="order-summary-totals-none">Loading orders...</p>
             </div>
@@ -247,6 +256,7 @@ export default function OrderSummary({ tableNumber = 1, onPayNow }) {
           :
           error ? (
             <div className="order-summary-screen">
+                {renderTopbar()}
               <div className="order-summary-totals-card">
                 <button
                   className="order-summary-totals-none"
@@ -259,11 +269,7 @@ export default function OrderSummary({ tableNumber = 1, onPayNow }) {
             :
             (
               <div className="order-summary-screen">
-                <div className="topbar">
-                  <button onClick={topbarPromptAlert}>Request assistance</button>
-                  <button onClick={navigateMenu}>Menu</button>
-                  <button onClick={navigateLogout}>Log out</button>
-                </div>
+                {renderTopbar()}
                 <header className="order-summary-header">
                   <div className="order-summary-header-eyebrow">
                     <span className="order-summary-header-rule" />

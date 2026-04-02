@@ -107,6 +107,40 @@
     border-color: #FFF9E5;
 }
 
+.customer-password-field {
+    display: flex;
+    align-items: stretch;
+    gap: 10px;
+}
+
+.customer-password-field input {
+    flex: 1;
+}
+
+.customer-password-toggle-btn {
+    min-width: 44px;
+    width: 44px;
+    padding: 0;
+    border: 2px solid #FFF9E5;
+    background-color: transparent;
+    color: #FFF9E5;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.customer-password-toggle-btn .material-symbols-outlined {
+    font-size: 22px;
+    line-height: 1;
+}
+
+.customer-password-toggle-btn:hover {
+    background-color: #FFF9E5;
+    color: #2D1810;
+}
+
 .customer-login-btn {
     background-color: #FFF9E5;
     color: #2D1810;
@@ -184,6 +218,15 @@
 
     .customer-form-group input {
         padding: 10px 12px;
+    }
+
+    .customer-password-field {
+        gap: 8px;
+    }
+
+    .customer-password-toggle-btn {
+        min-width: 40px;
+        width: 40px;
     }
 
     .customer-login-btn {
