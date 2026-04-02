@@ -58,7 +58,7 @@ export async function setOrderItem(orderId, itemId, quantity, token) {
  * @returns {Promise<Object[]>} List of order DTOs
  */
 export async function getOrders(token, customerId) {
-  const customerEndpoint = customerId ? `${API_BASE_URL}/api/customer/${customerId}/orders` : null;
+  const customerEndpoint = customerId ? `${API_BASE_URL}/customer/${customerId}/orders` : null;
 
   if (customerEndpoint) {
     const scopedResponse = await fetch(customerEndpoint, {

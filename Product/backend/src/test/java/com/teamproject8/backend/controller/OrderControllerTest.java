@@ -14,7 +14,7 @@ import com.teamproject8.backend.repository.OrderMenuItemRepository;
 import com.teamproject8.backend.repository.OrderRepository;
 import com.teamproject8.backend.repository.UserInfoRepository;
 import com.teamproject8.backend.service.JwtService;
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -170,7 +170,7 @@ public class OrderControllerTest {
 
     String token = jwtService.generateToken(storedUsers.get(0).getEmail());
 
-    LocalDateTime early = LocalDateTime.now();
+    Instant early = Instant.now();
     Long tableNumber = 1L;
     OrderStatus status = OrderStatus.ORDERED;
 

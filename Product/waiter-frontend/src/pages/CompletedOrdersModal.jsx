@@ -36,12 +36,12 @@ function CompletedOrdersModal({ isOpen, onClose, orders, waiterName, onViewOrder
             default: return [0, Infinity];
         }
     }
-
     const filtered = useMemo(() => {
+    
         return orders.filter((o) => {
             if (tableFilter && o.table !== tableFilter) return false;
             if (statusFilter && o.status !== statusFilter) return false;
-            if (paymentFilter && o.paid !== (paymentFilter == 'paid')) return false;
+            if (paymentFilter && o.paid == (paymentFilter == 'paid')) return false;
             if (searchQuery) {
                 const q = searchQuery.toLowerCase();
                 if (
@@ -52,13 +52,12 @@ function CompletedOrdersModal({ isOpen, onClose, orders, waiterName, onViewOrder
             if (dateFilter) {
                 const selectedDateFilterTime = dateFilterTime();
                 const orderCreationTime = new Date(o.creationTime).getTime()
-                console.log(orderCreationTime, selectedDateFilterTime);
                 if (selectedDateFilterTime[0] > orderCreationTime) return false;
                 if (selectedDateFilterTime[1] < orderCreationTime) return false;
             }
             return true;
         });
-    }, [orders, tableFilter, statusFilter, searchQuery, dateFilter]);
+    }, [orders, tableFilter, statusFilter, paymentFilter, searchQuery, dateFilter]);
 
     const avgServiceTimeMins = useMemo(() => {
         if (!filtered.length) return 0;

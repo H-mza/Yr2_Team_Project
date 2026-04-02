@@ -8,7 +8,7 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-import java.time.LocalDateTime;
+import java.time.Instant;
 import org.hibernate.annotations.CreationTimestamp;
 
 /**
@@ -27,9 +27,9 @@ public class Alert {
   private AlertStatus status;
 
   @CreationTimestamp
-  private LocalDateTime createdAt;
+  private Instant createdAt;
 
-  private LocalDateTime resolvedAt;
+  private Instant resolvedAt;
 
   @Column(length = 200)
   private String description;
@@ -61,19 +61,19 @@ public class Alert {
     this.status = status;
   }
 
-  public LocalDateTime getCreatedAt() {
+  public Instant getCreatedAt() {
     return createdAt;
   }
 
-  public void setCreatedAt(LocalDateTime createdAt) {
+  public void setCreatedAt(Instant createdAt) {
     this.createdAt = createdAt;
   }
 
-  public LocalDateTime getResolvedAt() {
+  public Instant getResolvedAt() {
     return resolvedAt;
   }
 
-  public void setResolvedAt(LocalDateTime resolvedAt) {
+  public void setResolvedAt(Instant resolvedAt) {
     this.resolvedAt = resolvedAt;
   }
 

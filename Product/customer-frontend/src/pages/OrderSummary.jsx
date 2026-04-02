@@ -193,7 +193,7 @@ export default function OrderSummary({ tableNumber = 1, onPayNow }) {
     [allOrders]
   );
   const cancellledOrders = useMemo(
-    () => allOrders.filter((o) => o.status == 'CANCELLED'),
+    () => allOrders.filter((o) => !o.paid && o.status == 'CANCELLED'),
     [allOrders]
   );
 

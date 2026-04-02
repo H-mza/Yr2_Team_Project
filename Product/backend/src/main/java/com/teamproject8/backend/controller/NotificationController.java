@@ -44,7 +44,7 @@ public class NotificationController {
    * @return SseEmitter stream.
    */
   @GetMapping(path = "/subscribe/customer", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
-  public SseEmitter subscibeCustomer(
+  public SseEmitter subscribeCustomer(
       Authentication authentication
   ) {
     Customer customer = endpointAccessService.getCustomer(authentication);
