@@ -5,6 +5,8 @@ import { getAllMenuItems, getAllCategories, getAllDietaryRestrictions, getAllAll
 import { isAuthenticated, verifyToken, getAuthToken, hasCustomerAccess, logout } from '../services/loginService';
 import { createOrder, setOrderItem } from '../services/orderService';
 import { promptAlert } from '../services/alertService';
+import CustomerProfileSettingsModal from './CustomerProfileSettingsModal';
+import CustomerChangePasswordModal from './CustomerChangePasswordModal';
 import {
     addItemToOrderList,
     buildClearedFilters,
@@ -48,6 +50,11 @@ function Menu() {
     const [isOrderOpen, setIsOrderOpen] = useState(false);
     const [tableNumber, setTableNumber] = useState('1');
     const [selectedImage, setSelectedImage] = useState(null);
+    const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
+    const [isPasswordModalOpen, setIsPasswordModalOpen] = useState(false);
+    const [customerName, setCustomerName] = useState(sessionStorage.getItem('userName') || 'Customer');
+    const [customerEmail, setCustomerEmail] = useState(sessionStorage.getItem('userEmail') || '');
+    const [customerUserId, setCustomerUserId] = useState(sessionStorage.getItem('userId') || '');
 
     const [missingImageIds, setMissingImageIds] = useState(new Set());
 
@@ -120,6 +127,16 @@ function Menu() {
 
         // User is authenticated - add item to order
         setOrderItems(prev => addItemToOrderList(prev, item));
+    };
+
+    const handleCustomerProfileSaved = (newName) => {
+        setCustomerName(newName);
+        sessionStorage.setItem('userName', newName);
+    };
+
+    const openCustomerPasswordModal = () => {
+        setIsProfileModalOpen(false);
+        setIsPasswordModalOpen(true);
     };
 
     // Place order by creating it on the backend and adding items
@@ -257,6 +274,7 @@ function Menu() {
                 {
                     isAuthenticated() ? 
                         <>
+                            <button onClick={() => setIsProfileModalOpen(true)}>Profile settings</button>
                             <button onClick={() => triggerAssistancePrompt(promptAlert)}>Request assistance</button>
                             <button onClick={() => navigateToOrderSummary(navigate, tableNumber)}>Your orders</button>
                             <button onClick={() => navigateToCustomerLogin(logout, navigate)}>Log out</button>
@@ -580,6 +598,25 @@ function Menu() {
                     />
                 </div>
             )}
+
+            <CustomerProfileSettingsModal
+                isOpen={isProfileModalOpen}
+                onClose={() => setIsProfileModalOpen(false)}
+                userId={customerUserId ? Number(customerUserId) : null}
+                initialName={customerName}
+                initialEmail={customerEmail}
+                onSaved={handleCustomerProfileSaved}
+                onChangePassword={openCustomerPasswordModal}
+            />
+
+            <CustomerChangePasswordModal
+                isOpen={isPasswordModalOpen}
+                onClose={() => setIsPasswordModalOpen(false)}
+                userId={customerUserId ? Number(customerUserId) : null}
+                onSaved={() => {
+                    setIsPasswordModalOpen(false);
+                }}
+            />
         </div>
     );
 }
